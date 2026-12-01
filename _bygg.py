@@ -284,6 +284,7 @@ ORG = {
     "address": {"@type": "PostalAddress", "addressLocality": "Stockholm", "addressCountry": "SE"},
     "identifier": {"@type": "PropertyValue", "propertyID": "Organisationsnummer", "value": "559606-0524"},
     "foundingDate": "2026-10-07",
+    "sameAs": ["https://www.instagram.com/legohusstockholm/"],
     "knowsAbout": ["Attefallshus", "Fritidshus", "Komplementbostadshus", "Utfackningsväggar", "Husmoduler", "Byggelement"],
 }
 WEB = {
@@ -419,7 +420,8 @@ SIDFOT = '''    <footer class="site-footer">
           <h2 class="site-footer__heading">Kontakta oss</h2>
           <p class="site-footer__text">
             <a href="mailto:info@legohusstockholm.se">info@legohusstockholm.se</a><br>
-            Stockholm, Sverige
+            Stockholm, Sverige<br>
+            <a class="site-footer__insta" href="https://www.instagram.com/legohusstockholm/" target="_blank" rel="noopener" aria-label="Legohus Stockholm på Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@legohusstockholm</a>
           </p>
           <a class="site-footer__button" href="kontakt.html">Hör av dig</a>
         </div>

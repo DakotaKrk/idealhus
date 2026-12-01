@@ -31533,3 +31533,7 @@ html body .prisskala__chip {
 html body .zon b {
   transition-duration: 0.25s;
 }
+
+/* Instagram i sidfoten (2026-12-02) */
+.site-footer__insta { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; }
+.site-footer__insta svg { flex: none; }
