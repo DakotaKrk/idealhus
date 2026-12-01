@@ -126,7 +126,9 @@ if not BARA_LISTA:
 import os
 import re
 
-SIDFILER = sorted(f for f in os.listdir(".") if f.endswith(".html") and not f.startswith("_")) + [
+# Gamla modellsidor som .htaccess skickar vidare (2026-12-01) laddas inte upp.
+OMDIRIGERADE = {"sadel-30.html", "sadel-30-bred.html", "sadel-40.html", "pulpet-30.html", "kupa-50.html"}
+SIDFILER = sorted(f for f in os.listdir(".") if f.endswith(".html") and not f.startswith("_") and f not in OMDIRIGERADE) + [
     "styles.css", "design.css", "premium.js", "ios.css", "logga.js", "sitemap.xml", "robots.txt", "llms.txt",
     "favicon.ico", "apple-touch-icon.png", ".htaccess"]
 text = "".join(io.open(f, encoding="utf-8", errors="ignore").read()
@@ -159,7 +161,7 @@ if os.path.isfile("publicera-filer.txt"):
         rad = rad.strip()
         if rad and not rad.startswith("#"):
             extra.add(rad)
-media = sorted((set(media) | {m for m in extra if os.path.isfile(m)}) - set(SIDFILER))
+media = sorted((set(media) | {m for m in extra if os.path.isfile(m)}) - set(SIDFILER) - OMDIRIGERADE)
 saknas = [f for f in SIDFILER if not os.path.isfile(f)]
 assert not saknas, saknas
 io.open("publicera-filer.txt", "w", encoding="utf-8", newline="\r\n").write(

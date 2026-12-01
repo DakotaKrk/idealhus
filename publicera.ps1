@@ -77,11 +77,22 @@ $rot = "$Doman/public_html"
 $grund = @('--ssl-reqd', '--ssl-no-revoke', '--tls-max', '1.2', '--ftp-create-dirs', '--ftp-pasv',
            '--fail', '--show-error', '--silent', '--connect-timeout', '10', '--retry', '3')
 
+# I omgångar om 60 filer: alla filer i ett enda curl-kommando gav en
+# kommandorad längre än Windows tillåter ("Filnamnet eller
+# filnamnstillägget är för långt") när sajten passerade ~250 filer.
 function LaddaUpp([string[]]$lista, [string]$cfg) {
-    $arg = $grund + @('--config', $cfg)
-    foreach ($fil in $lista) { $arg += @('--upload-file', $fil, "ftp://$Server/$rot/$fil") }
-    & $curl @arg
-    return $LASTEXITCODE
+    $sista = 0
+    for ($i = 0; $i -lt $lista.Count; $i += 60) {
+        $del = $lista[$i..([Math]::Min($i + 59, $lista.Count - 1))]
+        $arg = $grund + @('--config', $cfg)
+        foreach ($fil in $del) { $arg += @('--upload-file', $fil, "ftp://$Server/$rot/$fil") }
+        Write-Host ("  filer {0}-{1} av {2}" -f ($i + 1), ($i + $del.Count), $lista.Count)
+        & $curl @arg
+        $kod = $LASTEXITCODE
+        if ($kod -eq 67) { return 67 }
+        if ($kod -ne 0) { $sista = $kod }
+    }
+    return $sista
 }
 
 # Filen på webben ska vara lika stor som filen här. .htaccess visas
