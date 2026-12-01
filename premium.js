@@ -492,7 +492,7 @@
           '<div><dt>Yta</dt><dd>' + stapel(tal(k, 'yta'), storstYta, 'm²') + '</dd></div>' +
           '<div><dt>Rum</dt><dd>' + stapel(tal(k, 'rum'), storstRum, 'rum') + '</dd></div>' +
           '<div><dt>Leverans</dt><dd>' + stapel(tal(k, 'lev'), storstLev, 'v', true) + '</dd></div>' +
-          '<div><dt>Pris</dt><dd><strong>' + ({'kupa-30.html':'Från 299 500 kr','kupa-40.html':'Från 450 000 kr','sadel-50.html':'Från 495 000 kr'}[lank] || 'På förfrågan') + '</strong></dd></div>' +
+          '<div><dt>Pris</dt><dd><strong>' + ({'kupa-30.html':'Från 350 000 kr','kupa-40.html':'Från 450 000 kr','sadel-50.html':'Från 535 000 kr'}[lank] || 'På förfrågan') + '</strong></dd></div>' +
           '</dl>' +
           '<a class="jamforruta__lank" href="' + lank + '">Se ' + k.getAttribute('data-namn') + '</a>' +
           '</article>';

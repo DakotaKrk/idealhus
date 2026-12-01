@@ -15,15 +15,15 @@ export const PAKET = [
 export const STANDARD_PAKET = 'nyckelfardig';
 // pris per paket i samma ordning som PAKET
 export const PRISER = {
-  'kupa-30': [299500, 595000, 995000, 1250000],
+  'kupa-30': [350000, 595000, 995000, 1250000],
   'kupa-40': [450000, 795000, 1250000, 1525000],
-  'sadel-50': [495000, 850000, 1325000, 1695000],
+  'sadel-50': [535000, 850000, 1325000, 1695000],
 };
 // besparingen mot en annan husleverantör ("Spara upp till"), samma ordning
 export const SPARA = {
-  'kupa-30': [113400, 186900, 139900, 164895],
+  'kupa-30': [62900, 186900, 139900, 164895],
   'kupa-40': [72900, 199900, 214900, 254895],
-  'sadel-50': [130900, 246900, 264900, 294895],
+  'sadel-50': [90900, 246900, 264900, 294895],
 };
 const NYCKEL = 'idealhus-paket';
 
