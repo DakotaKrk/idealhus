@@ -332,3 +332,16 @@
     e.viewTransition.finished.then(function () {}, function () {});
   });
 })();
+
+/* Ingen högerklicksmeny, markering eller kopiering på sajten (2026-12-01).
+   Formulärfält fungerar som vanligt. */
+(function () {
+  function falt(el) { return !!(el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]')); }
+  ['contextmenu', 'copy', 'cut'].forEach(function (typ) {
+    document.addEventListener(typ, function (e) { if (!falt(e.target)) e.preventDefault(); }, true);
+  });
+  var s = document.createElement('style');
+  s.textContent = 'html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+    'input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}';
+  (document.head || document.documentElement).appendChild(s);
+})();

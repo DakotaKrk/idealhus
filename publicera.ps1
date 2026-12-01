@@ -11,7 +11,7 @@
   ladda upp något:
       powershell -ExecutionPolicy Bypass -File .\publicera.ps1 -Prova
 #>
-param([switch]$Prova)
+param([switch]$Prova, [string[]]$Bara)
 
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
@@ -37,6 +37,8 @@ $Doman = 'legohusstockholm.se'
 
 $filer = @(Get-Content -LiteralPath 'publicera-filer.txt' -Encoding UTF8 |
     Where-Object { $_ -and -not $_.StartsWith('#') })
+# -Bara fil1,fil2: ladda bara upp de filerna (de måste finnas i listan).
+if ($Bara) { $filer = @($filer | Where-Object { $Bara -contains $_ }) }
 $saknas = @($filer | Where-Object { -not (Test-Path -LiteralPath $_) })
 if ($saknas.Count) { throw ("Filer saknas: " + ($saknas -join ', ') + " - kör byggskripten först.") }
 $storlek = ($filer | ForEach-Object { (Get-Item -LiteralPath $_ -Force).Length } | Measure-Object -Sum).Sum
