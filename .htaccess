@@ -1,4 +1,4 @@
-# Idealhus på Loopias webbhotell. Läggs i idealhus.se/public_html.
+# Legohus Stockholm på Loopias webbhotell (legohusstockholm.se/public_html).
 #
 # Hållen så enkel som möjligt: den första versionen, med komprimering,
 # cachehuvuden och spärr av byggfiler, gav "500 Internal Server Error"
@@ -7,3 +7,18 @@
 # Egen felsida. Den har <base> till sajtens rot, så den fungerar även
 # på djupa adresser som /hus/villor/gammal-lank.
 ErrorDocument 404 /404.html
+
+# Gamla modellsidor (före november 2026) går till husen de blev,
+# så att Google och gamla länkar hamnar rätt. Bara mod_alias, inga extra moduler.
+Redirect 301 /sadel-30.html https://legohusstockholm.se/kupa-30.html
+Redirect 301 /sadel-30-bred.html https://legohusstockholm.se/kupa-30.html
+Redirect 301 /sadel-40.html https://legohusstockholm.se/kupa-40.html
+Redirect 301 /pulpet-30.html https://legohusstockholm.se/attefallshus.html
+Redirect 301 /kupa-50.html https://legohusstockholm.se/sadel-50.html
+
+# En adress för hela sajten: www går till legohusstockholm.se.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.legohusstockholm\.se$ [NC]
+RewriteRule ^(.*)$ https://legohusstockholm.se/$1 [R=301,L]
+</IfModule>
