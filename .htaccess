@@ -16,6 +16,32 @@ Redirect 301 /sadel-40.html https://legohusstockholm.se/kupa-40.html
 Redirect 301 /pulpet-30.html https://legohusstockholm.se/attefallshus.html
 Redirect 301 /kupa-50.html https://legohusstockholm.se/sadel-50.html
 
+# Typer som servern annars inte känner till (3D-modeller och ljusbilder i Bygg online).
+AddType model/gltf-binary .glb
+AddType application/octet-stream .hdr
+
+# Cachetid (2026-12-03). Bara mod_expires, inom IfModule, så att raden
+# hoppas över om modulen saknas. CSS och skript har alltid ?v= i
+# adressen och kan sparas ett år; bilder, typsnitt och 3D-filer 30 dagar.
+# HTML sparas inte, så nya sidor syns direkt.
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType text/javascript "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
+ExpiresByType image/webp "access plus 30 days"
+ExpiresByType image/jpeg "access plus 30 days"
+ExpiresByType image/png "access plus 30 days"
+ExpiresByType image/svg+xml "access plus 30 days"
+ExpiresByType image/x-icon "access plus 30 days"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType video/mp4 "access plus 30 days"
+ExpiresByType video/webm "access plus 30 days"
+ExpiresByType model/gltf-binary "access plus 30 days"
+ExpiresByType application/octet-stream "access plus 30 days"
+ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
 # En adress för hela sajten: www går till legohusstockholm.se.
 <IfModule mod_rewrite.c>
 RewriteEngine On
