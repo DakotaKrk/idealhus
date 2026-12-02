@@ -696,7 +696,11 @@ function bygg() {
   function hel(pa) {
     if (H.classList.contains('bapp-hel') && !pa) { egenHel(false); return; }
     if (kanHelDok) {
-      if (pa && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => egenHel(true));
+      if (pa && !document.fullscreenElement) {
+        // (vissa webbläsare svarar aldrig på begäran: då tar den egna helskärmen över)
+        const vakt = setTimeout(() => { if (!document.fullscreenElement) egenHel(true); }, 700);
+        document.documentElement.requestFullscreen().then(() => clearTimeout(vakt), () => { clearTimeout(vakt); egenHel(true); });
+      }
       else if (!pa && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     } else egenHel(pa);
   }

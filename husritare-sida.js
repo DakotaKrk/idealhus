@@ -6,12 +6,12 @@
 // ritare.inneVyer, ritare.miljoLista); annars syns sidan som förut.
 // Inbäddat läge (?inbaddad=1, för husens egna sidor i en iframe): bara scenen och en
 // kort verktygsrad, länk till hela husritaren, och 3D:n startar först när den syns.
-import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261202n';
-import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261202n';
-import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261202n';
+import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261202o';
+import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261202o';
+import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261202o';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 
-const MOTOR_V = '20261202n';
+const MOTOR_V = '20261202o';
 // Standardutseendet: utan val i adressen (och när man kommer tillbaka till sidan med bakåtknappen
 // eller laddar om den) möts man av samma bild varje gång: Kupa 40 i falurött med svart tak och
 // vita detaljer, vinter, gyllene timmen, kameran i startvyn. Adressen som sidan själv skriver
@@ -1034,6 +1034,7 @@ function fyll(pa, hur) {
     try { if (Math.abs(scrollY - helScrollY) > 1) window.scrollTo(0, helScrollY); } catch (e) { /* äldre webbläsare */ }
   }
   document.documentElement.classList.toggle('ritare-fyll', pa);
+  if (INB && !pa) inbSkicka(false);   // ramen på husets sida krymper tillbaka
   if (pa && hur === 'auto') scen.scrollIntoView({ block: 'center' });
   if (!pa) helVila(false);
   hk.setAttribute('aria-pressed', String(pa || scenHel()));
@@ -1301,19 +1302,23 @@ window.addEventListener('resize', () => {
     helFormat = f;
   }, 180);
 });
-// Inbäddad (husets egen sida, i en iframe): den egna fyll-layouten fyller bara ramen, så knappen
-// gör ramen till riktig helskärm först (iframen har allow="fullscreen"). Går det inte (iPhone)
-// öppnas hela husritaren med samma hus.
+// Inbäddad (husets egen sida, i en iframe): den egna fyll-layouten fyller bara ramen. Knappen
+// ber sidan runt omkring att låta ramen fylla hela skärmen (premium.js svarar och växer ramen
+// mjukt), sedan fyller scenen ramen. Ingen webbläsar-helskärm: den svarar inte alltid (och finns
+// inte i iPhone). Svarar sidan inte öppnas hela husritaren med samma hus.
+let inbSvar = 0;
+function inbFull() { const l = document.querySelector('[data-full]'); const u = l ? l.href : 'rita-hus.html'; try { window.top.location.href = u; } catch (e) { window.open(u, '_top'); } }
+function inbSkicka(pa) { try { if (window.parent !== window) window.parent.postMessage({ typ: 'lh-3d-hel', pa: !!pa }, location.origin); } catch (e) { /* ingen förälder */ } }
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.typ === 'lh-3d-hel-ok') { clearTimeout(inbSvar); if (e.data.pa && !fyllLage && !helRor) requestAnimationFrame(() => glidHel(true)); }
+  // Esc på husets sida (fokus utanför ramen) stänger helskärmen
+  if (e.data.typ === 'lh-3d-hel-stang' && (fyllLage || helRor)) helskarm(false);
+});
 function inbHel(pa) {
-  if (pa) {
-    const ok = document.fullscreenEnabled !== false && document.documentElement.requestFullscreen;
-    if (!ok) { const l = document.querySelector('[data-full]'); try { window.top.location.href = l ? l.href : 'rita-hus.html'; } catch (e) { window.open(l ? l.href : 'rita-hus.html', '_top'); } return; }
-    document.documentElement.requestFullscreen().then(() => requestAnimationFrame(() => requestAnimationFrame(() => glidHel(true))))
-      .catch(() => { const l = document.querySelector('[data-full]'); window.open(l ? l.href : 'rita-hus.html', '_top'); });
-  } else {
-    glidHel(false);
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  }
+  if (window.parent === window) { glidHel(!!pa); return; }
+  if (pa) { clearTimeout(inbSvar); inbSvar = setTimeout(inbFull, 900); inbSkicka(true); }
+  else glidHel(false);
 }
 function helskarm(pa) {
   bilHem();   // bilen står parkerad när bilden byter format

@@ -3605,3 +3605,79 @@
   }, { rootMargin: '500px 0px' });
   ramar.forEach(function (f) { io.observe(f); });
 })();
+
+/* 3D-ramen på husens sidor i helskärm (2026-12-02): ritaren i ramen ber om det (postMessage),
+   ramen läggs över hela skärmen och växer mjukt ut från sin plats (clip-path), och krymper
+   tillbaka på samma sätt. Fungerar i alla webbläsare, även iPhone, utan webbläsarens helskärm. */
+(function () {
+  var ramar = document.querySelectorAll('.nyhus-3d__ram');
+  if (!ramar.length || !window.postMessage) return;
+  var stil = document.createElement('style');
+  stil.textContent = '.nyhus-3d__ram.nyhus-3d__ram--hel{position:fixed!important;inset:0!important;z-index:2147483000!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;padding:0!important;border-radius:0!important;transform:none!important;aspect-ratio:auto!important;background:#e9e4dc}'
+    + '.nyhus-3d__ram.nyhus-3d__ram--hel iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;aspect-ratio:auto!important}'
+    + 'html.lh-3d-hel,html.lh-3d-hel body{overflow:hidden!important;overscroll-behavior:none}';
+  document.head.appendChild(stil);
+  var aktiv = null, lyfta = [];
+  var lugn = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ram(kalla) {
+    for (var i = 0; i < ramar.length; i++) { var f = ramar[i].querySelector('iframe'); if (f && f.contentWindow === kalla) return ramar[i]; }
+    return null;
+  }
+  // föräldrar med transform eller filter gör position: fixed relativ till dem: de lyfts av tillfälligt
+  function lyft(el) {
+    lyfta = [];
+    for (var p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      var c = getComputedStyle(p);
+      if (c.transform !== 'none' || c.filter !== 'none' || c.perspective !== 'none' || /transform|filter/.test(c.willChange) || /paint|layout|strict|content/.test(c.contain)) {
+        lyfta.push([p, p.getAttribute('style')]);
+        p.style.setProperty('transform', 'none', 'important'); p.style.setProperty('filter', 'none', 'important');
+        p.style.setProperty('perspective', 'none', 'important'); p.style.setProperty('will-change', 'auto', 'important'); p.style.setProperty('contain', 'none', 'important');
+      }
+    }
+  }
+  function slapp() { lyfta.forEach(function (x) { if (x[1] === null) x[0].removeAttribute('style'); else x[0].setAttribute('style', x[1]); }); lyfta = []; }
+  function inset(r) {
+    var w = innerWidth, h = innerHeight;
+    return 'inset(' + Math.max(0, r.top) + 'px ' + Math.max(0, w - r.right) + 'px ' + Math.max(0, h - r.bottom) + 'px ' + Math.max(0, r.left) + 'px round 20px)';
+  }
+  function upp(el, kalla) {
+    if (aktiv) return;
+    aktiv = el;
+    var r = el.getBoundingClientRect();
+    el._plats = scrollY;
+    lyft(el);
+    el.classList.add('nyhus-3d__ram--hel');
+    document.documentElement.classList.add('lh-3d-hel');
+    if (el.animate && !lugn) el.animate([{ clipPath: inset(r) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 420, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+    try { kalla.postMessage({ typ: 'lh-3d-hel-ok', pa: true }, location.origin); } catch (e) {}
+  }
+  function ner(el) {
+    if (aktiv !== el) return;
+    aktiv = null;
+    var klar = function () {
+      el.classList.remove('nyhus-3d__ram--hel');
+      document.documentElement.classList.remove('lh-3d-hel');
+      slapp();
+      if (typeof el._plats === 'number' && Math.abs(scrollY - el._plats) > 1) scrollTo(0, el._plats);
+    };
+    if (!el.animate || lugn) { klar(); return; }
+    // platsen den ska tillbaka till mäts med ramen ett ögonblick på sin plats (samma bildruta, syns inte)
+    el.classList.remove('nyhus-3d__ram--hel'); document.documentElement.classList.remove('lh-3d-hel'); slapp();
+    if (typeof el._plats === 'number') scrollTo(0, el._plats);
+    var r = el.getBoundingClientRect();
+    lyft(el); el.classList.add('nyhus-3d__ram--hel'); document.documentElement.classList.add('lh-3d-hel');
+    var a = el.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: inset(r) }], { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' });
+    a.onfinish = function () { klar(); a.cancel(); };
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.typ !== 'lh-3d-hel') return;
+    var el = ram(e.source);
+    if (!el) return;
+    if (e.data.pa) upp(el, e.source); else ner(el);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !aktiv) return;
+    var f = aktiv.querySelector('iframe');
+    try { f.contentWindow.postMessage({ typ: 'lh-3d-hel-stang' }, location.origin); } catch (x) {}
+  });
+})();
