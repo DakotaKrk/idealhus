@@ -82,7 +82,21 @@
       });
       if (bara) delaIOrd(h); else h.classList.add('stiger');
       h.classList.add('rorelse');
-      narSynligt(h, function (e) { e.classList.add('uppe'); }, 0.2, '0px 0px -6% 0px');
+      narSynligt(h, function (e) {
+        e.classList.add('uppe');
+        // Safari/iPhone ritar ibland inte om det glänsande ordet (text med
+        // bakgrundsklipp) efter att rubriken tonat in, och då försvinner
+        // det. När toningen är klar ritas orden om en gång.
+        var em = e.querySelectorAll('em, .skimmer');
+        if (!em.length) return;
+        setTimeout(function () {
+          Array.prototype.forEach.call(em, function (x) {
+            x.style.webkitBackgroundClip = 'border-box';
+            void x.offsetWidth;
+            x.style.webkitBackgroundClip = '';
+          });
+        }, 650);
+      }, 0.2, '0px 0px -6% 0px');
     });
   }
 
@@ -3680,4 +3694,70 @@
     var f = aktiv.querySelector('iframe');
     try { f.contentWindow.postMessage({ typ: 'lh-3d-hel-stang' }, location.origin); } catch (x) {}
   });
+})();
+
+
+/* --- iPhone och iPad: glänsande text syns alltid --------------------
+   Safari (och Chrome på iOS, som använder samma motor) kan rita text med
+   bakgrundsklipp (gradient i bokstäverna) helt osynlig, till exempel
+   "Två sätt" på startsidan. På iOS får all sådan text i stället en fast
+   färg ur sin egen gradient (kopparn i ljust läge, den ljusa kopparn i
+   mörkt), så att den alltid syns. Gäller alla sidor och nytt innehåll. */
+(function () {
+  'use strict';
+  var ua = navigator.userAgent;
+  // Alla webbläsare på iPhone/iPad (Safari, Chrome, Firefox m.fl. använder
+  // samma motor) och Safari på Mac. Chrome, Edge och Firefox på dator och
+  // Android ritar gradienten rätt och får behålla den.
+  var ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var safari = /Safari\//.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS|Android)\//.test(ua);
+  if (!ios && !safari) return;
+  var KLASS = 'ios-glans';
+  function farg(bild) {
+    var m = bild.match(/(#[0-9a-f]{3,8}|rgba?\([^)]*\))/gi);
+    if (!m || !m.length) return null;
+    return m[Math.min(1, m.length - 1)];
+  }
+  function fixa(el) {
+    // Nollställ först så att gradienten för rätt tema läses (vid temabyte).
+    el.style.removeProperty('background-image');
+    el.style.removeProperty('-webkit-text-fill-color');
+    el.style.removeProperty('color');
+    el.style.removeProperty('animation');
+    var cs = getComputedStyle(el);
+    var klipp = cs.webkitBackgroundClip || cs.backgroundClip;
+    if (klipp !== 'text' || !cs.backgroundImage || cs.backgroundImage === 'none') return;
+    var f = farg(cs.backgroundImage);
+    if (!f) return;
+    el.style.setProperty('background-image', 'none', 'important');
+    el.style.setProperty('-webkit-text-fill-color', f, 'important');
+    el.style.setProperty('color', f, 'important');
+    el.style.setProperty('animation', 'none', 'important');
+    el.classList.add(KLASS);
+  }
+  var KANDIDATER = 'em, .skimmer, .styrkort__nr, .ordband span, .ord-bokstav, .ord-bokstav-ljus, .vemkort__mitt strong, .prisskala__varde output, .tv__tal strong, .main-nav__verktyg-text';
+  function svep(rot) {
+    var lista = (rot || document).querySelectorAll(KANDIDATER);
+    for (var i = 0; i < lista.length; i++) {
+      var el = lista[i];
+      if (el.classList.contains(KLASS)) { fixa(el); continue; }
+      var cs = getComputedStyle(el);
+      if ((cs.webkitBackgroundClip || cs.backgroundClip) === 'text') fixa(el);
+    }
+  }
+  function start() {
+    svep();
+    setTimeout(svep, 1200);
+    // Nytt innehåll (huskort, verktyg) och temabyte.
+    var vantar = false;
+    new MutationObserver(function () {
+      if (vantar) return;
+      vantar = true;
+      setTimeout(function () { vantar = false; svep(); }, 300);
+    }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { svep(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

@@ -11510,7 +11510,9 @@ html[data-tema="mork"] .ordband span:nth-of-type(2n) {
 /* Samma sak för rubrikernas kopparord, men bara på iPhone och iPad där
    felet finns. På dator och Android får ljuset passera som förut. */
 @supports (-webkit-touch-callout: none) {
+  h1 em,
   h2 em,
+  h3 em,
   .skimmer,
   .styrkort__nr {
     background: none !important;
@@ -11518,13 +11520,17 @@ html[data-tema="mork"] .ordband span:nth-of-type(2n) {
     background-clip: border-box !important;
     -webkit-text-fill-color: currentColor !important;
     animation: none !important;
-    color: var(--koppar);
+    /* !important: design.css sätter color: transparent för gradienten,
+       och då blev orden osynliga på iPhone ("Två sätt" försvann). */
+    color: var(--koppar) !important;
   }
 
+  html[data-tema="mork"] h1 em,
   html[data-tema="mork"] h2 em,
+  html[data-tema="mork"] h3 em,
   html[data-tema="mork"] .skimmer,
   html[data-tema="mork"] .styrkort__nr {
-    color: #e2a86a;
+    color: #e2a86a !important;
   }
 }
 
