@@ -446,6 +446,7 @@ images/tumme/guide-hus.webp
 images/tumme/guide-kostnad.webp
 images/tumme/guide-pris.webp
 images/tumme/guide-regler.webp
+images/tumme/guide-steg.webp
 images/tumme/hus-r1.webp
 images/tumme/hus-r2.webp
 images/tumme/hus-r3.webp
