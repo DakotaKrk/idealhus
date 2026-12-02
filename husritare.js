@@ -6,9 +6,9 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxGeometry.js';
-import { skapaMiljo } from './husritare-miljo.js?v=20261203m';
-import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261203m';
-import { skapaPlanlager } from './husritare-plan.js?v=20261203m';
+import { skapaMiljo } from './husritare-miljo.js?v=20261203n';
+import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261203n';
+import { skapaPlanlager } from './husritare-plan.js?v=20261203n';
 
 // ---- Husen enligt ritningarna ------------------------------------------
 // Öppningar: [sida, x från vänster sett utifrån, bredd, underkant, höjd, typ, rutor]
@@ -7427,8 +7427,8 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       const synliga = [];
       scene.traverseVisible(o => { if (o.isMesh || o.isLine || o.isPoints) synliga.push(o); });
       try { await Promise.race([kompKlipp([husGrupp, { traverse: f => synliga.forEach(f) }], null), new Promise(r => setTimeout(r, 6000))]); } catch (e) { console.warn(e); }
-      // huset väntar kort på inredningen (högst 1,5 s); hinner den inte syns den när den är klar
-      if (inneStart) { try { await Promise.race([inneStart, new Promise(r => setTimeout(r, 1500))]); } catch (e) { console.warn(e); } }
+      // huset väntar kort på inredningen (högst 0,4 s, förut 1,5 s: första bilden kom 1–2 s senare för den, 2026-12-03); hinner den inte syns den när den är klar, medan kameran ännu är långt ute i introt
+      if (inneStart) { try { await Promise.race([inneStart, new Promise(r => setTimeout(r, 400))]); } catch (e) { console.warn(e); } }
       marke('rit-kompilerat');
       ritKlar = true; begarRender();
       // hann inredningen inte bli klar: resten byggs i små bitar medan introt spelar (inga hack)
