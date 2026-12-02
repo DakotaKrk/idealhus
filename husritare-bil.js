@@ -24,11 +24,25 @@ import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 const korG = g => { let st; while (!(st = g.next()).done); return st.value; };
 const NEON = '#3dff8a';
 let LADDA = null;                         // delas mellan alla anrop: modellerna hämtas en gång per sida
+// Bilarna (elbil.glb ~6 MB, volvo.glb ~3,7 MB) hämtas först när sidan har laddat klart och webbläsaren
+// har tid över, så att huset, marken och knapparna kommer först (2026-12-03). Fram till dess står
+// ingen bil på uppfarten; den tonar in som förut när den är klar.
+let BILSTART = null;
+function efterStart() {
+  if (BILSTART) return BILSTART;
+  BILSTART = new Promise(ok => {
+    if (typeof window === 'undefined') { ok(); return; }
+    const ledig = () => (window.requestIdleCallback ? window.requestIdleCallback(() => ok(), { timeout: 2500 }) : setTimeout(ok, 600));
+    const sen = () => setTimeout(ledig, 600);
+    if (document.readyState === 'complete') sen(); else window.addEventListener('load', sen, { once: true });
+  });
+  return BILSTART;
+}
 function hamtaModeller() {
   if (!LADDA) {
     const l = new GLTFLoader();
     const en = url => new Promise((ok, fel) => l.load(url, g => ok(g.scene), undefined, fel));
-    LADDA = Promise.allSettled([en(new URL('images/3d/elbil.glb?v=4', import.meta.url).href), en(new URL('images/3d/laddbox.glb', import.meta.url).href)]);
+    LADDA = efterStart().then(() => Promise.allSettled([en(new URL('images/3d/elbil.glb?v=4', import.meta.url).href), en(new URL('images/3d/laddbox.glb', import.meta.url).href)]));
   }
   return LADDA;
 }
@@ -1275,7 +1289,7 @@ export function skapaBil(THREE, rot, VU) {
   // Delarna heter efter materialet (lack, glas, ruta, krom, falg, gummi …); hjulen är egna noder med navet i
   // origo (hjul_ftl, hjul_ftr, hjul_bkl, hjul_bkr), så de rullar och styr med nodens vridning.
   let VOLVO = null, VS = null;
-  const hamtaVolvo = () => VOLVO || (VOLVO = new Promise((ok, fel) => new GLTFLoader().load(new URL('images/3d/volvo.glb?v=8', import.meta.url).href, g => ok(g.scene), undefined, fel)));
+  const hamtaVolvo = () => VOLVO || (VOLVO = efterStart().then(() => new Promise((ok, fel) => new GLTFLoader().load(new URL('images/3d/volvo.glb?v=8', import.meta.url).href, g => ok(g.scene), undefined, fel))));
   const VM = {};
   function vMat(kat) {
     if (VM[kat]) return VM[kat];
