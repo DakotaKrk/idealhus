@@ -31553,3 +31553,9 @@ html body .zon b {
   .model-card .model-card__fot .model-card__knappar { flex: 1 1 100%; justify-content: space-between; align-items: center; }
   .model-card .model-card__fot .model-card__se { white-space: nowrap; }
 }
+
+/* iPhone SE (320 px): "Räkna på din tomt" bröts på två rader i en 220 px bred knapp.
+   Lite mindre sidoluft räcker för en rad. (2026-12-02) */
+@media (max-width: 359px) {
+  html body .tomtteaser__fot .ih-knapp { padding-inline: 20px; }
+}

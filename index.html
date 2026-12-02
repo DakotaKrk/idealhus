@@ -1526,6 +1526,7 @@
             .then(function (svar) {
               if (!svar.ok) throw new Error('HTTP ' + svar.status);
               form.reset();
+              framsteg();
               visaStatus('Tack! Din förfrågan är skickad. Vi hör av oss inom kort.', 'ok');
             })
             .catch(function () {
@@ -1538,6 +1539,8 @@
             .then(function () {
               button.disabled = false;
               button.textContent = knappText;
+              // Svaret står under knapparna - på en liten skärm under kanten.
+              status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
             });
         });
       })();

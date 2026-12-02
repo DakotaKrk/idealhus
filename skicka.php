@@ -140,7 +140,14 @@ foreach (array_merge([TILL], KOPIOR) as $i => $till) {
 }
 // kunden får en bekräftelse (bara när förfrågan kom fram till oss). Svar går till info@.
 if ($ok && KVITTO) {
-  [$kAmne, $kText, $kHtml] = lh_kvitto($f);
+  // kvittot går till en adress vem som helst kan skriva in: bara kända hus, paket och priser
+  // följer med, så att formuläret inte kan bära främmande text till främlingar
+  $k = $f;
+  if (!in_array($k['hus'], ['Yasmine', 'Linnéa', 'Isabelle', 'Pulpet 70', 'Sadel 90'], true)) { $k['typ'] = ''; $k['hus'] = ''; $k['bild_url'] = ''; }
+  if (!in_array($k['paket'], ['Prefab stomme', 'Klimatskal', 'Nyckelfärdig modul', 'Nyckelfärdig modul + entreprenad'], true)) $k['paket'] = '';
+  if (!preg_match('/^(från )?[\d\s\x{a0}\x{202f}]+ kr$|^Pris på förfrågan$/u', $k['pris'])) $k['pris'] = '';
+  if (!preg_match('/^[\d\s,.×m²·]*$/u', $k['storlek'])) $k['storlek'] = '';
+  [$kAmne, $kText, $kHtml] = lh_kvitto($k);
   $k1 = 'lk-' . bin2hex(random_bytes(8));
   $kInnehall = "--$k1\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($kText)) . "\r\n"
     . "--$k1\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($kHtml)) . "\r\n--$k1--\r\n";
