@@ -1136,11 +1136,12 @@ export function skapaSjo(THREE, K) {
     if (AV) return [];
     const Bg = bygg(), Bv = bygg(), Bf = bygg(), Bk = byggKort(), Bs = bygg();   // Bs: tallarnas stammar och grenar (barkmaterialet)
     const hind = [];
-    const holme = ([ox, oz, orr], oi) => {
+    function* holme([ox, oz, orr], oi) {   // generator: delas i några steg (förr ett steg på 90–140 ms per holme)
       // (holmarna är långsmala: upp till ~2,2 × orr längs ryggen). Ute i sjön = kustQ > 31: närmare ligger fastlandets
       // strand, och där fick holmens granitnät och tallar annars hamna (ett svävande hällakan med en tall i)
       const ute = (x, z) => kustQ(x, z) > 31;
       holmNat(Bg, ox, oz, orr * 2.3, holmH, 0.62, ute);
+      yield;
       const slump2 = () => { for (let f = 0; f < 30; f++) { const a = r() * 6.283, d = Math.sqrt(r()) * orr * 1.7, p = [ox + Math.cos(a) * d, oz + Math.sin(a) * d]; if (ute(p[0], p[1])) return p; } return [ox, oz]; };
       // fiskebod och brygga på den näst största holmen
       const pa = oi === 1 ? holmBod(Bf, Bg, r, ox, oz, orr, hind) : [];
@@ -1156,6 +1157,7 @@ export function skapaSjo(THREE, K) {
         if (y < VY + 0.5 || y > VY + 1.4 || !ledig(x, z, 2)) continue;
         pa.push([x, z, 0]); tall(Bs, Bk, r, x, y - 0.05, z, 1.8 + r() * 2.4, true); m++;
       }
+      yield;
       // enar, ljung, blåbärsris, kråkris och mossa: en ring av ris i svackorna och på krönen, enar i lä av tallarna
       // (i sammanhängande fläckar i svackorna, inte utströdda prickar: en fläck är 3–6 tuvor av samma art, ibland en en)
       for (let k = 0, n = 0; k < 2000 && n < 15; k++) {
@@ -1171,6 +1173,7 @@ export function skapaSjo(THREE, K) {
         if (r() < 0.8) { const a = r() * 6.283, x = cx + Math.cos(a) * 1.6, z = cz + Math.sin(a) * 1.6; en(Bv, Bk, r, x, holmH(x, z) - 0.05, z, 0.55 + r() * 0.7); }
         n++;
       }
+      yield;
       // gräs i sprickorna och skrevorna, ända ned mot lavbältet
       for (let k = 0, n = 0; k < 2000 && n < 50; k++) {
         const [x, z] = slump2(), y = holmH(x, z);
@@ -1208,7 +1211,7 @@ export function skapaSjo(THREE, K) {
         nackros(Bf, r, x, z, 30 + (r() * 20 | 0), 2.0); n++;
       }
     };
-    for (let oi = 0; oi < OAR.length; oi++) { holme(OAR[oi], oi); yield; }   // en holme per steg (stegvisa bygget)
+    for (let oi = 0; oi < OAR.length; oi++) { yield* holme(OAR[oi], oi); yield; }   // en holme i några steg (stegvisa bygget)
     // kobbar: bara sten, en mås på den största
     KOBBAR.forEach(([kx, kz, kr], i) => {
       holmNat(Bg, kx, kz, kr * 1.45, kobbH, 0.22);
