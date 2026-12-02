@@ -3726,9 +3726,11 @@
     el.style.removeProperty('animation');
     var cs = getComputedStyle(el);
     var klipp = cs.webkitBackgroundClip || cs.backgroundClip;
-    if (klipp !== 'text' || !cs.backgroundImage || cs.backgroundImage === 'none') return;
-    var f = farg(cs.backgroundImage);
-    if (!f) return;
+    var osynlig = /rgba\([^)]*,\s*0\)|transparent/.test(cs.webkitTextFillColor || '') || /rgba\([^)]*,\s*0\)|transparent/.test(cs.color);
+    if (klipp !== 'text' && !osynlig) return;
+    // Färgen ur gradienten, eller kopparn om gradienten redan är borttagen.
+    var f = (cs.backgroundImage && cs.backgroundImage !== 'none' && farg(cs.backgroundImage)) ||
+      (document.documentElement.getAttribute('data-tema') === 'mork' ? '#e2a86a' : '#9a5a24');
     el.style.setProperty('background-image', 'none', 'important');
     el.style.setProperty('-webkit-text-fill-color', f, 'important');
     el.style.setProperty('color', f, 'important');
@@ -3741,8 +3743,7 @@
     for (var i = 0; i < lista.length; i++) {
       var el = lista[i];
       if (el.classList.contains(KLASS)) { fixa(el); continue; }
-      var cs = getComputedStyle(el);
-      if ((cs.webkitBackgroundClip || cs.backgroundClip) === 'text') fixa(el);
+      fixa(el);
     }
   }
   function start() {
