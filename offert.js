@@ -6,7 +6,7 @@
 // "Din vy" visar vinkeln kunden hade i ritaren.
 // Skicka: förfrågan skickas i bakgrunden till skicka.php, som mejlar den från servern.
 // (Utan FORM_ENDPOINT öppnas besökarens e-postprogram med förfrågan ifylld, mailto.)
-import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261202s';
+import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261202t';
 
 const FORM_ENDPOINT = 'skicka.php';
 const FORM_MOTTAGARE = 'info@legohusstockholm.se';
@@ -64,7 +64,7 @@ const rader = (data && Array.isArray(data.rader) && data.rader.length) ? data.ra
 $('[data-off-namn]').textContent = hus.namn;
 const storlek = (rader.find(r => r[0] === 'Storlek') || [])[1] || (M[3] + ' m² · ' + M[4]);
 const rum = (rader.find(r => r[0] === 'Rum') || [])[1];
-$('[data-off-matt]').innerHTML = storlek.split(/\s*·\s*/).concat(rum ? rum.split(/,\s*/).map((t, i) => (i === 0 && /^\d+ st$/.test(t) ? t.replace(' st', ' rum') : t)) : []).map(t => '<span>' + esc(t) + '</span>').join('');
+$('[data-off-matt]').innerHTML = storlek.split(/\s*·\s*/).concat(rum ? rum.split(/\s*·\s*|,\s+/).map((t, i) => (i === 0 && /^\d+ st$/.test(t) ? t.replace(' st', ' rum') : t)) : []).map(t => '<span>' + esc(t) + '</span>').join('');
 $('[data-off-paket]').textContent = hus.paketNamn;
 const fran = /^från /.test(pris);
 $('[data-off-fran]').hidden = !fran;
@@ -432,7 +432,7 @@ async function startaLive() {
   ram.insertBefore(duk, ram.querySelector('.off-scen__ljus'));
   live.duk = duk;
   try {
-    const { skapaRitare } = await import('./husritare.js?v=20261202s');
+    const { skapaRitare } = await import('./husritare.js?v=20261202t');
     if (!live.duk) return;   // sidan lämnades under laddningen
     const R = await skapaRitare(duk, { modell: M[1], montera: false, miljo: 'studio', anpassa: true });
     if (!live.duk) { try { R.sprang.renderer.dispose(); R.sprang.renderer.forceContextLoss(); } catch (e) { /* redan borta */ } return; }
@@ -461,7 +461,7 @@ async function startaLive() {
     if (!live.duk) return;
     scen.classList.add('off-scen--live');
     H.dataset.offLive = String(Math.round(performance.now() - t0));
-    if (tips) { tips.hidden = false; tips.querySelector('span').textContent = matchMedia('(pointer: coarse)').matches ? 'Dra i sidled för att vrida' : 'Dra för att vrida'; }
+    if (tips) { tips.hidden = false; tips.querySelector('span').textContent = 'Dra för att vrida'; }
     if (kundLage || hus.vy) $('[data-off-vyer]').hidden = false;
     kopplaLive(duk);
   } catch (e) {

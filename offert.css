@@ -324,3 +324,16 @@ html.off-klar .off-scen__ljus { animation: off-ljus 1400ms cubic-bezier(0.4, 0, 
   .off-scen__bild:not(.off-scen__bild--ny), .off-ord { opacity: 1; transform: none; filter: none; }
   html.off-klar .off-scen__ram { transform: none; }
 }
+
+/* mobil: bildens etiketter bryts aldrig (förr "Ditt / hus" och "Dra i sidled för att / vrida") */
+.off-scen__tips, .off-scen__vyer button { white-space: nowrap; }
+@media (max-width: 480px) {
+  .off-scen__text { gap: 8px; }
+  .off-scen__tips { font-size: 0.75rem; padding-inline: 12px; min-width: 0; }
+  .off-scen__vyer button { padding-inline: 12px; font-size: 0.8125rem; }
+}
+/* allra minsta telefonerna: vrid-tipset blir bara ikonen, så att det inte krockar med Ditt hus / Din vy */
+@media (max-width: 380px) {
+  .off-scen__tips > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .off-scen__tips { padding-inline: 10px; }
+}
