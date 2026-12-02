@@ -211,6 +211,7 @@
               var d = new FormData(form);
               d.append('_text', decodeURIComponent(byggMailto().split('&body=')[1] || ''));
               d.append('_amne', 'Förfrågan från legohusstockholm.se: ' + form.elements.name.value.trim());
+              d.append('_typ', 'kontakt');
               return d;
             })()
           })

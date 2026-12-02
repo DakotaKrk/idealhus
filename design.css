@@ -31545,3 +31545,11 @@ html body .zon b {
 .model-card__paket i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 .6875rem/1 var(--sans, inherit); font-style: normal; background: color-mix(in srgb, currentColor 9%, transparent); }
 .model-card__paket span { font-size: .875rem; }
 .model-card__paket b { font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Mobil: kortets nedre rad blev för trång (knapparna sköt ut över kanten och "Se huset" bröts).
+   Priset står överst, knapparna under i full bredd. (2026-12-02) */
+@media (max-width: 520px) {
+  .model-card .model-card__fot { flex-wrap: wrap; row-gap: 14px; }
+  .model-card .model-card__fot .model-card__knappar { flex: 1 1 100%; justify-content: space-between; align-items: center; }
+  .model-card .model-card__fot .model-card__se { white-space: nowrap; }
+}

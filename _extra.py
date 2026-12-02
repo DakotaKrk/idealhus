@@ -130,7 +130,7 @@ import re
 OMDIRIGERADE = {"sadel-30.html", "sadel-30-bred.html", "sadel-40.html", "pulpet-30.html", "kupa-50.html"}
 SIDFILER = sorted(f for f in os.listdir(".") if f.endswith(".html") and not f.startswith("_") and f not in OMDIRIGERADE) + [
     "styles.css", "design.css", "premium.js", "ios.css", "logga.js", "sitemap.xml", "robots.txt", "llms.txt",
-    "favicon.ico", "apple-touch-icon.png", ".htaccess", "skicka.php", "skicka-installningar.php"]
+    "favicon.ico", "apple-touch-icon.png", ".htaccess", "skicka.php", "skicka-mejl.php", "skicka-installningar.php", "images/mejl/legohus-logo.png"]
 text = "".join(io.open(f, encoding="utf-8", errors="ignore").read()
                for f in SIDFILER if f.endswith((".html", ".css", ".js")))
 media = set(m.rstrip(".") for m in re.findall(r"(?:images|modeller|vendor|fonts)/[\w./-]+", text))

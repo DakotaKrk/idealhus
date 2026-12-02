@@ -32,7 +32,9 @@ favicon.ico
 apple-touch-icon.png
 .htaccess
 skicka.php
+skicka-mejl.php
 skicka-installningar.php
+images/mejl/legohus-logo.png
 fonts/manrope.woff2
 fonts/poppins-500.woff2
 fonts/poppins-600.woff2
@@ -302,6 +304,7 @@ images/marken/siemens.svg
 images/marken/svedbergs.png
 images/marken/swedoor.svg
 images/marken/une-produkter.png
+images/mejl/exempel-yasmine.jpg
 images/miljo/kust.webp
 images/miljo/skog.webp
 images/miljo/studio.webp
@@ -448,6 +451,7 @@ modeller/hus-r5.glb
 nya-hus.css
 offert.css
 offert.js
+skicka-demo.php
 vendor/leaflet/leaflet.css
 vendor/leaflet/leaflet.js
 vendor/model-viewer.min.js

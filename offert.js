@@ -6,7 +6,7 @@
 // "Din vy" visar vinkeln kunden hade i ritaren.
 // Skicka: förfrågan skickas i bakgrunden till skicka.php, som mejlar den från servern.
 // (Utan FORM_ENDPOINT öppnas besökarens e-postprogram med förfrågan ifylld, mailto.)
-import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261202q';
+import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261202s';
 
 const FORM_ENDPOINT = 'skicka.php';
 const FORM_MOTTAGARE = 'info@legohusstockholm.se';
@@ -215,6 +215,41 @@ function brodtext() {
 const amne = () => 'Offertförfrågan: ' + hus.namn + ' · ' + P.kort + ' – ' + v('namn');
 const mailto = () => 'mailto:' + FORM_MOTTAGARE + '?subject=' + encodeURIComponent(amne()) + '&body=' + encodeURIComponent(brodtext());
 
+// fälten var för sig till skicka.php, som bygger ett snyggt mejl av dem (texten följer med som reserv)
+async function mejlData() {
+  const d = new FormData(form);
+  d.append('_typ', 'offert');
+  d.append('_amne', amne());
+  d.append('_text', brodtext());
+  d.append('_hus', hus.namn);
+  d.append('_storlek', storlek);
+  d.append('_paket', hus.paketNamn);
+  d.append('_pris', hus.pris);
+  d.append('_lank', new URL(hus.adress.replace(/[?&]prov=1/, ''), location.href).href);
+  d.append('_val', JSON.stringify(rader.filter(r => !['Hus', 'Paket', 'Storlek'].includes(r[0])).slice(0, 30)));
+  const bild = await mejlBild();
+  if (bild) d.append('_bild', bild);
+  return d;
+}
+// kundens bild av huset (från ritaren) som JPEG, högst 1200 px bred: syns i alla e-postprogram
+function mejlBild() {
+  const kalla = hus.vy || hus.produkt;
+  if (!kalla || !/^data:image\//.test(kalla)) return Promise.resolve('');
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const k = Math.min(1, 1200 / im.naturalWidth), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        const g = c.getContext('2d'); g.fillStyle = '#f4efe6'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.84));
+      } catch (e) { res(''); }
+    };
+    im.onerror = () => res('');
+    im.src = kalla;
+  });
+}
+
 function laddar(pa) {
   knapp.disabled = pa;
   knapp.classList.toggle('off-skicka--laddar', pa);
@@ -237,7 +272,7 @@ form.addEventListener('submit', async e => {
   laddar(true);
   if (FORM_ENDPOINT) {
     try {
-      const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: (() => { const d = new FormData(form); d.append('_amne', amne()); d.append('_text', brodtext()); return d; })() });
+      const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: await mejlData() });
       if (!r.ok) throw new Error(r.status);
       tack(true);
     } catch (x) {
@@ -397,7 +432,7 @@ async function startaLive() {
   ram.insertBefore(duk, ram.querySelector('.off-scen__ljus'));
   live.duk = duk;
   try {
-    const { skapaRitare } = await import('./husritare.js?v=20261202q');
+    const { skapaRitare } = await import('./husritare.js?v=20261202s');
     if (!live.duk) return;   // sidan lämnades under laddningen
     const R = await skapaRitare(duk, { modell: M[1], montera: false, miljo: 'studio', anpassa: true });
     if (!live.duk) { try { R.sprang.renderer.dispose(); R.sprang.renderer.forceContextLoss(); } catch (e) { /* redan borta */ } return; }
