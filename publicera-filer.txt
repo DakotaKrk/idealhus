@@ -28,6 +28,7 @@ logga.js
 sitemap.xml
 robots.txt
 llms.txt
+llms-full.txt
 favicon.ico
 apple-touch-icon.png
 .htaccess
