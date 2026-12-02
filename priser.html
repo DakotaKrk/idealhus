@@ -38,7 +38,10 @@
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "Organization",
+          "@type": [
+            "Organization",
+            "HomeAndConstructionBusiness"
+          ],
           "@id": "https://legohusstockholm.se/#organisation",
           "name": "Legohus Stockholm",
           "legalName": "LegoHus i Stockholm AB",
@@ -58,15 +61,64 @@
             "Komplementbostadshus",
             "Utfackningsväggar",
             "Husmoduler",
-            "Byggelement"
+            "Byggelement",
+            "Prefabricerade hus",
+            "Modulhus",
+            "Bygglov",
+            "Attefallsregler",
+            "Bastu"
           ],
           "identifier": {
             "@type": "PropertyValue",
             "propertyID": "Organisationsnummer",
             "value": "559606-0524"
           },
-          "sameAs": ["https://www.instagram.com/legohusstockholm/"],
-          "foundingDate": "2026-10-07"
+          "sameAs": [
+            "https://www.instagram.com/legohusstockholm/"
+          ],
+          "foundingDate": "2026-10-07",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "email": "info@legohusstockholm.se",
+            "availableLanguage": [
+              "sv",
+              "en"
+            ]
+          },
+          "slogan": "Byggt under tak i Sverige",
+          "makesOffer": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/kupa-30.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/kupa-40.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/sadel-50.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/pulpet-70.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/sadel-90.html#produkt"
+              }
+            }
+          ]
         },
         {
           "@type": "WebSite",
@@ -86,6 +138,10 @@
           "inLanguage": "sv-SE",
           "isPartOf": {
             "@id": "https://legohusstockholm.se/#webbplats"
+          },
+          "dateModified": "2026-12-02",
+          "about": {
+            "@id": "https://legohusstockholm.se/#organisation"
           }
         },
         {
@@ -103,6 +159,65 @@
               "position": 2,
               "name": "Priser",
               "item": "https://legohusstockholm.se/priser.html"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://legohusstockholm.se/priser.html#fragor",
+          "url": "https://legohusstockholm.se/priser.html",
+          "inLanguage": "sv-SE",
+          "isPartOf": {
+            "@id": "https://legohusstockholm.se/#webbplats"
+          },
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Vad kostar ett attefallshus från Legohus Stockholm?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Attefallshuset Yasmine på 30 m² kostar från 350 000 kr inkl. moms som prefab stomme, 595 000 kr som klimatskal, 995 000 kr som nyckelfärdig modul och från 1 250 000 kr nyckelfärdigt med entreprenad."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Vad kostar fritidshusen?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Linnéa på 40 m² kostar från 450 000 kr och Isabelle på 50 m² från 535 000 kr, båda som prefab stomme inkl. moms. Pulpet 70 och Sadel 90 prissätts på förfrågan."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Ingår moms i priserna?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ja. Alla priser på sajten är inklusive moms."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Vad kostar frakten till tomten?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Frakten prissätts enligt zon, efter hur långt det är till tomten och hur framkomlig den är för lastbil och kranbil. Den står som en egen rad i offerten."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Vad är skillnaden mellan paketen?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Hur får jag ett exakt pris?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Skicka en förfrågan med hus, paket och var tomten ligger, så får du en offert post för post. För nyckelfärdigt med entreprenad fastställs slutpriset efter ett platsbesök. I Bygg online ser du priset direkt medan du väljer."
+              }
             }
           ]
         }
@@ -623,6 +738,44 @@
           </p>
         </div>
       </section>
+
+      <!-- geo-fragor start: skapas av _geo.py -->
+      <section class="ih-sektion ih-sektion--sand fragepanel" aria-labelledby="geo-fragor-rubrik">
+        <div class="ih-inre fragepanel__inre">
+          <div class="ih-huvud ih-huvud--mitt kat-mitt fragepanel__sida">
+            <p class="ih-etikett">Frågor och svar</p>
+            <h2 class="ih-rubrik" id="geo-fragor-rubrik">Vanliga frågor om <em>priset.</em></h2>
+            <p class="fragepanel__lank"><a class="ih-knapp ih-knapp--kontur" href="rita-hus.html">Se priset i Bygg online</a></p>
+          </div>
+          <div class="ih-fragor">
+            <details class="ih-fraga" open>
+              <summary>Vad kostar ett attefallshus från Legohus Stockholm?</summary>
+              <p>Attefallshuset Yasmine på 30&nbsp;m² kostar från 350 000 kr inkl. moms som prefab stomme, 595 000 kr som klimatskal, 995 000 kr som nyckelfärdig modul och från 1 250 000 kr nyckelfärdigt med entreprenad.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Vad kostar fritidshusen?</summary>
+              <p>Linnéa på 40&nbsp;m² kostar från 450 000 kr och Isabelle på 50&nbsp;m² från 535 000 kr, båda som prefab stomme inkl. moms. Pulpet 70 och Sadel 90 prissätts på förfrågan.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Ingår moms i priserna?</summary>
+              <p>Ja. Alla priser på sajten är inklusive moms.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Vad kostar frakten till tomten?</summary>
+              <p>Frakten prissätts enligt zon, efter hur långt det är till tomten och hur framkomlig den är för lastbil och kranbil. Den står som en egen rad i offerten.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Vad är skillnaden mellan paketen?</summary>
+              <p>Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Hur får jag ett exakt pris?</summary>
+              <p>Skicka en förfrågan med hus, paket och var tomten ligger, så får du en offert post för post. För nyckelfärdigt med entreprenad fastställs slutpriset efter ett platsbesök. I <a href="rita-hus.html">Bygg online</a> ser du priset direkt medan du väljer.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <!-- geo-fragor slut -->
 
       <!-- avslut: gemensamt slut, se _avslut.py -->
       <section class="contact-section" id="kontakt">

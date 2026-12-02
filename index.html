@@ -40,7 +40,10 @@
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "Organization",
+          "@type": [
+            "Organization",
+            "HomeAndConstructionBusiness"
+          ],
           "@id": "https://legohusstockholm.se/#organisation",
           "name": "Legohus Stockholm",
           "legalName": "LegoHus i Stockholm AB",
@@ -60,15 +63,64 @@
             "Komplementbostadshus",
             "Utfackningsväggar",
             "Husmoduler",
-            "Byggelement"
+            "Byggelement",
+            "Prefabricerade hus",
+            "Modulhus",
+            "Bygglov",
+            "Attefallsregler",
+            "Bastu"
           ],
           "identifier": {
             "@type": "PropertyValue",
             "propertyID": "Organisationsnummer",
             "value": "559606-0524"
           },
-          "sameAs": ["https://www.instagram.com/legohusstockholm/"],
-          "foundingDate": "2026-10-07"
+          "sameAs": [
+            "https://www.instagram.com/legohusstockholm/"
+          ],
+          "foundingDate": "2026-10-07",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "email": "info@legohusstockholm.se",
+            "availableLanguage": [
+              "sv",
+              "en"
+            ]
+          },
+          "slogan": "Byggt under tak i Sverige",
+          "makesOffer": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/kupa-30.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/kupa-40.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/sadel-50.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/pulpet-70.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/sadel-90.html#produkt"
+              }
+            }
+          ]
         },
         {
           "@type": "WebSite",
@@ -90,6 +142,44 @@
             "@id": "https://legohusstockholm.se/#webbplats"
           },
           "about": {
+            "@id": "https://legohusstockholm.se/#organisation"
+          },
+          "dateModified": "2026-12-02"
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://legohusstockholm.se/rita-hus.html#app",
+          "name": "Bygg online",
+          "alternateName": [
+            "Rita ditt hus i 3D",
+            "Legohus husritare"
+          ],
+          "url": "https://legohusstockholm.se/rita-hus.html",
+          "applicationCategory": "DesignApplication",
+          "operatingSystem": "Webbläsare (dator, surfplatta och mobil)",
+          "inLanguage": "sv-SE",
+          "isAccessibleForFree": true,
+          "offers": {
+            "@type": "Offer",
+            "price": 0,
+            "priceCurrency": "SEK"
+          },
+          "description": "Bygg online visar Legohus Stockholms fem hus i 3D: Yasmine (30 m²), Linnéa (40 m²), Isabelle (50 m²), Pulpet 70 och Sadel 90. Du väljer modell, paket, kulörer och tillval, ser priset direkt, går in i huset och ställer det i olika miljöer, och skickar huset som en förfrågan. Måtten och planerna kommer från bygglovsritningarna.",
+          "featureList": [
+            "Fem husmodeller i 3D",
+            "Fyra paket med pris direkt (inkl. moms)",
+            "Kulörer på fasad, tak och fönster",
+            "Gå in i huset och se rummen",
+            "Miljöer: villatomt, skog, sjö, kust, vinter och trädgård",
+            "Planritning med mått",
+            "Helskärm på dator och mobil",
+            "Skicka huset som offertförfrågan"
+          ],
+          "screenshot": "https://legohusstockholm.se/images/delning/stamning-gront-hus-skog.jpg",
+          "provider": {
+            "@id": "https://legohusstockholm.se/#organisation"
+          },
+          "publisher": {
             "@id": "https://legohusstockholm.se/#organisation"
           }
         }

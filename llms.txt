@@ -1,4 +1,4 @@
-﻿# Legohus Stockholm
+# Legohus Stockholm
 
 > Legohus Stockholm formger och bygger attefallshus och fritidshus och tillverkar byggelement för proffs, allt under tak i Sverige. Husen kommer i färdiga delar till tomten och monteras där. Bolaget heter LegoHus i Stockholm AB (org.nr 559606-0524), är registrerat i Stockholm och godkänt för F-skatt. E-post: info@legohusstockholm.se.
 
@@ -18,6 +18,18 @@
 - [Sadel 90](https://legohusstockholm.se/sadel-90.html): fritidshus, 90 m² byggyta, 12 × 7 m, sadeltak; allrum, sovrum, sovrum, sovrum, WC/bad.
 - [Rita ditt hus](https://legohusstockholm.se/rita-hus.html): husen i 3D, att ändra och skicka som förfrågan.
 - [Byggelement för proffs](https://legohusstockholm.se/proffs.html): utfackningsväggar, husblock och moduler för byggföretag och entreprenörer, tillverkade under tak i Sverige efter kundens ritning.
+
+## Priser per paket
+Alla priser inkl. moms. Frakt till tomten tillkommer enligt zon. Nyckelfärdig modul + entreprenad: slutpriset fastställs efter platsbesök.
+
+- **Yasmine** (attefallshus, 30 m²): Prefab stomme 350 000 kr; Klimatskal 595 000 kr; Nyckelfärdig modul 995 000 kr; Nyckelfärdig modul + entreprenad från 1 250 000 kr
+- **Linnéa** (fritidshus, 40 m²): Prefab stomme 450 000 kr; Klimatskal 795 000 kr; Nyckelfärdig modul 1 250 000 kr; Nyckelfärdig modul + entreprenad från 1 525 000 kr
+- **Isabelle** (fritidshus, 50 m²): Prefab stomme 535 000 kr; Klimatskal 850 000 kr; Nyckelfärdig modul 1 325 000 kr; Nyckelfärdig modul + entreprenad från 1 695 000 kr
+- **Pulpet 70** (fritidshus, 70 m²): alla fyra paket på förfrågan.
+- **Sadel 90** (fritidshus, 90 m²): alla fyra paket på förfrågan.
+
+## Bygg online
+- [Bygg online](https://legohusstockholm.se/rita-hus.html): Bygg online visar Legohus Stockholms fem hus i 3D: Yasmine (30 m²), Linnéa (40 m²), Isabelle (50 m²), Pulpet 70 och Sadel 90. Du väljer modell, paket, kulörer och tillval, ser priset direkt, går in i huset och ställer det i olika miljöer, och skickar huset som en förfrågan. Måtten och planerna kommer från bygglovsritningarna. Gratis, ingen inloggning. Länka direkt till ett hus med ?modell=kupa-30, kupa-40, sadel-50, pulpet-70 eller sadel-90.
 
 ## Guider och verktyg
 - [Regler för attefallshus](https://legohusstockholm.se/attefallshus-regler.html): reglerna efter 1 december 2025 – mått inom och utanför detaljplan, när anmälan krävs och när bygglov krävs. Måtten (30/45 m² och 4,0 m inom detaljplan, 50/65 m² och 4,5 m utanför) är kontrollerade mot Boverkets PBL kunskapsbank 2 oktober 2026.
@@ -42,9 +54,58 @@
 - **Går det att hyra ut stugan när vi inte är där?** Ja. Uthyrningskalkylen visar vad uthyrningen kan täcka av kostnaderna, vecka för vecka.
 - **Vad ingår i priset?** Det beror på paketet: från prefab stomme till nyckelfärdig modul med entreprenad, där vi även tar hand om mark, grund och inkoppling. På husets sida står vad som ingår i varje paket. Frakten till tomten prissätts enligt zon.
 
+### Yasmine
+- **Vad kostar Yasmine?** Yasmine kostar från 350 000 kr inkl. moms som prefab stomme. Klimatskal kostar 595 000 kr, nyckelfärdig modul 995 000 kr och nyckelfärdig modul med entreprenad från 1 250 000 kr. Frakten till tomten tillkommer enligt zon, och det exakta priset står i offerten.
+- **Behöver Yasmine bygglov?** Nej, inte för själva huset. Yasmine är ett attefallshus på 30 m² med nockhöjd 4,0 m och håller sig inom måtten, så sedan december 2025 behövs varken bygglov eller anmälan för byggnaden. Vatten, avlopp, ventilation och eldstad anmäls till kommunen, och underlaget tar vi fram. Reglerna i korthet.
+- **Hur stort är Yasmine och vilka rum finns?** Yasmine har 30 m² byggyta, mäter 7,5 × 4 m och har sadeltak med nockhöjd 4,0 m. Planlösningen har allrum, sovrum, WC/bad och ett loft under taket. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.
+- **Vad ingår i paketen för Yasmine?** Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.
+- **Kan jag se Yasmine i 3D och ändra det?** Ja. I Bygg online ser du Yasmine i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.
+- **Hur byggs och levereras Yasmine?** Yasmine byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.
+
+### Linnéa
+- **Vad kostar Linnéa?** Linnéa kostar från 450 000 kr inkl. moms som prefab stomme. Klimatskal kostar 795 000 kr, nyckelfärdig modul 1 250 000 kr och nyckelfärdig modul med entreprenad från 1 525 000 kr. Frakten till tomten tillkommer enligt zon, och det exakta priset står i offerten.
+- **Behöver Linnéa bygglov?** Ja, normalt. Linnéa är 40 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
+- **Hur stort är Linnéa och vilka rum finns?** Linnéa har 40 m² byggyta, mäter 10 × 4 m och har sadeltak med nockhöjd 4,0 m. Planlösningen har allrum, sovrum, WC/bad och ett loft under taket. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.
+- **Vad ingår i paketen för Linnéa?** Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.
+- **Kan jag se Linnéa i 3D och ändra det?** Ja. I Bygg online ser du Linnéa i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.
+- **Hur byggs och levereras Linnéa?** Linnéa byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.
+
+### Isabelle
+- **Vad kostar Isabelle?** Isabelle kostar från 535 000 kr inkl. moms som prefab stomme. Klimatskal kostar 850 000 kr, nyckelfärdig modul 1 325 000 kr och nyckelfärdig modul med entreprenad från 1 695 000 kr. Frakten till tomten tillkommer enligt zon, och det exakta priset står i offerten.
+- **Behöver Isabelle bygglov?** Ja, normalt. Isabelle är 50 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
+- **Hur stort är Isabelle och vilka rum finns?** Isabelle har 50 m² byggyta, mäter 12,5 × 4 m och har sadeltak med nockhöjd 4,0 m. Planlösningen har allrum, sovrum, WC/bad, bastu och ett loft under taket. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.
+- **Vad ingår i paketen för Isabelle?** Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.
+- **Kan jag se Isabelle i 3D och ändra det?** Ja. I Bygg online ser du Isabelle i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.
+- **Hur byggs och levereras Isabelle?** Isabelle byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.
+
+### Pulpet 70
+- **Vad kostar Pulpet 70?** Pulpet 70 prissätts på förfrågan, eftersom huset anpassas mer efter tomt och önskemål än de mindre husen. Du får ett fast pris per paket i offerten, med frakten till tomten enligt zon. Begär en offert.
+- **Behöver Pulpet 70 bygglov?** Ja, normalt. Pulpet 70 är 70 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
+- **Hur stort är Pulpet 70 och vilka rum finns?** Pulpet 70 har 70 m² byggyta, mäter 10 × 7 m och har pulpettak med nockhöjd 4,0 m. Planlösningen har vardagsrum med kök, tre sovrum, WC/bad och hall. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.
+- **Vad ingår i paketen för Pulpet 70?** Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.
+- **Kan jag se Pulpet 70 i 3D och ändra det?** Ja. I Bygg online ser du Pulpet 70 i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.
+- **Hur byggs och levereras Pulpet 70?** Pulpet 70 byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.
+
+### Sadel 90
+- **Vad kostar Sadel 90?** Sadel 90 prissätts på förfrågan, eftersom huset anpassas mer efter tomt och önskemål än de mindre husen. Du får ett fast pris per paket i offerten, med frakten till tomten enligt zon. Begär en offert.
+- **Behöver Sadel 90 bygglov?** Ja, normalt. Sadel 90 är 90 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
+- **Hur stort är Sadel 90 och vilka rum finns?** Sadel 90 har 90 m² byggyta, mäter 12 × 7 m och har sadeltak med nockhöjd 4,0 m. Planlösningen har allrum, tre sovrum och WC/bad. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.
+- **Vad ingår i paketen för Sadel 90?** Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.
+- **Kan jag se Sadel 90 i 3D och ändra det?** Ja. I Bygg online ser du Sadel 90 i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.
+- **Hur byggs och levereras Sadel 90?** Sadel 90 byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.
+
+### Priser
+- **Vad kostar ett attefallshus från Legohus Stockholm?** Attefallshuset Yasmine på 30 m² kostar från 350 000 kr inkl. moms som prefab stomme, 595 000 kr som klimatskal, 995 000 kr som nyckelfärdig modul och från 1 250 000 kr nyckelfärdigt med entreprenad.
+- **Vad kostar fritidshusen?** Linnéa på 40 m² kostar från 450 000 kr och Isabelle på 50 m² från 535 000 kr, båda som prefab stomme inkl. moms. Pulpet 70 och Sadel 90 prissätts på förfrågan.
+- **Ingår moms i priserna?** Ja. Alla priser på sajten är inklusive moms.
+- **Vad kostar frakten till tomten?** Frakten prissätts enligt zon, efter hur långt det är till tomten och hur framkomlig den är för lastbil och kranbil. Den står som en egen rad i offerten.
+- **Vad är skillnaden mellan paketen?** Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.
+- **Hur får jag ett exakt pris?** Skicka en förfrågan med hus, paket och var tomten ligger, så får du en offert post för post. För nyckelfärdigt med entreprenad fastställs slutpriset efter ett platsbesök. I Bygg online ser du priset direkt medan du väljer.
+
 ## Företaget
 - [Om oss](https://legohusstockholm.se/om-oss.html): vilka vi är och hur husen byggs.
 - [Kontakt](https://legohusstockholm.se/kontakt.html): förfrågan och offert via info@legohusstockholm.se.
 
 ## Optional
+- [Hela sajten som text](https://legohusstockholm.se/llms-full.txt)
 - [Integritetspolicy](https://legohusstockholm.se/integritetspolicy.html)

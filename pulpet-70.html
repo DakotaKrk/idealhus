@@ -38,7 +38,10 @@
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "Organization",
+          "@type": [
+            "Organization",
+            "HomeAndConstructionBusiness"
+          ],
           "@id": "https://legohusstockholm.se/#organisation",
           "name": "Legohus Stockholm",
           "legalName": "LegoHus i Stockholm AB",
@@ -58,15 +61,64 @@
             "Komplementbostadshus",
             "Utfackningsväggar",
             "Husmoduler",
-            "Byggelement"
+            "Byggelement",
+            "Prefabricerade hus",
+            "Modulhus",
+            "Bygglov",
+            "Attefallsregler",
+            "Bastu"
           ],
           "identifier": {
             "@type": "PropertyValue",
             "propertyID": "Organisationsnummer",
             "value": "559606-0524"
           },
-          "sameAs": ["https://www.instagram.com/legohusstockholm/"],
-          "foundingDate": "2026-10-07"
+          "sameAs": [
+            "https://www.instagram.com/legohusstockholm/"
+          ],
+          "foundingDate": "2026-10-07",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "email": "info@legohusstockholm.se",
+            "availableLanguage": [
+              "sv",
+              "en"
+            ]
+          },
+          "slogan": "Byggt under tak i Sverige",
+          "makesOffer": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/kupa-30.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/kupa-40.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/sadel-50.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/pulpet-70.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/sadel-90.html#produkt"
+              }
+            }
+          ]
         },
         {
           "@type": "WebSite",
@@ -86,6 +138,13 @@
           "inLanguage": "sv-SE",
           "isPartOf": {
             "@id": "https://legohusstockholm.se/#webbplats"
+          },
+          "dateModified": "2026-12-02",
+          "about": {
+            "@id": "https://legohusstockholm.se/#organisation"
+          },
+          "mainEntity": {
+            "@id": "https://legohusstockholm.se/pulpet-70.html#produkt"
           }
         },
         {
@@ -109,6 +168,127 @@
               "position": 3,
               "name": "Pulpet 70",
               "item": "https://legohusstockholm.se/pulpet-70.html"
+            }
+          ]
+        },
+        {
+          "@type": "House",
+          "@id": "https://legohusstockholm.se/pulpet-70.html#produkt",
+          "name": "Pulpet 70",
+          "description": "Pulpet 70 har 70 m² byggyta, 10 × 7 m: vardagsrum med kök, tre sovrum, WC/bad och hall under pulpettak. Se huset i 3D och planritningen.",
+          "url": "https://legohusstockholm.se/pulpet-70.html",
+          "image": "https://legohusstockholm.se/images/delning/hus3d-pulpet-70.jpg",
+          "additionalProperty": [
+            {
+              "@type": "PropertyValue",
+              "name": "Byggyta",
+              "value": 70,
+              "unitCode": "MTK",
+              "unitText": "m²"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Mått",
+              "value": "10 × 7 m"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Nockhöjd",
+              "value": 4.0,
+              "unitCode": "MTR",
+              "unitText": "m"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Tak",
+              "value": "pulpettak"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Sovrum",
+              "value": 3
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Planlösning",
+              "value": "vardagsrum med kök, tre sovrum, WC/bad och hall"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Bygglov",
+              "value": "Bygglov krävs normalt inom detaljplan"
+            }
+          ],
+          "subjectOf": {
+            "@type": "WebPage",
+            "name": "Pulpet 70 i Bygg online (3D)",
+            "url": "https://legohusstockholm.se/rita-hus.html?modell=pulpet-70"
+          },
+          "floorSize": {
+            "@type": "QuantitativeValue",
+            "value": 70,
+            "unitCode": "MTK"
+          },
+          "numberOfRooms": 4,
+          "numberOfBedrooms": 3,
+          "numberOfBathroomsTotal": 1
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://legohusstockholm.se/pulpet-70.html#fragor",
+          "url": "https://legohusstockholm.se/pulpet-70.html",
+          "inLanguage": "sv-SE",
+          "isPartOf": {
+            "@id": "https://legohusstockholm.se/#webbplats"
+          },
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Vad kostar Pulpet 70?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Pulpet 70 prissätts på förfrågan, eftersom huset anpassas mer efter tomt och önskemål än de mindre husen. Du får ett fast pris per paket i offerten, med frakten till tomten enligt zon. Begär en offert."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Behöver Pulpet 70 bygglov?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ja, normalt. Pulpet 70 är 70 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Hur stort är Pulpet 70 och vilka rum finns?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Pulpet 70 har 70 m² byggyta, mäter 10 × 7 m och har pulpettak med nockhöjd 4,0 m. Planlösningen har vardagsrum med kök, tre sovrum, WC/bad och hall. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Vad ingår i paketen för Pulpet 70?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kan jag se Pulpet 70 i 3D och ändra det?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ja. I Bygg online ser du Pulpet 70 i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Hur byggs och levereras Pulpet 70?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Pulpet 70 byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten."
+              }
             }
           ]
         }
@@ -557,6 +737,44 @@
           </div>
         </div>
       </section>
+
+      <!-- geo-fragor start: skapas av _geo.py -->
+      <section class="ih-sektion ih-sektion--sand fragepanel" aria-labelledby="geo-fragor-rubrik">
+        <div class="ih-inre fragepanel__inre">
+          <div class="ih-huvud ih-huvud--mitt kat-mitt fragepanel__sida">
+            <p class="ih-etikett">Frågor och svar</p>
+            <h2 class="ih-rubrik" id="geo-fragor-rubrik">Vanliga frågor om <em>Pulpet 70.</em></h2>
+            <p class="fragepanel__lank"><a class="ih-knapp ih-knapp--kontur" href="priser.html">Se alla priser</a></p>
+          </div>
+          <div class="ih-fragor">
+            <details class="ih-fraga" open>
+              <summary>Vad kostar Pulpet 70?</summary>
+              <p>Pulpet 70 prissätts på förfrågan, eftersom huset anpassas mer efter tomt och önskemål än de mindre husen. Du får ett fast pris per paket i offerten, med frakten till tomten enligt zon. <a href="kontakt.html">Begär en offert</a>.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Behöver Pulpet 70 bygglov?</summary>
+              <p>Ja, normalt. Pulpet 70 är 70&nbsp;m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Hur stort är Pulpet 70 och vilka rum finns?</summary>
+              <p>Pulpet 70 har 70&nbsp;m² byggyta, mäter 10&nbsp;×&nbsp;7&nbsp;m och har pulpettak med nockhöjd 4,0&nbsp;m. Planlösningen har vardagsrum med kök, tre sovrum, WC/bad och hall. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Vad ingår i paketen för Pulpet 70?</summary>
+              <p>Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Kan jag se Pulpet 70 i 3D och ändra det?</summary>
+              <p>Ja. I <a href="rita-hus.html?modell=pulpet-70">Bygg online</a> ser du Pulpet 70 i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Hur byggs och levereras Pulpet 70?</summary>
+              <p>Pulpet 70 byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <!-- geo-fragor slut -->
 
       <!-- avslut: gemensamt slut, se _avslut.py -->
       <section class="contact-section" id="kontakt">

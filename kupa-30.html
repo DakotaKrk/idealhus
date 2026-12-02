@@ -38,7 +38,10 @@
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "Organization",
+          "@type": [
+            "Organization",
+            "HomeAndConstructionBusiness"
+          ],
           "@id": "https://legohusstockholm.se/#organisation",
           "name": "Legohus Stockholm",
           "legalName": "LegoHus i Stockholm AB",
@@ -58,15 +61,64 @@
             "Komplementbostadshus",
             "Utfackningsväggar",
             "Husmoduler",
-            "Byggelement"
+            "Byggelement",
+            "Prefabricerade hus",
+            "Modulhus",
+            "Bygglov",
+            "Attefallsregler",
+            "Bastu"
           ],
           "identifier": {
             "@type": "PropertyValue",
             "propertyID": "Organisationsnummer",
             "value": "559606-0524"
           },
-          "sameAs": ["https://www.instagram.com/legohusstockholm/"],
-          "foundingDate": "2026-10-07"
+          "sameAs": [
+            "https://www.instagram.com/legohusstockholm/"
+          ],
+          "foundingDate": "2026-10-07",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer service",
+            "email": "info@legohusstockholm.se",
+            "availableLanguage": [
+              "sv",
+              "en"
+            ]
+          },
+          "slogan": "Byggt under tak i Sverige",
+          "makesOffer": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/kupa-30.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/kupa-40.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/sadel-50.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/pulpet-70.html#produkt"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@id": "https://legohusstockholm.se/sadel-90.html#produkt"
+              }
+            }
+          ]
         },
         {
           "@type": "WebSite",
@@ -86,6 +138,13 @@
           "inLanguage": "sv-SE",
           "isPartOf": {
             "@id": "https://legohusstockholm.se/#webbplats"
+          },
+          "dateModified": "2026-12-02",
+          "about": {
+            "@id": "https://legohusstockholm.se/#organisation"
+          },
+          "mainEntity": {
+            "@id": "https://legohusstockholm.se/kupa-30.html#produkt"
           }
         },
         {
@@ -109,6 +168,210 @@
               "position": 3,
               "name": "Yasmine",
               "item": "https://legohusstockholm.se/kupa-30.html"
+            }
+          ]
+        },
+        {
+          "@type": "Product",
+          "@id": "https://legohusstockholm.se/kupa-30.html#produkt",
+          "name": "Yasmine",
+          "description": "Yasmine är ett attefallshus med 30 m² byggyta, 7,5 × 4 m: allrum, sovrum, WC/bad och loft under sadeltak med takkupa. Se huset i 3D och planritningen.",
+          "category": "Attefallshus",
+          "url": "https://legohusstockholm.se/kupa-30.html",
+          "image": "https://legohusstockholm.se/images/delning/hus3d-sadel-30.jpg",
+          "brand": {
+            "@type": "Brand",
+            "name": "Legohus Stockholm"
+          },
+          "manufacturer": {
+            "@id": "https://legohusstockholm.se/#organisation"
+          },
+          "countryOfOrigin": {
+            "@type": "Country",
+            "name": "Sverige"
+          },
+          "material": "Trä (stående träpanel), tak i bandplåt, fönster i trä/aluminium",
+          "additionalProperty": [
+            {
+              "@type": "PropertyValue",
+              "name": "Byggyta",
+              "value": 30,
+              "unitCode": "MTK",
+              "unitText": "m²"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Mått",
+              "value": "7,5 × 4 m"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Nockhöjd",
+              "value": 4.0,
+              "unitCode": "MTR",
+              "unitText": "m"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Tak",
+              "value": "sadeltak"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Sovrum",
+              "value": 1
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Planlösning",
+              "value": "allrum, sovrum, WC/bad och ett loft under taket"
+            },
+            {
+              "@type": "PropertyValue",
+              "name": "Bygglov",
+              "value": "Inget bygglov inom attefallsmåtten"
+            }
+          ],
+          "subjectOf": {
+            "@type": "WebPage",
+            "name": "Yasmine i Bygg online (3D)",
+            "url": "https://legohusstockholm.se/rita-hus.html?modell=kupa-30"
+          },
+          "offers": {
+            "@type": "AggregateOffer",
+            "priceCurrency": "SEK",
+            "lowPrice": 350000,
+            "highPrice": 1250000,
+            "offerCount": 4,
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Yasmine – Prefab stomme",
+                "price": 350000,
+                "priceCurrency": "SEK",
+                "url": "https://legohusstockholm.se/kupa-30.html#paket",
+                "seller": {
+                  "@id": "https://legohusstockholm.se/#organisation"
+                },
+                "description": "Prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare.",
+                "priceSpecification": {
+                  "@type": "PriceSpecification",
+                  "price": 350000,
+                  "priceCurrency": "SEK",
+                  "valueAddedTaxIncluded": true
+                }
+              },
+              {
+                "@type": "Offer",
+                "name": "Yasmine – Klimatskal",
+                "price": 595000,
+                "priceCurrency": "SEK",
+                "url": "https://legohusstockholm.se/kupa-30.html#paket",
+                "seller": {
+                  "@id": "https://legohusstockholm.se/#organisation"
+                },
+                "description": "Allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan.",
+                "priceSpecification": {
+                  "@type": "PriceSpecification",
+                  "price": 595000,
+                  "priceCurrency": "SEK",
+                  "valueAddedTaxIncluded": true
+                }
+              },
+              {
+                "@type": "Offer",
+                "name": "Yasmine – Nyckelfärdig modul",
+                "price": 995000,
+                "priceCurrency": "SEK",
+                "url": "https://legohusstockholm.se/kupa-30.html#paket",
+                "seller": {
+                  "@id": "https://legohusstockholm.se/#organisation"
+                },
+                "description": "Allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll.",
+                "priceSpecification": {
+                  "@type": "PriceSpecification",
+                  "price": 995000,
+                  "priceCurrency": "SEK",
+                  "valueAddedTaxIncluded": true
+                }
+              },
+              {
+                "@type": "Offer",
+                "name": "Yasmine – Nyckelfärdig modul + entreprenad",
+                "price": 1250000,
+                "priceCurrency": "SEK",
+                "url": "https://legohusstockholm.se/kupa-30.html#paket",
+                "seller": {
+                  "@id": "https://legohusstockholm.se/#organisation"
+                },
+                "description": "Allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning. Slutpriset fastställs efter platsbesök.",
+                "priceSpecification": {
+                  "@type": "PriceSpecification",
+                  "price": 1250000,
+                  "priceCurrency": "SEK",
+                  "valueAddedTaxIncluded": true,
+                  "minPrice": 1250000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://legohusstockholm.se/kupa-30.html#fragor",
+          "url": "https://legohusstockholm.se/kupa-30.html",
+          "inLanguage": "sv-SE",
+          "isPartOf": {
+            "@id": "https://legohusstockholm.se/#webbplats"
+          },
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Vad kostar Yasmine?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yasmine kostar från 350 000 kr inkl. moms som prefab stomme. Klimatskal kostar 595 000 kr, nyckelfärdig modul 995 000 kr och nyckelfärdig modul med entreprenad från 1 250 000 kr. Frakten till tomten tillkommer enligt zon, och det exakta priset står i offerten."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Behöver Yasmine bygglov?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nej, inte för själva huset. Yasmine är ett attefallshus på 30 m² med nockhöjd 4,0 m och håller sig inom måtten, så sedan december 2025 behövs varken bygglov eller anmälan för byggnaden. Vatten, avlopp, ventilation och eldstad anmäls till kommunen, och underlaget tar vi fram. Reglerna i korthet."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Hur stort är Yasmine och vilka rum finns?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yasmine har 30 m² byggyta, mäter 7,5 × 4 m och har sadeltak med nockhöjd 4,0 m. Planlösningen har allrum, sovrum, WC/bad och ett loft under taket. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Vad ingår i paketen för Yasmine?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kan jag se Yasmine i 3D och ändra det?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ja. I Bygg online ser du Yasmine i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Hur byggs och levereras Yasmine?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yasmine byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten."
+              }
             }
           ]
         }
@@ -569,6 +832,44 @@
           </div>
         </div>
       </section>
+
+      <!-- geo-fragor start: skapas av _geo.py -->
+      <section class="ih-sektion ih-sektion--sand fragepanel" aria-labelledby="geo-fragor-rubrik">
+        <div class="ih-inre fragepanel__inre">
+          <div class="ih-huvud ih-huvud--mitt kat-mitt fragepanel__sida">
+            <p class="ih-etikett">Frågor och svar</p>
+            <h2 class="ih-rubrik" id="geo-fragor-rubrik">Vanliga frågor om <em>Yasmine.</em></h2>
+            <p class="fragepanel__lank"><a class="ih-knapp ih-knapp--kontur" href="priser.html">Se alla priser</a></p>
+          </div>
+          <div class="ih-fragor">
+            <details class="ih-fraga" open>
+              <summary>Vad kostar Yasmine?</summary>
+              <p>Yasmine kostar från 350 000 kr inkl. moms som prefab stomme. Klimatskal kostar 595 000 kr, nyckelfärdig modul 995 000 kr och nyckelfärdig modul med entreprenad från 1 250 000 kr. Frakten till tomten tillkommer enligt zon, och det exakta priset står i offerten.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Behöver Yasmine bygglov?</summary>
+              <p>Nej, inte för själva huset. Yasmine är ett attefallshus på 30&nbsp;m² med nockhöjd 4,0&nbsp;m och håller sig inom måtten, så sedan december 2025 behövs varken bygglov eller anmälan för byggnaden. Vatten, avlopp, ventilation och eldstad anmäls till kommunen, och underlaget tar vi fram. <a href="attefallshus-regler.html">Reglerna i korthet</a>.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Hur stort är Yasmine och vilka rum finns?</summary>
+              <p>Yasmine har 30&nbsp;m² byggyta, mäter 7,5&nbsp;×&nbsp;4&nbsp;m och har sadeltak med nockhöjd 4,0&nbsp;m. Planlösningen har allrum, sovrum, WC/bad och ett loft under taket. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Vad ingår i paketen för Yasmine?</summary>
+              <p>Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Kan jag se Yasmine i 3D och ändra det?</summary>
+              <p>Ja. I <a href="rita-hus.html?modell=kupa-30">Bygg online</a> ser du Yasmine i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.</p>
+            </details>
+            <details class="ih-fraga">
+              <summary>Hur byggs och levereras Yasmine?</summary>
+              <p>Yasmine byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <!-- geo-fragor slut -->
 
       <!-- avslut: gemensamt slut, se _avslut.py -->
       <section class="contact-section" id="kontakt">

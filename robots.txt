@@ -1,4 +1,89 @@
+# Sök- och svarsmotorer (även AI-assistenter) är välkomna att läsa och citera sajten.
+# Sammanfattning för språkmodeller: /llms.txt och hela texten: /llms-full.txt
+
+User-agent: GPTBot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /offertbild/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /offertbild/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /offertbild/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /offertbild/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /offertbild/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: Applebot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /offertbild/
+
+User-agent: meta-externalagent
+Allow: /
+Disallow: /offertbild/
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: MistralAI-User
+Allow: /
+Disallow: /offertbild/
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /offertbild/
+
+User-agent: CCBot
+Allow: /
+Disallow: /offertbild/
+
+User-agent: YouBot
+Allow: /
+Disallow: /offertbild/
+
 User-agent: *
 Allow: /
+Disallow: /offertbild/
+Disallow: /skicka.php
 
 Sitemap: https://legohusstockholm.se/sitemap.xml
