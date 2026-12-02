@@ -6,9 +6,9 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxGeometry.js';
-import { skapaMiljo } from './husritare-miljo.js?v=20261203h';
-import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261203h';
-import { skapaPlanlager } from './husritare-plan.js?v=20261203h';
+import { skapaMiljo } from './husritare-miljo.js?v=20261203i';
+import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261203i';
+import { skapaPlanlager } from './husritare-plan.js?v=20261203i';
 
 // ---- Husen enligt ritningarna ------------------------------------------
 // Öppningar: [sida, x från vänster sett utifrån, bredd, underkant, höjd, typ, rutor]
@@ -493,7 +493,7 @@ export async function skapaRitare(duk, alternativ = {}) {
   const envCache = {};
   // sol (valfri): { d: riktning, f: färg × styrka } – en ljus solskiva med glöd i omgivningskartan, så att glas,
   // lack och plåt speglar solen (vid sjön). Kartorna med sol cachas per avrundad riktning; högst fyra sparas.
-  const envSol = [];
+  const envSol = [], envRt = new Map();   // envRt: texturen → hela målet, så att bildbufferten också släpps
   function himmelEnv(namn, sol = null) {
     const nyckel = sol ? namn + '|' + [sol.d.x, sol.d.y, sol.d.z].map(v => Math.round(v * 8)).join(',') + '|' + Math.round(sol.k * 10) : namn;
     if (envCache[nyckel]) return envCache[nyckel];
@@ -525,8 +525,9 @@ export async function skapaRitare(duk, alternativ = {}) {
     geo.dispose(); m.dispose();
     if (sol) {
       envSol.push(nyckel);
-      while (envSol.length > 4) { const gam = envSol.shift(); if (envCache[gam] && envCache[gam] !== scene.environment) envCache[gam].dispose(); delete envCache[gam]; }
+      while (envSol.length > 4) { const gam = envSol.shift(); if (envCache[gam] && envCache[gam] !== scene.environment) { (envRt.get(envCache[gam]) || envCache[gam]).dispose(); envRt.delete(envCache[gam]); } delete envCache[gam]; }
     }
+    envRt.set(rt.texture, rt);
     return (envCache[nyckel] = rt.texture);
   }
   // vid sjön: omgivningskartan med solen där den står (byts bara när riktningen ändrats märkbart)
@@ -548,7 +549,7 @@ export async function skapaRitare(duk, alternativ = {}) {
   const HDR_AV = /[?&]hdri=0/.test(location.search);
   const HDR_FIL = { studio: 'studio', tradgard: 'tradgard', skog: 'skog', vinter: 'vinter', kust: 'kust', villa: 'villa' };
   const HDR_MAL = { studio: 0.5, tradgard: 0.42, skog: 0.4, vinter: 0.5, kust: 0.44, villa: 0.42 };
-  const hdr = { tex: {}, laddar: {}, sol: {}, klar: false };
+  const hdr = { tex: {}, rt: {}, laddar: {}, sol: {}, klar: false };
   function hdrLadda(namn) {
     if (HDR_AV || !hdr.klar || hdr.tex[namn] || hdr.laddar[namn] || !HDR_FIL[namn]) return;
     hdr.laddar[namn] = fetch('images/hdri/' + HDR_FIL[namn] + '-1k.hdr')
@@ -599,9 +600,9 @@ export async function skapaRitare(duk, alternativ = {}) {
         t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
         const rt = pmrem.fromEquirectangular(t);
         t.dispose();
-        hdr.tex[namn] = rt.texture;
+        hdr.tex[namn] = rt.texture; hdr.rt[namn] = rt;
         // högst två kartor sparas (den som visas och den förra)
-        Object.keys(hdr.tex).forEach(n => { if (n !== namn && n !== miljoNamn && Object.keys(hdr.tex).length > 2) { hdr.tex[n].dispose(); delete hdr.tex[n]; delete hdr.laddar[n]; } });
+        Object.keys(hdr.tex).forEach(n => { if (n !== namn && n !== miljoNamn && Object.keys(hdr.tex).length > 2) { (hdr.rt[n] || hdr.tex[n]).dispose(); delete hdr.tex[n]; delete hdr.rt[n]; delete hdr.laddar[n]; } });
         valjEnv(); begarRender();
       })
       .catch(e => { console.warn('hdri', namn, e); });
@@ -8192,6 +8193,8 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       stral(a, d, L) { if (!husGrupp) return null; const h = prodNatStrale(prodNatFor(), a, d, L); return h ? h.t : null; },
       steg(fn) { sprangSteg = typeof fn === 'function' ? fn : null; begarRender(); },
       begarRender, skugga() { nySkugga = true; }, ljus() { try { lageLjus(); } catch (e) { console.warn(e); } },
+      // program för nät med rätt antal klippplan (renderer.compile tar annars antalet från det senast ritade)
+      kompilera: (rotter, giltig) => { try { return kompKlipp(rotter, giltig || (() => true), PARALLELL ? Infinity : 8); } catch (e) { console.warn(e); return Promise.resolve(); } },
       akTill(pos, mal, tid = 1.4) {
         zoomMal = null; styr.autoRotate = false;
         styr.maxDistance = Math.max(styr.maxDistance, pos.distanceTo(mal) * 1.3);

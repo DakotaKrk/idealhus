@@ -109,6 +109,7 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     return ut;
   };
   const S = { pa: false, t: 0, tv: 0, mangd: 1, oppnar: false, satt: -1, steg: 0, hus: null, bygge: null, vantar: false, fore: null, skuggRuta: 0, etikettT: 0 };
+  const FORKOMP = { fn: null };   // skiktens förkompilering (sätts längst ned), körs också när vyn öppnas
 
   // ---- DOM: panelen och etiketterna ----
   const panel = document.createElement('section');
@@ -2112,10 +2113,21 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
       const sn = document.querySelector('[data-snurra]'); if (sn) sn.setAttribute('aria-pressed', 'false');
       let B;
       try { B = forbered(hus); } catch (e) { console.warn('sprängvyn', e); miljoTillbaka(); return false; }
+      // skiktens program länkas parallellt med studions ljus och miljökarta innan något visas: förkompileringen
+      // i ledig tid (16 s efter starten) hade ofta inte hunnit, eller gällde en annan miljö, och då frös
+      // första bilden 300–550 ms på tre program. Huset (med skikten) kompileras i samma veva.
       S.bygge = B; S.pa = true; S.satt = -1; S.oppnar = true; S.tv = 0;
       rekvisita(B);
       if (hus.userData.inne) laggInnerDirekt(B); else B.innerVantar = true;
       satsSteg(B, S.steg);
+      // skiktens och husets program (med vyns klippplan, studions ljus och miljökarta) länkas parallellt innan
+      // vyn börjar röra sig: förkompileringen i ledig tid (16 s efter starten) hade ofta inte hunnit, och
+      // renderer.compile gav fel antal klippplan, så första bilden frös 300–550 ms medan program länkades
+      try {
+        const k = [FORKOMP.fn ? FORKOMP.fn() : null, I.kompilera ? I.kompilera([hus], () => I.hus() === hus && S.pa) : null].filter(Boolean);
+        if (k.length) await Promise.race([Promise.all(k), new Promise(q => setTimeout(q, 3000))]);
+      } catch (e) { /* bara en förberedelse */ }
+      if (!S.pa || I.hus() !== hus) return false;
       // öppnas den igen medan kameran ännu åker tillbaka: samma utgångsläge som förra gången
       const sen = S.foreSen && performance.now() - S.foreSen.tid < 2500 ? S.foreSen : null;
       S.fore = sen ? { pos: sen.pos.clone(), mal: sen.mal.clone() } : { pos: kamera.position.clone(), mal: styr.target.clone() };
@@ -2733,9 +2745,11 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
       if (!r || !r.compileAsync || !I.scene) return;
       const g = new THREE.Group(), geo = new THREE.BoxGeometry(0.01, 0.01, 0.01);
       [lagerMat().tra, lagerMat().plast, lagerMat().tejp, lagerMat().vind, ISOL_MAT, LAGER_MAT, MARK_MAT, jordMat(), betongMat(), GHOST, SPR_GLAS, GLOD].forEach(m => { const x = new THREE.Mesh(geo, m); x.castShadow = true; x.receiveShadow = true; g.add(x); });
-      r.compileAsync(g, kamera, I.scene).catch(() => {}).finally(() => geo.dispose());
+      return r.compileAsync(g, kamera, I.scene).catch(() => {}).finally(() => geo.dispose());
     } catch (e) { /* bara en förberedelse */ }
+    return null;
   };
+  FORKOMP.fn = forkompilera;
   setTimeout(() => { if (typeof requestIdleCallback === 'function') requestIdleCallback(forkompilera, { timeout: 8000 }); else forkompilera(); }, 16000);
   I.vidSteg = api.vidSteg;
   return api;

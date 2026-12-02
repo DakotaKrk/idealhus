@@ -23,17 +23,17 @@
 //   miljo.lista                                  // [['studio','Studio'], ...]
 //   miljo.statistik()                            // { anrop, trianglar } för den aktiva miljön
 //   miljo.dispose();
-import { skapaBil } from './husritare-bil.js?v=20261203h';   // elbilen med laddbox vid entrén
+import { skapaBil } from './husritare-bil.js?v=20261203i';   // elbilen med laddbox vid entrén
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';   // 3D-grästuvorna (images/3d/gras-tuvor.glb)
-import { skapaBebott, uteGrupper } from './husritare-bebott.js?v=20261203h';   // spår av folk som bor där: brevlåda, cykel, grill …
-import { skapaVaxtPaket } from './husritare-vaxter.js?v=20261203h';   // fotoskannade gräs och markväxter (images/3d/vaxt-paket.bin)
-import { skapaOmgivning, villaSkog } from './husritare-omgivning.js?v=20261203h';   // lekplats, park, fler kvarter, liv och skogsbryn i villaområdet
-import { skapaFab } from './husritare-fab.js?v=20261203h';   // fria Fab-modeller: björkar, eka, odlingsbädd, uteplats, kantsten (CC BY)
-import { skapaNatur } from './husritare-natur.js?v=20261203h';   // fotoskannad skogsmark (Poly Haven, CC0): ormbunkar, mossa, stenblock, stubbar, stockar
-import { skapaBlommor } from './husritare-blommor.js?v=20261203h';   // riktiga trädgårdsblommor och rabatter (målad atlas, ett ritanrop)
-import { ph } from './husritare-ph.js?v=20261203h';   // Poly Haven-rekvisita (CC0) i villaområdet: gatlyktor, brunnslock, sopkärl, slang, krukor, nisse, utemöbler
-import { skapaFolk } from './husritare-folk.js?v=20261203h';   // riktiga animerade människor (City People, The Sound Guy), laddas lat
-import { skapaSjo } from './husritare-sjo.js?v=20261203h';   // vid sjön: vattnet (spegling, vågor, djup), holmarna och sjötomtens detaljer
+import { skapaBebott, uteGrupper } from './husritare-bebott.js?v=20261203i';   // spår av folk som bor där: brevlåda, cykel, grill …
+import { skapaVaxtPaket } from './husritare-vaxter.js?v=20261203i';   // fotoskannade gräs och markväxter (images/3d/vaxt-paket.bin)
+import { skapaOmgivning, villaSkog } from './husritare-omgivning.js?v=20261203i';   // lekplats, park, fler kvarter, liv och skogsbryn i villaområdet
+import { skapaFab } from './husritare-fab.js?v=20261203i';   // fria Fab-modeller: björkar, eka, odlingsbädd, uteplats, kantsten (CC BY)
+import { skapaNatur } from './husritare-natur.js?v=20261203i';   // fotoskannad skogsmark (Poly Haven, CC0): ormbunkar, mossa, stenblock, stubbar, stockar
+import { skapaBlommor } from './husritare-blommor.js?v=20261203i';   // riktiga trädgårdsblommor och rabatter (målad atlas, ett ritanrop)
+import { ph } from './husritare-ph.js?v=20261203i';   // Poly Haven-rekvisita (CC0) i villaområdet: gatlyktor, brunnslock, sopkärl, slang, krukor, nisse, utemöbler
+import { skapaFolk } from './husritare-folk.js?v=20261203i';   // riktiga animerade människor (City People, The Sound Guy), laddas lat
+import { skapaSjo } from './husritare-sjo.js?v=20261203i';   // vid sjön: vattnet (spegling, vågor, djup), holmarna och sjötomtens detaljer
 
 // ---- små hjälpare (utan THREE) -------------------------------------------
 function slump(fro) {
@@ -6568,6 +6568,37 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
     bebott.satt(namn, mal, bil.plats()); mt('bebott');
     uppdatera(); mt('uppdatera');
     renderer.shadowMap.needsUpdate = true;
+    clearTimeout(FRI.tid); FRI.tid = setTimeout(frigor, 2500);
+  }
+  // Grafikminnet efter ett byte: texturer som bara de lämnade miljöerna använde släpps från grafikkortet
+  // (bilden finns kvar i minnet och laddas upp igen, stegvis i byggG, om miljön väljs på nytt). Förr låg
+  // alla besökta miljöers texturer kvar i grafikminnet. Det som syns nu och de sparade fjärrseten rörs inte,
+  // inte heller render targets (deras innehåll går inte att ladda upp igen).
+  const FRI = { tid: 0, n: 0 };
+  try { if (/[?&]prov=1/.test(location.search)) window.__friN = () => FRI.n; } catch (e) { /* utan fönster */ }   // för provbilder
+  function frigor() {
+    try {
+      if (STEG.jobb || STEG.vill) { FRI.tid = setTimeout(frigor, 2500); return; }   // ett bygge pågår: senare
+      const anv = new Set();
+      const ta = m => { if (!m) return; for (const k in m) { const v = m[k]; if (v && v.isTexture) anv.add(v); } if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture) anv.add(v); } };
+      const gaIgenom = o => o && o.traverse(c => { if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(ta); if (c.customDepthMaterial) ta(c.customDepthMaterial); if (c.customDistanceMaterial) ta(c.customDistanceMaterial); });
+      gaIgenom(scene);
+      Object.values(FJ).forEach(F => F && [F.barr, ...(F.nat || []), ...(F.extra || []), ...Object.values(F.liv || {})].forEach(gaIgenom));
+      if (scene.environment) anv.add(scene.environment); if (scene.background && scene.background.isTexture) anv.add(scene.background);
+      Object.values(VU).concat(Object.values(HU || {})).forEach(u => { if (u && u.value && u.value.isTexture) anv.add(u.value); });
+      const kand = new Set();
+      skrap.forEach(o => { if (o && o.isTexture) kand.add(o); else if (o && o.isMaterial) { for (const k in o) { const v = o[k]; if (v && v.isTexture) kand.add(v); } } });
+      Object.values(TX).forEach(t => { if (t && t.isTexture) kand.add(t); });
+      Object.values(MAT).forEach(m => { if (m && m.isMaterial) for (const k in m) { const v = m[k]; if (v && v.isTexture) kand.add(v); } });
+      let n = 0;
+      kand.forEach(t => {
+        if (anv.has(t) || t.isRenderTargetTexture || !(t.image || t.source && t.source.data)) return;
+        const P = renderer.properties.get(t);
+        if (!P || !P.__webglTexture) return;
+        t.dispose(); n++;
+      });
+      FRI.n = n;
+    } catch (e) { console.warn('miljö: frigör', e); }
   }
   // ---- skuggarprogrammen kompileras parallellt innan något ritas ----
   // Ett nät vars program inte är färdigt låser annars hela bilden medan drivrutinen länkar (vid miljöbyte 5–7 s
@@ -6703,7 +6734,32 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
   function* laddaUpp(lista) {
     const tx = new Set();
     lista.forEach(o => (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) tx.add(v); } }));
-    for (const t of tx) { if (t.image) { try { renderer.initTexture(t); } catch (e) { /* */ } yield; } }
+    for (const t of tx) { if (t.image) { const g = yield* tillBitmap(t); try { renderer.initTexture(t); } catch (e) { /* */ } if (g) aterBild(t, g); yield; } }
+  }
+  // En <img> avkodas och vänds i huvudtråden när den laddas upp (15–48 ms per 1024²-bild, en hackande ruta
+  // var). Bilden görs i stället om till en ImageBitmap utanför huvudtråden med samma vändning, alfa och
+  // färgrymd som WebGL hade gett den, så att pixlarna blir desamma och uppladdningen bara är en kopia.
+  function* tillBitmap(t) {
+    const im = t.image;
+    if (typeof createImageBitmap !== 'function' || typeof HTMLImageElement === 'undefined' || !(im instanceof HTMLImageElement)) return;
+    if (!im.complete || !im.naturalWidth || t.isCompressedTexture || t.isDataTexture) return;
+    try { const p = renderer.properties.get(t); if (p.__webglTexture && p.__version === t.version) return; } catch (e) { return; }
+    let bmp = null;
+    createImageBitmap(im, { imageOrientation: t.flipY ? 'flipY' : 'from-image', premultiplyAlpha: t.premultiplyAlpha ? 'premultiply' : 'none', colorSpaceConversion: t.colorSpace === THREE.NoColorSpace ? 'none' : 'default' })
+      .then(b => { bmp = b; }, () => { bmp = false; });
+    for (let i = 0; i < 300 && bmp === null; i++) yield VANTA;
+    if (!bmp) return;
+    if (t.image !== im) { bmp.close(); return; }
+    const g = { im, flipY: t.flipY, bmp };
+    t.image = bmp; t.flipY = false; t.needsUpdate = true;
+    return g;
+  }
+  // efter uppladdningen: <img> och vändningen tillbaka (ingen ny uppladdning, versionen är densamma), kopian stängs
+  // (en ImageBitmap håller de avkodade pixlarna i minnet, en <img> kan webbläsaren släppa)
+  function aterBild(t, g) {
+    if (t.image !== g.bmp) return;
+    try { const p = renderer.properties.get(t); if (!p.__webglTexture || p.__version !== t.version) return; } catch (e) { return; }
+    t.image = g.im; t.flipY = g.flipY; g.bmp.close();
   }
   function medPlats(B, namn, fn) {
     const forra = bil.planNu(), a = VU.uVagA.value.clone(), b = VU.uVagB.value.clone();
