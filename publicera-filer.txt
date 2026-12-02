@@ -2,12 +2,15 @@
 404.html
 aga-och-hyra-ut.html
 attefallshus-eller-friggebod.html
+attefallshus-med-bastu.html
 attefallshus-regler.html
 attefallshus.html
 bo-i-attefallshus-aret-runt.html
 fritidshus-bygglov.html
 fritidshus.html
+grund-attefallshus.html
 huskort.html
+hyra-ut-attefallshus.html
 index.html
 integritetspolicy.html
 kontakt.html
@@ -253,6 +256,8 @@ images/fabrik/vaggstommar-800.webp
 images/foto/dronare-montage-1000.webp
 images/foto/dronare-montage.webp
 images/foto/lyft-modul.webp
+images/foto/platta-guide-600.webp
+images/foto/platta-guide.webp
 images/generated-category-attefallshus-wide-01.webp
 images/generated-category-fritidshus-wide-01.webp
 images/generated-house-coast-01.webp
@@ -441,8 +446,11 @@ images/tex/uteplats-nor.webp
 images/tex/vagdetaljer-diff.webp
 images/tex/vagdetaljer-nor.webp
 images/tumme/guide-aretrunt.webp
+images/tumme/guide-bastu.webp
 images/tumme/guide-fhus.webp
+images/tumme/guide-grund.webp
 images/tumme/guide-hus.webp
+images/tumme/guide-hyra.webp
 images/tumme/guide-kostnad.webp
 images/tumme/guide-pris.webp
 images/tumme/guide-regler.webp

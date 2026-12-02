@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Fyra guider som svarar på vanliga sökfrågor (2026-12-02).
+"""Guider som svarar på vanliga sökfrågor (2026-12-02, tre till 2026-12-03).
 
     vad-kostar-ett-attefallshus.html   Vad kostar ett attefallshus 2026?
     attefallshus-eller-friggebod.html  Attefallshus eller friggebod?
     bo-i-attefallshus-aret-runt.html   Kan man bo i ett attefallshus året runt?
     fritidshus-bygglov.html            Behöver man bygglov för ett fritidshus?
+    grund-attefallshus.html            Vilken grund passar ett attefallshus?
+    attefallshus-med-bastu.html        Attefallshus med bastu: vad gäller?
+    hyra-ut-attefallshus.html          Hyra ut ett attefallshus: regler och skatt
 
 Mallen är den publicerade attefallshus-regler.html: huvud, meny, sidfot,
 kontaktdel och skript tas därifrån oförändrade, så guiderna ser ut och
@@ -188,6 +191,10 @@ TUMME = {  # länkkorten längst ned
     'hus': ('Se vårt attefallshus', 'Yasmine: mått, rum och planlösning.', 'kupa-30.html', 'guide-hus.webp'),
     'pris': ('Vad ett hus kostar', 'Vad som ingår, vad som tillkommer och vad som styr priset.', 'priser.html', 'guide-pris.webp'),
     'fhus': ('Se våra fritidshus', 'Fyra hus på 40–90 m².', 'fritidshus.html', 'guide-fhus.webp'),
+    'grund': ('Grund till attefallshus', 'Platta eller plintar, och vad som ska vara klart.', 'grund-attefallshus.html', 'guide-grund.webp'),
+    'bastu': ('Attefallshus med bastu', 'Måtten och när anmälan krävs.', 'attefallshus-med-bastu.html', 'guide-bastu.webp'),
+    'hyra': ('Hyra ut attefallshus', 'Vad som krävs och hur hyran beskattas.', 'hyra-ut-attefallshus.html', 'guide-hyra.webp'),
+    'isabelle': ('Se Isabelle', '50 m² med bastu och loft.', 'sadel-50.html', 'guide-bastu.webp'),
 }
 
 KOSTNAD_FRAGOR = [
@@ -280,7 +287,7 @@ GUIDER = [
               'Vad som ingår i varje paket och vad som tillkommer.',
         lead='Ett attefallshus kan kosta allt från en stomme du bygger vidare på själv till ett nyckelfärdigt hus på '
              'färdig grund. Här är våra priser för varje paket, vad som ingår och vad som tillkommer.',
-        las='4', bild='gratt-hus-skargard', alt='Yasmine, grått attefallshus med sadeltak och trädäck i skärgården, illustration',
+        las='4', bild='stamning/gratt-hus-skargard', alt='Yasmine, grått attefallshus med sadeltak och trädäck i skärgården, illustration',
         delning='stamning-gratt-hus-skargard.jpg', stampel='PRISER 2026 · INKL. MOMS ·',
         kort='Hos oss kostar attefallshuset Yasmine på 30&nbsp;m² från 350&nbsp;000&nbsp;kr som stomme och '
              '995&nbsp;000&nbsp;kr nyckelfärdigt, inklusive moms. Med grund, inkoppling och kommunprocess kostar det från '
@@ -338,7 +345,7 @@ GUIDER = [
                     'Fler priser och vad som tillkommer finns på <a href="priser.html">Priser</a>.')),
         ],
         fragor=KOSTNAD_FRAGOR,
-        vidare=['pris', 'hus', 'regler'],
+        vidare=['pris', 'grund', 'regler'],
         slut=('Se priset medan du väljer', 'Välj hus, paket och färger i Bygg online, se huset i 3D och priset direkt, '
               'och skicka det som en förfrågan.', ('rita-hus.html?modell=kupa-30', 'Öppna Bygg online')),
     ),
@@ -351,7 +358,7 @@ GUIDER = [
               'mått för båda: 30 m² inom och 50 m² utanför detaljplan.',
         lead='Friggebod var den lilla boden utan anmälan, attefallshus det större huset med anmälan. Sedan 1 december 2025 '
              'finns inget av orden i lagen, och samma regler gäller för båda. Här är vad som var skillnaden och vad som gäller nu.',
-        las='3', bild='svart-hus-tradgard', alt='Svart litet trähus i en trädgård, illustration',
+        las='3', bild='stamning/svart-hus-tradgard', alt='Svart litet trähus i en trädgård, illustration',
         delning='stamning-svart-hus-tradgard.jpg', stampel='FRIGGEBOD · ATTEFALL · NU ·',
         kort='Sedan 1 december 2025 är friggebod och attefallshus samma sak i lagen: en lovfri komplementbyggnad. '
              'Den får vara 30&nbsp;m² och 4,0&nbsp;m hög inom detaljplan, och den som ska bo i huset bygger den som komplementbostadshus.',
@@ -399,7 +406,7 @@ GUIDER = [
                     'fram till 30 november 2025. ' + REGLER_KALLA)),
         ],
         fragor=FRIGGEBOD_FRAGOR,
-        vidare=['regler', 'aretrunt', 'kostnad'],
+        vidare=['regler', 'bastu', 'kostnad'],
         slut=('Vad får du bygga på din tomt?', 'Svara på fem frågor om tomten, så räknar vi ut hur stort hus som ryms, '
               'hur högt det får bli och vad du behöver prata med kommunen om.', ('vad-far-jag-bygga.html', 'Räkna på din tomt')),
     ),
@@ -412,7 +419,7 @@ GUIDER = [
               'anmälas och vad som gäller för uthyrning.',
         lead='Ett attefallshus kan vara en riktig bostad, året om. Det som avgör är inte storleken utan hur huset byggs: '
              'som komplementbostadshus, med kök, badrum och de krav som gäller för bostäder.',
-        las='3', bild='svart-hus-fjallet', alt='Svart trähus med stora fönster och trädäck på fjället, illustration',
+        las='3', bild='stamning/svart-hus-fjallet', alt='Svart trähus med stora fönster och trädäck på fjället, illustration',
         delning='stamning-svart-hus-fjallet.jpg', stampel='ÅRET RUNT · KOMPLEMENTBOSTADSHUS ·',
         kort='Ja. Byggs huset som komplementbostadshus, med kök och badrum och enligt byggreglerna för bostäder, får du bo i '
              'det året om. Bygglov behövs inte inom måtten, men vatten, avlopp, ventilation och eldstad ska anmälas till kommunen.',
@@ -462,7 +469,7 @@ GUIDER = [
                     f'<a href="{BOV_KBH}" target="_blank" rel="noopener">komplementbostadshus</a>. ' + REGLER_KALLA)),
         ],
         fragor=ARET_FRAGOR,
-        vidare=['hus', 'regler', 'kostnad'],
+        vidare=['hyra', 'regler', 'kostnad'],
         slut=('Ett hus att bo i, året om', 'Yasmine finns som nyckelfärdig modul med kök, badrum, el och VVS. Se huset i 3D '
               'och priset direkt.', ('rita-hus.html?modell=kupa-30', 'Öppna Bygg online')),
     ),
@@ -475,7 +482,7 @@ GUIDER = [
               'upp till 30 m² inom och 50 m² utanför detaljplan.',
         lead='Ett fritidshus är oftast ett eget hus, och då krävs bygglov. Men står det redan ett bostadshus på tomten kan '
              'ett mindre fritidshus byggas utan lov. Här är var gränsen går och vad det betyder för våra hus.',
-        las='4', bild='gront-hus-havet', alt='Grönt trähus med sadeltak och stort trädäck på klipporna vid havet, illustration',
+        las='4', bild='stamning/gront-hus-havet', alt='Grönt trähus med sadeltak och stort trädäck på klipporna vid havet, illustration',
         delning='stamning-gront-hus-havet.jpg', stampel='BYGGLOV · FRITIDSHUS · 2026 ·',
         kort='Ja, i regel. Ett fritidshus som eget hus kräver bygglov. Står det redan ett en- eller tvåbostadshus på tomten '
              'får ett komplementbostadshus på upp till 30&nbsp;m² inom och 50&nbsp;m² utanför detaljplan byggas utan bygglov.',
@@ -524,6 +531,243 @@ GUIDER = [
         vidare=['fhus', 'regler', 'kostnad'],
         slut=('Vad får du bygga på din tomt?', 'Svara på fem frågor om tomten, så räknar vi ut hur stort hus som ryms och '
               'om du behöver bygglov.', ('vad-far-jag-bygga.html', 'Räkna på din tomt')),
+    ),
+]
+
+
+# --------------------------------------------------------------------------
+# Tre guider till (2026-12-03): grund, bastu och uthyrning
+# --------------------------------------------------------------------------
+SKV = 'https://skatteverket.se/hyrautbostad'
+
+GRUND_FRAGOR = [
+    ('Vilken grund är bäst för ett attefallshus?',
+     'Det beror på marken. På plan mark är en gjuten platta på mark vanligast. På sluttande mark eller berg passar plintar '
+     'bättre, eftersom de tar upp höjdskillnaden utan stora schakter.'),
+    ('Kan ett attefallshus stå på plintar?',
+     'Ja. Huset bärs då av ett golvbjälklag som vilar på plintarna, och det blir luft under huset. Plintar passar bra på '
+     'berg och i sluttningar.'),
+    ('Ingår grunden när man köper ett hus från er?',
+     'Bara i paketet nyckelfärdig modul med entreprenad, där markarbete, grund och inkoppling av el och VA ingår. I de '
+     'andra paketen ska grunden vara klar innan huset kommer.'),
+    ('Behövs bygglov eller anmälan för grunden?',
+     'Grunden är en del av huset och följer samma regler. Inom attefallsmåtten krävs varken bygglov eller anmälan för '
+     'byggnaden, men vatten och avlopp ska anmälas till kommunen.'),
+    ('Vad kostar grunden?',
+     'Det beror på marken: lutning, berg, jordart och hur långt det är till ledningarna. Därför står grunden som en egen '
+     'post i offerten. I paketet med entreprenad ingår den, för Yasmine i priset från 1&nbsp;250&nbsp;000&nbsp;kr.'),
+]
+
+BASTU_FRAGOR = [
+    ('Behöver man bygglov för en bastu?',
+     'Nej, inte inom måtten. En bastu är en komplementbyggnad och får vara 30&nbsp;m² och 4,0&nbsp;m hög inom detaljplan, '
+     'och 50&nbsp;m² och 4,5&nbsp;m utanför, utan bygglov och utan anmälan för själva byggnaden.'),
+    ('Måste man anmäla en vedeldad bastu?',
+     'Ja. Ett vedeldat aggregat är en eldstad med rökkanal, och den ska anmälas till kommunen även när byggnaden i sig är lovfri.'),
+    ('Behöver en bastu med elaggregat anmälas?',
+     'Ett elaggregat är ingen eldstad, så det kräver ingen anmälan av det skälet. Men har bastun dusch eller avlopp ska de '
+     'anmälas, och elen ska dras av en behörig elinstallatör.'),
+    ('Hur nära tomtgränsen får bastun stå?',
+     'Minst 4,5&nbsp;meter, om inte grannen ger sitt skriftliga medgivande.'),
+    ('Har ni hus med bastu?',
+     'Ja. Isabelle på 50&nbsp;m² har en bastu på 2&nbsp;m² bredvid WC/bad. Huset kostar från 535&nbsp;000&nbsp;kr som prefab '
+     'stomme och 1&nbsp;325&nbsp;000&nbsp;kr som nyckelfärdig modul, inkl. moms.'),
+]
+
+HYRA_FRAGOR = [
+    ('Får man hyra ut ett attefallshus?',
+     'Ja, om det byggs som komplementbostadshus med kök och badrum. Då är det en bostad och kan hyras ut.'),
+    ('Hur mycket skatt betalar man när man hyr ut ett attefallshus?',
+     'Hyr du ut privat får du dra av 40&nbsp;000&nbsp;kr per bostad och år och dessutom 20 procent av hyran. Det som blir '
+     'kvar beskattas med 30 procent. Hyr du ut för 80&nbsp;000&nbsp;kr om året blir skatten 7&nbsp;200&nbsp;kr.'),
+    ('Gäller avdraget per person?',
+     'Nej, per bostad och år. Äger ni huset tillsammans delar ni på avdraget efter er ägarandel.'),
+    ('Kan man hyra ut ett attefallshus som stuga några veckor om året?',
+     'Ja, och samma skatteregler gäller för hyran. Hur mycket uthyrningen kan täcka av husets kostnad räknar du ut i '
+     '<a href="aga-och-hyra-ut.html#kalkyl">uthyrningskalkylen</a>.'),
+    ('Behövs bygglov för ett attefallshus man hyr ut?',
+     'Nej, inte inom måtten: 30&nbsp;m² inom detaljplan och 50&nbsp;m² utanför. Vatten, avlopp, ventilation och eldstad '
+     'ska anmälas till kommunen.'),
+]
+
+MATT_TABELL = tabell(['Mått', 'Inom detaljplan', 'Utanför detaljplan'], [
+    ['Per byggnad', '30&nbsp;m²', '50&nbsp;m²'],
+    ['Sammanlagt på tomten', '45&nbsp;m²', '65&nbsp;m²'],
+    ['Nockhöjd', '4,0&nbsp;m', '4,5&nbsp;m'],
+    ['Till tomtgräns', '4,5&nbsp;m, eller närmare med grannens medgivande', '4,5&nbsp;m, eller närmare med grannens medgivande'],
+])
+
+GUIDER += [
+    dict(
+        fil='grund-attefallshus.html',
+        datum='2026-12-03', datum_txt='3 december 2026',
+        titel='Grund till attefallshus: platta eller plintar? | Legohus Stockholm',
+        rubrik='Grund till attefallshus',
+        h1='Vilken grund passar ett attefallshus?',
+        beskr='Platta på mark eller plintar: vilken grund ett attefallshus behöver, vad marken avgör, vad som ska vara '
+              'klart innan huset kommer och när grunden ingår i priset.',
+        lead='Huset kommer färdigt från fabriken, men grunden görs på plats, och det är marken på din tomt som avgör vilken '
+             'som passar. Här är skillnaden mellan platta och plintar och vad som ska vara klart innan huset kommer.',
+        las='3', bild='foto/platta-guide', alt='Gjuten betongplatta med inplastade väggelement runt om och en kranbil vid bygget',
+        delning='dronare-platta.jpg', stampel='GRUND · PLATTA · PLINTAR ·',
+        kort='Ett attefallshus står oftast på en gjuten platta på mark eller på plintar. Plattan passar plan mark, plintarna '
+             'sluttning och berg. Grunden ska vara klar innan huset kommer, om du inte valt paketet med entreprenad, där vi gör den.',
+        kortlank=('vad-kostar-ett-attefallshus.html', 'Se vad som ingår'),
+        tal=[('2', '', 'vanliga grunder: platta och plintar', True), ('30', 'm²', 'Yasmine, 7,5 × 4 m', True),
+             ('40', 'm²', 'Linnéa, 10 × 4 m', True), ('50', 'm²', 'Isabelle, 12,5 × 4 m', True)],
+        sektioner=[
+            ('typer', 'Platta eller plintar?', 'Platta eller plintar',
+             p('De två vanligaste grunderna för ett mindre hus är en gjuten platta på mark och plintar. Båda bär huset; '
+               'skillnaden är vilken mark de passar.', 'rg-ingress') + '\n\n' +
+             vs(('plan', 'Platta på mark', 'För plan mark', ['Gjuten betongplatta', 'Rören för vatten och avlopp gjuts in',
+                                                            'Golvet ligger direkt på plattan'], False),
+                ('stomme', 'Plintar', 'För sluttning och berg', ['Sluttning', 'Berg', 'Golvbjälklag', 'Luft under huset'], True),
+                samma='Vilken grund som passar avgörs av marken, inte av huset.')),
+            ('marken', 'Vad avgör vilken grund som passar?', 'Vad marken avgör',
+             kort_lista([
+                 ('linjal', 'Lutningen', 'Plan mark passar en platta. Sluttande mark tas lättast upp med plintar.'),
+                 ('kultur', 'Berget', 'Hur djupt det är ned till berget. Grunt berg kan betyda plintar direkt på berget – eller sprängning.'),
+                 ('plan', 'Jordarten', 'Hur marken bär och hur vattnet rinner undan avgör hur mycket som ska grävas och fyllas.'),
+                 ('vvs', 'Vatten och avlopp', 'Var ledningarna kommer in. I en platta gjuts rören in, så de ska vara planerade innan.'),
+                 ('pil', 'Framkomligheten', 'Lastbil och kranbil ska nå fram till grunden när huset levereras.'),
+             ], 'rg-lov')),
+            ('klart', 'Vad ska vara klart innan huset kommer?', 'Klart innan leverans',
+             kort_lista([
+                 ('plan', 'Grunden', 'Plattan eller plintarna ska vara gjutna och klara.'),
+                 ('stomme', 'El', 'Elen ska vara framdragen till huset.'),
+                 ('vvs', 'Vatten och avlopp', 'Ledningarna ska vara framdragna till grunden.'),
+                 ('grans', 'Uppfarten', 'En fast yta där lastbil och kranbil kommer fram.'),
+             ]) + '\n\n' +
+             p('I paketet nyckelfärdig modul med entreprenad gör vi markarbetet och grunden och kopplar in el och VA, så du '
+               'behöver inte ordna något av det själv.')),
+            ('paket', 'Ingår grunden i priset?', 'Grunden i paketen',
+             tabell(['Paket', 'Grunden'], [
+                 ['Prefab stomme', 'Du ordnar grunden'],
+                 ['Klimatskal', 'Du ordnar grunden'],
+                 ['Nyckelfärdig modul', 'Du ordnar grunden, vi lyfter huset på plats'],
+                 ['Nyckelfärdig + entreprenad', 'Ingår, med markarbete och inkoppling av el och VA'],
+             ]) + '\n\n' +
+             p('Är grunden inte gjuten kan du lägga till ett golvbjälklag till prefab stomme. Priserna för varje paket står i '
+               '<a href="vad-kostar-ett-attefallshus.html">Vad kostar ett attefallshus?</a>')),
+            ('fragor', 'Vanliga frågor om grund till attefallshus', 'Vanliga frågor', None),
+            ('kallor', 'Varifrån kommer uppgifterna?', 'Källor',
+             kallor('Uppgifterna om paketen är Legohus Stockholms egna. Vilken grund som passar just din tomt avgörs av '
+                    'marken, så stäm av med oss eller en markentreprenör innan något gjuts. ' + REGLER_KALLA)),
+        ],
+        fragor=GRUND_FRAGOR,
+        vidare=['kostnad', 'hus', 'regler'],
+        slut=('Vad får du bygga på din tomt?', 'Svara på några frågor om tomten, så ser du hur stort hus som ryms, '
+              'hur högt det får bli och vad du behöver prata med kommunen om.', ('vad-far-jag-bygga.html', 'Räkna på din tomt')),
+    ),
+    dict(
+        fil='attefallshus-med-bastu.html',
+        datum='2026-12-03', datum_txt='3 december 2026',
+        titel='Attefallshus med bastu: regler och anmälan | Legohus Stockholm',
+        rubrik='Attefallshus med bastu',
+        h1='Attefallshus med bastu: vad gäller?',
+        beskr='Får man bygga en bastu som attefallshus? Måtten, när anmälan krävs för vedeldat aggregat och dusch, och '
+              'vårt hus med bastu.',
+        lead='En bastu är en av de vanligaste sakerna att bygga som attefallshus. Själva byggnaden kräver ingen anmälan, men '
+             'ett vedeldat aggregat och en dusch gör det. Här är vad som gäller.',
+        las='3', bild='stamning/gront-hus-solnedgang', alt='Grönt trähus med stora glaspartier vid havet i solnedgång, illustration',
+        delning='stamning-gront-hus-solnedgang.jpg', stampel='BASTU · ATTEFALL · 2026 ·',
+        kort='En bastu får byggas som komplementbyggnad utan bygglov, inom samma mått som ett attefallshus: 30&nbsp;m² inom '
+             'detaljplan och 50&nbsp;m² utanför. Ett vedeldat aggregat och en dusch med vatten och avlopp ska anmälas till kommunen.',
+        kortlank=('sadel-50.html', 'Se Isabelle med bastu'),
+        tal=[('30', 'm²', 'inom detaljplan', True), ('50', 'm²', 'utanför detaljplan', True),
+             ('4,0', 'm', 'nockhöjd inom detaljplan', True), ('2', 'm²', 'bastun i Isabelle', True)],
+        sektioner=[
+            ('regler', 'Får man bygga en bastu utan bygglov?', 'Utan bygglov',
+             p('Ja. En bastu räknas som en komplementbyggnad, och sedan 1 december 2025 krävs varken bygglov eller anmälan för '
+               'själva byggnaden så länge den håller sig inom måtten.') + '\n\n' + MATT_TABELL),
+            ('anmalan', 'När krävs anmälan för en bastu?', 'Anmälan',
+             p('Det är aggregatet och vattnet som avgör, inte byggnaden.', 'rg-ingress') + '\n\n' +
+             vs(('eldstad', 'Vedeldat aggregat', 'Anmälan krävs', ['Eldstad med rökkanal', 'Anmäls till kommunen'], False),
+                ('stomme', 'Elaggregat', 'Ingen eldstad', ['Ingen rökkanal', 'Behörig elinstallatör'], True),
+                samma='Dusch och avlopp anmäls i båda fallen.')),
+            ('dusch', 'Behöver bastun dusch och avlopp?', 'Dusch och avlopp',
+             p('Inte för att få byggas. Men en dusch eller ett avlopp i bastun är installationer för vatten och avlopp, och de '
+               'ska anmälas till kommunen.') + '\n\n' +
+             citat('Själva bastun kräver ingen anmälan. Eldstaden och vattnet gör det.',
+                   ('Själva byggnaden', 'Ingen anmälan'), ('Vedeldat aggregat, dusch, avlopp', 'Anmälan'))),
+            ('isabelle', 'Kan bastun sitta i ett hus man bor i?', 'Isabelle med bastu',
+             p('Ja. Isabelle, vårt fritidshus på 50&nbsp;m², har en bastu bredvid WC/bad, med allrum, sovrum och loft.') + '\n\n' +
+             tabell(['Isabelle', ''], [
+                 ['Storlek', '50&nbsp;m², 12,5&nbsp;×&nbsp;4&nbsp;m'],
+                 ['Rum', 'Allrum, sovrum, WC/bad, bastu och loft'],
+                 ['Bastu', '2&nbsp;m²'],
+                 ['Pris', 'Från 535&nbsp;000&nbsp;kr som prefab stomme, 1&nbsp;325&nbsp;000&nbsp;kr nyckelfärdig'],
+             ]) + '\n\n' +
+             p('Isabelle är större än attefallsmåtten inom detaljplan och kräver där bygglov. Utanför detaljplan kan huset byggas '
+               'utan bygglov som komplementbostadshus vid ett befintligt bostadshus, se '
+               '<a href="fritidshus-bygglov.html">Bygglov för fritidshus</a>.')),
+            ('fragor', 'Vanliga frågor om attefallshus med bastu', 'Vanliga frågor', None),
+            ('kallor', 'Varifrån kommer uppgifterna?', 'Källor',
+             kallor('Att en eldstad och installationer för vatten och avlopp ska anmälas även när byggnaden är lovfri står hos '
+                    'Boverket. ' + REGLER_KALLA)),
+        ],
+        fragor=BASTU_FRAGOR,
+        vidare=['isabelle', 'regler', 'kostnad'],
+        slut=('Se Isabelle i 3D', 'Öppna Isabelle i Bygg online, välj paket och färger och se priset direkt.',
+              ('rita-hus.html?modell=sadel-50', 'Öppna Bygg online')),
+    ),
+    dict(
+        fil='hyra-ut-attefallshus.html',
+        datum='2026-12-03', datum_txt='3 december 2026',
+        titel='Hyra ut attefallshus: regler och skatt 2026 | Legohus Stockholm',
+        rubrik='Hyra ut attefallshus',
+        h1='Hyra ut ett attefallshus: regler och skatt',
+        beskr='Får man hyra ut ett attefallshus? Vad som krävs av huset, och hur hyran beskattas: 40 000 kr plus 20 procent '
+              'av hyran är skattefritt per bostad och år.',
+        lead='Ett attefallshus kan bli en hyresintäkt, som bostad året om eller som stuga några veckor om året. Här är vad '
+             'som krävs av huset och hur hyran beskattas.',
+        las='3', bild='stamning/gront-hus-skog', alt='Grönt trähus med rött plåttak i en glänta i skogen, illustration',
+        delning='stamning-gront-hus-skog.jpg', stampel='UTHYRNING · SKATT · 2026 ·',
+        kort='Ja. Byggs huset som komplementbostadshus, med kök och badrum, kan det hyras ut som bostad. Hyr du ut privat är '
+             '40&nbsp;000&nbsp;kr plus 20 procent av hyran skattefritt per bostad och år, och överskottet beskattas med 30 procent.',
+        kortlank=('aga-och-hyra-ut.html#kalkyl', 'Räkna på uthyrningen'),
+        tal=[('40', 'tkr', 'avdrag per bostad och år', True), ('20', '%', 'av hyran, extra avdrag', True),
+             ('30', '%', 'skatt på överskottet', True), ('30', 'm²', 'inom detaljplan', True)],
+        sektioner=[
+            ('huset', 'Vad krävs för att få hyra ut huset?', 'Vad som krävs',
+             vs(('bostad', 'Komplementbostadshus', 'Kan hyras ut som bostad', ['Kök och badrum', 'Byggt efter kraven för bostäder',
+                                                                             'Går att bo i året om'], False),
+                ('bod', 'Komplementbyggnad', 'Inte en bostad', ['Gäststuga', 'Kontor', 'Förråd', 'Bastu'], True),
+                samma='Måtten och avstånden är desamma.') + '\n\n' +
+             p('Ett komplementbostadshus byggs i anslutning till ett en- eller tvåbostadshus som redan finns på tomten. Vad som '
+               'krävs av huset står i <a href="bo-i-attefallshus-aret-runt.html">Bo i attefallshus året runt</a>.')),
+            ('skatt', 'Hur beskattas hyran?', 'Skatten',
+             p('Hyr du ut huset privat gäller Skatteverkets regler för uthyrning av privatbostad.') + '\n\n' +
+             tabell(['Regel', ''], [
+                 ['Schablonavdrag', '40&nbsp;000&nbsp;kr per bostad och år'],
+                 ['Extra avdrag för småhus', '20 procent av hyresintäkten'],
+                 ['Skatt på överskottet', '30 procent'],
+                 ['Flera ägare', 'Avdraget delas efter ägarandel'],
+             ]) + '\n\n' +
+             p('Exempel: du hyr ut huset för 80&nbsp;000&nbsp;kr om året. Avdragen blir 40&nbsp;000&nbsp;kr plus 16&nbsp;000&nbsp;kr, '
+               'alltså 56&nbsp;000&nbsp;kr. Kvar blir 24&nbsp;000&nbsp;kr, och skatten på det är 7&nbsp;200&nbsp;kr.')),
+            ('kalkyl', 'Hur mycket kan uthyrningen täcka?', 'Räkna på det',
+             p('I <a href="aga-och-hyra-ut.html#kalkyl">uthyrningskalkylen</a> drar du i reglagen med dina egna siffror och ser '
+               'hur mycket hyran täcker av husets kostnad.') + '\n\n' +
+             kort_lista([
+                 ('plan', 'Hyresavtalet', 'Skriv ett avtal om hyran, tiden och vad som ingår.'),
+                 ('brand', 'Försäkringen', 'Kontrollera med ditt försäkringsbolag att försäkringen gäller när huset hyrs ut.'),
+                 ('ritning', 'Deklarationen', 'Hyran deklareras varje år, och avdragen görs i deklarationen.'),
+             ], 'rg-lov')),
+            ('yasmine', 'Vilket hus passar att hyra ut?', 'Huset',
+             p('Vårt attefallshus Yasmine är 30&nbsp;m² med allrum, sovrum, WC/bad och loft. Som nyckelfärdig modul har det kök '
+               'med vitvaror och badrum med kakel och klinker, och kostar 995&nbsp;000&nbsp;kr inkl. moms. Se huset på '
+               '<a href="kupa-30.html">sidan om Yasmine</a>.')),
+            ('fragor', 'Vanliga frågor om att hyra ut attefallshus', 'Vanliga frågor', None),
+            ('kallor', 'Varifrån kommer uppgifterna?', 'Källor',
+             kallor('Skattereglerna är kontrollerade den 3 december 2026 mot Skatteverkets sida '
+                    f'<a href="{SKV}" target="_blank" rel="noopener">Hyra ut privatbostad</a>. Beloppen kan ändras, så '
+                    'kontrollera aktuella regler innan du deklarerar. Det här är inte skatterådgivning. ' + REGLER_KALLA)),
+        ],
+        fragor=HYRA_FRAGOR,
+        vidare=['aretrunt', 'hus', 'kostnad'],
+        slut=('Räkna på uthyrningen', 'Dra i reglagen med dina egna siffror och se hur mycket hyran täcker av husets kostnad.',
+              ('aga-och-hyra-ut.html#kalkyl', 'Öppna kalkylen')),
     ),
 ]
 
@@ -579,13 +823,13 @@ def main_html(g):
               {g["lead"]}
             </p>
             <p class="rg-topp__meta">
-              <span>Uppdaterad {DATUM_TXT}</span>
+              <span>Uppdaterad {g.get('datum_txt', DATUM_TXT)}</span>
               <span>{g["las"]} minuters läsning</span>
             </p>
           </div>
 
           <figure class="rg-topp__bild">
-            <span class="rg-topp__ram"><img src="images/stamning/{b}.webp" srcset="images/stamning/{b}-600.webp 600w, images/stamning/{b}.webp 1200w" sizes="(max-width: 900px) 92vw, 560px" width="1200" height="800" loading="eager" fetchpriority="high" decoding="async" alt="{g["alt"]}"></span>
+            <span class="rg-topp__ram"><img src="images/{b}.webp" srcset="images/{b}-600.webp 600w, images/{b}.webp 1200w" sizes="(max-width: 900px) 92vw, 560px" width="1200" height="800" loading="eager" fetchpriority="high" decoding="async" alt="{g["alt"]}"></span>
             <svg class="rg-stampel" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
               <defs><path id="rg-stampel-ring" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs>
               <circle cx="60" cy="60" r="58"/>
@@ -667,13 +911,13 @@ def ld(g, mall_graf):
     graf = keep + [
         {'@type': 'WebPage', '@id': url + '#sida', 'url': url, 'name': rubr, 'description': g['beskr'],
          'inLanguage': 'sv-SE', 'isPartOf': {'@id': BAS + '#webbplats'}, 'about': {'@id': ORG},
-         'mainEntity': {'@id': url + '#artikel'}, 'dateModified': DATUM,
+         'mainEntity': {'@id': url + '#artikel'}, 'dateModified': g.get('datum', DATUM),
          'breadcrumb': {'@id': url + '#brodsmulor'},
-         'primaryImageOfPage': BAS + f'images/stamning/{g["bild"]}.webp'},
+         'primaryImageOfPage': BAS + f'images/{g["bild"]}.webp'},
         {'@type': 'Article', '@id': url + '#artikel', 'headline': g['h1'], 'description': g['beskr'],
-         'inLanguage': 'sv-SE', 'datePublished': DATUM, 'dateModified': DATUM,
+         'inLanguage': 'sv-SE', 'datePublished': g.get('datum', DATUM), 'dateModified': g.get('datum', DATUM),
          'author': {'@type': 'Organization', 'name': 'Legohus Stockholm', 'url': BAS},
-         'publisher': {'@id': ORG}, 'image': BAS + f'images/stamning/{g["bild"]}.webp',
+         'publisher': {'@id': ORG}, 'image': BAS + f'images/{g["bild"]}.webp',
          'mainEntityOfPage': {'@id': url + '#sida'}, 'citation': [BOV_KB, BOV_KBH]},
         {'@type': 'BreadcrumbList', '@id': url + '#brodsmulor', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': 'Hem', 'item': BAS},

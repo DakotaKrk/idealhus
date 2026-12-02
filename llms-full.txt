@@ -1,6 +1,6 @@
 # Legohus Stockholm – hela sajten som text
 
-> Uppdaterad 2026-12-02. Källa: https://legohusstockholm.se/. Samma innehåll som på sidorna, utan kod. Sammanfattning: https://legohusstockholm.se/llms.txt
+> Uppdaterad 2026-12-03. Källa: https://legohusstockholm.se/. Samma innehåll som på sidorna, utan kod. Sammanfattning: https://legohusstockholm.se/llms.txt
 
 
 ---
@@ -4363,8 +4363,8 @@ Vidare härifrån
 Vad ett hus kostar
 Vad som ingår, vad som tillkommer och vad som styr priset.
 
-Se vårt attefallshus
-Yasmine: mått, rum och planlösning.
+Grund till attefallshus
+Platta eller plintar, och vad som ska vara klart.
 
 Attefallshus: reglerna
 Måtten, anmälan och bygglov sedan december 2025.
@@ -4640,8 +4640,8 @@ Vidare härifrån
 Attefallshus: reglerna
 Måtten, anmälan och bygglov sedan december 2025.
 
-Bo i attefallshus året runt
-Vad som krävs för att huset ska vara en bostad.
+Attefallshus med bastu
+Måtten och när anmälan krävs.
 
 Vad kostar ett attefallshus?
 Paketpriserna och vad som tillkommer.
@@ -4908,8 +4908,8 @@ Kraven på ett komplementbostadshus står i Boverkets PBL kunskapsbank om komple
 
 Vidare härifrån
 
-Se vårt attefallshus
-Yasmine: mått, rum och planlösning.
+Hyra ut attefallshus
+Vad som krävs och hur hyran beskattas.
 
 Attefallshus: reglerna
 Måtten, anmälan och bygglov sedan december 2025.
@@ -5194,6 +5194,777 @@ Nästa steg
 Svara på fem frågor om tomten, så räknar vi ut hur stort hus som ryms och om du behöver bygglov.
 
 Räkna på din tomt
+Begär offert
+
+Första steget
+
+### Låt oss börja med din plats .
+
+Berätta vad du funderar på, så återkommer vi med nästa tydliga
+steg. Utan krav och utan säljsnack.
+
+Du berättar
+Svara på det du vet. Modell och budget behöver inte vara bestämda.
+
+Vi läser själva
+Vi som bygger husen läser förfrågan. Ingen växel emellan.
+
+Du vet var du står
+Vad som gäller för din tomt och vilka modeller som passar den.
+
+Hör av dig direkt
+
+E-post
+info@legohusstockholm.se
+
+Plats
+Stockholm, Sverige
+
+- Byggt under tak i Sverige
+
+- En kontakt hela vägen
+
+- Offert post för post
+
+- Anpassat efter din tomt
+
+Din förfrågan
+
+Steg 1 av 2
+
+- Om huset
+
+- Om dig
+
+Var ska huset stå?
+
+Vid havet
+I skogen
+På fjället
+I trädgården
+
+Vad funderar du på?
+
+Attefallshus
+Fritidshus
+Vet inte än
+
+Vad ska huset användas till?
+
+Bo året runt
+Gästhus
+Uthyrning
+Kontor
+Annat
+
+I vilken kommun?
+
+Kommun eller ort
+
+Nästa
+
+Inget här är obligatoriskt – vet du inte än, hoppa vidare.
+
+Namn
+
+E-postadress
+
+Telefonnummer (frivilligt)
+
+Något mer vi bör veta? (frivilligt)
+
+Jag godkänner att Legohus Stockholm kontaktar mig om min förfrågan. Läs mer i vår integritetspolicy .
+
+Tillbaka
+Skicka förfrågan
+
+---
+
+# Grund till attefallshus: platta eller plintar? | Legohus Stockholm
+URL: https://legohusstockholm.se/grund-attefallshus.html
+
+Guide
+
+## Vilken grund passar ett attefallshus?
+
+Huset kommer färdigt från fabriken, men grunden görs på plats, och det är marken på din tomt som avgör vilken som passar. Här är skillnaden mellan platta och plintar och vad som ska vara klart innan huset kommer.
+
+Uppdaterad 3 december 2026
+3 minuters läsning
+
+Kort svar
+
+Ett attefallshus står oftast på en gjuten platta på mark eller på plintar. Plattan passar plan mark, plintarna sluttning och berg. Grunden ska vara klar innan huset kommer, om du inte valt paketet med entreprenad, där vi gör den.
+
+Se vad som ingår
+
+- 2
+vanliga grunder: platta och plintar
+
+- 30 m²
+Yasmine, 7,5 × 4 m
+
+- 40 m²
+Linnéa, 10 × 4 m
+
+- 50 m²
+Isabelle, 12,5 × 4 m
+
+På den här sidan
+
+- 01 Platta eller plintar
+
+- 02 Vad marken avgör
+
+- 03 Klart innan leverans
+
+- 04 Grunden i paketen
+
+- 05 Vanliga frågor
+
+- 06 Källor
+
+Vad får du bygga på din tomt?
+Räkna på din tomt
+
+01
+
+### Platta eller plintar?
+
+De två vanligaste grunderna för ett mindre hus är en gjuten platta på mark och plintar. Båda bär huset; skillnaden är vilken mark de passar.
+
+Platta på mark
+
+#### För plan mark
+
+- Gjuten betongplatta
+
+- Rören för vatten och avlopp gjuts in
+
+- Golvet ligger direkt på plattan
+
+eller
+
+Plintar
+
+#### För sluttning och berg
+
+- Sluttning
+
+- Berg
+
+- Golvbjälklag
+
+- Luft under huset
+
+Vilken grund som passar avgörs av marken, inte av huset.
+
+02
+
+### Vad avgör vilken grund som passar?
+
+#### Lutningen
+Plan mark passar en platta. Sluttande mark tas lättast upp med plintar.
+
+#### Berget
+Hur djupt det är ned till berget. Grunt berg kan betyda plintar direkt på berget – eller sprängning.
+
+#### Jordarten
+Hur marken bär och hur vattnet rinner undan avgör hur mycket som ska grävas och fyllas.
+
+#### Vatten och avlopp
+Var ledningarna kommer in. I en platta gjuts rören in, så de ska vara planerade innan.
+
+#### Framkomligheten
+Lastbil och kranbil ska nå fram till grunden när huset levereras.
+
+03
+
+### Vad ska vara klart innan huset kommer?
+
+#### Grunden
+Plattan eller plintarna ska vara gjutna och klara.
+
+#### El
+Elen ska vara framdragen till huset.
+
+#### Vatten och avlopp
+Ledningarna ska vara framdragna till grunden.
+
+#### Uppfarten
+En fast yta där lastbil och kranbil kommer fram.
+
+I paketet nyckelfärdig modul med entreprenad gör vi markarbetet och grunden och kopplar in el och VA, så du behöver inte ordna något av det själv.
+
+04
+
+### Ingår grunden i priset?
+
+Paket Grunden
+
+Prefab stomme Du ordnar grunden
+
+Klimatskal Du ordnar grunden
+
+Nyckelfärdig modul Du ordnar grunden, vi lyfter huset på plats
+
+Nyckelfärdig + entreprenad Ingår, med markarbete och inkoppling av el och VA
+
+Är grunden inte gjuten kan du lägga till ett golvbjälklag till prefab stomme. Priserna för varje paket står i Vad kostar ett attefallshus?
+
+05
+
+### Vanliga frågor om grund till attefallshus
+
+** 01 Vilken grund är bäst för ett attefallshus? **
+
+Det beror på marken. På plan mark är en gjuten platta på mark vanligast. På sluttande mark eller berg passar plintar bättre, eftersom de tar upp höjdskillnaden utan stora schakter.
+
+** 02 Kan ett attefallshus stå på plintar? **
+
+Ja. Huset bärs då av ett golvbjälklag som vilar på plintarna, och det blir luft under huset. Plintar passar bra på berg och i sluttningar.
+
+** 03 Ingår grunden när man köper ett hus från er? **
+
+Bara i paketet nyckelfärdig modul med entreprenad, där markarbete, grund och inkoppling av el och VA ingår. I de andra paketen ska grunden vara klar innan huset kommer.
+
+** 04 Behövs bygglov eller anmälan för grunden? **
+
+Grunden är en del av huset och följer samma regler. Inom attefallsmåtten krävs varken bygglov eller anmälan för byggnaden, men vatten och avlopp ska anmälas till kommunen.
+
+** 05 Vad kostar grunden? **
+
+Det beror på marken: lutning, berg, jordart och hur långt det är till ledningarna. Därför står grunden som en egen post i offerten. I paketet med entreprenad ingår den, för Yasmine i priset från 1 250 000 kr.
+
+06
+
+### Varifrån kommer uppgifterna?
+
+Uppgifterna om paketen är Legohus Stockholms egna. Vilken grund som passar just din tomt avgörs av marken, så stäm av med oss eller en markentreprenör innan något gjuts. Reglerna är desamma som i vår guide Attefallshus: reglerna , kontrollerade mot Boverkets PBL kunskapsbank om komplementbyggnad och komplementbostadshus . Reglerna kan ändras och kommunen avgör i det enskilda fallet. Stäm alltid av med din byggnadsnämnd innan du börjar bygga.
+
+Vidare härifrån
+
+Vad kostar ett attefallshus?
+Paketpriserna och vad som tillkommer.
+
+Se vårt attefallshus
+Yasmine: mått, rum och planlösning.
+
+Attefallshus: reglerna
+Måtten, anmälan och bygglov sedan december 2025.
+
+Nästa steg
+
+### Vad får du bygga på din tomt?
+
+Svara på några frågor om tomten, så ser du hur stort hus som ryms, hur högt det får bli och vad du behöver prata med kommunen om.
+
+Räkna på din tomt
+Begär offert
+
+Första steget
+
+### Låt oss börja med din plats .
+
+Berätta vad du funderar på, så återkommer vi med nästa tydliga
+steg. Utan krav och utan säljsnack.
+
+Du berättar
+Svara på det du vet. Modell och budget behöver inte vara bestämda.
+
+Vi läser själva
+Vi som bygger husen läser förfrågan. Ingen växel emellan.
+
+Du vet var du står
+Vad som gäller för din tomt och vilka modeller som passar den.
+
+Hör av dig direkt
+
+E-post
+info@legohusstockholm.se
+
+Plats
+Stockholm, Sverige
+
+- Byggt under tak i Sverige
+
+- En kontakt hela vägen
+
+- Offert post för post
+
+- Anpassat efter din tomt
+
+Din förfrågan
+
+Steg 1 av 2
+
+- Om huset
+
+- Om dig
+
+Var ska huset stå?
+
+Vid havet
+I skogen
+På fjället
+I trädgården
+
+Vad funderar du på?
+
+Attefallshus
+Fritidshus
+Vet inte än
+
+Vad ska huset användas till?
+
+Bo året runt
+Gästhus
+Uthyrning
+Kontor
+Annat
+
+I vilken kommun?
+
+Kommun eller ort
+
+Nästa
+
+Inget här är obligatoriskt – vet du inte än, hoppa vidare.
+
+Namn
+
+E-postadress
+
+Telefonnummer (frivilligt)
+
+Något mer vi bör veta? (frivilligt)
+
+Jag godkänner att Legohus Stockholm kontaktar mig om min förfrågan. Läs mer i vår integritetspolicy .
+
+Tillbaka
+Skicka förfrågan
+
+---
+
+# Attefallshus med bastu: regler och anmälan | Legohus Stockholm
+URL: https://legohusstockholm.se/attefallshus-med-bastu.html
+
+Guide
+
+## Attefallshus med bastu: vad gäller?
+
+En bastu är en av de vanligaste sakerna att bygga som attefallshus. Själva byggnaden kräver ingen anmälan, men ett vedeldat aggregat och en dusch gör det. Här är vad som gäller.
+
+Uppdaterad 3 december 2026
+3 minuters läsning
+
+Kort svar
+
+En bastu får byggas som komplementbyggnad utan bygglov, inom samma mått som ett attefallshus: 30 m² inom detaljplan och 50 m² utanför. Ett vedeldat aggregat och en dusch med vatten och avlopp ska anmälas till kommunen.
+
+Se Isabelle med bastu
+
+- 30 m²
+inom detaljplan
+
+- 50 m²
+utanför detaljplan
+
+- 4,0 m
+nockhöjd inom detaljplan
+
+- 2 m²
+bastun i Isabelle
+
+På den här sidan
+
+- 01 Utan bygglov
+
+- 02 Anmälan
+
+- 03 Dusch och avlopp
+
+- 04 Isabelle med bastu
+
+- 05 Vanliga frågor
+
+- 06 Källor
+
+Se Isabelle i 3D
+Öppna Bygg online
+
+01
+
+### Får man bygga en bastu utan bygglov?
+
+Ja. En bastu räknas som en komplementbyggnad, och sedan 1 december 2025 krävs varken bygglov eller anmälan för själva byggnaden så länge den håller sig inom måtten.
+
+Mått Inom detaljplan Utanför detaljplan
+
+Per byggnad 30 m² 50 m²
+
+Sammanlagt på tomten 45 m² 65 m²
+
+Nockhöjd 4,0 m 4,5 m
+
+Till tomtgräns 4,5 m, eller närmare med grannens medgivande 4,5 m, eller närmare med grannens medgivande
+
+02
+
+### När krävs anmälan för en bastu?
+
+Det är aggregatet och vattnet som avgör, inte byggnaden.
+
+Vedeldat aggregat
+
+#### Anmälan krävs
+
+- Eldstad med rökkanal
+
+- Anmäls till kommunen
+
+eller
+
+Elaggregat
+
+#### Ingen eldstad
+
+- Ingen rökkanal
+
+- Behörig elinstallatör
+
+Dusch och avlopp anmäls i båda fallen.
+
+03
+
+### Behöver bastun dusch och avlopp?
+
+Inte för att få byggas. Men en dusch eller ett avlopp i bastun är installationer för vatten och avlopp, och de ska anmälas till kommunen.
+
+Själva bastun kräver ingen anmälan. Eldstaden och vattnet gör det.
+
+Själva byggnaden Ingen anmälan
+
+Vedeldat aggregat, dusch, avlopp Anmälan
+
+04
+
+### Kan bastun sitta i ett hus man bor i?
+
+Ja. Isabelle, vårt fritidshus på 50 m², har en bastu bredvid WC/bad, med allrum, sovrum och loft.
+
+Isabelle
+
+Storlek 50 m², 12,5 × 4 m
+
+Rum Allrum, sovrum, WC/bad, bastu och loft
+
+Bastu 2 m²
+
+Pris Från 535 000 kr som prefab stomme, 1 325 000 kr nyckelfärdig
+
+Isabelle är större än attefallsmåtten inom detaljplan och kräver där bygglov. Utanför detaljplan kan huset byggas utan bygglov som komplementbostadshus vid ett befintligt bostadshus, se Bygglov för fritidshus .
+
+05
+
+### Vanliga frågor om attefallshus med bastu
+
+** 01 Behöver man bygglov för en bastu? **
+
+Nej, inte inom måtten. En bastu är en komplementbyggnad och får vara 30 m² och 4,0 m hög inom detaljplan, och 50 m² och 4,5 m utanför, utan bygglov och utan anmälan för själva byggnaden.
+
+** 02 Måste man anmäla en vedeldad bastu? **
+
+Ja. Ett vedeldat aggregat är en eldstad med rökkanal, och den ska anmälas till kommunen även när byggnaden i sig är lovfri.
+
+** 03 Behöver en bastu med elaggregat anmälas? **
+
+Ett elaggregat är ingen eldstad, så det kräver ingen anmälan av det skälet. Men har bastun dusch eller avlopp ska de anmälas, och elen ska dras av en behörig elinstallatör.
+
+** 04 Hur nära tomtgränsen får bastun stå? **
+
+Minst 4,5 meter, om inte grannen ger sitt skriftliga medgivande.
+
+** 05 Har ni hus med bastu? **
+
+Ja. Isabelle på 50 m² har en bastu på 2 m² bredvid WC/bad. Huset kostar från 535 000 kr som prefab stomme och 1 325 000 kr som nyckelfärdig modul, inkl. moms.
+
+06
+
+### Varifrån kommer uppgifterna?
+
+Att en eldstad och installationer för vatten och avlopp ska anmälas även när byggnaden är lovfri står hos Boverket. Reglerna är desamma som i vår guide Attefallshus: reglerna , kontrollerade mot Boverkets PBL kunskapsbank om komplementbyggnad och komplementbostadshus . Reglerna kan ändras och kommunen avgör i det enskilda fallet. Stäm alltid av med din byggnadsnämnd innan du börjar bygga.
+
+Vidare härifrån
+
+Se Isabelle
+50 m² med bastu och loft.
+
+Attefallshus: reglerna
+Måtten, anmälan och bygglov sedan december 2025.
+
+Vad kostar ett attefallshus?
+Paketpriserna och vad som tillkommer.
+
+Nästa steg
+
+### Se Isabelle i 3D
+
+Öppna Isabelle i Bygg online, välj paket och färger och se priset direkt.
+
+Öppna Bygg online
+Begär offert
+
+Första steget
+
+### Låt oss börja med din plats .
+
+Berätta vad du funderar på, så återkommer vi med nästa tydliga
+steg. Utan krav och utan säljsnack.
+
+Du berättar
+Svara på det du vet. Modell och budget behöver inte vara bestämda.
+
+Vi läser själva
+Vi som bygger husen läser förfrågan. Ingen växel emellan.
+
+Du vet var du står
+Vad som gäller för din tomt och vilka modeller som passar den.
+
+Hör av dig direkt
+
+E-post
+info@legohusstockholm.se
+
+Plats
+Stockholm, Sverige
+
+- Byggt under tak i Sverige
+
+- En kontakt hela vägen
+
+- Offert post för post
+
+- Anpassat efter din tomt
+
+Din förfrågan
+
+Steg 1 av 2
+
+- Om huset
+
+- Om dig
+
+Var ska huset stå?
+
+Vid havet
+I skogen
+På fjället
+I trädgården
+
+Vad funderar du på?
+
+Attefallshus
+Fritidshus
+Vet inte än
+
+Vad ska huset användas till?
+
+Bo året runt
+Gästhus
+Uthyrning
+Kontor
+Annat
+
+I vilken kommun?
+
+Kommun eller ort
+
+Nästa
+
+Inget här är obligatoriskt – vet du inte än, hoppa vidare.
+
+Namn
+
+E-postadress
+
+Telefonnummer (frivilligt)
+
+Något mer vi bör veta? (frivilligt)
+
+Jag godkänner att Legohus Stockholm kontaktar mig om min förfrågan. Läs mer i vår integritetspolicy .
+
+Tillbaka
+Skicka förfrågan
+
+---
+
+# Hyra ut attefallshus: regler och skatt 2026 | Legohus Stockholm
+URL: https://legohusstockholm.se/hyra-ut-attefallshus.html
+
+Guide
+
+## Hyra ut ett attefallshus: regler och skatt
+
+Ett attefallshus kan bli en hyresintäkt, som bostad året om eller som stuga några veckor om året. Här är vad som krävs av huset och hur hyran beskattas.
+
+Uppdaterad 3 december 2026
+3 minuters läsning
+
+Kort svar
+
+Ja. Byggs huset som komplementbostadshus, med kök och badrum, kan det hyras ut som bostad. Hyr du ut privat är 40 000 kr plus 20 procent av hyran skattefritt per bostad och år, och överskottet beskattas med 30 procent.
+
+Räkna på uthyrningen
+
+- 40 tkr
+avdrag per bostad och år
+
+- 20 %
+av hyran, extra avdrag
+
+- 30 %
+skatt på överskottet
+
+- 30 m²
+inom detaljplan
+
+På den här sidan
+
+- 01 Vad som krävs
+
+- 02 Skatten
+
+- 03 Räkna på det
+
+- 04 Huset
+
+- 05 Vanliga frågor
+
+- 06 Källor
+
+Räkna på uthyrningen
+Öppna kalkylen
+
+01
+
+### Vad krävs för att få hyra ut huset?
+
+Komplementbostadshus
+
+#### Kan hyras ut som bostad
+
+- Kök och badrum
+
+- Byggt efter kraven för bostäder
+
+- Går att bo i året om
+
+eller
+
+Komplementbyggnad
+
+#### Inte en bostad
+
+- Gäststuga
+
+- Kontor
+
+- Förråd
+
+- Bastu
+
+Måtten och avstånden är desamma.
+
+Ett komplementbostadshus byggs i anslutning till ett en- eller tvåbostadshus som redan finns på tomten. Vad som krävs av huset står i Bo i attefallshus året runt .
+
+02
+
+### Hur beskattas hyran?
+
+Hyr du ut huset privat gäller Skatteverkets regler för uthyrning av privatbostad.
+
+Regel
+
+Schablonavdrag 40 000 kr per bostad och år
+
+Extra avdrag för småhus 20 procent av hyresintäkten
+
+Skatt på överskottet 30 procent
+
+Flera ägare Avdraget delas efter ägarandel
+
+Exempel: du hyr ut huset för 80 000 kr om året. Avdragen blir 40 000 kr plus 16 000 kr, alltså 56 000 kr. Kvar blir 24 000 kr, och skatten på det är 7 200 kr.
+
+03
+
+### Hur mycket kan uthyrningen täcka?
+
+I uthyrningskalkylen drar du i reglagen med dina egna siffror och ser hur mycket hyran täcker av husets kostnad.
+
+#### Hyresavtalet
+Skriv ett avtal om hyran, tiden och vad som ingår.
+
+#### Försäkringen
+Kontrollera med ditt försäkringsbolag att försäkringen gäller när huset hyrs ut.
+
+#### Deklarationen
+Hyran deklareras varje år, och avdragen görs i deklarationen.
+
+04
+
+### Vilket hus passar att hyra ut?
+
+Vårt attefallshus Yasmine är 30 m² med allrum, sovrum, WC/bad och loft. Som nyckelfärdig modul har det kök med vitvaror och badrum med kakel och klinker, och kostar 995 000 kr inkl. moms. Se huset på sidan om Yasmine .
+
+05
+
+### Vanliga frågor om att hyra ut attefallshus
+
+** 01 Får man hyra ut ett attefallshus? **
+
+Ja, om det byggs som komplementbostadshus med kök och badrum. Då är det en bostad och kan hyras ut.
+
+** 02 Hur mycket skatt betalar man när man hyr ut ett attefallshus? **
+
+Hyr du ut privat får du dra av 40 000 kr per bostad och år och dessutom 20 procent av hyran. Det som blir kvar beskattas med 30 procent. Hyr du ut för 80 000 kr om året blir skatten 7 200 kr.
+
+** 03 Gäller avdraget per person? **
+
+Nej, per bostad och år. Äger ni huset tillsammans delar ni på avdraget efter er ägarandel.
+
+** 04 Kan man hyra ut ett attefallshus som stuga några veckor om året? **
+
+Ja, och samma skatteregler gäller för hyran. Hur mycket uthyrningen kan täcka av husets kostnad räknar du ut i uthyrningskalkylen .
+
+** 05 Behövs bygglov för ett attefallshus man hyr ut? **
+
+Nej, inte inom måtten: 30 m² inom detaljplan och 50 m² utanför. Vatten, avlopp, ventilation och eldstad ska anmälas till kommunen.
+
+06
+
+### Varifrån kommer uppgifterna?
+
+Skattereglerna är kontrollerade den 3 december 2026 mot Skatteverkets sida Hyra ut privatbostad . Beloppen kan ändras, så kontrollera aktuella regler innan du deklarerar. Det här är inte skatterådgivning. Reglerna är desamma som i vår guide Attefallshus: reglerna , kontrollerade mot Boverkets PBL kunskapsbank om komplementbyggnad och komplementbostadshus . Reglerna kan ändras och kommunen avgör i det enskilda fallet. Stäm alltid av med din byggnadsnämnd innan du börjar bygga.
+
+Vidare härifrån
+
+Bo i attefallshus året runt
+Vad som krävs för att huset ska vara en bostad.
+
+Se vårt attefallshus
+Yasmine: mått, rum och planlösning.
+
+Vad kostar ett attefallshus?
+Paketpriserna och vad som tillkommer.
+
+Nästa steg
+
+### Räkna på uthyrningen
+
+Dra i reglagen med dina egna siffror och se hur mycket hyran täcker av husets kostnad.
+
+Öppna kalkylen
 Begär offert
 
 Första steget
