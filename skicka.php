@@ -35,11 +35,11 @@ if (STATUSNYCKEL !== '' && ($_GET['forhand'] ?? '') === STATUSNYCKEL) {
   $typ = $_GET['typ'] ?? 'offert';
   $o = in_array($typ, ['offert', 'kvitto'], true);
   $fn = in_array($typ, ['kvitto', 'kvitto-kontakt'], true) ? 'lh_kvitto' : 'lh_mejl';
-  [, , $html] = $fn(['typ' => $o ? 'offert' : 'kontakt', 'bild_url' => $o ? 'https://legohusstockholm.se/images/stamning/gratt-hus-skargard.webp' : '', 'namn' => 'Anna Andersson', 'epost' => 'anna@exempel.se', 'telefon' => '070-123 45 67',
+  [, , $html] = $fn(['typ' => $o ? 'offert' : 'kontakt', 'bild_url' => $o ? 'https://legohusstockholm.se/images/mejl/exempel-yasmine.jpg' : '', 'namn' => 'Anna Andersson', 'epost' => 'anna@exempel.se', 'telefon' => '070-123 45 67',
     'plats' => 'Värmdö', 'start' => $o ? '2027-05' : '', 'meddelande' => "Hej!\nVi har en sjötomt och funderar på huset som gästhus. Går det att få en större altan?",
     'miljo' => $o ? '' : 'Vid havet', 'hustyp' => $o ? '' : 'Attefallshus', 'anvandning' => $o ? '' : 'Gästhus',
     'hus' => 'Yasmine', 'storlek' => '30 m² · 7,5 × 4 m', 'paket' => 'Klimatskal', 'pris' => '595 000 kr', 'lank' => 'https://legohusstockholm.se/rita-hus.html?modell=kupa-30&paket=klimatskal',
-    'val' => $o ? [['Fasad', 'Falu rödfärg', '#8c2b22'], ['Tak', 'Svart bandplåt', '#22211f'], ['Fönster', 'Vita', '#f4f1ea'], ['Miljö', 'Skärgård', '']] : [],
+    'val' => $o ? [['Fasad', 'Grånad gran', '#9b8f80'], ['Tak', 'Svart', '#252628'], ['Fönster och plåt', 'Grågrön', '#8d968a'], ['Rum', '1 sovrum + loft', '']] : [],
     'text' => '', 'amne' => 'Förhandsvisning']);
   header('Content-Type: text/html; charset=utf-8'); echo $html; exit;
 }
