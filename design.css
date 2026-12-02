@@ -31568,3 +31568,42 @@ html body .zon b {
   html body .pkort__namn a::after { content: ""; position: absolute; inset: -4px 0; }
   html body .rg-vaxel > button::after { content: ""; position: absolute; inset: -3px 0; }
 }
+
+/* Mobil: alla sektionsrubriker centrerade på samma sätt (etikett, rubrik, ingress, knappar).
+   Förr blandades vänster och mitten om vartannat, vilket såg osymmetriskt ut på iPhone. */
+@media (max-width: 640px) {
+  html body main :is(.platstopp__fot, .platstopp__ord, .fabrik__ord, .subpage-hero__content, .prisoversikt__huvud,
+    .prisoffert__ord, .kontakt-topp > div:first-child, .virke__inre, .pf-topp__ord, .pf-tak__ord,
+    .flode-intro__ord, .checklista__ord, .vf-topp__text, .category__head.kat-huvud.kat-huvud.kat-huvud, .nyhus-material__panel > .ih-huvud) {
+    text-align: center;
+  }
+  html body main :is(.platstopp__fot, .platstopp__ord, .fabrik__ord, .subpage-hero__content, .prisoversikt__huvud,
+    .prisoffert__ord, .kontakt-topp > div:first-child, .virke__inre, .pf-topp__ord, .pf-tak__ord,
+    .flode-intro__ord, .checklista__ord, .vf-topp__text, .category__head.kat-huvud.kat-huvud.kat-huvud, .nyhus-material__panel > .ih-huvud)
+    > :is(h1, h2, p, .ih-rubrik, .ih-ingress) {
+    margin-inline: auto;
+    text-align: center;
+  }
+  html body main :is(.fabrik__ord, .subpage-hero__content, .prisoversikt__huvud, .prisoffert__ord, .virke__inre,
+    .pf-topp__ord, .pf-tak__ord, .flode-intro__ord, .checklista__ord, .vf-topp__text, .category__head.kat-huvud.kat-huvud.kat-huvud,
+    .nyhus-material__panel > .ih-huvud) > :is(.ih-etikett, .section-label)::after {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(270deg, var(--virke-djup), var(--virke));
+    position: static;
+    transform: none;
+  }
+  html body main :is(.platstopp__knappar, .pf-topp__knappar, .vf-topp__knappar, .subpage-hero__actions, .kat-huvud__lankar) {
+    justify-content: center;
+  }
+  /* Märkena och stegen direkt under rubrikerna står också i mitten. */
+  html body main :is(.heroscen.heroscen--inne, .pf-topp__tre, .kollen-topp__fakta, .platstopp__steg) {
+    justify-content: center;
+  }
+  html body main .platstopp__under { justify-items: center; }
+  html body main .platstopp__steg { grid-template-columns: auto; width: fit-content; margin-inline: auto; }
+  html body main .platstopp__mer { justify-self: center; }
+}

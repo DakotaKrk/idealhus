@@ -533,3 +533,12 @@ html[data-tema="mork"] body .kollen-hus .tvhus-rad .tvhus:hover .tvhus__pil::aft
   html body .kollen-hus .tvhus-rad .tvhus { flex: 0 0 72%; scroll-snap-align: start; }
   html body .kollen-hus .tvhus-rad .tvhus--lov { scale: 0.96; }
 }
+
+/* Mobil: rubriken över husen i mitten, som alla andra sektionsrubriker. */
+@media (max-width: 640px) {
+  html body #modeller .category__head.kat-huvud--synk.kat-huvud--synk { text-align: center; justify-items: center; }
+  html body #modeller .category__head.kat-huvud--synk.kat-huvud--synk > * { margin-inline: auto; text-align: center; }
+  html body #modeller .category__head.kat-huvud--synk.kat-huvud--synk > .ih-etikett { justify-content: center; }
+  html body #modeller .category__head.kat-huvud--synk.kat-huvud--synk > .ih-etikett::after { display: block; content: ""; width: 22px; height: 2px; border-radius: 2px; background: linear-gradient(270deg, var(--virke-djup), var(--virke)); transform: none; }
+  html body #modeller .category__head.kat-huvud--synk.kat-huvud--synk > .kat-huvud__lankar { justify-content: center; }
+}
