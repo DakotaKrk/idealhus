@@ -621,6 +621,8 @@ export async function skapaRitare(duk, alternativ = {}) {
     scene.environmentIntensity = ljus.env * (1 - 0.5 * mjuk(0.15, 0.85, ljus.kvall));
   }
   marke('rit-motor');
+  // inredningen börjar byggas nu, medan miljön och huset byggs (inneNu tar över den när huset står)
+  const inneTidig = FOTO ? null : inneLopare(alternativ.modell || 'sadel-40');
   await paus();
   scene.environment = himmelEnv('studio');
   scene.environmentIntensity = 0.9;
@@ -2735,7 +2737,7 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
     zoomMal = null; zoomRa = null;
     satMiljo();
     satFarger(); satSol();
-    planeraInne(byggT < 1 ? 2200 : 600);
+    planeraInne(0);
     begarRender();
   }
 
@@ -2967,17 +2969,121 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
     }
     return d.inne;
   }
-  // Inredningen byggs när huset är monterat och första bilderna är ritade, så att
-  // fönstren visar de riktiga rummen i stället för tomma lådor.
-  let inneTimer = 0, inneLangt = false, pekarNere = false;
+  // Inredningen byggs vid starten under laddningen (inneNu, slöjan ligger kvar) och kompileras med
+  // första bilden, så att fönstren visar de riktiga rummen från början. Vid byte av hus byggs den
+  // i vilotid medan det nya huset monteras (planeraInne), i stället för först sekunder efteråt.
+  let inneTimer = 0, inneLangt = false, pekarNere = false, inneStartJobb = null;
   duk.addEventListener('pointerdown', () => { pekarNere = true; }, { passive: true });
   window.addEventListener('pointerup', () => { pekarNere = false; }, { passive: true });
   window.addEventListener('pointercancel', () => { pekarNere = false; }, { passive: true });
-  // inget bygge medan man drar, zoomar eller kameran åker
-  // de första sekunderna (laddningen, introts åkning och första varvet) är till för en mjuk start: inredningen
-  // byggs först därefter (det tunga bygget och dess shaders gav hack medan huset började snurra)
+  // inget bygge medan man drar, zoomar eller kameran åker. Monteringen väntar inte längre: bygget går i
+  // korta vilobitar och programmen kompileras parallellt, så inredningen är klar när huset står
+  // (förut väntade den på monteringen och 9 s efter start: möblerna kom 10–17 s efter huset).
+  // Det som bara behövs inne och i dockskåpet (forvarmOppen, varmInne) väntar fortfarande på en lugn start.
   const startLugn = performance.now() + 9000;
-  const inneVanta = () => performance.now() < startLugn || byggT < 1 || rivGrupp || aka || pekarNere || zoomMal !== null || tona.pa || gang.glid || performance.now() - inmatSist < 400;
+  const inneVanta = () => aka || pekarNere || zoomMal !== null || tona.pa || gang.glid || performance.now() - inmatSist < 400;
+  // Poly Haven-möblerna (glb, phLadda i husritare-inne.js) hämtas direkt när inredningen är byggd, inte
+  // först när man tittar inifrån: de syns genom fönstren samtidigt som resten (högst ms väntan)
+  function phNu(g, ms = 3000) {
+    const f = g && g.userData && g.userData.phLadda;
+    if (typeof f !== 'function') return Promise.resolve();
+    let p; try { p = Promise.resolve(f()).catch(e => console.warn(e)); } catch (e) { console.warn(e); return Promise.resolve(); }
+    return Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+  }
+  // det som bara behövs för Se inne och dockskåpet förbereds i vila efter den lugna starten
+  function inneSenare(hus) {
+    if (FOTO) return;
+    setTimeout(() => ledigt(() => {
+      if (husGrupp !== hus) return;
+      const v = () => { if (husGrupp === hus) ledigt(() => { if (husGrupp === hus) varmInne(hus); }, 1500); };
+      forvarmOppen(hus, PARALLELL ? Infinity : 1).then(v, v);
+    }, 1500), Math.max(0, startLugn - performance.now()));
+  }
+  // Vid starten: hela inredningen byggs medan slöjan ligger kvar (bitar om ~30 ms med en ruta emellan,
+  // så att laddningslinjen rör sig), tas i bruk och syns i första bilden; dess program kompileras
+  // där tillsammans med huset (kompKlipp på husGrupp).
+  // inredningens skuggprogram (klipplanen ger egna djupvarianter, se skuggStandin): annars länkades de
+  // synkront i första skuggpasset där inredningen syns
+  function inneSkugga(g, giltig) {
+    const sk = skuggStandin(g);
+    if (!sk.children.length) return Promise.resolve();
+    const fri = () => setTimeout(() => sk.traverse(x => { if (x.material) x.material.dispose(); }), 3000);
+    return kompKlipp([sk], giltig, PARALLELL ? Infinity : 1, skuggRT()).then(fri, fri);
+  }
+  // Bygget börjar redan när motorn startar (inneLopare, medan miljön och huset byggs) i bitar om
+  // ~50 ms med en kort paus för andra uppgifter emellan, inte en ritad ruta: väntan på rutor gjorde
+  // bygget två–tre gånger längre (logotypen ritas i en egen tråd och står inte still). När scenen
+  // syns (ritKlar) blir bitarna 8 ms, så att introt flyter om bygget inte hann bli klart.
+  function inneLopare(id) {
+    if (!HUS[id]) return null;
+    const j = { id, it: null, klar: null, stopp: false, bit: 50 };
+    try { j.it = byggInneSteg(THREE, id, HUS[id]); } catch (e) { console.warn(e); return null; }
+    const andas = () => new Promise(ok => setTimeout(ok, 0));
+    j.klar = (async () => {
+      for (;;) {
+        await andas();
+        if (j.stopp) return null;
+        const slut = performance.now() + j.bit;
+        let r;
+        do { r = j.it.next(); } while (!r.done && performance.now() < slut);
+        if (r.done) return r.value || null;
+      }
+    })().catch(e => { console.warn(e); return null; });
+    return j;
+  }
+  // Inredningens geometri laddas upp till grafikkortet i förväg: en ritning av stand-ins (samma geometri,
+  // ett enkelt material utan färg och djup, ingen gallring) på 1 x 1 bildpunkt. Annars laddades den upp
+  // i den första rutan där inredningen syns (70–180 ms långa rutor i början av introt).
+  let uppMat = null;
+  function laddaUppGeo(rot) {
+    if (!rot || !kompRT) return;
+    if (!uppMat) uppMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false });
+    const sc = new THREE.Scene(), sedda = new Set();
+    rot.traverse(o => {
+      if (!(o.isMesh || o.isLine || o.isPoints) || !o.geometry || o.isSkinnedMesh) return;
+      const nyckel = o.isInstancedMesh ? o : o.geometry;
+      if (sedda.has(nyckel)) return;
+      sedda.add(nyckel);
+      let s;
+      if (o.isInstancedMesh) { s = new THREE.InstancedMesh(o.geometry, uppMat, o.count); s.instanceMatrix = o.instanceMatrix; s.instanceColor = o.instanceColor; }
+      else if (o.isMesh) s = new THREE.Mesh(o.geometry, uppMat);
+      else return;   // (linjer och punkter: få och små)
+      s.frustumCulled = false; s.matrixAutoUpdate = false;
+      sc.add(s);
+    });
+    if (!sc.children.length) return;
+    const fore = renderer.getRenderTarget(), skugga = renderer.shadowMap.enabled, mask = kamera.layers.mask;
+    try {
+      renderer.shadowMap.enabled = false; kamera.layers.enableAll();
+      renderer.setRenderTarget(kompRT); renderer.render(sc, kamera);
+    } catch (e) { console.warn(e); }
+    finally { renderer.setRenderTarget(fore); renderer.shadowMap.enabled = skugga; kamera.layers.mask = mask; }
+  }
+  async function inneNu(hus, j) {
+    clearTimeout(inneTimer); inneTimer = 0; inneBygge = null;
+    const ud = hus.userData;
+    if (j && j.id !== val.modell) { j.stopp = true; j = null; }
+    if (ud.inne || ud.inneVantar) return true;
+    if (!j) j = inneLopare(val.modell);
+    if (!j) return false;
+    inneStartJobb = j;
+    // (behövs inredningen direkt, inneGrupp, kör den resten av samma bygge på en gång)
+    const jobb = inneBygge = { it: j.it, hus };
+    const g = await j.klar;
+    if (inneBygge === jobb) inneBygge = null;
+    if (husGrupp !== hus) return false;
+    if (ud.inne || ud.inneVantar) return true;
+    if (!g) return false;
+    try { forberedInne(g); } catch (e) { console.warn(e); return false; }
+    inneForbered(hus);
+    const giltig = () => husGrupp === hus;
+    await Promise.all([phNu(ud.inne), kompKlipp([ud.inne], giltig), inneSkugga(ud.inne, giltig)]);
+    if (husGrupp !== hus) return false;
+    laddaUppGeo(ud.inne);
+    marke('rit-inne-klar'); lageLjus(); nySkugga = true; begarRender();
+    inneSenare(hus);
+    return true;
+  }
   function planeraInne(ms) {
     clearTimeout(inneTimer);
     inneBygge = null;
@@ -2998,12 +3104,13 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
         inneBygge = null;
         try { forberedInne(r.value); } catch (e) { console.warn(e); return; }
         // när inredningen syns: inneläget värms i vila (varmInne), så att Se inne kan börja direkt
-        const syns = () => { if (husGrupp !== hus) return; marke('rit-inne-klar'); lageLjus(); nySkugga = true; begarRender(); if (!FOTO) ledigt(() => { if (husGrupp === hus) varmInne(hus); }, 1500); };
+        const syns = () => { if (husGrupp !== hus) return; laddaUppGeo(hus.userData.inne); marke('rit-inne-klar'); lageLjus(); nySkugga = true; begarRender(); };
         // shaders kompileras utan att låsa sidan där webbläsaren kan (KHR_parallel_shader_compile);
         // dockskåpets snitt och takkopior kompileras samtidigt (annars vid första lyftet).
         // Inredningen blir synlig (lageLjus) först när allt är kompilerat.
         inneForbered(hus);
-        forvarmOppen(hus, PARALLELL ? Infinity : 1).then(syns, syns);   // utan parallell kompilering ett program i taget (se kompKlipp)
+        // möblerna och programmen samtidigt; dockskåpets och inneläget förberedelser efteråt i vila (inneSenare)
+        Promise.all([phNu(hus.userData.inne), kompKlipp([r.value], () => husGrupp === hus, PARALLELL ? Infinity : 1), inneSkugga(r.value, () => husGrupp === hus)]).then(() => { syns(); inneSenare(hus); }, () => { syns(); inneSenare(hus); });
       }, 1200);
     }, ms);
   }
@@ -7292,6 +7399,9 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
   storlek();
   placeraKamera();
   marke('rit-scen');
+  // inredningen byggs nu, under laddningen och samtidigt som husets program kompileras (då väntar
+  // sidan mest på grafikkortet), och syns i första bilden (se inneNu)
+  const inneStart = FOTO ? null : inneNu(husGrupp, inneTidig).then(ok => { if (!ok) planeraInne(0); return ok; }, e => { console.warn(e); planeraInne(0); return false; });
   // Första bilden: i fotoläget direkt, som förut. Annars kompileras scenens program först
   // utan att låsa sidan (kompKlipp: några objekt i taget, sedan väntan på grafikkortet, och
   // texturerna laddas upp i små bitar), och första rutan ritas därefter. Med intro står den
@@ -7316,8 +7426,12 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       const synliga = [];
       scene.traverseVisible(o => { if (o.isMesh || o.isLine || o.isPoints) synliga.push(o); });
       try { await Promise.race([kompKlipp([husGrupp, { traverse: f => synliga.forEach(f) }], null), new Promise(r => setTimeout(r, 6000))]); } catch (e) { console.warn(e); }
+      // huset väntar kort på inredningen (högst 1,5 s); hinner den inte syns den när den är klar
+      if (inneStart) { try { await Promise.race([inneStart, new Promise(r => setTimeout(r, 1500))]); } catch (e) { console.warn(e); } }
       marke('rit-kompilerat');
       ritKlar = true; begarRender();
+      // hann inredningen inte bli klar: resten byggs i små bitar medan introt spelar (inga hack)
+      if (inneStartJobb) inneStartJobb.bit = 8;
       if (sen.length) visaSenare(sen);
       setTimeout(() => ledigt(() => { try { kompKlipp([scene], null, 6); } catch (e) { console.warn(e); } }, 2000), 6000);
     })();
