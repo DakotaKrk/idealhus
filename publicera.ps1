@@ -150,5 +150,23 @@ try {
 }
 
 Logga "Klart. Alla $($filer.Count) filer är uppladdade och kontrollerade på https://$Doman."
+
+# IndexNow: säger till Bing (som ChatGPT-sökningen använder), Yandex med
+# flera att de uppladdade sidorna är nya eller ändrade, så de läses in
+# snabbare. Nyckeln ligger i nyckelfilen på sajten. Går det inte är
+# uppladdningen ändå klar.
+$IndexNowNyckel = 'c41219981449ef0cdfc4634202fac7c8'
+$sidor = @($filer | Where-Object { $_ -match '\.(html|xml|txt)$' -and $_ -notmatch '^(404|huskort|offert)\.html$' -and $_ -ne "$IndexNowNyckel.txt" } |
+    ForEach-Object { if ($_ -eq 'index.html') { "https://$Doman/" } else { "https://$Doman/$_" } })
+if ($sidor.Count) {
+    try {
+        $kropp = @{ host = $Doman; key = $IndexNowNyckel; keyLocation = "https://$Doman/$IndexNowNyckel.txt"; urlList = $sidor } | ConvertTo-Json
+        Invoke-RestMethod -Uri 'https://api.indexnow.org/indexnow' -Method Post -ContentType 'application/json; charset=utf-8' `
+            -Body ([System.Text.Encoding]::UTF8.GetBytes($kropp)) -TimeoutSec 30 | Out-Null
+        Logga "IndexNow: Bing med flera har fått veta om $($sidor.Count) sidor."
+    } catch {
+        Logga ("IndexNow gick inte just nu (" + $_.Exception.Message + "). Sidorna hittas ändå via sitemap.")
+    }
+}
 Write-Host ""
 Read-Host 'Klart! Tryck Enter för att stänga fönstret'

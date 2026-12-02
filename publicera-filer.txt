@@ -1,8 +1,11 @@
 # Skrivs av _extra.py - ändra inte för hand.
 404.html
 aga-och-hyra-ut.html
+attefallshus-eller-friggebod.html
 attefallshus-regler.html
 attefallshus.html
+bo-i-attefallshus-aret-runt.html
+fritidshus-bygglov.html
 fritidshus.html
 huskort.html
 index.html
@@ -20,6 +23,7 @@ sa-fungerar-det.html
 sadel-50.html
 sadel-90.html
 vad-far-jag-bygga.html
+vad-kostar-ett-attefallshus.html
 styles.css
 design.css
 premium.js
@@ -29,6 +33,7 @@ sitemap.xml
 robots.txt
 llms.txt
 llms-full.txt
+c41219981449ef0cdfc4634202fac7c8.txt
 favicon.ico
 apple-touch-icon.png
 .htaccess
@@ -201,9 +206,12 @@ images/delning/hus3d-sadel-50.jpg
 images/delning/hus3d-sadel-90.jpg
 images/delning/lyft-stommar.jpg
 images/delning/stamning-gratt-hus-skargard.jpg
+images/delning/stamning-gront-hus-havet.jpg
 images/delning/stamning-gront-hus-skog.jpg
 images/delning/stamning-gront-hus-solnedgang.jpg
 images/delning/stamning-rott-hus-klippor.jpg
+images/delning/stamning-svart-hus-fjallet.jpg
+images/delning/stamning-svart-hus-tradgard.jpg
 images/delning/stommar-stapel.jpg
 images/fabrik/fabrik-film-poster.webp
 images/fabrik/fabrik-film.mp4
@@ -432,6 +440,12 @@ images/tex/uteplats-diff.webp
 images/tex/uteplats-nor.webp
 images/tex/vagdetaljer-diff.webp
 images/tex/vagdetaljer-nor.webp
+images/tumme/guide-aretrunt.webp
+images/tumme/guide-fhus.webp
+images/tumme/guide-hus.webp
+images/tumme/guide-kostnad.webp
+images/tumme/guide-pris.webp
+images/tumme/guide-regler.webp
 images/tumme/hus-r1.webp
 images/tumme/hus-r2.webp
 images/tumme/hus-r3.webp

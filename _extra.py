@@ -29,6 +29,10 @@ SIDOR = [
     ("priser.html", "0.8", "2026-12-01"),
     ("attefallshus-regler.html", "0.8", "2026-12-01"),
     ("vad-far-jag-bygga.html", "0.8", "2026-12-01"),
+    ("vad-kostar-ett-attefallshus.html", "0.8", "2026-12-02"),
+    ("attefallshus-eller-friggebod.html", "0.8", "2026-12-02"),
+    ("bo-i-attefallshus-aret-runt.html", "0.8", "2026-12-02"),
+    ("fritidshus-bygglov.html", "0.8", "2026-12-02"),
     ("sa-fungerar-det.html", "0.7", "2026-12-01"),
     ("aga-och-hyra-ut.html", "0.7", "2026-12-01"),
     ("proffs.html", "0.7", "2026-12-01"),
@@ -129,7 +133,7 @@ import re
 # Gamla modellsidor som .htaccess skickar vidare (2026-12-01) laddas inte upp.
 OMDIRIGERADE = {"sadel-30.html", "sadel-30-bred.html", "sadel-40.html", "pulpet-30.html", "kupa-50.html"}
 SIDFILER = sorted(f for f in os.listdir(".") if f.endswith(".html") and not f.startswith("_") and f not in OMDIRIGERADE) + [
-    "styles.css", "design.css", "premium.js", "ios.css", "logga.js", "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt",
+    "styles.css", "design.css", "premium.js", "ios.css", "logga.js", "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "c41219981449ef0cdfc4634202fac7c8.txt",
     "favicon.ico", "apple-touch-icon.png", ".htaccess", "skicka.php", "skicka-mejl.php", "skicka-installningar.php", "images/mejl/legohus-logo.png"]
 text = "".join(io.open(f, encoding="utf-8", errors="ignore").read()
                for f in SIDFILER if f.endswith((".html", ".css", ".js")))

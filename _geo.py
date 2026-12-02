@@ -313,6 +313,7 @@ def skriv(f, s):
 
 
 andrade = []
+GUIDER = ['vad-kostar-ett-attefallshus.html', 'attefallshus-eller-friggebod.html', 'bo-i-attefallshus-aret-runt.html', 'fritidshus-bygglov.html']  # byggs av _guider.py
 
 # Hussidorna
 for h in HUS:
@@ -333,7 +334,7 @@ skriv('priser.html', s); andrade.append('priser.html')
 # Övriga sidor: företaget lyfts, FAQ ur synliga frågor där sådana finns och saknas i datan
 for f in ['index.html', 'attefallshus.html', 'fritidshus.html', 'kontakt.html', 'om-oss.html', 'proffs.html',
           'sa-fungerar-det.html', 'vad-far-jag-bygga.html', 'aga-och-hyra-ut.html', 'attefallshus-regler.html',
-          'integritetspolicy.html', '404.html']:
+          'integritetspolicy.html', '404.html'] + GUIDER:
     s = las(f)
     url = BAS if f == 'index.html' else BAS + f
     har_faq = '"FAQPage"' in s
@@ -381,6 +382,9 @@ sm = las('sitemap.xml')
 sm = re.sub(r'<lastmod>[^<]*</lastmod>', f'<lastmod>{IDAG}</lastmod>', sm)
 if 'rita-hus.html' not in sm:
     sm = sm.replace('</urlset>', f'  <url>\n    <loc>{BAS}rita-hus.html</loc>\n    <lastmod>{IDAG}</lastmod>\n    <priority>0.9</priority>\n  </url>\n</urlset>')
+for g in GUIDER:
+    if g not in sm:
+        sm = sm.replace('</urlset>', f'  <url>\n    <loc>{BAS}{g}</loc>\n    <lastmod>{IDAG}</lastmod>\n    <priority>0.8</priority>\n  </url>\n</urlset>')
 skriv('sitemap.xml', sm); andrade.append('sitemap.xml')
 
 # llms.txt: priser för alla paket, Bygg online och hussidornas frågor
@@ -398,6 +402,16 @@ for h in HUS:
 app = ['', '## Bygg online', f'- [Bygg online]({BAS}rita-hus.html): ' + app_nod()['description'] +
        ' Gratis, ingen inloggning. Länka direkt till ett hus med ?modell=kupa-30, kupa-40, sadel-50, pulpet-70 eller sadel-90.']
 ll = ll.replace('\n## Guider och verktyg', '\n'.join(pris + app) + '\n\n## Guider och verktyg', 1)
+# Guiderna från _guider.py, direkt efter regelguiden, med sitt korta svar
+ll = '\n'.join(r for r in ll.split('\n') if not any(f'({BAS}{g})' in r for g in GUIDER))
+GL = []
+for g in GUIDER:
+    gs = las(g)
+    h1 = ren(re.search(r'<h1[^>]*>(.*?)</h1>', gs, re.S).group(1))
+    kort = ren(re.search(r'<p class="rg-kort__text">(.*?)</p>', gs, re.S).group(1))
+    GL.append(f'- [{h1}]({BAS}{g}): {kort}')
+rad = next(r for r in ll.split('\n') if r.startswith('- [Regler för attefallshus]'))
+ll = ll.replace(rad, rad + '\n' + '\n'.join(GL), 1)
 fr = []
 for h in HUS:
     fr += ['', f'### {h["namn"]}'] + [f'- **{q}** {ren(a)}' for q, a in fragor_hus(h)]
@@ -408,7 +422,7 @@ skriv('llms.txt', ll); andrade.append('llms.txt')
 
 # llms-full.txt: varje sidas synliga huvudinnehåll som ren text
 SIDOR = ['index.html', 'attefallshus.html', 'fritidshus.html'] + [h['fil'] + '.html' for h in HUS] + \
-        ['priser.html', 'sa-fungerar-det.html', 'attefallshus-regler.html', 'vad-far-jag-bygga.html',
+        ['priser.html', 'sa-fungerar-det.html', 'attefallshus-regler.html'] + GUIDER + ['vad-far-jag-bygga.html',
          'aga-och-hyra-ut.html', 'proffs.html', 'om-oss.html', 'kontakt.html']
 
 
