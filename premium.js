@@ -3417,7 +3417,7 @@
       var vald = lista.querySelector('.paketlista__radio:checked');
       rader.forEach(function (r) { r.classList.toggle('ar-vald', !!vald && r.contains(vald)); });
       if (!vald) return;
-      if (offert) offert.href = 'kontakt.html?modell=' + encodeURIComponent(modell) + '&paket=' + encodeURIComponent(vald.value);
+      if (offert) offert.href = 'offert.html?modell=' + encodeURIComponent(modell) + '&paket=' + encodeURIComponent(vald.value);
       // Rita ditt hus (i toppen och vid 3D-bilden) öppnar ritaren med samma paket.
       $$('a[href^="rita-hus.html?modell=' + modell + '"]').forEach(function (a) {
         a.href = 'rita-hus.html?modell=' + encodeURIComponent(modell) + '&paket=' + encodeURIComponent(vald.value);
@@ -3450,7 +3450,7 @@
       var r = dlg.querySelector('[data-paketinfo-val][value="' + p + '"]');
       if (r) r.checked = true;
       var o = dlg.querySelector('[data-paketinfo-offert]');
-      if (o) o.href = 'kontakt.html?modell=' + encodeURIComponent(modell) + '&paket=' + encodeURIComponent(p);
+      if (o) o.href = 'offert.html?modell=' + encodeURIComponent(modell) + '&paket=' + encodeURIComponent(p);
       var t = dlg.querySelector('[data-paketinfo-text]');
       if (t) t.scrollTop = 0;
     }
