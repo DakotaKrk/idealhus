@@ -6,7 +6,7 @@
 // "Din vy" visar vinkeln kunden hade i ritaren.
 // Skicka: förfrågan skickas i bakgrunden till skicka.php, som mejlar den från servern.
 // (Utan FORM_ENDPOINT öppnas besökarens e-postprogram med förfrågan ifylld, mailto.)
-import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261203g';
+import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261203h';
 
 const FORM_ENDPOINT = 'skicka.php';
 const FORM_MOTTAGARE = 'info@legohusstockholm.se';
@@ -432,7 +432,7 @@ async function startaLive() {
   ram.insertBefore(duk, ram.querySelector('.off-scen__ljus'));
   live.duk = duk;
   try {
-    const { skapaRitare } = await import('./husritare.js?v=20261203g');
+    const { skapaRitare } = await import('./husritare.js?v=20261203h');
     if (!live.duk) return;   // sidan lämnades under laddningen
     const R = await skapaRitare(duk, { modell: M[1], montera: false, miljo: 'studio', anpassa: true });
     if (!live.duk) { try { R.sprang.renderer.dispose(); R.sprang.renderer.forceContextLoss(); } catch (e) { /* redan borta */ } return; }
