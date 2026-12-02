@@ -870,9 +870,9 @@ export function skapaBil(THREE, rot, VU) {
   function byggVag(P, typ, hy, y0) {
     // P.vagL (villaområdet): uppfarten slutar vid gatans trottoar, utan uttoning, med kantsten hela vägen
     // villaområdet: plattorna går över trottoaren (2 m, i trottoarens höjd) och ner över en nedsänkt kantsten mot körbanan
-    const TR = 2.0, TH = 0.125, L = P.vagL ? P.vagL + TR + 0.32 : VAG.L;
+    const TR = 0, TH = 0.115, L = P.vagL ? P.vagL + 0.04 : VAG.L;   // (2026-12-02: slutar mot trottoarens kant; trottoaren går obruten förbi)
     const v = P.vag, n = P.n, t = P.t, B = VAG.B, N = P.vagL ? 70 : 160, K = 6;
-    const lyft = sv => !P.vagL ? 0 : sv < P.vagL - 0.6 ? 0 : sv < P.vagL ? TH * mjuk(P.vagL - 0.6, P.vagL, sv) : sv < P.vagL + TR ? TH : TH - (TH - 0.01) * Math.min(1, (sv - P.vagL - TR) / 0.32);
+    const lyft = sv => !P.vagL ? 0 : sv < P.vagL - 0.6 ? 0 : sv < P.vagL ? TH * mjuk(P.vagL - 0.6, P.vagL, sv) : TH;
     const pos = [], uv = [], A = [], I = [], kanter = [[], []], ton = [];
     for (let i = 0; i <= N; i++) {
       const sv = -0.03 + (L + 0.03) * i / N, lat = vagBoj(sv) * v.sida, d = (vagBoj(sv + 0.05) - vagBoj(sv - 0.05)) / 0.1 * v.sida;

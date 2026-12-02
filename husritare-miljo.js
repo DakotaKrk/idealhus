@@ -23,17 +23,17 @@
 //   miljo.lista                                  // [['studio','Studio'], ...]
 //   miljo.statistik()                            // { anrop, trianglar } för den aktiva miljön
 //   miljo.dispose();
-import { skapaBil } from './husritare-bil.js?v=20261202u';   // elbilen med laddbox vid entrén
+import { skapaBil } from './husritare-bil.js?v=20261203g';   // elbilen med laddbox vid entrén
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';   // 3D-grästuvorna (images/3d/gras-tuvor.glb)
-import { skapaBebott, uteGrupper } from './husritare-bebott.js?v=20261202u';   // spår av folk som bor där: brevlåda, cykel, grill …
-import { skapaVaxtPaket } from './husritare-vaxter.js?v=20261202u';   // fotoskannade gräs och markväxter (images/3d/vaxt-paket.bin)
-import { skapaOmgivning, villaSkog } from './husritare-omgivning.js?v=20261202u';   // lekplats, park, fler kvarter, liv och skogsbryn i villaområdet
-import { skapaFab } from './husritare-fab.js?v=20261202u';   // fria Fab-modeller: björkar, eka, odlingsbädd, uteplats, kantsten (CC BY)
-import { skapaNatur } from './husritare-natur.js?v=20261202u';   // fotoskannad skogsmark (Poly Haven, CC0): ormbunkar, mossa, stenblock, stubbar, stockar
-import { skapaBlommor } from './husritare-blommor.js?v=20261202u';   // riktiga trädgårdsblommor och rabatter (målad atlas, ett ritanrop)
-import { ph } from './husritare-ph.js?v=20261202u';   // Poly Haven-rekvisita (CC0) i villaområdet: gatlyktor, brunnslock, sopkärl, slang, krukor, nisse, utemöbler
-import { skapaFolk } from './husritare-folk.js?v=20261202u';   // riktiga animerade människor (City People, The Sound Guy), laddas lat
-import { skapaSjo } from './husritare-sjo.js?v=20261202u';   // vid sjön: vattnet (spegling, vågor, djup), holmarna och sjötomtens detaljer
+import { skapaBebott, uteGrupper } from './husritare-bebott.js?v=20261203g';   // spår av folk som bor där: brevlåda, cykel, grill …
+import { skapaVaxtPaket } from './husritare-vaxter.js?v=20261203g';   // fotoskannade gräs och markväxter (images/3d/vaxt-paket.bin)
+import { skapaOmgivning, villaSkog } from './husritare-omgivning.js?v=20261203g';   // lekplats, park, fler kvarter, liv och skogsbryn i villaområdet
+import { skapaFab } from './husritare-fab.js?v=20261203g';   // fria Fab-modeller: björkar, eka, odlingsbädd, uteplats, kantsten (CC BY)
+import { skapaNatur } from './husritare-natur.js?v=20261203g';   // fotoskannad skogsmark (Poly Haven, CC0): ormbunkar, mossa, stenblock, stubbar, stockar
+import { skapaBlommor } from './husritare-blommor.js?v=20261203g';   // riktiga trädgårdsblommor och rabatter (målad atlas, ett ritanrop)
+import { ph } from './husritare-ph.js?v=20261203g';   // Poly Haven-rekvisita (CC0) i villaområdet: gatlyktor, brunnslock, sopkärl, slang, krukor, nisse, utemöbler
+import { skapaFolk } from './husritare-folk.js?v=20261203g';   // riktiga animerade människor (City People, The Sound Guy), laddas lat
+import { skapaSjo } from './husritare-sjo.js?v=20261203g';   // vid sjön: vattnet (spegling, vågor, djup), holmarna och sjötomtens detaljer
 
 // ---- små hjälpare (utan THREE) -------------------------------------------
 function slump(fro) {
@@ -3581,7 +3581,8 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
     });
     // bilöverfarter: där en uppfart möter gatan skärs trottoaren och kantstenen upp på uppfartens bredd
     const SNITT = [];
-    if (egen) SNITT.push({ ...egen, egen: true });
+    // (2026-12-02: vår uppfart skär inte längre trottoaren: den slutar mot trottoarens kant, som grannarnas, och
+    // trottoaren och kantstenen löper obrutna förbi)
     (uppfarter || []).forEach(([a, b, c, d, br]) => {
       for (const v of vagar) {
         const q = v.dir === 'lat' ? c - v.c : d - v.c, sm = v.dir === 'lat' ? (b + d) / 2 : (a + c) / 2;
@@ -3616,7 +3617,9 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
       if (o.egen) return;
       const pat = (A, typ) => { kvad(A, [1.55, 1.42, 1.18], [0, 99, -999, 0]); const g0 = B.G.length - 16; A.forEach((p, k) => { B.G[g0 + k * 4] = p[0]; B.G[g0 + k * 4 + 1] = 60; B.G[g0 + k * 4 + 2] = p[2]; B.G[g0 + k * 4 + 3] = typ; }); };
       const typ = (Math.floor(Math.abs(o.s0 * 0.37)) % 3) ? 8 : 10, rad = (q0, y0, q1, y1) => [P3(v, o.s0, sd * q0, y0), P3(v, o.s1, sd * q0, y0), P3(v, o.s1, sd * q1, y1), P3(v, o.s0, sd * q1, y1)];
-      pat(rad(GHW + 0.3, T - 0.002, GHW + GTR, T - 0.002), typ);                 // över trottoaren
+      // (2026-12-02: trottoaren behåller sina plattor över överfarten, som i verkligheten; förut låg uppfartens bruna
+      // marksten/grus som en lapp tvärs över trottoaren)
+      kvad(rad(GHW + 0.3, T - 0.002, GHW + GTR, T - 0.002), LJ, [0, 99, -999, 0]);   // över trottoaren: samma plattor
       pat(rad(GHW + GTR, T - 0.002, GHW + GTR + 0.55, 0.028), typ);              // ramp ner till tomtens uppfart
       kvad(rad(GHW, 0.03, GHW + 0.3, T - 0.002), KS, [0, 99, -999, 0]);         // nedsänkt kantsten
       { const A = rad(GHW, 0, GHW, 0.03); kvad(sd > 0 ? A : [A[1], A[0], A[3], A[2]], [2.1, 2.08, 2.04], [0, 99, -999, 0], [[o.s0, 0], [o.s1, 0], [o.s1, 0.03], [o.s0, 0.03]]); }
@@ -3836,7 +3839,7 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
       if (nara) { const ut2 = w.t.map(v => -v); sida(w, -0.03, Y0, he, 0, 0.035, ut2, 1); sida(w, 0.14, Y0, he, 0, 0.035, w.t, 1); sida(w, w.l - 0.14, Y0, he, 0, 0.035, ut2, 1); sida(w, w.l + 0.03, Y0, he, 0, 0.035, w.t, 1); }
     }
     // baksidans breda fönster blir en altandörr (glas ner till golvet) med ett trappsteg, så att även baksidan har en entré
-    typ.fram.forEach(f => fonster(V.fram, f)); typ.bak.forEach(f => fonster(V.bak, opt.altandorr && f[2] >= 1.9 ? [f[0], Y0 + 0.12, f[2] * 0.85, 2.0] : f));
+    typ.fram.forEach(f => fonster(V.fram, f)); typ.bak.forEach(f => (opt.altandorr && f[2] >= 1.9 ? fonster(V.bak, [f[0], Y0, 1.0, Math.min(2.0, he - Y0 - 0.7)], true) : fonster(V.bak, f)));   // altandörr: riktig dörr med glasparti, handtag och tröskel (förut ett lågt fönster)
     // altandörren: tröskeln Y0 + 0,12 över grunden; två steg (stigning ~17 cm, steg 30 cm) ner till marken, centrerade på
     // dörren, så att dörren aldrig öppnar mot en sockelvägg. Ligger det en altan framför (villaområdets grannar) täcker den stegen.
     let altan = null;
@@ -3896,7 +3899,10 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
     const xs = (spegel ? -1 : 1) * L * 0.22;
     lada(xs - 0.3, xs + 0.3, he + R * 0.4, yR + T + 0.85, -0.95, -0.35, 7);
     // skorstenens plåtbeslag mot taket och en täckplåt med droppkant överst
-    { const yt = yR + T - 0.65 / ZE * (yR - yE); lada(xs - 0.36, xs + 0.36, yt - 0.06, yt + 0.14, -1.02, -0.28, 6); lada(xs - 0.37, xs + 0.37, yR + T + 0.85, yR + T + 0.92, -1.03, -0.27, 6); }
+    // (2026-12-02: det platta beslaget mot taket stack ut som en svart skiva på det lutande taket; nu en utkragning i tegel
+    // nära toppen och en täckplåt med droppkant, som på en riktig murad skorsten)
+    lada(xs - 0.35, xs + 0.35, yR + T + 0.62, yR + T + 0.72, -1.0, -0.3, 7);
+    lada(xs - 0.37, xs + 0.37, yR + T + 0.85, yR + T + 0.9, -1.02, -0.28, 6);
     // entrén
     const xd = -L / 2 + (spegel ? L - typ.dorr : typ.dorr), z0 = W / 2;
     if (typ.extra === 'farstu') {
@@ -5039,7 +5045,7 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
           if (ut.altan) { const dp = ut.tw(ut.altan.xb, 0, -typ.W / 2), [dsv, dlat] = [svAv(dp[0], dp[2]), latAv(dp[0], dp[2])]; kSida = ((dsv - hsv) * ax[0] + (dlat - hlat) * ax[1]) > 0 ? -1 : 1; }
           const [k0, k1] = lok(kSida * typ.L * 0.3, -typ.W / 2 - 3.2), [kx, kz] = pt(k0, k1);
           if (krav(kx, kz, 'lag') && kant(kx, kz) > 6 && !iGata(k0, k1, 1)) {
-            if (extra > 0.8) ting1('studsmatta', k0, k1, 0); else if (extra > 0.65) { ting1('lekstuga', k0, k1, ry + Math.PI); husR.push({ sv: k0, lat: k1, f, ax, L: 2.6, W: 2.8 }); /* lekstugan står fri: träd, buskar och markväxter håller undan */ } else if (extra > 0.55) { r(); ting1('flagga', k0, k1, Math.atan2(-0.33, 0.94)); }
+            if (false) { /* (lekstugorna borttagna 2026-12-02: passade inte in) */ } else if (extra > 0.55) { r(); ting1('flagga', k0, k1, Math.atan2(-0.33, 0.94)); }
           }
         } else lod.push({ x: hx, z: hz, y: hy0, L: typ.L, W: typ.W, H: typ.he, ry, vagg: C(fg[0]), tak: C(fg[2]) });
       }
@@ -5101,17 +5107,19 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
       const HSEG = [];
       const hack = (typH, lok, lx0, lz0, lx1, lz1) => {
         const len = Math.hypot(lx1 - lx0, lz1 - lz0), H = typH ? 1.25 : 1.8, Dj = typH ? 0.6 : 0.8, n = Math.max(1, Math.round(len / 0.45));
-        const ok = [];
+        const ok = [], P0 = W3(...lok(lx0, lz0)), P1 = W3(...lok(lx1, lz1)), dl = Math.hypot(P1[0] - P0[0], P1[2] - P0[2]) || 1, du = [(P1[0] - P0[0]) / dl, (P1[2] - P0[2]) / dl];
         for (let k = 0; k < n; k++) {
           const t = (k + 0.5) / n, [a, b] = lok(lx0 + (lx1 - lx0) * t, lz0 + (lz1 - lz0) * t), [x, z] = pt(a, b);
-          ok.push(ledig(a, b, 0.05) && !iYtaV(x, z, Dj / 2 + 0.08) && !iBil(x, z, Dj / 2 + 0.25));
+          ok.push(ledig(a, b, 0.05) && !iYtaV(x, z, Dj / 2 + 0.08) && !iBil(x, z, Dj / 2 + 0.25) && !HIND.some(h => { if (h.typ !== 'hackV') return false; const par = Math.abs(du[0] * h.ux + du[1] * h.uz) > 0.7; return Math.abs((x - h.x) * h.ux + (z - h.z) * h.uz) < h.hx - 0.05 && Math.abs(-(x - h.x) * h.uz + (z - h.z) * h.ux) < h.hz + (par ? 1.6 : -0.05); }));   // bredvid vår häck: ingen dubbelhäck; i förlängningen eller tvärs: går ända fram och möter vår (inget glapp)
         }
         const tint = ton(r, typH ? [0.84, 0.9, 0.74] : [0.6, 0.74, 0.62], 0.05);   // liguster friskt sommargrönt, tuja mörkare blågrön
         for (let k = 0; k < n;) {
           if (!ok[k]) { k++; continue; }
           let e = k; while (e + 1 < n && ok[e + 1]) e++;
           const t0 = k / n + (k ? 0.12 / len : 0), t1 = (e + 1) / n - (e < n - 1 ? 0.12 / len : 0);
-          if ((t1 - t0) * len > 0.6) {
+          const [ma, mb] = lok(lx0 + (lx1 - lx0) * (t0 + t1) / 2, lz0 + (lz1 - lz0) * (t0 + t1) / 2);
+          const harHus = husR.some(h => Math.hypot(h.sv - ma, h.lat - mb) < 16) || (VRAM.tomt && ma > VRAM.tomt.svB - 3 && ma < VRAM.tomt.svF + 3 && mb > VRAM.tomt.lat0 - 3 && mb < VRAM.tomt.lat1 + 3);
+          if (harHus && (t1 - t0) * len > Math.max(3, len * 0.3)) {   // (ingen ensam häckbit ute på gräset utan hus intill)   // (korta häckstumpar och lösa rester ute på gräset blev konstiga, 2026-12-02: minst 3 m och minst 30 % av linjen)
             const A = W3(...lok(lx0 + (lx1 - lx0) * t0, lz0 + (lz1 - lz0) * t0)), B = W3(...lok(lx0 + (lx1 - lx0) * t1, lz0 + (lz1 - lz0) * t1));
             const sk = 0.95 + 0.1 * r(), L = Math.hypot(B[0] - A[0], B[2] - A[2]), ryS = Math.atan2(-(B[2] - A[2]), B[0] - A[0]);
             HSEG.push({ x0: A[0], z0: A[2], x1: B[0], z1: B[2], H: H * sk, D: Dj, typ: typH, tint });
@@ -5147,7 +5155,9 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
         const { L, W, dorr, dack } = mal, gb = grundBredd(mal), S = Math.max(L, W);
         const K = (x, z) => [svAv(x, z), latAv(x, z)];                       // världen → kvarterets ram
         const ytaW = (x0, z0, x1, z1, br, y, f, typ) => yta(...K(x0, z0), ...K(x1, z1), br, y, f, typ);
-        const upptagen = (x, z, m) => mal.blockerad(x, z, m) || (mal.trappa && mal.trappa(x, z, m)) || (mal.sidodorrar || []).some(d => Math.hypot(x - d.x, z - d.z) < 1.2 + m);
+        let VILLA = null;   // huvudbyggnaden på samma tomt (sätts nedan): rektangel i kvarterets ram
+        const iVilla = (x, z, m) => { if (!VILLA) return false; const sv = svAv(x, z), lat = latAv(x, z), a = sv - VILLA.sv, b = lat - VILLA.lat; return (Math.abs(a) < VILLA.W / 2 + m && Math.abs(b) < VILLA.L / 2 + m) || (VILLA.uppLat !== undefined && sv > VILLA.sv && Math.abs(lat - VILLA.uppLat) < 1.7 + m); };   // huset och dess uppfart
+        const upptagen = (x, z, m) => mal.blockerad(x, z, m) || iVilla(x, z, m) || (mal.trappa && mal.trappa(x, z, m)) || (mal.sidodorrar || []).some(d => Math.hypot(x - d.x, z - d.z) < 1.2 + m);
         // startvyn och helskärmen tittar mot entrén (±22° åt altanens håll, lite bredare för helskärmen): inget högt i den kilen
         const dn = [dorr.nx, dorr.nz], du = [-dorr.nz, dorr.nx];
         const iKil = (x, z, m = 1.2) => {
@@ -5161,8 +5171,31 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
         // tomtens gränser i kvarterets ram: mot gatan där det gamla staketet stod, bakåt och åt sidorna från husets hörn
         const hor = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => K(a * L / 2, b * W / 2));
         // framkanten: staketet står högst 8,5 m framför fasaden (syns i startvyns nederkant, under siktlinjen mot huset)
-        const svF = Math.min(P.vagL - 0.6, Math.max(...hor.map(h => h[0])) + 8.5), svB = Math.min(...hor.map(h => h[0])) - 9;
-        const lat0 = Math.min(-2.5, ...hor.map(h => h[1])) - 6.5, lat1 = Math.max(2.5, ...hor.map(h => h[1])) + 6.5;
+        const svF = Math.min(P.vagL - 0.6, Math.max(...hor.map(h => h[0])) + 8.5);
+        let svB = Math.min(...hor.map(h => h[0])) - 9;
+        let lat0 = Math.min(-2.5, ...hor.map(h => h[1])) - 6.5, lat1 = Math.max(2.5, ...hor.map(h => h[1])) + 6.5;
+        // ---- huvudbyggnaden (2026-12-02): ett attefallshus (komplementbostadshus) får bara byggas på en tomt med ett en-
+        // eller tvåbostadshus, så kundens hus står på villans tomt. Villan (1½-plan, samma detaljnivå som grannhusen) står
+        // bredvid, på andra sidan om uppfarten, med framsidan mot gatan. Samma staket runt båda, egen uppfart med bil,
+        // brevlåda och husnummer vid villan, och en stenlagd gång över gräsmattan till kundens hus.
+        const VT = GRANNTYP[1], vSvC = svF - 7.5 - VT.W / 2;
+        // sida och avstånd: helst på andra sidan om uppfarten, 7 m från kundens hus; villan med staketet runt (4,5 m)
+        // får inte nå ut på en sidogata eller trottoar, annars närmare (ned till 4 m) eller på andra sidan
+        const latC = (sd, gap) => sd < 0 ? Math.min(...hor.map(h => h[1])) - gap - VT.L / 2 : Math.max(...hor.map(h => h[1])) + gap + VT.L / 2;
+        const vKant = (sd, gap) => { const c = latC(sd, gap); let m = 3; for (const a of [vSvC - VT.W / 2 - 1, vSvC, vSvC + VT.W / 2 + 1]) for (const b of [c - VT.L / 2, c + VT.L / 2, c + sd * (VT.L / 2 + 4.5)]) for (const mm of [2, 1, 0.3]) if (iGata(a, b, mm)) { m = Math.min(m, mm - 0.3); break; } return m; };   // 3 = fritt med 2 m marginal till gata och trottoar
+        let vSida = vagLat(svF) > 0 ? -1 : 1, vGap = 7;
+        {
+          let bast = null, klar = false;
+          for (const sd of [vSida, -vSida]) {
+            for (let g = 7; g >= 4; g -= 0.5) { const k = vKant(sd, g); if (k >= 2) { bast = { sd, g }; klar = true; break; } if (!bast || k > bast.k) bast = { sd, g, k }; }
+            if (klar) break;
+          }
+          vSida = bast.sd; vGap = bast.g;
+        }
+        const vLatC = latC(vSida, vGap);
+        VILLA = { sv: vSvC, lat: vLatC, f: [1, 0], ax: [0, -1], L: VT.L + 1.6, W: VT.W + 1.6 };   // (marginal för trappa och stuprör)
+        if (vSida < 0) lat0 = Math.min(lat0, vLatC - VT.L / 2 - 4.5); else lat1 = Math.max(lat1, vLatC + VT.L / 2 + 4.5);
+        svB = Math.min(svB, vSvC - VT.W / 2 - 4);   // (4 m bakom villan: plats kvar för granntomten bakom, husritare-omgivning.js)
         VRAM.tomt = { svB, svF, lat0, lat1 };   // vår tomts gränser (grannetomten bakom, husritare-omgivning.js)
         const egenFri = (a, b, m, hog) => { const [x, z] = pt(a, b); return !upptagen(x, z, m) && kant(x, z) > 1.5 + m && !(hog && iKil(x, z)); };
         // gången från grinden: rakt ut från trappan om dörren vetter mot gatan, annars ut en bit och sedan mot gatan
@@ -5189,7 +5222,10 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
           });
         };
         const vagG = vagLat(svF), harGrind = Math.abs(latG - vagG) > 3.2 && dsv > -0.3;
-        grans(svF, lat0, svF, lat1, [[vagG - 2.3 - lat0, vagG + 2.3 - lat0], ...(harGrind ? [[latG - 0.62 - lat0, latG + 0.62 - lat0]] : [])], false);   // framsidan: bara uppfarten och grinden (inga extra glapp)
+        // villans uppfart vid dess yttre gavel (lokala x: −lat, så yttre gaveln ligger åt −vSida i lokala x)
+        const vSpegel = vSida > 0, vUx = (vSpegel ? -1 : 1) * (VT.L / 2 - 1.6), vLatU = vLatC - vUx;
+        VILLA.uppLat = vLatU;
+        grans(svF, lat0, svF, lat1, [[vagG - 2.3 - lat0, vagG + 2.3 - lat0], [vLatU - 1.9 - lat0, vLatU + 1.9 - lat0], ...(harGrind ? [[latG - 0.62 - lat0, latG + 0.62 - lat0]] : [])], false);   // framsidan: uppfarterna och grinden (inga extra glapp)
         grans(svF, lat0, svB, lat0); grans(svF, lat1, svB, lat1); grans(svB, lat0, svB, lat1);
         if (harGrind) {
           // stängd grind exakt mellan grindstolparna (grövre och högre än staketets, med knopp): gångjärn på ena sidan,
@@ -5229,6 +5265,101 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
           }
         }
         Object.assign(VRAM, { svF, svB, lat0, lat1, latG: harGrind ? latG : null, svG0, vagG });
+        // ---- villan på tomten (huvudbyggnaden) med uppfart, bil, brevlåda, sopkärl, husnummer och gång till kundens hus ----
+        {
+          const lokV = (lx, lz) => [vSvC + lz, vLatC - lx];   // villans lokala ram (x längs gatan, z mot gatan) → kvarterets
+          const [hx, hz] = pt(vSvC, vLatC);
+          const hy0 = Math.min(...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => hy(...pt(...lokV(a * VT.L / 2, b * VT.W / 2)))));
+          const fg = GRANNFARG[9], farg = [C(fg[0]).toArray(), C(fg[1]).toArray(), C(fg[2]).toArray(), fg[3]];   // ljus fasad, vita snickerier, tegeltak
+          const ut = grannBygg(BD, VT, hx, hy0, hz, ryF, farg, 0.37, vSpegel, { sol: false, racke: true, altandorr: true, nara: true, hjalte: true, rutor: RUT });
+          N.glod.push([ut.dorr[0], ut.dorr[1] + 0.12, ut.dorr[2], 0.3, 0, ...VARMT, 0.45]);
+          lagg(TS, ting('entre'), ut.dorr[0], ut.dorr[1], ut.dorr[2], 1, 0, 8, 0, ETT, 0.45);   // lampa vid entrén
+          husnummer(VD, 14, ut.tw(ut.xd - 0.82, 2.05, ut.z0 + 0.03), ut.tn([1, 0, 0]), ut.tn([0, 0, 1]));
+          husR.push(VILLA);
+          // uppfarten (grus) från gaveln ut över trottoaren, en bil på den, brevlåda och sopkärl vid infarten
+          const [a0, b0] = lokV(vUx, VT.W / 2 + 0.1);
+          uppfarter.push([a0, b0, P.vagL + 0.05, b0, 3]);   // ända ut till trottoaren, som kundens uppfart
+          // villans rabatt: buskar och perenner längs framsidan (inte framför dörren och trappan), låga buskar vid hörnen
+          for (let lx = -VT.L / 2 + 0.6; lx <= VT.L / 2 - 0.6; lx += 0.9) {
+            if (Math.abs(lx - (ut.xd + 0.75)) < 1.6 || Math.abs(lx - vUx) < 2.0) continue;
+            const [sa, sb] = lokV(lx + Math.sin(lx * 3.7) * 0.15, VT.W / 2 + 0.65), [x, z] = pt(sa, sb);
+            if (kant(x, z) < 1) continue;
+            planta(Math.abs(Math.sin(lx * 5.1)) > 0.55 ? 'buske' : 'blomma', x, z, 0.75 + Math.abs(Math.sin(lx * 2.3)) * 0.35);
+          }
+          for (const sx of [-1, 1]) { const [sa, sb] = lokV(sx * (VT.L / 2 + 0.6), VT.W / 2 + 0.7), [x, z] = pt(sa, sb); if (!upptagen(x, z, 0.4) && Math.abs(sb - b0) > 1.8) planta('buske', x, z, 1.25); }
+          { const [c0, c1] = lokV(vUx, VT.W / 2 + 3.1), [bx, bz] = pt(c0, c1), bry = ryMot(-1, 0);
+            PARK.push({ x: bx, z: bz, ry: bry, tint: [0.78, 0.78, 0.76], d: Math.hypot(bx, bz), upp: [-0.78, 0.38], villa: true }); BILR.push(bilRekt(bx, bz, bry)); }   // villans bil: en vit Volvo, samma modell som kundens (nedan)
+          { const [m0, m1] = lokV(vUx + (vSpegel ? -1 : 1) * 2.0, VT.W / 2 + 7.0); ting1('brevlada', Math.min(m0, svF - 0.35), m1, ryMot(1, 0) + Math.PI / 2); }
+          { const [t0, t1] = lokV((vSpegel ? -1 : 1) * (VT.L / 2 + 0.7), VT.W / 2 - 1.4); ting1('tunna', t0, t1, ryF, [0.06, 0.16, 0.08]); const [u0, u1] = lokV((vSpegel ? -1 : 1) * (VT.L / 2 + 0.7), VT.W / 2 - 2.3); ting1('tunna', u0, u1, ryF, [0.12, 0.12, 0.13]); }
+          // saker som läggs ut senare (skottkärra, odlingslådor, gunga … i husritare-bebott.js) läser mal.blockerad:
+          // villan, dess uppfart och stenarna nedan räknas som upptagna (inget ställs på gången eller i villan)
+          const STEN = [];
+          const blk0 = mal.blockerad.__villa ? mal.blockerad.__orig : mal.blockerad;   // (inte omslag på omslag vid nytt bygge)
+          // (tvättlina, skottkärra, gunga … håller sig minst 1 m innanför staketet: inte i staketet eller häcken)
+          const utanfor = (x, z, m) => { const a = svAv(x, z), b = latAv(x, z), inne = a > svB && a < svF && b > lat0 && b < lat1; return inne && (a < svB + 1 + m || a > svF - 1 - m || b < lat0 + 1 + m || b > lat1 - 1 - m); };   // bara metern innanför staketet (marken utanför, där granntomterna ligger, påverkas inte)
+          const blkV = (x, z, m = 0) => blk0(x, z, m) || iVilla(x, z, m) || (VRAM.kantSparr && utanfor(x, z, m)) || STEN.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < 0.45 + m);
+          blkV.__villa = true; blkV.__orig = blk0; mal.blockerad = blkV;
+          // stenlagd gång över gräsmattan: från villans främre hörn (mot kundens hus) till trappan
+          const [A0, A1] = lokV((vSpegel ? 1 : -1) * (VT.L / 2 - 1.2), VT.W / 2 + 1.3), [B0, B1] = K(dorr.x + dorr.nx * 1.7, dorr.z + dorr.nz * 1.7);
+          const gl = Math.hypot(B0 - A0, B1 - A1), gu = [(B0 - A0) / gl, (B1 - A1) / gl];
+          for (let t = 0.4; t < gl - 0.5; t += 0.72) {
+            const sa = A0 + gu[0] * t, sb = A1 + gu[1] * t, [x, z] = pt(sa, sb);
+            if (upptagen(x, z, 0.15) || kant(x, z) < 1) continue;
+            const j = Math.sin(t * 12.9) * 0.05;   // stenarna ligger inte exakt i rad
+            STEN.push([x, z]);
+            yta(sa - gu[0] * 0.22, sb - gu[1] * 0.22 + j, sa + gu[0] * 0.22, sb + gu[1] * 0.22 + j, 0.56, 0.03, [1.95, 1.92, 1.85], 1);
+          }
+        }
+        // ---- inga tomma gräsytor (2026-12-02): en etablerad trädgård runt båda husen. Prydnadsträd och buskar på
+        // förgårdsmarken mellan staketet och trottoaren, buskage längs sido- och bakstaketet, fruktträd på baksidan och en
+        // odlingslåda. Allt håller undan från husen, uppfarterna, gångarna, bilarna, gatan och startvyns siktkil.
+        {
+          const sr = slump(9191), tagna = [];
+          const fritt = (sv, lat, m, hog) => {
+            if (iGata(sv, lat, 0.6)) return false;
+            const [x, z] = pt(sv, lat);
+            if (upptagen(x, z, m) || iBil(x, z, m + 0.4) || iYtaV(x, z, m * 0.6 + 0.3) || kant(x, z) < 1.4 + m || (hog && iKil(x, z, 1.5))) return false;
+            if (HIND.some(h => { const dx = x - h.x, dz = z - h.z; return Math.abs(dx * h.ux + dz * h.uz) < h.hx + m && Math.abs(-dx * h.uz + dz * h.ux) < h.hz + m; })) return false;   // (orienterade rektanglar: häckar är långa)
+            return tagna.every(t => Math.hypot(t[0] - x, t[1] - z) > t[2] + m);
+          };
+          const satt = (typ, sv, lat, h, m) => { const [x, z] = pt(sv, lat); trad(typ, x, z, h, typ === 'buske' ? h * 0.5 : 3.2); tagna.push([x, z, m]); };
+          // förgården (mellan staketet och trottoaren): klippt gräsmatta och en jämn rad gatuträd (lönn/lind) längs
+          // trottoaren, 9 m isär, utanför startvyns siktkil; inga utspridda buskar
+          const frittF = (sv, lat, m, hog) => {
+            if (iGata(sv, lat, 0.4) || Math.abs(lat - vagG) < 2.6 + m || (harGrind && Math.abs(lat - latG) < 1.2 + m) || Math.abs(lat - vLatU) < 2.4 + m) return false;
+            const [x, z] = pt(sv, lat);
+            if (iVilla(x, z, m) || iBil(x, z, m + 0.4) || iYtaV(x, z, m * 0.6 + 0.3) || kant(x, z) < 2.5 + m || (hog && iKil(x, z, 1.5))) return false;
+            return tagna.every(t => Math.hypot(t[0] - x, t[1] - z) > t[2] + m);
+          };
+          if (P.vagL - svF > 3) { const svA = P.vagL - 1.6; for (let lat = lat0 + 3; lat <= lat1 - 2; lat += 9) if (frittF(svA, lat, 1.6, true)) satt('lov', svA, lat, 8, 2); }
+          // täta klippta ligusterhäckar 0,9 m utanför staketet på sidorna och baksidan (riktiga häckar, samma som grannarnas;
+          // framsidan behåller det vita staketet öppet mot gatan)
+          // (raka, sammanhängande och parallella med staketet: ingen ledig-koll som bröt upp häcken i bitar, hörnen möts
+          // exakt, samma höjd och ton hela vägen runt)
+          { const Hh = 1.3, Dh = 0.65, tint = [0.84, 0.9, 0.74], O = 0.9, E = Dh / 2;
+            const hackRak = (a0, b0, a1, b1) => {
+              const A = W3(a0, b0), B = W3(a1, b1), L = Math.hypot(B[0] - A[0], B[2] - A[2]), ryS = Math.atan2(-(B[2] - A[2]), B[0] - A[0]);
+              HSEG.push({ x0: A[0], z0: A[2], x1: B[0], z1: B[2], H: Hh, D: Dh, typ: 1, tint });
+              hinder('hackV', (A[0] + B[0]) / 2, (A[2] + B[2]) / 2, ryS, L / 2 + 0.05, Dh / 2 + 0.06);   // (vår tomts häck: grannarnas häckar håller undan)
+              vlada(VD, (A[0] + B[0]) / 2, Math.min(A[1], B[1]) + 0.012, (A[2] + B[2]) / 2, ryS, L / 2 + 0.06, 0.012, Dh * 0.5 + 0.1, [0.11, 0.075, 0.05], 0, true);
+            };
+            const sv0 = svF - 0.1, sv1 = svB - O - E;
+            hackRak(sv0, lat0 - O, sv1, lat0 - O); hackRak(sv0, lat1 + O, sv1, lat1 + O);   // sidorna, ut förbi hörnet
+            hackRak(svB - O, lat0 - O + E, svB - O, lat1 + O - E);                           // baksidan, mellan sidornas ändar
+          }
+          // fruktträd på baksidan (äpple, plommon): 3–5 st i en lös rad, minst 4 m från husen
+          let nF = 0;
+          for (let lat = lat0 + 4; lat <= lat1 - 4 && nF < 6; lat += 5) {   // en rak rad, 5 m isär, som en planterad fruktträdgård
+            const sv = svB + 4.2; if (fritt(sv, lat, 2.3, true)) { satt('frukt', sv, lat, 3.8, 2.6); nF++; }
+          }
+          // odlingslåda i trä med jord på baksidan (pallkragar), där det finns plats
+          for (let lat = lat1 - 4; lat > lat0 + 4; lat -= 1.5) {
+            const sv = svB + 2.4; if (!fritt(sv, lat, 1.6, false) || !fritt(sv, lat - 2.2, 1.6, false)) continue;
+            for (const dl of [0, -1.5]) { const [x, y, z] = W3(sv, lat + dl); vlada(VD, x, y + 0.12, z, ryF, 0.6, 0.12, 0.42, [0.5, 0.34, 0.2]); vlada(VD, x, y + 0.235, z, ryF, 0.55, 0.01, 0.37, [0.2, 0.14, 0.09]);
+              for (let q = 0; q < 10; q++) { const [x, z] = pt(sv - 0.45 + (q % 5) * 0.22, lat + dl + (q < 5 ? -0.17 : 0.17)); planta('blomma', x, z, 0.58 + sr() * 0.12); blommor(x, z, dl ? (q % 2 ? 0 : 3) : (q % 3) + 1, 0.55); } }
+            tagna.push([...pt(sv, lat - 0.75), 1.8]); break;
+          }
+        }
         // ---- rabatter: längs staketets insida och längs gången från grinden. Stålkant mot gräsmattan, mörk barkmull,
         // tätt blandade perenner i höjdskikt (prydnadsgräs och rudbeckia bakerst, lavendel och kattmynta i mitten, låga
         // marktäckare i kanten), några klot-buxbom, inga raka rader; lågspänningslampor längs gången.
@@ -5239,7 +5370,7 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
             // riktiga blommor i en bädd med mjuk kant mot gräset: vid staketet låga fram mot gräsmattan, vid gången
             // lavendel närmast plattorna (rak kant mot kantstenen) och rosor bakom
             const A = pt(a0, b0), B2 = pt(a1, b1), F2 = pt(a0 - ub[0], b0 - ub[1]), lv = [F2[0] - A[0], F2[1] - A[1]], ll = Math.hypot(lv[0], lv[1]) || 1;
-            const R = BLOM.rabattRand({ a: A, b: B2, br, lag: [lv[0] / ll, lv[1] / ll], rak: gang ? 1 : -1, stil: gang ? 'gang' : 'sol', r, hy, ledig: (x, z, m) => !upptagen(x, z, m) && !lampor.some(([lx, lz]) => Math.hypot(lx - x, lz - z) < 0.16 + m), stenar: 0 });
+            const R = BLOM.rabattRand({ a: A, b: B2, br, lag: [lv[0] / ll, lv[1] / ll], rak: gang ? 1 : -1, stil: gang ? 'gang' : 'sol', glesa: 1.5, r, hy, ledig: (x, z, m) => !upptagen(x, z, m) && !lampor.some(([lx, lz]) => Math.hypot(lx - x, lz - z) < 0.16 + m), stenar: 0 });
             BLP.push(...R.poster); BLD.push(R.badd); BLS.push(...R.stenar);
             return;
           }
@@ -5258,7 +5389,7 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
         };
         {
           let ivR = [[lat0 + 0.5, lat1 - 0.5]];
-          [[vagG - 2.6, vagG + 2.6], ...(harGrind ? [[latG - 0.75, latG + 0.75]] : [])].forEach(([g0, g1]) => { ivR = ivR.flatMap(([p, q]) => q <= g0 || p >= g1 ? [[p, q]] : [[p, g0], [g1, q]].filter(([u, v]) => v - u > 1)); });
+          [[vagG - 2.6, vagG + 2.6], [vLatU - 2.2, vLatU + 2.2], ...(harGrind ? [[latG - 0.75, latG + 0.75]] : [])].forEach(([g0, g1]) => { ivR = ivR.flatMap(([p, q]) => q <= g0 || p >= g1 ? [[p, q]] : [[p, g0], [g1, q]].filter(([u, v]) => v - u > 1)); });
           ivR.forEach(([p, q]) => rabatt(svF - 0.75, p, svF - 0.75, q, 1.0, -1));
           if (harGrind && VRAM.s1 !== undefined) for (const sx of [-1, 1]) {
             // låga marklampor längs gången: i rabattens framkant precis innanför kantstenen, fritt runt om (plantorna
@@ -5411,7 +5542,8 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
           // (egna små nät, knutna till husets uppbyggnad i husritare.js: numret följer väggen,
           // kranen och slangen kommer upp med trappan; förut stod de kvar i luften före huset)
           const HN = del(), HK = del();
-          husnummer(HN, 14, p, [-du[0], 0, -du[1]], [dn[0], 0, dn[1]], 1.6);
+          // (husnumret sitter på villan, huvudbyggnaden; kundens hus är komplementbostaden på samma adress)
+          void p;
           const kx = dorr.x + du[0] * 2.4 + dn[0] * 0.05, kz = dorr.z + du[1] * 2.4 + dn[1] * 0.05, ky = hy(kx, kz);
           vlada(HK, kx, ky + 0.55, kz, Math.atan2(dn[0], dn[1]), 0.03, 0.03, 0.05, [0.55, 0.45, 0.2]);
           vlada(HK, kx, ky + 0.6, kz + 0, Math.atan2(dn[0], dn[1]), 0.012, 0.03, 0.012, [0.6, 0.1, 0.06]);
@@ -5425,6 +5557,7 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
           }
         }
       }
+      VRAM.kantSparr = true;   // (först nu: våra rabatter och växter vid staketet är planterade; tvättlina, skottkärra … håller sig därifrån)
       try { window.__villa = { hus: tomtD.map(d => ({ d: +d.d.toFixed(1), fram: d.ut.fram.map(v => +v.toFixed(1)), dorr: d.ut.dorr.map(v => +v.toFixed(1)), ry: +d.ry.toFixed(2) })), gata: { O: [P.vag.x0, P.vag.z0], n, t, HU } }; } catch (e) { /* ingen window */ }   // för provbilder
       const narmast = tomtD.reduce((m, d, i) => d.d < tomtD[m].d ? i : m, 0);
       yield;
@@ -5737,7 +5870,7 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
             lek++; OMG.lekplats(tm);   // kvarterslekplats och basketplan (husritare-omgivning.js)
           } else {
             // en låg trädgårdstomt (häck, grusgångar, fruktträd, lekstuga, bänkar; husritare-omgivning.js); annars buskage
-            if (!OMG.tomTomt(tm)) for (let k = 0; k < 3; k++) { const u = (r() - 0.5) * 9, w = (r() - 0.5) * 6; if (!ok(u, w, 0.8)) continue; const [x, , z] = P(u, w); trad('buske', x, z, 1.0 + r() * 0.9, 1.1); }
+            if (!OMG.tomTomt(tm)) { r(); r(); r(); if (ok(0, 0, 2.2)) { const [x, , z] = P(0, 0); trad('frukt', x, z, 4.0, 2.6); } }   // (2026-12-02: ett fruktträd mitt på i stället för lösa buskklumpar)
           }
         });
       }
@@ -5784,6 +5917,23 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
       }
       yield;
       N.extra.push(stkGrupp(STL));
+      // häckarnas fot (2026-12-02): ingen tom kant längs häckarna, en smal rabatt med perenner och låga buskar på båda
+      // sidor (bara där det är ledigt: inte på gator, gångar, uppfarter, bilar eller hus), tätast nära kameran
+      {
+        const rH = slump(6161);
+        HSEG.forEach(h => {
+          const mx = (h.x0 + h.x1) / 2, mz = (h.z0 + h.z1) / 2, d = Math.hypot(mx, mz); if (d > 75) return;
+          const L = Math.hypot(h.x1 - h.x0, h.z1 - h.z0), ux = (h.x1 - h.x0) / L, uz = (h.z1 - h.z0) / L, nx = -uz, nz = ux, steg = d < 40 ? 0.7 : 1.3;
+          for (const sd of [-1, 1]) for (let t = 0.35; t < L - 0.3; t += steg * (0.8 + rH() * 0.4)) {
+            const o = h.D / 2 + 0.38 + rH() * 0.2, x = h.x0 + ux * t + nx * o * sd, z = h.z0 + uz * t + nz * o * sd, a = svAv(x, z), b = latAv(x, z);
+            if (!ledig(a, b, 0.25) || HIND.some(q => q.typ !== 'hack' && q.typ !== 'hackV' && Math.hypot(q.x - x, q.z - z) < Math.max(q.hx, q.hz) + 0.3)) continue;
+            const v = rH();
+            if (v < 0.5) { planta('blomma', x, z, 0.5 + rH() * 0.2); if (d < 40) blommor(x, z, (rH() * 4) | 0, 0.5); }
+            else if (v < 0.8) planta('gras', x, z, 0.55 + rH() * 0.2, [0.75, 0.85, 0.55]);
+            else planta('buske', x, z, 0.55 + rH() * 0.2);
+          }
+        });
+      }
       if (HSEG.length) N.extra.push(NATUR.hackar(HSEG, hy));   // klippta häckar (husritare-natur.js)
       if (KLUNG.length) N.extra.push(NATUR.lovklungor(KLUNG, 'lovklungor-villa'));   // buskar och lövträdens kronor av riktiga lövkvistar
       try { if (window.__villa) window.__villa.klungor = KLUNG.length; } catch (e) { /* ingen window */ }
@@ -5870,11 +6020,13 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
         BILK.sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).filter(stall).forEach(b => LODB.push({ x: b.x, y: hy(b.x, b.z), z: b.z, ry: b.ry, typ: b.typ, farg: b.farg }));
         BILK.length = 0;
         try { if (window.__villa) Object.assign(window.__villa, { bilKoll: KOLL, hinder: HK.map(h => [h.typ, +h.x.toFixed(2), +h.z.toFixed(2), +h.ux.toFixed(4), +h.uz.toFixed(4), +h.hx.toFixed(2), +h.hz.toFixed(2)]), bilMatt: [BIL_HX, BIL_HZ] }); } catch (e) { /* ingen window */ }
-        PARKOK.forEach((b, i) => {
-          const rk = i < RIKTIGA.length && b.d < 60 && typeof bil.kopia === 'function' ? RIKTIGA[i] : null;
+        let ri = 0;
+        PARKOK.forEach(b => {
+          // villans bil på samma tomt: alltid den riktiga Volvon (samma modell och detaljnivå som kundens), i vitt
+          const rk = typeof bil.kopia !== 'function' ? null : b.villa ? ['volvo', '#f2f2ef'] : ri < RIKTIGA.length && b.d < 60 ? RIKTIGA[ri++] : null;
           if (!rk) { LODB.push({ x: b.x, y: hy(b.x, b.z), z: b.z, ry: b.ry, typ: rB() < 0.5 ? 'tesla' : 'volvo', farg: LACK[rB() * LACK.length | 0] }); return; }
           // samma bil i förenklad modell syns tills kameran kommer nära (narBilar, 26 m): först då den fulla (88–150k trianglar)
-          const y = hy(b.x, b.z), nb = { x: b.x, z: b.z, lod: typeof bil.lodBilar === 'function' ? bil.lodBilar([{ x: b.x, y, z: b.z, ry: b.ry, typ: rk[0], farg: rk[1] }]) : null, full: null };
+          const y = hy(b.x, b.z), nb = { x: b.x, z: b.z, lod: !b.villa && typeof bil.lodBilar === 'function' ? bil.lodBilar([{ x: b.x, y, z: b.z, ry: b.ry, typ: rk[0], farg: rk[1] }]) : null, full: null };
           if (nb.lod) grp.add(nb.lod);
           NARBIL.push(nb);
           bil.kopia(rk[0], rk[1]).then(o => { if (!o) return; o.position.set(b.x, y, b.z); o.rotation.y = b.ry; o.traverse(q => { q.userData.egen = false; }); o.visible = !nb.lod; nb.full = o; nb.nara = !nb.lod; grp.add(o); }).catch(() => {});

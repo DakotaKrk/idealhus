@@ -494,15 +494,17 @@ export function skapaOmgivning(H) {
     }
     for (const sx of [-1, 1]) {
       const [a0, b0] = lok(um + sx * 1.2, HD - 1.5), [a1, b1] = lok(um + sx * 1.2, 1.2); yta(a0, b0, a1, b1, 0.8, 0.02, [0.5, 0.4, 0.31], 5);
-      for (let w = 1.4; w < HD - 1.6; w += 0.5) { const [x, , z] = R.P(um + sx * 1.2, w); planta('blomma', x, z, 0.36 + r() * 0.14, [[1.05, 0.55, 0.62], [1.0, 0.95, 0.75], [0.78, 0.6, 1.0], [1.05, 0.42, 0.36]][(w * 2 | 0) % 4]); }
+      // täta perenner i två led (2026-12-02: förut glesa och små, bäddarna såg tomma ut på avstånd), färger i grupper
+      const FB = [[1.25, 0.45, 0.6], [1.15, 1.1, 0.7], [0.75, 0.5, 1.25], [1.3, 0.35, 0.3], [1.25, 0.95, 0.25]];
+      for (let w = 1.4; w < HD - 1.6; w += 0.28) for (const q of [-0.2, 0.2]) { const [x, , z] = R.P(um + sx * 1.2 + q + (r() - 0.5) * 0.08, w + (r() - 0.5) * 0.1); planta('blomma', x, z, 0.78 + r() * 0.22, FB[((w / 1.1) | 0) % FB.length]); }
     }
     for (const [u, w, vr] of [[um - 2.4, -1.1, 0], [um + 2.4, -1.1, 0]]) {
       R.lada(u, w, 0.44, 0.85, 0.025, 0.22, TRA, vr); R.lada(u, w - 0.2, 0.72, 0.85, 0.12, 0.025, TRA, vr);
       for (const k of [-0.7, 0.7]) R.lada(u + k, w, 0.22, 0.03, 0.22, 0.2, [0.15, 0.15, 0.16], vr);
     }
     { const [x, y, z] = R.P(um + 3.6, -1.1); ror(VD, [[x, y, z, 0.03], [x, y + 0.85, z, 0.03]], 4, UG, 1, () => [0.2, 0.2, 0.21]); ror(VD, [[x, y + 0.45, z, 0.2], [x, y + 0.95, z, 0.2]], 8, UG, 1, () => [0.12, 0.3, 0.16]); }
-    { const [x, y, z] = R.P(U1 - 2.6, -HD + 2.2); lagg(TS, ting('lekstuga'), x, y, z, 1, R.ry + Math.PI, 8, 0); }
-    if (U1 - U0 > 16) { const [x, y, z] = R.P(U0 + 3.2, -HD + 2.6); lagg(TS, ting('studsmatta'), x, y, z, 1, 0, 8, 0); }
+    /* (lekstugan borttagen 2026-12-02) */
+    /* (studsmattan borttagen 2026-12-02) */
     // ängsblommor och högre gräs längs häcken
     for (let u = U0 + 0.6; u < U1 - 0.4; u += 0.7) { const [x, , z] = R.P(u, -HD + 0.4 + r() * 0.5); if (r() < 0.6) planta('gras', x, z, 0.4 + r() * 0.3, [0.66, 0.7, 0.42]); else planta('blomma', x, z, 0.35, [1.0, 1.0, 0.92]); }
   }
@@ -521,7 +523,7 @@ export function skapaOmgivning(H) {
     for (let d = 0; d <= 40; d += 0.5) for (const sg of d ? [1, -1] : [1]) {
       const lat = (T.lat0 + T.lat1) / 2 + sg * d, R = ram(hsv, lat, -1, 0), XL = -(typ.L / 2 + 4.5), XR = typ.L / 2 + 4.5;
       const bakre = -(Math.min(T.svB - 1.6, hsv + F + 9) - hsv);       // trädgården bakåt (−w) till strax före vårt staket
-      if (bakre > -F - 3) continue;
+      if (bakre > -F - 1.8) continue;   // (villan gör vår tomt djupare: grannen får en mindre trädgård, men tomten finns kvar)
       const prov = [];
       for (const u of [XL, 0, XR]) for (const w of [ZF - 0.3, F, 0, -F, bakre + 0.3]) prov.push([u, w]);
       const ok = prov.every(([u, w]) => { const [a, b] = R.svlat(u, w); return ledig(a, b, 0.4) && a < T.svB - 1.2; });
@@ -579,17 +581,17 @@ export function skapaOmgivning(H) {
     }
     // fruktträd, studsmatta eller lekstuga, cykel vid entrén och buskar i hörnen
     for (const [u, w] of [[-sp * 4.2, bakre + 1.6], [sp * (typ.L / 2 + 2.4), bakre + 1.8]]) { const [x, , z] = R.P(u, w); trad('frukt', x, z, 3.0 + r() * 0.8, 2.0); }
-    { const [x, y, z] = R.P(-sp * (typ.L / 2 + 2.3), -0.6); r(); lagg(TS, ting('lekstuga'), x, y, z, 1, R.ry + Math.PI / 2, 8, 0); }   // lekstugan i sidotomten, studsmattan på den breda sidan
+    { r(); }   /* (lekstugan borttagen 2026-12-02; slumpen förbrukas som förut) */   // lekstugan i sidotomten, studsmattan på den breda sidan
     cykelVD(R.P(xd + sp * 1.5, F + 1.6), R.X, [0.1, 0.25, 0.45]);
     { const [x, , z] = R.P(XR - 1.2, bakre + 1.2); trad('buske', x, z, 1.6, 0); const [x2, , z2] = R.P(XL + 1.2, bakre + 1.0); trad('buske', x2, z2, 1.4, 0); }
     // den breda sidotomten: studsmatta, lekstuga, odlingslådor, äppelträd, flaggstång och en rabatt mot gatan
     if (BRED > 5) {
       const uI = si * (typ.L / 2 + 4.5 + BRED * 0.5), at = (k, w) => R.P(uI + si * k, w);
-      { const [x, y, z] = at(-BRED * 0.2, -1.5); lagg(TS, ting('studsmatta'), x, y, z, 1, 0, 8, 0); }
+      /* (studsmattan borttagen 2026-12-02) */
       for (const k of [-0.9, 0.9]) {
         const [x, y, z] = at(BRED * 0.25 + k, ZF - 3.2), A3 = R.ax(0);
         lada3(VD, [x, y + 0.2, z], A3, [0.4, 0.2, 0.9], [0.34, 0.24, 0.15]); lada3(VD, [x, y + 0.38, z], A3, [0.36, 0.03, 0.86], [0.12, 0.09, 0.07]);
-        for (let j = 0; j < 4; j++) { const [px, , pz] = at(BRED * 0.25 + k, ZF - 3.2 - 0.6 + j * 0.4); planta('gras', px, pz, 0.32, [0.55, 0.85, 0.4]); }
+        for (let j = 0; j < 8; j++) { const [px, , pz] = at(BRED * 0.25 + k + (j % 2 ? 0.14 : -0.14), ZF - 3.2 - 0.7 + (j >> 1) * 0.45); planta('blomma', px, pz, 0.42, j % 3 ? [1.05, 0.8, 0.95] : [0.75, 0.7, 1.05]); }   // blommor i lådorna
       }
       for (const [k, w] of [[-BRED * 0.35, bakre + 2.0], [BRED * 0.05, bakre + 1.6]]) { const [x, , z] = at(k, w); trad('frukt', x, z, 3.0 + r() * 0.8, 2.0); }
       { const [x, y, z] = at(BRED * 0.4, ZF - 1.6); lagg(TS, ting('flagga'), x, y, z, 1, Math.atan2(-0.33, 0.94), 8, 0.002); }
