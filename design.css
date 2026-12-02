@@ -31559,3 +31559,12 @@ html body .zon b {
 @media (max-width: 359px) {
   html body .tomtteaser__fot .ih-knapp { padding-inline: 20px; }
 }
+
+/* Pekskärm: några länkar och knappar var 31-35 px höga. En osynlig träffyta gör dem
+   minst 40 px utan att de ser annorlunda ut. (2026-12-02) */
+@media (pointer: coarse) {
+  html body :is(a[data-hopp], .rg-vaxel > button, .prisoversikt__namn a, .pkort__namn a) { position: relative; }
+  html body :is(a[data-hopp], .prisoversikt__namn a)::after { content: ""; position: absolute; inset: -5px 0; }
+  html body .pkort__namn a::after { content: ""; position: absolute; inset: -4px 0; }
+  html body .rg-vaxel > button::after { content: ""; position: absolute; inset: -3px 0; }
+}

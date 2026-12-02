@@ -60,6 +60,14 @@ if ($namn === '' || !filter_var($epost, FILTER_VALIDATE_EMAIL)) svar(422, ['ok' 
 
 // högst 5 förfrågningar per tio minuter från samma adress (bara riktiga, felaktiga räknas inte)
 $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+// Står en server framför (lokal/privat adress) är det den som syns i REMOTE_ADDR, och då skulle
+// alla besökare dela samma spärr. Ta i så fall besökarens adress som den servern skickar med
+// (X-Real-IP, annars sista adressen i X-Forwarded-For - den som servern själv lade till).
+if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+  $xff = array_map('trim', explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')));
+  $fram = trim((string) ($_SERVER['HTTP_X_REAL_IP'] ?? '')) ?: end($xff);
+  if (filter_var($fram, FILTER_VALIDATE_IP)) $ip = $fram;
+}
 $fil = rtrim(sys_get_temp_dir(), '/\\') . '/lh-skicka-' . md5($ip);
 $nu = time();
 $tider = array_filter(array_map('intval', explode(',', (string) @file_get_contents($fil))), function ($t) use ($nu) { return $t > $nu - 600; });
