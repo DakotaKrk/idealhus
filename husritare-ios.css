@@ -503,3 +503,6 @@ html.byggapp .kf__panel.bpanel--in { animation-fill-mode: backwards; }
 }
 @keyframes bpanel-in-ark { from { translate: 0 40px; opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) { html.byggapp .kf__panel.bpanel--in { animation: none; } }
+
+/* Namnlappen över stegen: helt mörk så att den syns mot ljus bakgrund (2026-12-02). */
+.btips { background: rgba(24, 22, 19, 0.96); }

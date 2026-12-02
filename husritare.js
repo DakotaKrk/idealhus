@@ -6,9 +6,9 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxGeometry.js';
-import { skapaMiljo } from './husritare-miljo.js?v=20261202a';
-import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261202a';
-import { skapaPlanlager } from './husritare-plan.js?v=20261202a';
+import { skapaMiljo } from './husritare-miljo.js?v=20261202n';
+import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261202n';
+import { skapaPlanlager } from './husritare-plan.js?v=20261202n';
 
 // ---- Husen enligt ritningarna ------------------------------------------
 // Öppningar: [sida, x från vänster sett utifrån, bredd, underkant, höjd, typ, rutor]

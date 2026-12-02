@@ -38,6 +38,8 @@ $Doman = 'legohusstockholm.se'
 $filer = @(Get-Content -LiteralPath 'publicera-filer.txt' -Encoding UTF8 |
     Where-Object { $_ -and -not $_.StartsWith('#') })
 # -Bara fil1,fil2: ladda bara upp de filerna (de måste finnas i listan).
+# (med powershell -File kommer listan som en enda text: dela den vid kommatecken)
+if ($Bara) { $Bara = @($Bara | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 if ($Bara) { $filer = @($filer | Where-Object { $Bara -contains $_ }) }
 $saknas = @($filer | Where-Object { -not (Test-Path -LiteralPath $_) })
 if ($saknas.Count) { throw ("Filer saknas: " + ($saknas -join ', ') + " - kör byggskripten först.") }

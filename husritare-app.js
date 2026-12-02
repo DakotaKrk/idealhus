@@ -446,6 +446,29 @@ function bygg() {
     // motorn förskjuter vyn så att huset står kvar där det stod och glider sedan mjukt till den nya mitten (glidVy)
     const glid = !mobil.matches && !lugn(), w0 = glid ? dukBredd() : 0;
     const glidNu = () => { if (!glid) return; const r = panelMotor(), w1 = dukBredd(); if (r && typeof r.glidVy === 'function' && w0 && w1 && Math.abs(w1 - w0) > 2) { try { r.glidVy((w1 - w0) / 2, 520); } catch (e) { /* äldre motor */ } } };
+    // mobil: valen fälls ihop och ut med en mjuk höjdrörelse i stället för att hoppa (2026-12-02)
+    const steg = document.getElementById('bpanel-steg');
+    if (mobil.matches && !lugn() && steg && steg.animate) {
+      const kurva = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' };
+      if (steg.__fall) { try { steg.__fall.cancel(); } catch (e) { /* redan klar */ } }
+      if (!pa) {
+        const h = steg.offsetHeight;
+        steg.style.overflow = 'hidden'; steg.style.flex = 'none';
+        const a = steg.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], kurva);
+        steg.__fall = a;
+        a.onfinish = () => { steg.__fall = null; steg.style.overflow = ''; steg.style.flex = ''; if (!panelOppen) { H.classList.add('bpanel-dold'); glidNu(); } };
+      } else {
+        H.classList.remove('bpanel-ut', 'bpanel-dold');
+        const h = steg.offsetHeight;
+        steg.style.overflow = 'hidden'; steg.style.flex = 'none';
+        const a = steg.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], kurva);
+        steg.__fall = a;
+        a.onfinish = () => { steg.__fall = null; steg.style.overflow = ''; steg.style.flex = ''; };
+        glidNu();
+        requestAnimationFrame(() => flyttaMarkor(true));
+      }
+      return;
+    }
     if (!pa && glid) {
       H.classList.add('bpanel-ut');
       setTimeout(() => { if (!panelOppen) { H.classList.add('bpanel-dold'); H.classList.remove('bpanel-ut'); glidNu(); } }, 260);

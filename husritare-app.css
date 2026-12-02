@@ -598,3 +598,24 @@ html.byggapp .bsteg .kfarg input:checked ~ .kfarg__namn { color: var(--k-text); 
 .bangra kbd { font: 500 0.6875rem/1 var(--sans); opacity: 0.6; }
 @media (max-width: 860px) { .bangra { bottom: 100px; } .bangra kbd { display: none; } }
 @media (prefers-reduced-motion: reduce) { .bangra, .bangra.bangra--ut { animation: none; } .bflik, .bflik span, .bpanel__forlopp i { transition: none; } .bpaket:empty::before, .bmiljoer:empty::before, .bljus:empty::before { animation: none; } }
+
+/* Ångra-lappen ligger inte över paketlistan: den visas när listan har stängts (2026-12-02). */
+.kf__yta:has(.kpris__val:not([hidden])) .bangra { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* 2026-12-02: stegnamnet klipptes nedtill ("g" i Sammanfattning) - rymligare radhöjd i den dolda/visade etiketten */
+.bflik span { line-height: 1.35; padding-bottom: 1px; }
+/* den valda kulörens bock och ring får plats ovanför rutorna i stället för att klippas av */
+html.byggapp .bsteg .kfarger { padding-top: 10px; }
+/* paketlistan stänger mjukt, som menyerna i verktygsraden */
+.kpris__val { transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), display 0.2s allow-discrete; }
+.kpris__val[hidden] { display: none; opacity: 0; transform: translateY(-6px) scale(0.98); pointer-events: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .kpris__val { transition: none; } }
+/* helskärm: paketlistan är kompakt och smal, så att huset syns bredvid den */
+html.ritare-fyll .kf__scen .kpris .kpris__val, .kf__scen:fullscreen .kpris .kpris__val { width: min(296px, calc(100vw - 24px)); padding: 8px; border-radius: 20px; }
+html.ritare-fyll .kf__scen .kpris .kpris__rubrik, .kf__scen:fullscreen .kpris .kpris__rubrik { margin: 2px 6px 4px; font-size: 0.625rem; }
+html.ritare-fyll .kf__scen .kpris .kpris__paket, .kf__scen:fullscreen .kpris .kpris__paket { min-height: 40px; padding: 6px 8px; gap: 8px; border-radius: 12px; font-size: 0.8125rem; }
+html.ritare-fyll .kf__scen .kpris .kpris__spara, .kf__scen:fullscreen .kpris .kpris__spara,
+html.ritare-fyll .kf__scen .kpris .kpris__sparasum, .kf__scen:fullscreen .kpris .kpris__sparasum { display: none; }
+html.ritare-fyll .kf__scen .kpris .kpris__lankar, .kf__scen:fullscreen .kpris .kpris__lankar { gap: 6px; margin-top: 6px; }
+html.ritare-fyll .kf__scen .kpris .kpris__lankar > *, .kf__scen:fullscreen .kpris .kpris__lankar > * { min-height: 40px; padding-top: 0; padding-bottom: 0; font-size: 0.8125rem; border-radius: 12px; }
+html.ritare-fyll .kf__scen .kpris .kpris__moms, .kf__scen:fullscreen .kpris .kpris__moms { margin: 6px 6px 2px; font-size: 0.625rem; }

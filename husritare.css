@@ -1624,8 +1624,7 @@ html.ritare-fyll .kf__scen .kf__verktyg { bottom: var(--hel-b); }
 html.ritare-fyll .kf__scen .kf__spak { left: var(--hel-v); bottom: calc(var(--hel-b) + 72px); }
 html.ritare-fyll .kf__scen .kf__kartknapp { right: var(--hel-h); bottom: calc(var(--hel-b) + 96px); }
 /* vila: kontrollerna har tonat bort (sidan), ett tryck eller en rörelse tar fram dem */
-html.ritare-vila .kf__scen > :is(.kf__helrad, .kf__rum, .kf__verktyg, .kf__spak, .kf__kartknapp, .kf__lager) { pointer-events: none !important; }
-html.ritare-vila .kf__scen > .kf__helrad * { pointer-events: none !important; }
+/* (vilande kontroller tar fortfarande emot tryck: första trycket på en knapp gör det den ska, i stället för att landa i bilden) */
 
 /* ---- Verktygsraden klipps aldrig: Mer-menyn (husritare-sida.js) ----
    --mat: raden i sin naturliga bredd medan skriptet mäter. --trang: tidsreglaget krymper
@@ -2077,3 +2076,62 @@ html body .kpris.kpris--stanger .kpris__val { animation: kpris-ut 0.14s var(--m-
 .kpris__moms { margin: 8px 8px 2px; }
 @media (max-width: 860px) { .kpris__val { width: min(352px, calc(100vw - 24px)); } }
 @media (prefers-reduced-motion: reduce) { html body .kpris.kpris--stanger .kpris__val { animation: none; } .kpris__paket { transition: none; } }
+
+/* Våningsväljaren går undan när en meny i verktygsraden är öppen, så att de inte ligger på varandra (2026-12-02). */
+.kf__scen:has(.kf__popup:not([hidden]), .kf__merlista:not([hidden])) .kf__lager { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s ease, visibility 0s linear 0.16s; }
+.kf__lager { transition: opacity 0.2s ease; }
+
+/* Prisbrickan går också undan när en meny är öppen, och namnlapparna blir helt täckande (2026-12-02). */
+.kf__yta:has(.kf__popup:not([hidden]), .kf__merlista:not([hidden])) .kpris { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s ease, visibility 0s linear 0.16s; }
+
+/* 2026-12-02: tidsreglaget utan prickar som såg ut som fel - ett mjukt dygnsspår, en lysande tumme och mjuk rörelse */
+.kf__verktyg .ritare__reglage { --spar: linear-gradient(90deg, #e9a36c 0%, #f8d9a6 18%, #fff5e1 42%, #fbe3b4 62%, #f2a866 78%, #b9674d 88%, #3f4670 100%); height: 32px; }
+.kf__verktyg .ritare__reglage::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--spar); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.07); }
+.kf__verktyg .ritare__reglage::-moz-range-track { height: 6px; border-radius: 999px; background: var(--spar); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.07); }
+.kf__verktyg .ritare__reglage::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; border: 0; background: radial-gradient(circle at 50% 38%, #ffffff 0 45%, #f4efe6 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 5px rgba(255, 255, 255, 0.10), 0 0 18px 2px var(--tidfarg, #fff3d4), 0 3px 8px rgba(0, 0, 0, 0.4); transition: transform 0.22s cubic-bezier(.22, 1, .36, 1), box-shadow 0.22s ease; }
+.kf__verktyg .ritare__reglage::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #ffffff 0 45%, #f4efe6 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 5px rgba(255, 255, 255, 0.10), 0 0 18px 2px var(--tidfarg, #fff3d4), 0 3px 8px rgba(0, 0, 0, 0.4); transition: transform 0.22s cubic-bezier(.22, 1, .36, 1); }
+.kf__verktyg .ritare__reglage:active::-webkit-slider-thumb { transform: scale(1.15); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 8px rgba(255, 255, 255, 0.12), 0 0 24px 4px var(--tidfarg, #fff3d4), 0 3px 8px rgba(0, 0, 0, 0.4); }
+
+/* 2026-12-02: i helskärm satt prisbrickan klämd ovanpå verktygsradens hörn. Den sitter nu uppe till
+   höger under Stäng, och paketlistan fäller ut nedåt i stället för uppåt. */
+html.ritare-fyll .kf__scen .kpris { top: calc(env(safe-area-inset-top, 0px) + 84px); bottom: auto; flex-direction: column; align-items: flex-end; }
+html.ritare-fyll .kf__scen .kpris__val { order: 1; max-height: calc(100svh - 260px); overflow-y: auto; }
+
+/* 2026-12-02: när en meny i verktygsraden är öppen går alla flytande delar undan, så att inget ligger
+   på menyn (gångspaken, kartknappen och kartan, rumsvalet). Etiketten under en ikon ("Tomt", "Tak av")
+   visas inte inne i menylistan där den låg som en lös rad. Gångspaken sitter en bit ovanför verktygsraden. */
+.kf__scen:has(.kf__popup:not([hidden]), .kf__merlista:not([hidden])) :is(.kf__spak, .kf__kartknapp, .kf__karta, .kf__rum) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s ease, visibility 0s linear 0.16s; }
+.kf__spak, .kf__kartknapp { transition: opacity 0.2s ease; }
+.kf__merlista .kf__vk[data-etikett]::after { display: none !important; }
+.kf__merlista .kf__vk[data-etikett][aria-pressed="true"] svg { transform: none; }
+.kf__spak { bottom: 104px; }
+
+/* 2026-12-02: rumsvalet inne i huset - rymligare flikar (den valda blev en rund knapp runt korta namn
+   som "Kök"), ett tydligare glas och lite tyngre text på den valda. */
+.kf__rum > div { padding: 4px; gap: 2px; background: rgba(22, 20, 17, 0.6); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px -18px rgba(0, 0, 0, 0.65); }
+.kf__rum button { min-height: 36px; padding: 0 16px; color: rgba(255, 255, 255, 0.88); letter-spacing: 0.005em; }
+.kf__rum button[aria-pressed="true"] { font-weight: 600; }
+@container scen (max-width: 640px) { .kf__rum button { min-height: 34px; padding: 0 14px; } }
+@container scen (max-width: 400px) { .kf__rum button { padding: 0 12px; } }
+.kf__rum-markor { box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(27, 25, 21, 0.06); }
+
+/* helskärm via webbläsarens fullskärmsläge (inte bara fyll-layouten): samma plats för prisbrickan */
+.kf__scen:fullscreen .kpris { top: calc(env(safe-area-inset-top, 0px) + 84px); bottom: auto; flex-direction: column; align-items: flex-end; }
+.kf__scen:fullscreen .kpris__val { order: 1; max-height: calc(100svh - 260px); overflow-y: auto; }
+
+/* helskärm: hjälpraden för att gå ligger ovanför verktygsraden i mitten, inte under prisbrickan uppe till höger */
+html.ritare-fyll .kf__scen .kf__gang, .kf__scen:fullscreen .kf__gang { top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px) !important; }
+
+/* helskärm inne i huset: prisbrickan under rumsflikarna, gångspaken en bit ovanför verktygsraden (2026-12-02) */
+html.ritare-fyll .kf__scen--inne .kpris, .kf__scen--inne:fullscreen .kpris { top: calc(env(safe-area-inset-top, 0px) + 124px); }
+html.ritare-fyll .kf__scen .kf__spak, .kf__scen:fullscreen .kf__spak { bottom: calc(env(safe-area-inset-bottom, 0px) + 118px) !important; }
+/* menyerna i verktygsraden stänger mjukt: tonar ut och sjunker lite mot knappen (öppnas som förut).
+   display följer med till slutet av övergången (allow-discrete); äldre webbläsare stänger direkt. */
+.kf__verktyg .kf__popup { transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), display 0.18s allow-discrete; }
+.kf__verktyg .kf__popup[hidden] { opacity: 0; transform: translateY(6px) scale(0.97); pointer-events: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .kf__verktyg .kf__popup { transition: none; } }
+/* (Mer-listans intoning håller inte kvar sitt slutläge, så att stängningen kan tona ut den) */
+.kf__verktyg .kf__popup.kf__merlista { animation-fill-mode: backwards; }

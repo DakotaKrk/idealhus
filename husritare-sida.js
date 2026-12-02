@@ -6,12 +6,12 @@
 // ritare.inneVyer, ritare.miljoLista); annars syns sidan som förut.
 // Inbäddat läge (?inbaddad=1, för husens egna sidor i en iframe): bara scenen och en
 // kort verktygsrad, länk till hela husritaren, och 3D:n startar först när den syns.
-import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261202a';
-import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261202a';
-import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261202a';
+import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261202n';
+import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261202n';
+import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261202n';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 
-const MOTOR_V = '20261202a';
+const MOTOR_V = '20261202n';
 // Standardutseendet: utan val i adressen (och när man kommer tillbaka till sidan med bakåtknappen
 // eller laddar om den) möts man av samma bild varje gång: Kupa 40 i falurött med svart tak och
 // vita detaljer, vinter, gyllene timmen, kameran i startvyn. Adressen som sidan själv skriver
@@ -998,6 +998,13 @@ if (livKnapp) livKnapp.addEventListener('click', () => {
 const hk = document.querySelector('[data-helskarm]');
 // Helskärm: riktig helskärm där elementet stöder det, annars (iPhone Safari) fyller scenen
 // skärmen med en egen layout (html.ritare-fyll: scenen position fixed, resten av sidan dold)
+// knappens ikon: fyra hörn utåt (gå in) eller inåt (lämna)
+function helIkon(pa) {
+  const p = hk && hk.querySelector('svg path');
+  if (p) p.setAttribute('d', pa ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+}
+// scenens egen helskärm (inte appens helskärm av hela sidan)
+function scenHel() { const f = document.fullscreenElement; return !!f && f !== document.documentElement; }
 const kanHel = !!scen.requestFullscreen && document.fullscreenEnabled !== false;
 let fyllLage = null;   // null, 'knapp' eller 'auto' (liggande telefon)
 function fyll(pa, hur) {
@@ -1029,7 +1036,8 @@ function fyll(pa, hur) {
   document.documentElement.classList.toggle('ritare-fyll', pa);
   if (pa && hur === 'auto') scen.scrollIntoView({ block: 'center' });
   if (!pa) helVila(false);
-  hk.setAttribute('aria-pressed', String(pa || !!document.fullscreenElement));
+  hk.setAttribute('aria-pressed', String(pa || scenHel()));
+  helIkon(pa);
   hk.querySelector('span').textContent = pa ? 'Lämna helskärm' : 'Helskärm';
   hk.setAttribute('data-tips', pa ? 'Lämna helskärm' : 'Helskärm');
 }
@@ -1293,17 +1301,39 @@ window.addEventListener('resize', () => {
     helFormat = f;
   }, 180);
 });
+// Inbäddad (husets egen sida, i en iframe): den egna fyll-layouten fyller bara ramen, så knappen
+// gör ramen till riktig helskärm först (iframen har allow="fullscreen"). Går det inte (iPhone)
+// öppnas hela husritaren med samma hus.
+function inbHel(pa) {
+  if (pa) {
+    const ok = document.fullscreenEnabled !== false && document.documentElement.requestFullscreen;
+    if (!ok) { const l = document.querySelector('[data-full]'); try { window.top.location.href = l ? l.href : 'rita-hus.html'; } catch (e) { window.open(l ? l.href : 'rita-hus.html', '_top'); } return; }
+    document.documentElement.requestFullscreen().then(() => requestAnimationFrame(() => requestAnimationFrame(() => glidHel(true))))
+      .catch(() => { const l = document.querySelector('[data-full]'); window.open(l ? l.href : 'rita-hus.html', '_top'); });
+  } else {
+    glidHel(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+}
 function helskarm(pa) {
   bilHem();   // bilen står parkerad när bilden byter format
+  if (INB) { if (pa === undefined) pa = helRor ? !helMalLage : !fyllLage; inbHel(!!pa); return; }
   // (mitt i en glidning gäller ett nytt tryck motsatsen till dit bilden är på väg)
-  if (pa === undefined) pa = helRor ? !helMalLage : !(document.fullscreenElement || fyllLage);
-  if (!pa && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (pa === undefined) pa = helRor ? !helMalLage : !(scenHel() || fyllLage);
+  if (!pa && scenHel()) document.exitFullscreen().catch(() => {});
   glidHel(!!pa);
 }
 hk.addEventListener('click', () => helskarm());
 // lämnar man helskärm med Esc eller systemets knapp glider bilden mjukt tillbaka
-document.addEventListener('fullscreenchange', () => { if (!helBytes && !document.fullscreenElement) helFram(); });
+// (appens egen helskärm, hela sidan i Bygg online, är inte scenens: den rör inte 3D-bildens läge)
+let appHelForut = false;
 document.addEventListener('fullscreenchange', () => {
+  const app = document.fullscreenElement === document.documentElement;
+  const varApp = appHelForut; appHelForut = app;
+  // inbäddad: lämnar man ramens helskärm med Esc eller systemets knapp glider bilden tillbaka
+  if (INB) { if (!document.fullscreenElement && (fyllLage || helRor)) glidHel(false); return; }
+  if (app || (varApp && !document.fullscreenElement)) return;
+  if (!helBytes && !document.fullscreenElement) helFram();
   const hel = !!document.fullscreenElement;
   if (!hel && fyllLage === 'knapp' && !kanHel) return;
   if (!hel && fyllLage) fyll(false);
@@ -2750,7 +2780,7 @@ const vandTips = null;
 // Användarens önskan: knappen glittrar ALLTID utom medan man är i helskärm. Lämnar man helskärm
 // (knappen, Esc, vänder telefonen) eller kommer tillbaka till sidan glittrar den igen. Inget minne.
 const HEL_NYCKEL = 'legohus-helskarm-tryckt';
-const iHelskarm = () => !!(document.fullscreenElement || fyllLage);
+const iHelskarm = () => !!(scenHel() || fyllLage);
 function helGlitter() {
   if (INB || FOTO) return;
   const pa = !iHelskarm();
@@ -3314,4 +3344,25 @@ async function oppnaProdukt(id, kalla) {
   });
   // husbyte: trappan finns bara i hus med loft
   document.querySelectorAll('input[name="modell"]').forEach(r => r.addEventListener('change', () => { stangProdukt(true); setTimeout(rita, 0); }));
+})();
+
+// Verktygsradens menyer hålls inom 3D-ytan: på en smal skärm sitter knappen nära kanten och den
+// centrerade menyn hamnade delvis utanför (klockslagen i Ljus syntes inte). När en meny öppnas
+// mäts den och flyttas in så att den får 8 px luft mot ytans kant (2026-12-02).
+(function hallMenyerInne() {
+  const scen = document.querySelector('.kf__scen');
+  if (!scen || typeof MutationObserver === 'undefined') return;
+  const justera = m => {
+    if (m.hidden) return;   // (förskjutningen står kvar medan menyn tonar ut)
+    m.style.removeProperty('translate');
+    const s = scen.getBoundingClientRect(), r = m.getBoundingClientRect(), luft = 8;
+    let dx = 0;
+    if (r.right > s.right - luft) dx = s.right - luft - r.right;
+    if (r.left + dx < s.left + luft) dx = s.left + luft - r.left;
+    if (dx) m.style.translate = 'calc(-50% + ' + Math.round(dx) + 'px) 0';
+  };
+  const menyer = scen.querySelectorAll('.kf__popup');
+  const obs = new MutationObserver(l => l.forEach(x => justera(x.target)));
+  menyer.forEach(m => obs.observe(m, { attributes: true, attributeFilter: ['hidden'] }));
+  addEventListener('resize', () => menyer.forEach(m => { if (!m.hidden) justera(m); }));
 })();

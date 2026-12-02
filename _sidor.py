@@ -338,7 +338,7 @@ sidor = []
 
 sidor.append(kategorisida(
     "fritidshus.html", "Fritidshus", "hus-r3.webp",
-    "Mer plats än ett attefallshus, för helger, lov och långa somrar - från X m², byggda under tak i Sverige och monterade på några dagar.",
+    "Mer plats än ett attefallshus, för helger, lov och långa somrar - från X m², byggda under tak i Sverige och monterade på din tomt.",
     "Modeller för fritidsboende",
     "Fritidshus ger mer plats på tomten än ett attefallshus och kräver bygglov. Här samlar vi modellerna som är gjorda för att bo i över helger, lov och långa somrar.",
     SPANN))
