@@ -51,7 +51,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const PIL_UPP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>';
 const PIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-// scen: .kf__scen. modell(): adressens modell-id (kupa-40 …), namn(): "Kupa 40",
+// scen: .kf__scen. modell(): adressens modell-id (kupa-40 …), namn(): "Linnéa",
 // sprang(): sprängvyns API (ritare.sprangVy) när den har laddats, tillval(): text för en not
 // om något valt i ritaren inte ingår (t.ex. tegeltak), vidByt(id): efter varje byte.
 // upptagen(): motorn bygger ett hus (kortet tonas ut vid husbyte och in när det nya står klart).

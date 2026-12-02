@@ -105,6 +105,8 @@ function Felaktiga([string[]]$lista) {
     $fel = @()
     foreach ($fil in $lista) {
         if ($fil -eq '.htaccess') { continue }
+        # .php körs på servern (källkoden visas aldrig), så storleken går inte att jämföra
+        if ($fil -like '*.php') { continue }
         $lokal = (Get-Item -LiteralPath $fil -Force).Length
         # Samma TLS-gräns som vid uppladdningen (annars blev även hämtningar
         # ibland avkortade och filen såg fel ut), och en tidsgräns så att

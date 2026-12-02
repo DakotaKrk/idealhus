@@ -9,7 +9,7 @@
       // Om valet nagon gang andras: klistra in en endpoint (Formspree,
       // FormSubmit eller liknande) i FORM_ENDPOINT nedan, sa skickas
       // formularet i bakgrunden i stallet. Ingen annan andring behovs.
-      var FORM_ENDPOINT = '';
+      var FORM_ENDPOINT = 'skicka.php';
       var FORM_MOTTAGARE = 'info@legohusstockholm.se';
 
       (function () {
@@ -206,7 +206,13 @@
           fetch(FORM_ENDPOINT, {
             method: 'POST',
             headers: { Accept: 'application/json' },
-            body: new FormData(form)
+            body: (function () {
+              // hela förfrågan som text, samma som e-postversionen (skicka.php mejlar den)
+              var d = new FormData(form);
+              d.append('_text', decodeURIComponent(byggMailto().split('&body=')[1] || ''));
+              d.append('_amne', 'Förfrågan från legohusstockholm.se: ' + form.elements.name.value.trim());
+              return d;
+            })()
           })
             .then(function (svar) {
               if (!svar.ok) throw new Error('HTTP ' + svar.status);

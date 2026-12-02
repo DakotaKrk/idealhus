@@ -322,7 +322,7 @@ SEO = {
     "attefallshus.html": ("Attefallshus på 30 m² – tre modeller i trä | Legohus Stockholm",
                           "Tre attefallshus i trä på 30 m², med sadeltak eller pulpettak. Byggda under tak i Sverige och monterade på din tomt. Inget bygglov för huset inom måtten."),
     "fritidshus.html": ("Bygga fritidshus – 40 och 50 m² med takkupa | Legohus Stockholm",
-                        "Kupa 40 och Kupa 50 är fritidshus på 40 och 50 m² med takkupa. Byggda under tak i Sverige, monterade på din tomt. Kräver bygglov – underlaget tar vi fram."),
+                        "Linnéa och Kupa 50 är fritidshus på 40 och 50 m² med takkupa. Byggda under tak i Sverige, monterade på din tomt. Kräver bygglov – underlaget tar vi fram."),
 }
 
 KORTA_BESKRIVNINGAR = {

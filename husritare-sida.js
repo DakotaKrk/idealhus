@@ -6,18 +6,18 @@
 // ritare.inneVyer, ritare.miljoLista); annars syns sidan som förut.
 // Inbäddat läge (?inbaddad=1, för husens egna sidor i en iframe): bara scenen och en
 // kort verktygsrad, länk till hela husritaren, och 3D:n startar först när den syns.
-import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261202o';
-import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261202o';
-import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261202o';
+import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261202q';
+import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261202q';
+import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261202q';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 
-const MOTOR_V = '20261202o';
+const MOTOR_V = '20261202q';
 // Standardutseendet: utan val i adressen (och när man kommer tillbaka till sidan med bakåtknappen
-// eller laddar om den) möts man av samma bild varje gång: Kupa 40 i falurött med svart tak och
+// eller laddar om den) möts man av samma bild varje gång: Linnéa i falurött med svart tak och
 // vita detaljer, vinter, gyllene timmen, kameran i startvyn. Adressen som sidan själv skriver
 // medan man väljer (spara) minns i sessionStorage, så att en delad länk med val fortfarande gäller.
 const STANDARD = 'modell=kupa-40&fasad=falu&tak=svart&detalj=vit&tid=19.2&miljo=vinter';
-// Kupa 30 och Kupa 40 hette Sadel 30 och Sadel 40 (namnbyte 2026-11-18). Koden, bilderna och
+// Yasmine och Linnéa hette Sadel 30 och Sadel 40, sedan Kupa 30 och Kupa 40 (namnbyten 2026-11-18 och 2026-12-02). Koden, bilderna och
 // planerna har kvar id:na sadel-30/sadel-40; adressen visar kupa-30/kupa-40 och båda läses.
 const MODELL_IN = { 'kupa-30': 'sadel-30', 'kupa-40': 'sadel-40' };
 const MODELL_UT = { 'sadel-30': 'kupa-30', 'sadel-40': 'kupa-40' };

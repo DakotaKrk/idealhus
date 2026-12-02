@@ -15,7 +15,7 @@ Ordningen ar samma som pa sidan: modell 1 ar forst.
 # De påhittade modellerna och kategorierna fjällstugor och villor togs
 # bort 2026-09-24 på kundens begäran. Ytan är INTE boyta (rättat 2026-10-03,
 # ägaren bekräftade): för de tre 30 m²-husen är den byggnadsarean enligt
-# yttermåtten, för Kupa 40/50 är den modellens storlek. Rummen är de som
+# yttermåtten, för Linnéa/50 är den modellens storlek. Rummen är de som
 # ritningen namnger.
 # Leveranstiden är fortfarande en platshållare.
 # Ytorna 30/30/30/40/50 m² är kundens besked 2026-10-05; namnen behölls.
@@ -28,7 +28,7 @@ KATEGORIER = {
         ("Pulpet 30", "hus-r5.webp", 30, 2, 12),       # R5: 7,50 x 4,00 m, pulpettak 2°
     ]),
     "fritidshus": ("Fritidshus", [
-        ("Kupa 40", "hus-r3.webp", 40, 2, 12),       # R3: 10,83 x 3,90 m, takkupa
+        ("Linnéa", "hus-r3.webp", 40, 2, 12),       # R3: 10,83 x 3,90 m, takkupa
         ("Kupa 50", "hus-r4.webp", 50, 2, 14),       # R4: 12,50 x 3,90 m, takkupa
     ]),
 }
@@ -49,7 +49,7 @@ TAK = {
     "Sadel 30": "Sadeltak",
     "Sadel 30 Bred": "Sadeltak",
     "Pulpet 30": "Pulpettak",
-    "Kupa 40": "Med takkupa",
+    "Linnéa": "Med takkupa",
     "Kupa 50": "Med takkupa",
 }
 
@@ -69,7 +69,7 @@ BESKRIVNING = {
     "Pulpet 30": ("Två rum på 30 m² under ett nästan platt pulpettak. Formen, "
                   "7,50 × 4,00 meter, och de stora glaspartierna ger ett modernt "
                   "hus med mycket ljus."),
-    "Kupa 40": ("Ett fritidshus på 40 m² med takkupa, 10,83 × 3,90 meter. Två rum "
+    "Linnéa": ("Ett fritidshus på 40 m² med takkupa, 10,83 × 3,90 meter. Två rum "
                 "och extra takhöjd under kupan, för helger, lov och långa somrar. "
                 "Huset kräver bygglov."),
     "Kupa 50": ("Vårt största hus: 50 m² med takkupa, 12,50 × 3,90 meter. Två rum "
@@ -84,7 +84,7 @@ SIDA = {
     "Sadel 30": "sadel-30.html",
     "Sadel 30 Bred": "sadel-30-bred.html",
     "Pulpet 30": "pulpet-30.html",
-    "Kupa 40": "kupa-40.html",
+    "Linnéa": "kupa-40.html",
     "Kupa 50": "kupa-50.html",
 }
 

@@ -44,7 +44,7 @@ KALKYL_FALT = "\n".join([
 
 KROPP = f'''    <main id="innehall">
       <section class="subpage-hero">
-        <img class="subpage-hero__image" src="images/hus-r3.webp" width="1600" height="1062" fetchpriority="high" decoding="async" alt="Kupa 40, svart fritidshus med takkupa och trädäck i en tallskog">
+        <img class="subpage-hero__image" src="images/hus-r3.webp" width="1600" height="1062" fetchpriority="high" decoding="async" alt="Linnéa, svart fritidshus med takkupa och trädäck i en tallskog">
 
         <div class="subpage-hero__content-wrap">
           <div class="subpage-hero__content">

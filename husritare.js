@@ -6,16 +6,16 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxGeometry.js';
-import { skapaMiljo } from './husritare-miljo.js?v=20261202o';
-import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261202o';
-import { skapaPlanlager } from './husritare-plan.js?v=20261202o';
+import { skapaMiljo } from './husritare-miljo.js?v=20261202q';
+import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261202q';
+import { skapaPlanlager } from './husritare-plan.js?v=20261202q';
 
 // ---- Husen enligt ritningarna ------------------------------------------
 // Öppningar: [sida, x från vänster sett utifrån, bredd, underkant, höjd, typ, rutor]
 // Typer: f fönster, d dörr, dg dörr med glas, sk skjutdörr.
 const HUS = {
   'sadel-30': {
-    namn: 'Kupa 30', yta: 30, L: 7.5, W: 4, tak: 'sadel', he: 2.6, hr: 3.62, altan: 'E',
+    namn: 'Yasmine', yta: 30, L: 7.5, W: 4, tak: 'sadel', he: 2.6, hr: 3.62, altan: 'E',
     kupa: { langd: 3.8, hk: 3.45 },
     rum: [['Allrum', 14.8], ['Sovrum', 4.9], ['WC/bad', 3.7], ['Loft', 9.0]],
     farg: { fasad: 'gran', tak: 'svart', detalj: 'gragron' },
@@ -26,7 +26,7 @@ const HUS = {
     ],
   },
   'sadel-40': {
-    namn: 'Kupa 40', yta: 40, L: 10, W: 4, tak: 'sadel', he: 2.6, hr: 3.62, altan: 'E',
+    namn: 'Linnéa', yta: 40, L: 10, W: 4, tak: 'sadel', he: 2.6, hr: 3.62, altan: 'E',
     kupa: { langd: 4.33, hk: 3.45 },
     rum: [['Allrum', 22.8], ['Sovrum', 5.6], ['WC/bad', 3.7], ['Loft', 9.7]],
     farg: { fasad: 'mossgron', tak: 'rod', detalj: 'salvia' },
@@ -38,7 +38,7 @@ const HUS = {
     ],
   },
   'sadel-50': {
-    namn: 'Sadel 50', yta: 50, L: 12.5, W: 4, tak: 'sadel', altan: 'E', he: 2.47, hr: 2.47 + 2 * Math.tan(30 * Math.PI / 180),
+    namn: 'Isabelle', yta: 50, L: 12.5, W: 4, tak: 'sadel', altan: 'E', he: 2.47, hr: 2.47 + 2 * Math.tan(30 * Math.PI / 180),
     rum: [['Allrum', 25.1], ['Sovrum', 9.4], ['WC/bad', 3.9], ['Bastu', 2.0], ['Loft', 16.0]],
     farg: { fasad: 'grabla', tak: 'tegel', detalj: 'beige' },
     oppningar: [
@@ -3702,7 +3702,7 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       const fot = { x: t.xL - dir * 0.35, z: zc, g: upp ? gang.golvY : g, nv: 0, tr: false };
       // trappan når loftet vid takfoten, där taket är lägst: efter översta steget går vägen
       // snett in mot nocken (en punkt bredvid trappans topp, på nocksidan) innan den går vidare,
-      // så att ögat inte kryper längs takfoten (förr 0,3–0,5 m över loftgolvet i Sadel 50)
+      // så att ögat inte kryper längs takfoten (förr 0,3–0,5 m över loftgolvet i Isabelle)
       const zi = zc > 0 ? t.z0 - 0.25 : t.z1 + 0.25, inn = { x: t.xH + dir * 0.55, z: zi, g: Y0 + t.h, nv: 1, tr: false };
       const medInn = fri(inn.x, inn.z, 1) >= RADIE && !inuti(inn.x, inn.z, 1);
       const topp = { x: t.xH + dir * (medInn ? 0.2 : 0.4), z: zc, g: Y0 + t.h, nv: 1, tr: false };

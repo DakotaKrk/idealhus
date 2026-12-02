@@ -31537,3 +31537,11 @@ html body .zon b {
 /* Instagram i sidfoten (2026-12-02) */
 .site-footer__insta { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; }
 .site-footer__insta svg { flex: none; }
+
+/* Attefallshus: Kupa 30:s fyra paketpriser direkt i kortet (2026-12-02, kundens tips: priset syntes inte under Attefallshus) */
+.model-card__paket { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 2px; }
+.model-card__paket a { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px 6px 6px; border-radius: 12px; color: inherit; text-decoration: none; transition: background-color .16s ease; }
+.model-card__paket a:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.model-card__paket i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 .6875rem/1 var(--sans, inherit); font-style: normal; background: color-mix(in srgb, currentColor 9%, transparent); }
+.model-card__paket span { font-size: .875rem; }
+.model-card__paket b { font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }

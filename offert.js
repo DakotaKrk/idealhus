@@ -4,11 +4,11 @@
 // Bilden: studiobilden från ritaren (husritare-app.js, bygg-offert.produkt) som platshållare, sedan
 // en levande 3D-modell av samma hus i ritarens motor i studioläge (se "live 3D" längst ned).
 // "Din vy" visar vinkeln kunden hade i ritaren.
-// Skicka: ingen extern tjänst, besökarens e-postprogram öppnas med förfrågan ifylld (mailto).
-// Sätts FORM_ENDPOINT någon gång skickas förfrågan i bakgrunden i stället.
-import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261202o';
+// Skicka: förfrågan skickas i bakgrunden till skicka.php, som mejlar den från servern.
+// (Utan FORM_ENDPOINT öppnas besökarens e-postprogram med förfrågan ifylld, mailto.)
+import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261202q';
 
-const FORM_ENDPOINT = '';
+const FORM_ENDPOINT = 'skicka.php';
 const FORM_MOTTAGARE = 'info@legohusstockholm.se';
 const $ = (s, r = document) => r.querySelector(s);
 const H = document.documentElement;
@@ -17,9 +17,9 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 // modellerna: namn, bild i images/hus3d, nyckel i prislistan, yta och mått (husritare.js HUS)
 const MODELLER = {
-  'kupa-30': ['Kupa 30', 'sadel-30', 'kupa-30', 30, '7,5 × 4 m'], 'sadel-30': ['Kupa 30', 'sadel-30', 'kupa-30', 30, '7,5 × 4 m'],
-  'kupa-40': ['Kupa 40', 'sadel-40', 'kupa-40', 40, '10 × 4 m'], 'sadel-40': ['Kupa 40', 'sadel-40', 'kupa-40', 40, '10 × 4 m'],
-  'sadel-50': ['Sadel 50', 'sadel-50', 'sadel-50', 50, '12,5 × 4 m'],
+  'kupa-30': ['Yasmine', 'sadel-30', 'kupa-30', 30, '7,5 × 4 m'], 'sadel-30': ['Yasmine', 'sadel-30', 'kupa-30', 30, '7,5 × 4 m'],
+  'kupa-40': ['Linnéa', 'sadel-40', 'kupa-40', 40, '10 × 4 m'], 'sadel-40': ['Linnéa', 'sadel-40', 'kupa-40', 40, '10 × 4 m'],
+  'sadel-50': ['Isabelle', 'sadel-50', 'sadel-50', 50, '12,5 × 4 m'],
   'pulpet-70': ['Pulpet 70', 'pulpet-70', 'pulpet-70', 70, '10 × 7 m'],
   'sadel-90': ['Sadel 90', 'sadel-90', 'sadel-90', 90, '12 × 7 m'],
 };
@@ -237,7 +237,7 @@ form.addEventListener('submit', async e => {
   laddar(true);
   if (FORM_ENDPOINT) {
     try {
-      const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+      const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: (() => { const d = new FormData(form); d.append('_amne', amne()); d.append('_text', brodtext()); return d; })() });
       if (!r.ok) throw new Error(r.status);
       tack(true);
     } catch (x) {
@@ -397,7 +397,7 @@ async function startaLive() {
   ram.insertBefore(duk, ram.querySelector('.off-scen__ljus'));
   live.duk = duk;
   try {
-    const { skapaRitare } = await import('./husritare.js?v=20261202o');
+    const { skapaRitare } = await import('./husritare.js?v=20261202q');
     if (!live.duk) return;   // sidan lämnades under laddningen
     const R = await skapaRitare(duk, { modell: M[1], montera: false, miljo: 'studio', anpassa: true });
     if (!live.duk) { try { R.sprang.renderer.dispose(); R.sprang.renderer.forceContextLoss(); } catch (e) { /* redan borta */ } return; }

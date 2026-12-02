@@ -5249,7 +5249,7 @@ function hallen(x, z, ry, o = {}) {
       par(-0.11, 0.012, 0.25, 0.06, 'stovel', '#86654a');
       par(0.11, 0.012, 0.26, -0.05, 'sneaker', '#f2f0ea');
       par(0.32, 0.012, 0.24, 0.1, 'kanga', '#8a6a4c');
-      if (Math.round(x * 100) !== -8) paraply(0.53, 0.19, 0, '#2d3440');   // (Kupa 30: köksbänken står där)
+      if (Math.round(x * 100) !== -8) paraply(0.53, 0.19, 0, '#2d3440');   // (Yasmine: köksbänken står där)
     }
     rbx('ek', 0.72, 0.1, 0.02, 0.05, 1.7, 0.01, 0.004, 0, 0, 1);
     for (const k of [-0.2, 0.05, 0.3]) { lagg('ek', new T.CylinderGeometry(0.012, 0.012, 0.07, 14).rotateX(PI / 2), mx(k, 1.7, 0.055)); lagg('ek', new T.SphereGeometry(0.016, 14, 10), mx(k, 1.7, 0.092)); }

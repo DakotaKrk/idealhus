@@ -3392,7 +3392,7 @@
    och paket från adressen in i meddelandet. Stil i design.css 60. */
 (function () {
   'use strict';
-  var MODELLER = { 'kupa-30': 'Kupa 30', 'kupa-40': 'Kupa 40', 'sadel-50': 'Sadel 50', 'pulpet-70': 'Pulpet 70', 'sadel-90': 'Sadel 90' };
+  var MODELLER = { 'kupa-30': 'Yasmine', 'kupa-40': 'Linnéa', 'sadel-50': 'Isabelle', 'pulpet-70': 'Pulpet 70', 'sadel-90': 'Sadel 90' };
   var PAKET = { 'prefab-stomme': 'Prefab stomme', 'klimatskal': 'Klimatskal', 'nyckelfardig': 'Nyckelfärdig modul', 'nyckelfardig-entreprenad': 'Nyckelfärdig modul + entreprenad' };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   // Valt paket delas med 3D-ritaren (husritare-pris.js, samma nyckel): ?paket= i adressen

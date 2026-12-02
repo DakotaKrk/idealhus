@@ -48,7 +48,7 @@ MENY = [
 # 2026-10-03 går de till modellernas egna sidor (_modeller.py SIDA).
 MENY_MODELLER = {
     "attefallshus.html": [("Sadel 30", "sadel-30.html"), ("Sadel 30 Bred", "sadel-30-bred.html"), ("Pulpet 30", "pulpet-30.html")],
-    "fritidshus.html": [("Kupa 40", "kupa-40.html"), ("Kupa 50", "kupa-50.html")],
+    "fritidshus.html": [("Linnéa", "kupa-40.html"), ("Kupa 50", "kupa-50.html")],
 }
 
 
@@ -256,7 +256,7 @@ def delningsbild(kalla):
 DELNINGSALT = {
     "hus-r1.jpg": "Sadel 30 Bred, svart attefallshus med sadeltak och glasgavel på en klippa vid havet",
     "hus-r2.jpg": "Sadel 30, attefallshus i ljust trä med svart sadeltak på en äng vid vatten",
-    "hus-r3.jpg": "Kupa 40, svart fritidshus med takkupa och trädäck i en tallskog",
+    "hus-r3.jpg": "Linnéa, svart fritidshus med takkupa och trädäck i en tallskog",
     "hus-r4.jpg": "Kupa 50, ljusgrått fritidshus med takkupa på en gräsmatta bland björkar",
     "hus-r5.jpg": "Pulpet 30, svart attefallshus med pulpettak och stora glaspartier i snöig skog",
     "stommar-stapel.jpg": "Färdiga väggstommar i trä staplade på varandra",
@@ -412,7 +412,7 @@ SIDFOT = '''    <footer class="site-footer">
     [f'            <a href="{fil}">{namn}</a>' for namn, fil in KATEGORIER_PRIVAT]
     + [f'            <a href="{fil}">{namn}</a>' for namn, fil in KATEGORIER_PROFFS]
     + ['            <span class="site-footer__etikett">Modeller</span>']
-    + [f'            <a href="{f}.html">{n}</a>' for n, f in [("Kupa 30", "kupa-30"), ("Kupa 40", "kupa-40"), ("Sadel 50", "sadel-50"), ("Pulpet 70", "pulpet-70"), ("Sadel 90", "sadel-90")]]) + '''
+    + [f'            <a href="{f}.html">{n}</a>' for n, f in [("Yasmine", "kupa-30"), ("Linnéa", "kupa-40"), ("Isabelle", "sadel-50"), ("Pulpet 70", "pulpet-70"), ("Sadel 90", "sadel-90")]]) + '''
           </nav>
         </div>
 
