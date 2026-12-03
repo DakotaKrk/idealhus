@@ -5,6 +5,7 @@ attefallshus-50-kvm.html
 attefallshus-eller-friggebod.html
 attefallshus-med-bastu.html
 attefallshus-regler.html
+attefallshus-stockholm.html
 attefallshus.html
 bo-i-attefallshus-aret-runt.html
 fritidshus-bygglov.html

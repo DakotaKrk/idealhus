@@ -38,6 +38,7 @@ SIDOR = [
     ("hyra-ut-attefallshus.html", "0.8", "2026-12-03"),
     ("prefab-hus-modulhus.html", "0.8", "2026-12-03"),
     ("attefallshus-50-kvm.html", "0.8", "2026-12-03"),
+    ("attefallshus-stockholm.html", "0.8", "2026-12-03"),
     ("sa-fungerar-det.html", "0.7", "2026-12-01"),
     ("aga-och-hyra-ut.html", "0.7", "2026-12-01"),
     ("proffs.html", "0.7", "2026-12-01"),

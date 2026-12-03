@@ -943,9 +943,126 @@ GUIDER += [
                     'Stockholms egna, inklusive moms. ' + REGLER_KALLA)),
         ],
         fragor=FEMTIO_FRAGOR,
-        vidare=['isabelle', 'regler', 'aretrunt'],
+        vidare=['isabelle', 'regler', 'stockholm'],
         slut=('Vad får du bygga på din tomt?', 'Svara på några frågor om tomten, så ser du hur stort hus som ryms, '
               'hur högt det får bli och vad du behöver prata med kommunen om.', ('vad-far-jag-bygga.html', 'Räkna på din tomt')),
+    ),
+]
+
+
+# Attefallshus i Stockholm (2026-12-03): egen sida för sökordet "attefallshus stockholm",
+# där sajten låg på sida 5. Bara regler som redan står i guiderna, sajtens egna priser
+# och leveransvillkor. Inga påståenden om enskilda kommuner utöver det allmänna.
+STHLM_FRAGOR = [
+    ('Hur stort attefallshus får man bygga i Stockholm?',
+     'Inom detaljplan 30&nbsp;m² byggnadsarea och 4,0&nbsp;m nockhöjd, utanför detaljplan 50&nbsp;m² och 4,5&nbsp;m. De flesta '
+     'villatomter i Stockholm och närförorterna ligger inom detaljplan, så där gäller oftast 30&nbsp;m². Kommunens karta '
+     'visar vad som gäller för din tomt.'),
+    ('Behöver man bygglov för ett attefallshus i Stockholm?',
+     'Nej, inte inom måtten. Men vatten, avlopp, ventilation och eldstad ska anmälas till kommunen innan du bygger. I '
+     'Stockholms stad är det stadsbyggnadsnämnden, i andra kommuner byggnadsnämnden.'),
+    ('Vad kostar ett attefallshus i Stockholm?',
+     'Yasmine på 30&nbsp;m² kostar från 350&nbsp;000&nbsp;kr som prefab stomme, 595&nbsp;000&nbsp;kr som klimatskal och '
+     '995&nbsp;000&nbsp;kr som nyckelfärdig modul, inkl. moms. Nyckelfärdigt med grund, inkoppling och kommunprocess kostar '
+     'från 1&nbsp;250&nbsp;000&nbsp;kr. Frakten till tomten tillkommer enligt zon.'),
+    ('Kan man bygga ett attefallshus i skärgården?',
+     'Ja, om det redan finns ett en- eller tvåbostadshus på tomten. Många skärgårdstomter ligger utanför detaljplan, och då '
+     'får huset vara 50&nbsp;m². Nära vatten gäller ofta strandskydd, och då krävs dispens även om huset annars är '
+     'lovfritt.'),
+    ('Hur nära grannen får ett attefallshus stå?',
+     'Minst 4,5&nbsp;m från tomtgränsen, eller närmare om grannen ger sitt skriftliga medgivande.'),
+    ('Hur kommer huset till tomten?',
+     'Med lastbil och kranbil, som lyfter huset på den färdiga grunden. Tomten behöver gå att nå med de bilarna. Berätta '
+     'var tomten ligger när du skickar förfrågan, så räknar vi frakten och ser hur huset kommer fram.'),
+]
+
+TUMME.update({
+    'stockholm': ('Attefallshus i Stockholm', 'Regler, pris och leverans i Stockholm.', 'attefallshus-stockholm.html', 'guide-stockholm.webp'),
+})
+
+GUIDER += [
+    dict(
+        fil='attefallshus-stockholm.html',
+        datum='2026-12-03', datum_txt='3 december 2026',
+        titel='Attefallshus i Stockholm: regler, pris och leverans | Legohus Stockholm',
+        rubrik='Attefallshus i Stockholm',
+        h1='Attefallshus i Stockholm',
+        beskr='Bygga attefallshus i Stockholm: 30 m² inom detaljplan och 50 m² utanför, vem du anmäler till, vad det kostar '
+              'och hur huset kommer till tomten. Från 350 000 kr inkl. moms.',
+        lead='Vi bygger attefallshus under tak i vår fabrik i Sverige och levererar dem till tomter i Stockholmsområdet. Här '
+             'är vad som gäller i Stockholm, vad det kostar och hur huset kommer på plats.',
+        las='4', bild='stamning/gratt-hus-skargard', alt='Yasmine, grått attefallshus med sadeltak och trädäck i skärgården, illustration',
+        delning='stamning-gratt-hus-skargard.jpg', stampel='STOCKHOLM · ATTEFALL · 2026 ·',
+        kort='I Stockholm får ett attefallshus vara 30&nbsp;m² och 4,0&nbsp;m högt inom detaljplan, där de flesta villatomter '
+             'ligger, och 50&nbsp;m² och 4,5&nbsp;m utanför, som ofta i skärgården. Vatten, avlopp och ventilation anmäls till '
+             'kommunen. Hos oss kostar Yasmine på 30&nbsp;m² från 350&nbsp;000&nbsp;kr, och nyckelfärdig modul 995&nbsp;000&nbsp;kr, '
+             'inkl. moms.',
+        kortlank=('kupa-30.html', 'Se Yasmine, 30 m²'),
+        tal=[('30', 'm²', 'inom detaljplan', True), ('50', 'm²', 'utanför detaljplan', True),
+             ('4,5', 'm', 'till tomtgränsen', True), ('995', 'tkr', 'nyckelfärdig modul, 30 m²', True)],
+        sektioner=[
+            ('matten', 'Hur stort attefallshus får man bygga i Stockholm?', 'Måtten',
+             p('Samma regler gäller i hela landet. Det som avgör storleken är om tomten ligger inom eller utanför detaljplan.',
+               'rg-ingress') + '\n\n' +
+             vs(('plan', 'Inom detaljplan', 'De flesta villatomter', ['30&nbsp;m² byggnadsarea', '4,0&nbsp;m nockhöjd',
+                                                                     '45&nbsp;m² lovfritt på tomten'], False),
+                ('stomme', 'Utanför detaljplan', 'Ofta i skärgården', ['50&nbsp;m² byggnadsarea', '4,5&nbsp;m nockhöjd',
+                                                                    '65&nbsp;m² lovfritt på tomten'], False),
+                samma='Huset ska stå minst 4,5&nbsp;m från tomtgränsen, eller närmare med grannens skriftliga medgivande.') +
+             '\n\n' +
+             p('I Stockholms stad och i villaområdena i närförorterna ligger de flesta tomter inom detaljplan. Kommunens '
+               'webbkarta visar vad som gäller för just din tomt. I <a href="vad-far-jag-bygga.html">Vad får jag bygga på min '
+               'tomt?</a> ser du hur stort hus som ryms.')),
+            ('kommunen', 'Vad ska jag anmäla till kommunen?', 'Kommunen',
+             p('Själva huset behöver varken bygglov eller anmälan inom måtten. Men det som gör det till en bostad ska anmälas '
+               'och få startbesked innan du bygger.') + '\n\n' +
+             kort_lista([
+                 ('vvs', 'Vatten och avlopp', 'Anmäls till kommunen. Anslutning till kommunalt VA kostar en avgift.'),
+                 ('bostad', 'Ventilation och eldstad', 'Anmäls också, till exempel en braskamin eller ett ventilationsaggregat.'),
+                 ('grans', 'Strandskydd', 'Nära sjöar och hav krävs strandskyddsdispens, även för ett lovfritt hus.'),
+             ], 'rg-lov') + '\n\n' +
+             p('I Stockholms stad hanteras anmälan av stadsbyggnadsnämnden och i övriga kommuner av byggnadsnämnden. I '
+               'paketet nyckelfärdig modul med entreprenad sköter vi kommunprocessen.')),
+            ('husen', 'Vilket hus passar på en tomt i Stockholm?', 'Husen',
+             p('Inom detaljplan ryms Yasmine på 30&nbsp;m² utan bygglov. Utanför detaljplan ryms också Linnéa och Isabelle.') +
+             '\n\n' +
+             tabell(['Hus', 'Mått', 'Rum', 'Nyckelfärdig modul'], [
+                 ['Yasmine, 30&nbsp;m²', '7,5&nbsp;×&nbsp;4&nbsp;m', 'Allrum, sovrum, WC/bad, loft', '995&nbsp;000&nbsp;kr'],
+                 ['Linnéa, 40&nbsp;m²', '10&nbsp;×&nbsp;4&nbsp;m', 'Allrum, sovrum, WC/bad, loft', '1&nbsp;250&nbsp;000&nbsp;kr'],
+                 ['Isabelle, 50&nbsp;m²', '12,5&nbsp;×&nbsp;4&nbsp;m', 'Allrum, sovrum, WC/bad, bastu, loft', '1&nbsp;325&nbsp;000&nbsp;kr'],
+             ]) + '\n\n' +
+             p('Priserna är inkl. moms. Alla tre har sadeltak och nockhöjd 4,0&nbsp;m, så de ryms även inom detaljplan på '
+               'höjden.')),
+            ('pris', 'Vad kostar ett attefallshus i Stockholm?', 'Pris',
+             p('Samma hus i fyra paket, från stomme till nyckelfärdigt. Priserna gäller Yasmine på 30&nbsp;m², inkl. moms.') +
+             '\n\n' +
+             tabell(['Paket', 'Det här får du', 'Pris'], [
+                 ['Prefab stomme', 'Väggelement, takkassetter och bjälklag, levererade vid tomtgränsen', '350&nbsp;000&nbsp;kr'],
+                 ['Klimatskal', 'Stommen plus isolering, fönster, dörrar, plåttak och montering', '595&nbsp;000&nbsp;kr'],
+                 ['Nyckelfärdig modul', 'Klimatskalet plus el, VVS, kök, badrum, golv, kranlyft och montage', '995&nbsp;000&nbsp;kr'],
+                 ['Nyckelfärdig + entreprenad', 'Allt ovan plus grund, markarbete, inkoppling och kommunprocess', 'från 1&nbsp;250&nbsp;000&nbsp;kr'],
+             ]) + '\n\n' +
+             p('Frakten till tomten tillkommer enligt zon. Vad mer som kan tillkomma står i '
+               '<a href="vad-kostar-ett-attefallshus.html">Vad kostar ett attefallshus?</a>')),
+            ('leverans', 'Hur kommer huset till tomten?', 'Leveransen',
+             kort_lista([
+                 ('plan', 'Grunden är klar', 'Plattan eller plintarna är gjutna, och el, vatten och avlopp är framdragna.'),
+                 ('pil', 'Lastbil och kranbil', 'Huset kommer inplastat. Tomten behöver gå att nå med bilarna.'),
+                 ('stomme', 'Kranlyftet', 'Modulen lyfts på grunden. Står kranbilen på gatan kan kommunen kräva tillstånd.'),
+                 ('vvs', 'Montage och inkoppling', 'Huset monteras färdigt, kopplas in och slutkontrolleras.'),
+             ], 'rg-lov') + '\n\n' +
+             p('Frakten prissätts efter hur långt det är till tomten och hur framkomlig den är. Berätta var tomten ligger i '
+               'förfrågan, så räknar vi på det. Hur grunden görs står i <a href="grund-attefallshus.html">Grund till '
+               'attefallshus</a>.')),
+            ('fragor', 'Vanliga frågor om attefallshus i Stockholm', 'Vanliga frågor', None),
+            ('kallor', 'Varifrån kommer uppgifterna?', 'Källor',
+             kallor('Priserna och paketen är Legohus Stockholms egna, inklusive moms, uppdaterade den 3 december 2026. '
+                    'Frakten tillkommer enligt zon och det exakta priset står i offerten. ' + REGLER_KALLA)),
+        ],
+        fragor=STHLM_FRAGOR,
+        vidare=['kostnad', 'regler', 'hyra'],
+        slut=('Se ditt hus på din tomt', 'Välj hus, paket och färger i Bygg online, se huset i 3D och priset direkt, '
+              'och skicka det som en förfrågan.', ('rita-hus.html?modell=kupa-30', 'Öppna Bygg online')),
     ),
 ]
 
