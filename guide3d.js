@@ -1,6 +1,6 @@
 // guide3d.js – den gemensamma guiden i 3D-vyerna (Bygg online, sammanfattningens 3D, offerten).
 // Visar hur man styr vyn efter vad man har för skärm: pekskärm (dra, nyp med två fingrar, tryck)
-// eller mus/styrplatta (dra, scrolla, dubbelklicka). Stegen byter av varandra i en pill uppe i
+// eller mus/styrplatta (håll in och dra, scrolla, dubbelklicka). Stegen byter av varandra i en pill uppe i
 // mitten, ett varv (cirka 7–8 s), sedan tonar den bort. Den går att stänga med krysset och
 // försvinner så fort man rör modellen. En tunn linje i underkanten visar hur länge den står kvar.
 // Med "minska rörelse" står ikonerna still, stegen byts ändå.
@@ -27,7 +27,7 @@ export function guideSteg(typ = 'vy') {
     : ['tryck', PEK ? 'Tryck två gånger för att börja om' : 'Dubbelklicka för att börja om'];
   return PEK
     ? [['dra', 'Dra i sidled för att vrida'], ['nyp', 'Nyp med två fingrar för att zooma'], sista]
-    : [['dra', 'Dra för att vrida huset'], ['mus', 'Scrolla för att zooma'], sista];
+    : [['dra', 'Håll in musknappen och dra för att vrida'], ['mus', 'Scrolla med hjulet för att zooma'], sista];
 }
 
 const CSS = `

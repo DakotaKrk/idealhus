@@ -7,7 +7,7 @@
 // Skicka: förfrågan skickas i bakgrunden till skicka.php, som mejlar den från servern.
 // (Utan FORM_ENDPOINT öppnas besökarens e-postprogram med förfrågan ifylld, mailto.)
 import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261203n';
-import { visaGuide3d, guideSteg, PEK } from './guide3d.js?v=20261203r';
+import { visaGuide3d, guideSteg, PEK } from './guide3d.js?v=20261203s';
 
 const FORM_ENDPOINT = 'skicka.php';
 const FORM_MOTTAGARE = 'info@legohusstockholm.se';

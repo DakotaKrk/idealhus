@@ -10,7 +10,7 @@ import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261203n';
 import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261203n';
 import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261203n';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
-import { visaGuide3d, guideSteg } from './guide3d.js?v=20261203r';
+import { visaGuide3d, guideSteg } from './guide3d.js?v=20261203s';
 
 const MOTOR_V = '20261203n';
 // Standardutseendet: utan val i adressen (och när man kommer tillbaka till sidan med bakåtknappen
@@ -241,9 +241,9 @@ function gomHanden() {
   harDragit = true; scen.classList.add('kf__scen--dragit');
   try { sessionStorage.setItem(TIPS_NYCKEL, '1'); } catch (e) { /* privat läge */ }
 }
-try { if (sessionStorage.getItem(TIPS_NYCKEL)) gomHanden(); } catch (e) { /* privat läge */ }
+// guiden visas varje gång sidan laddas (förut en gång per besök, då syntes den inte efter en omladdning)
 // Guiden (guide3d.js) ersätter handen: hur man vrider, zoomar och går in genom dörren, efter
-// vad man har för skärm. En gång per besök, när huset syns (efter laddningssidan). Den tonar
+// vad man har för skärm. Varje gång sidan laddas, när huset syns (efter laddningssidan). Den tonar
 // bort efter ett varv, med krysset eller när man rör huset; då går handen också undan.
 let guide3d = null;
 if (!harDragit && !FOTO) scen.classList.add('kf__scen--guide');
@@ -2562,10 +2562,11 @@ function summa3dStart(duk) {
   st.update();
   summa3d.start = { pos: summa3d.kam.position.clone(), mal: st.target.clone() };
   st.autoRotate = !lugn();
-  // texten finns kvar för skärmläsare (aria-describedby); det synliga är guiden (guide3d.js), en gång per besök
+  // texten finns kvar för skärmläsare (aria-describedby); det synliga är guiden (guide3d.js), varje gång rutan öppnas
   summa3d.tips.hidden = true;
   summa3d.tips.lastChild.textContent = matchMedia('(pointer: coarse)').matches ? 'Dra i sidled för att vrida, nyp för att zooma, tryck två gånger för att börja om' : 'Dra för att vrida, scrolla för att zooma, dubbelklicka för att börja om';
-  if (!summa3d.guideVisad) { summa3d.guideVisad = true; summa3d.guide = visaGuide3d(duk.parentElement, { steg: guideSteg('vy'), tema: 'ljus', duk }); }
+  if (summa3d.guide) summa3d.guide.stang();
+  summa3d.guide = visaGuide3d(duk.parentElement, { steg: guideSteg('vy'), tema: 'ljus', duk });
   duk.parentElement.classList.add('ksam__bild--3d');
   summa3d.oppen = true;
   summa3dBegar();
