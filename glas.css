@@ -2621,3 +2621,36 @@ html body:not(.ritsidan) .platstopp__not::before {
   91% { transform: rotate(8deg) scale(1); }
   96% { transform: rotate(0deg); }
 }
+
+/* =====================================================================================================
+   57. Sidfotens gröna prick (vid "Godkänd för F-skatt") blir en animerad iOS-symbol: ett grönt sigill
+   med vit bock (checkmark.seal.fill). En glans sveper över det och det poppar till då och då.
+   ===================================================================================================== */
+html body:not(.ritsidan) .site-footer__bottom > span::before {
+  width: 15px;
+  height: 15px;
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 12.4l2.7 2.7L16.2 9.4'/%3E%3C/svg%3E") center / 100% 100% no-repeat,
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 70%) 100% 0 / 300% 100% no-repeat,
+    linear-gradient(160deg, #6fe095, #34c759 55%, #1f8f45);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2.4 1.8 3-.2.9 2.9 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-.9 2.9-3-.2L12 20.1l-2.4-1.8-3 .2-.9-2.9-2.5-1.7.9-2.9-.9-2.9 2.5-1.7.9-2.9 3 .2z' transform='translate(0 1.2)'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2.4 1.8 3-.2.9 2.9 2.5 1.7-.9 2.9.9 2.9-2.5 1.7-.9 2.9-3-.2L12 20.1l-2.4-1.8-3 .2-.9-2.9-2.5-1.7.9-2.9-.9-2.9 2.5-1.7.9-2.9 3 .2z' transform='translate(0 1.2)'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(31, 143, 69, 0.35));
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body:not(.ritsidan) .site-footer__bottom > span::before {
+    animation: lg-sigill-glans 4.5s cubic-bezier(0.45, 0, 0.2, 1) infinite, lg-sigill-pop 4.5s cubic-bezier(0.34, 1.5, 0.5, 1) infinite;
+  }
+}
+@keyframes lg-sigill-glans {
+  0%, 30% { background-position: center, 100% 0, 0 0; }
+  70%, 100% { background-position: center, 0% 0, 0 0; }
+}
+@keyframes lg-sigill-pop {
+  0%, 30%, 100% { transform: scale(1) rotate(0deg); }
+  38% { transform: scale(1.25) rotate(-12deg); }
+  48% { transform: scale(0.95) rotate(4deg); }
+  56% { transform: scale(1) rotate(0deg); }
+}
