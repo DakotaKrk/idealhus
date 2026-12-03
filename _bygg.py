@@ -334,6 +334,7 @@ def head(titel, beskrivning, forladdad=None, fil=None, ogtyp="website", delning=
     <meta property="og:image:alt" content="{bildalt}">
     <meta property="og:url" content="{BAS}{fil or ''}">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="robots" content="max-image-preview:large">
 
 {TYPSNITT}{pre}
     <link rel="stylesheet" href="styles.css?v={CSS_V}">
