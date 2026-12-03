@@ -34,6 +34,7 @@ styles.css
 design.css
 premium.js
 ios.css
+glas.css
 logga.js
 guide3d.js
 sitemap.xml

@@ -23,17 +23,17 @@
 //   miljo.lista                                  // [['studio','Studio'], ...]
 //   miljo.statistik()                            // { anrop, trianglar } för den aktiva miljön
 //   miljo.dispose();
-import { skapaBil } from './husritare-bil.js?v=20261205w';   // elbilen med laddbox vid entrén
+import { skapaBil } from './husritare-bil.js?v=20261206k';   // elbilen med laddbox vid entrén
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';   // 3D-grästuvorna (images/3d/gras-tuvor.glb)
-import { skapaBebott, uteGrupper } from './husritare-bebott.js?v=20261205w';   // spår av folk som bor där: brevlåda, cykel, grill …
-import { skapaVaxtPaket } from './husritare-vaxter.js?v=20261205w';   // fotoskannade gräs och markväxter (images/3d/vaxt-paket.bin)
-import { skapaOmgivning, villaSkog } from './husritare-omgivning.js?v=20261205w';   // lekplats, park, fler kvarter, liv och skogsbryn i villaområdet
-import { skapaFab } from './husritare-fab.js?v=20261205w';   // fria Fab-modeller: björkar, eka, odlingsbädd, uteplats, kantsten (CC BY)
-import { skapaNatur } from './husritare-natur.js?v=20261205w';   // fotoskannad skogsmark (Poly Haven, CC0): ormbunkar, mossa, stenblock, stubbar, stockar
-import { skapaBlommor } from './husritare-blommor.js?v=20261205w';   // riktiga trädgårdsblommor och rabatter (målad atlas, ett ritanrop)
-import { ph } from './husritare-ph.js?v=20261205w';   // Poly Haven-rekvisita (CC0) i villaområdet: gatlyktor, brunnslock, sopkärl, slang, krukor, nisse, utemöbler
-import { skapaFolk } from './husritare-folk.js?v=20261205w';   // riktiga animerade människor (City People, The Sound Guy), laddas lat
-import { skapaSjo } from './husritare-sjo.js?v=20261205w';   // vid sjön: vattnet (spegling, vågor, djup), holmarna och sjötomtens detaljer
+import { skapaBebott, uteGrupper } from './husritare-bebott.js?v=20261206k';   // spår av folk som bor där: brevlåda, cykel, grill …
+import { skapaVaxtPaket } from './husritare-vaxter.js?v=20261206k';   // fotoskannade gräs och markväxter (images/3d/vaxt-paket.bin)
+import { skapaOmgivning, villaSkog } from './husritare-omgivning.js?v=20261206k';   // lekplats, park, fler kvarter, liv och skogsbryn i villaområdet
+import { skapaFab } from './husritare-fab.js?v=20261206k';   // fria Fab-modeller: björkar, eka, odlingsbädd, uteplats, kantsten (CC BY)
+import { skapaNatur } from './husritare-natur.js?v=20261206k';   // fotoskannad skogsmark (Poly Haven, CC0): ormbunkar, mossa, stenblock, stubbar, stockar
+import { skapaBlommor } from './husritare-blommor.js?v=20261206k';   // riktiga trädgårdsblommor och rabatter (målad atlas, ett ritanrop)
+import { ph } from './husritare-ph.js?v=20261206k';   // Poly Haven-rekvisita (CC0) i villaområdet: gatlyktor, brunnslock, sopkärl, slang, krukor, nisse, utemöbler
+import { skapaFolk } from './husritare-folk.js?v=20261206k';   // riktiga animerade människor (City People, The Sound Guy), laddas lat
+import { skapaSjo } from './husritare-sjo.js?v=20261206k';   // vid sjön: vattnet (spegling, vågor, djup), holmarna och sjötomtens detaljer
 
 // ---- små hjälpare (utan THREE) -------------------------------------------
 function slump(fro) {

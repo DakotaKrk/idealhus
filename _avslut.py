@@ -35,7 +35,7 @@ import _bygg as B  # noqa: E402
 PROVA = "--prova" in sys.argv
 HOPPA = {"rita-hus.html"}
 # Byt när design.css eller premium.js ändras.
-VERSION = "20261203z"
+VERSION = "20261206k"
 
 A0, A1 = "      <!-- avslut: gemensamt slut, se _avslut.py -->\n", "      <!-- /avslut -->\n"
 S0, S1 = "    <!-- avslutskript, se _avslut.py -->\n", "    <!-- /avslutskript -->\n"
@@ -97,6 +97,11 @@ def stampla(fil):
         m = list(re.finditer(r'\n( *)<link rel="stylesheet" href="[^"]+">', s[:h]))[-1]
         s = (s[:m.end()] + '\n%s<link rel="stylesheet" href="ios.css?v=%s">\n%s<script src="logga.js?v=%s"></script>'
              % (m.group(1), VERSION, m.group(1), VERSION) + s[m.end():])
+    # 2b3. Liquid glass (2026-12-03): glas.css direkt efter ios.css, inte i Bygg online (har husritare-glas.css)
+    if 'href="glas.css' not in s and 'class="ritsidan"' not in s:
+        m = re.search(r'\n( *)<link rel="stylesheet" href="ios\.css[^"]*">', s)
+        if m:
+            s = s[:m.end()] + '\n%s<link rel="stylesheet" href="glas.css?v=%s">' % (m.group(1), VERSION) + s[m.end():]
     for klass in ("logo__svg", "site-footer__logo"):
         s = s.replace('<img class="%s" src="images/legohus_logo.svg"' % klass,
                       '<img class="%s" data-lh-logga src="images/legohus_logo.svg"' % klass)
