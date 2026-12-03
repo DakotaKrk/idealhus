@@ -1781,3 +1781,357 @@ html body:not(.ritsidan) .ord-ljus > span { top: 0.18em; }
   html body:not(.ritsidan) .site-footer__bottom { justify-items: center; text-align: center; }
   html body:not(.ritsidan) .site-footer__bottom > * { width: fit-content; max-width: 100%; }
 }
+
+/* =====================================================================================================
+   45. Hussidorna (Yasmine, Linnéa, Isabelle, Pulpet 70, Sadel 90).
+   Rumslistan och materiallistan blir iOS-grupper i glas: rubriken med appikon, raderna med insatta
+   hårlinjer och värdet i en kapsel. Noterna blir frostade rutor med en liten i-pärla. Planritningarna
+   ligger i en glasram, och korten under "Jämför" får glas, lyft och fjädrande tryck.
+   ===================================================================================================== */
+html body:not(.ritsidan) .nyhus-lista {
+  padding: 18px 18px 14px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72));
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 2px 4px rgba(60, 40, 20, 0.04), 0 20px 40px -22px rgba(60, 40, 20, 0.4);
+}
+html body:not(.ritsidan) .nyhus-lista > h3 {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 8px;
+}
+html body:not(.ritsidan) .nyhus-lista > h3::before {
+  content: ""; flex: none; width: 30px; height: 30px; border-radius: 30%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf2' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3Cpath d='M4 12h8V4M12 12v8'/%3E%3C/svg%3E") center / 17px no-repeat,
+    radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, #ecb878, #cf8e48 55%, #9a5c26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1.5px 2px rgba(80, 40, 10, 0.3), 0 6px 12px -6px rgba(150, 85, 30, 0.6);
+}
+html body:not(.ritsidan) .nyhus-lista ul { list-style: none; margin: 0; padding: 0; }
+html body:not(.ritsidan) .nyhus-lista li {
+  position: relative;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 11px 4px;
+  border: 0;
+  border-radius: 12px;
+  transition: background-color 0.3s ease;
+}
+html body:not(.ritsidan) .nyhus-lista li + li::before {
+  content: ""; position: absolute; left: 4px; right: 4px; top: 0; height: 0.5px;
+  background: rgba(27, 25, 21, 0.12);
+}
+html body:not(.ritsidan) .nyhus-lista li b {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  background: linear-gradient(180deg, #fffaf3, #f6ead9);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(207, 142, 72, 0.4), 0 2px 5px -2px rgba(143, 84, 36, 0.25);
+}
+@media (hover: hover) {
+  html body:not(.ritsidan) .nyhus-lista li:hover { background-color: rgba(207, 142, 72, 0.07); }
+}
+html body:not(.ritsidan) .nyhus-lista__not {
+  position: relative;
+  margin-top: 10px;
+  padding: 10px 12px 10px 38px;
+  border-radius: 14px;
+  background: rgba(27, 25, 21, 0.035);
+  box-shadow: inset 0 0 0 0.5px rgba(27, 25, 21, 0.06);
+  font-size: 0.86em;
+}
+html body:not(.ritsidan) .nyhus-lista__not::before {
+  content: "i"; position: absolute; left: 11px; top: 10px;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center;
+  font: 700 11px/1 var(--knappfont, sans-serif); color: #fff;
+  background: linear-gradient(180deg, #e8b375, #c27c3a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 4px -1px rgba(143, 84, 36, 0.5);
+}
+html body:not(.ritsidan) .nyhus-lista__not + .nyhus-lista__not { margin-top: 6px; }
+
+/* planritningarna i glasram */
+html body:not(.ritsidan) .nyhus-plankort {
+  padding: 10px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 24px 48px -26px rgba(60, 40, 20, 0.45);
+}
+html body:not(.ritsidan) .nyhus-plankort img { border-radius: 18px; }
+
+/* Jämför med våra andra hus */
+html body:not(.ritsidan) .hus-fler__kort {
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 18px 36px -20px rgba(60, 40, 20, 0.45);
+  transition: transform 0.5s var(--lg-fjader), box-shadow 0.4s ease;
+}
+html body:not(.ritsidan) .hus-fler__text small > span {
+  padding: 2px 8px; border-radius: 999px;
+  background: rgba(27, 25, 21, 0.05);
+  box-shadow: inset 0 0 0 0.5px rgba(27, 25, 21, 0.06);
+}
+html body:not(.ritsidan) .hus-fler__text small > i { display: none; }
+html body:not(.ritsidan) .hus-fler__text small { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html body:not(.ritsidan) .hus-fler__kort:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(207, 142, 72, 0.35), 0 28px 50px -22px rgba(120, 70, 20, 0.5);
+  }
+}
+html body:not(.ritsidan) .hus-fler__kort:active { transform: scale(0.97); transition-duration: 0.12s; }
+
+/* mörkt tema */
+html[data-tema="mork"] body:not(.ritsidan) :is(.nyhus-lista, .nyhus-plankort, .hus-fler__kort) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 20px 40px -22px rgba(0, 0, 0, 0.7);
+}
+html[data-tema="mork"] body:not(.ritsidan) .nyhus-lista li b {
+  background: rgba(242, 196, 138, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 0.5px rgba(242, 196, 138, 0.3);
+}
+html[data-tema="mork"] body:not(.ritsidan) .nyhus-lista li + li::before { background: rgba(255, 255, 255, 0.1); }
+html[data-tema="mork"] body:not(.ritsidan) :is(.nyhus-lista__not, .hus-fler__text small > span) { background: rgba(255, 255, 255, 0.06); }
+
+/* =====================================================================================================
+   46. Äga och hyra ut: kalendern, namnen, kalkylen.
+   Veckorutorna blir blanka gelbrickor (färgen kvar, ljus överkant och mjuk botten), namnfälten
+   glaskapslar, kalkylens reglage iOS-reglage (vit pärla på en insänkt skena med kopparfyllning),
+   svarspanelen och siffrorna glaswidgetar, och staplarna blanka rör.
+   ===================================================================================================== */
+html body:not(.ritsidan) .samagare .vecka {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.14) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 4px 10px -6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.4s var(--lg-fjader), box-shadow 0.3s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html body:not(.ritsidan) .samagare .vecka:hover { transform: translateY(-2px) scale(1.04); z-index: 1; }
+}
+html body:not(.ritsidan) .samagare .vecka:active { transform: scale(0.94); transition-duration: 0.1s; }
+html body:not(.ritsidan) .samagare__namnrad input {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.8));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.1), 0 6px 14px -10px rgba(60, 40, 20, 0.45);
+  transition: box-shadow 0.3s ease;
+}
+html body:not(.ritsidan) .samagare__namnrad input:focus {
+  outline: none;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(207, 142, 72, 0.6), 0 0 0 4px rgba(207, 142, 72, 0.16), 0 6px 14px -10px rgba(60, 40, 20, 0.45);
+}
+
+/* kalkylens reglage som i iOS */
+html body:not(.ritsidan) .kalkyl__rad input {
+  height: 6px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 60%) 0 0 / var(--andel) 100% no-repeat,
+    linear-gradient(90deg, #f0bd7f, #cf8e48 var(--andel), rgba(27, 25, 21, 0.1) var(--andel));
+  box-shadow: inset 0 1px 2px rgba(27, 25, 21, 0.14);
+}
+html body:not(.ritsidan) .kalkyl__rad input::-webkit-slider-thumb {
+  width: 28px; height: 28px; border: 0;
+  background: radial-gradient(120% 80% at 35% 15%, #fff, #fbf8f3 60%, #efe9e0);
+  box-shadow: 0 0 0 0.5px rgba(27, 25, 21, 0.12), 0 3px 8px rgba(27, 25, 21, 0.18), 0 1px 1px rgba(27, 25, 21, 0.08);
+  transition: transform 0.35s var(--lg-fjader);
+}
+html body:not(.ritsidan) .kalkyl__rad input:active::-webkit-slider-thumb { transform: scale(1.12); }
+html body:not(.ritsidan) .kalkyl__rad input::-moz-range-thumb {
+  width: 28px; height: 28px; border: 0;
+  background: radial-gradient(120% 80% at 35% 15%, #fff, #fbf8f3 60%, #efe9e0);
+  box-shadow: 0 0 0 0.5px rgba(27, 25, 21, 0.12), 0 3px 8px rgba(27, 25, 21, 0.18);
+}
+
+/* svarspanelen och siffrorna */
+html:not([data-tema="mork"]) body:not(.ritsidan) .kalkyl__svar {
+  border: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.72));
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 30px 60px -30px rgba(60, 40, 20, 0.45);
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .kalkyl__siffra {
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fff, #faf6f0);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.08), 0 10px 22px -14px rgba(60, 40, 20, 0.45);
+  transition: transform 0.45s var(--lg-fjader);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html body:not(.ritsidan) .kalkyl__siffra:hover { transform: translateY(-2px); }
+}
+html body:not(.ritsidan) .stapel__spar {
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgba(27, 25, 21, 0.14);
+}
+html body:not(.ritsidan) .stapel__del {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.05) 50%, rgba(0, 0, 0, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+html body:not(.ritsidan) .stapel__del:first-child { border-radius: 999px 0 0 999px; }
+html body:not(.ritsidan) .stapel__del:last-child { border-radius: 0 999px 999px 0; }
+html body:not(.ritsidan) .stapel__del:only-child { border-radius: 999px; }
+html body:not(.ritsidan) .stapel__prov { border-radius: 30%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+
+/* =====================================================================================================
+   47. Offertsidan (efter Bygg online).
+   Formulärkortet blir ett glasark, fälten iOS-fält (vita kapslar med fokusring i koppar), grupprubrikerna
+   får en appikon-prick, priset blir en gel-widget, "Detta ingår" får gröna bockpärlor, stegen nummer-
+   pärlor och en linje, fabriksrutan glas, och Ändra i ritaren en glaskapsel.
+   ===================================================================================================== */
+html:not([data-tema="mork"]) body:not(.ritsidan) .off-kort {
+  border: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.8));
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 2px 4px rgba(60, 40, 20, 0.04), 0 40px 80px -40px rgba(60, 40, 20, 0.5);
+}
+html body:not(.ritsidan) .off-grupp > legend {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+html body:not(.ritsidan) .off-grupp > legend::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #f2b56d 55%, #c37a35);
+  box-shadow: 0 0 6px rgba(240, 170, 90, 0.7);
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .off-falt :is(input, textarea, select) {
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff, #fbf8f4);
+  box-shadow: inset 0 1px 2px rgba(27, 25, 21, 0.06), 0 0 0 0.5px rgba(27, 25, 21, 0.14), 0 1px 0 #fff;
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .off-falt :is(input, textarea, select):focus {
+  outline: none;
+  box-shadow: inset 0 1px 2px rgba(27, 25, 21, 0.04), 0 0 0 1px rgba(207, 142, 72, 0.7), 0 0 0 4px rgba(207, 142, 72, 0.16);
+}
+
+/* priset */
+html:not([data-tema="mork"]) body:not(.ritsidan) .off-pris {
+  border: 0;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg, #fbe6c8 0%, #f4d1a1 55%, #eabf88 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 0.5px rgba(207, 142, 72, 0.4), 0 22px 44px -24px rgba(160, 95, 35, 0.6);
+}
+html body:not(.ritsidan) .off-pris__etikett {
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(143, 84, 36, 0.2);
+}
+
+/* Detta ingår: gröna bockpärlor */
+html body:not(.ritsidan) .off-ingar li > svg {
+  flex: none;
+  width: 22px; height: 22px; padding: 4px;
+  border-radius: 50%;
+  stroke: #fff; stroke-width: 2.4;
+  background: linear-gradient(180deg, #4cd07a, #1f9a4c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 6px -2px rgba(31, 154, 76, 0.5);
+}
+
+/* Ändra i ritaren */
+html:not([data-tema="mork"]) body:not(.ritsidan) .off-andra {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #f6f1ea);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.1), 0 8px 18px -12px rgba(60, 40, 20, 0.5);
+  transition: transform 0.4s var(--lg-fjader);
+}
+html body:not(.ritsidan) .off-andra:active { transform: scale(0.96); transition-duration: 0.1s; }
+
+/* fabriksrutan */
+html:not([data-tema="mork"]) body:not(.ritsidan) .off-tillit {
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.72));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 16px 32px -20px rgba(60, 40, 20, 0.4);
+}
+html body:not(.ritsidan) .off-tillit img { border-radius: 14px; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.4); }
+
+/* Så går det vidare: siffrorna blir kopparpärlor */
+html body:not(.ritsidan) .off-sen__steg > li::before {
+  display: grid; place-items: center;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  font-weight: 700; font-size: 13px; line-height: 1; color: #fff;
+  background: radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #ecb878, #cf8e48 55%, #9a5c26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 12px -6px rgba(150, 85, 30, 0.6);
+}
+html body:not(.ritsidan) .off-pris__etikett { width: fit-content; align-self: flex-start; }
+
+/* =====================================================================================================
+   48. Prissidan: kostnadskartans frågor och faktorerna.
+   Varje fråga blir ett glaskort med nummerpärla, svaren ett iOS-segmentreglage (en insänkt skena där
+   valet är en vit pärla som fjädrar in), och faktorernas nummer blir kopparkapslar.
+   ===================================================================================================== */
+html:not([data-tema="mork"]) body:not(.ritsidan) .tfraga {
+  border: 0;
+  border-radius: 20px;
+  padding: 14px 16px 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 12px 26px -18px rgba(60, 40, 20, 0.4);
+}
+html body:not(.ritsidan) .tfraga + .tfraga { margin-top: 10px; }
+html body:not(.ritsidan) :is(.tfraga__nr, .faktor__nr) {
+  display: inline-grid; place-items: center;
+  min-width: 26px; height: 22px; padding: 0 7px;
+  border-radius: 999px;
+  font-weight: 700; font-size: 11px; color: #fff;
+  background: radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #ecb878, #cf8e48 55%, #9a5c26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 10px -4px rgba(150, 85, 30, 0.6);
+}
+html body:not(.ritsidan) .tfraga__nr { margin-right: 9px; vertical-align: 1px; }
+html:not([data-tema="mork"]) body:not(.ritsidan) .tfraga__rad {
+  display: inline-flex; flex-wrap: wrap; gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(118, 118, 128, 0.12);
+  box-shadow: inset 0 1px 2px rgba(27, 25, 21, 0.08);
+}
+html body:not(.ritsidan) .tval > span {
+  border: 0 !important;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.45s var(--lg-fjader), color 0.2s ease;
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .tval input:checked + span {
+  background: linear-gradient(180deg, #fff, #f7f3ee);
+  color: var(--text, #1b1915);
+  box-shadow: 0 0 0 0.5px rgba(27, 25, 21, 0.08), 0 3px 8px rgba(27, 25, 21, 0.12), 0 1px 1px rgba(27, 25, 21, 0.06);
+}
+html body:not(.ritsidan) .tval:active > span { transform: scale(0.94); transition-duration: 0.1s; }
+html[data-tema="mork"] body:not(.ritsidan) .tfraga {
+  border: 0; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+/* =====================================================================================================
+   49. Integritetspolicyn: "Kort svar" blir en frostad widget med en grön sköld-appikon, och listorna
+   i texten får kopparpärlor i stället för platta punkter.
+   ===================================================================================================== */
+html:not([data-tema="mork"]) body:not(.ritsidan) .guide__snabbsvar {
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.74));
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 18px 36px -22px rgba(60, 40, 20, 0.45);
+}
+html body:not(.ritsidan) .guide__snabbsvar-etikett { display: flex; align-items: center; gap: 9px; }
+html body:not(.ritsidan) .guide__snabbsvar-etikett::before {
+  content: ""; flex: none; width: 28px; height: 28px; border-radius: 30%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E") center / 16px no-repeat,
+    radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, #5fd68a, #2aa65a 55%, #1b7a3f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 12px -6px rgba(27, 122, 63, 0.6);
+}
+html body:not(.ritsidan) .guide__lista > li::marker { color: transparent; }
+html body:not(.ritsidan) .guide__lista > li { position: relative; }
+html body:not(.ritsidan) .guide__lista > li::before {
+  content: ""; position: absolute; left: -18px; top: 0.6em;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #f2b56d 55%, #c37a35);
+  box-shadow: 0 0 5px rgba(240, 170, 90, 0.6);
+}
