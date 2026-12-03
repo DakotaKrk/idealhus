@@ -2480,3 +2480,144 @@ html[data-tema="mork"] body:not(.ritsidan) .contact-section .valgrupp--falt inpu
 }
 html body:not(.ritsidan) .contact-section .valgrupp--falt input::placeholder { color: rgba(27, 25, 21, 0.42); }
 html[data-tema="mork"] body:not(.ritsidan) .contact-section .valgrupp--falt input::placeholder { color: rgba(247, 245, 240, 0.45); }
+
+/* =====================================================================================================
+   55. Mobilens offertbar blir en rund, svävande glaskapsel i stället för en rak vit list, och
+   huskorten får glas: fakta i en glasgrupp, paketen i en glaslista med kopparpärlor.
+   ===================================================================================================== */
+@media (max-width: 1040px) {
+  html body:not(.ritsidan) .cta-bar {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 6px;
+    border-radius: 999px;
+    transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom)));
+  }
+  html body:not(.ritsidan) .cta-bar--synlig { transform: translateY(0); }
+  html:not([data-tema="mork"]) body:not(.ritsidan) .cta-bar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5));
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(27, 25, 21, 0.1), 0 18px 36px -16px rgba(60, 40, 20, 0.4), 0 2px 6px rgba(60, 40, 20, 0.08);
+  }
+  html[data-tema="mork"] body:not(.ritsidan) .cta-bar {
+    background: rgba(30, 28, 24, 0.62);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 18px 36px -16px rgba(0, 0, 0, 0.7);
+  }
+  html body:not(.ritsidan) .cta-bar__text { padding-left: 14px; }
+  html body:not(.ritsidan) .cta-bar__button { height: 48px; border-radius: 999px; }
+}
+
+/* huskorten */
+html body:not(.ritsidan) .model-card.model-card.model-card.model-card .model-card__data {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 0;
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .model-card.model-card.model-card.model-card .model-card__data {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.42));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.09), 0 12px 24px -18px rgba(60, 40, 20, 0.45);
+}
+html[data-tema="mork"] body:not(.ritsidan) .model-card.model-card.model-card.model-card .model-card__data {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+html body:not(.ritsidan) .model-card.model-card.model-card.model-card .model-card__data > div:nth-child(odd) { padding-left: 14px; }
+html body:not(.ritsidan) .model-card.model-card.model-card.model-card .model-card__data > div { padding-right: 10px; }
+html body:not(.ritsidan) .model-card.model-card.model-card.model-card .model-card__data > div:nth-last-child(-n+2) { border-bottom: 0; }
+
+html body:not(.ritsidan) .model-card__paket {
+  padding: 5px;
+  gap: 2px;
+  border-radius: 20px;
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .model-card__paket {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.36));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.08), 0 12px 24px -18px rgba(60, 40, 20, 0.45);
+}
+html[data-tema="mork"] body:not(.ritsidan) .model-card__paket {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+html body:not(.ritsidan) .model-card__paket a {
+  border-radius: 15px;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  transition: background-color 0.2s ease, transform 0.4s var(--lg-fjader);
+}
+html body:not(.ritsidan) .model-card__paket a:active { transform: scale(0.98); }
+html:not([data-tema="mork"]) body:not(.ritsidan) .model-card__paket a:hover { background: rgba(255, 255, 255, 0.85); }
+html body:not(.ritsidan) .model-card__paket i {
+  width: 26px;
+  height: 26px;
+  color: #fff;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 55%), linear-gradient(160deg, #ecb878, #cf8e48 55%, #9a5c26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 8px -3px rgba(154, 92, 38, 0.6);
+  text-shadow: 0 1px 1px rgba(110, 61, 20, 0.45);
+}
+html body:not(.ritsidan) .model-card__pris > span {
+  justify-self: start;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .model-card__pris > span {
+  background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.7));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.1), 0 2px 5px -2px rgba(60, 40, 20, 0.25);
+}
+html[data-tema="mork"] body:not(.ritsidan) .model-card__pris > span { background: rgba(255, 255, 255, 0.08); }
+
+/* =====================================================================================================
+   56. Etiketterna på startsidans bild får animerade iOS-symboler i stället för streck och prick:
+   ett hus (house.fill) som studsar till med jämna mellanrum, som en SF-symbol med studseffekt, och
+   en platspil (location.fill) med en glans som sveper över och som då och då siktar om. Lugnt; stilla vid reducerad rörelse.
+   ===================================================================================================== */
+html body:not(.ritsidan) .platstopp__etikett::before,
+html body:not(.ritsidan) .platstopp__etikett::before {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: linear-gradient(180deg, #fff1dc, #f2b56d 55%, #d48c45);
+  box-shadow: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.1 2.6a1.4 1.4 0 0 1 1.8 0l8.6 7.3c.6.5.2 1.5-.6 1.5H19v8.8c0 .9-.7 1.6-1.6 1.6h-3.2v-5.6a1 1 0 0 0-1-1h-2.4a1 1 0 0 0-1 1v5.6H6.6c-.9 0-1.6-.7-1.6-1.6v-8.8H3.1c-.8 0-1.2-1-.6-1.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.1 2.6a1.4 1.4 0 0 1 1.8 0l8.6 7.3c.6.5.2 1.5-.6 1.5H19v8.8c0 .9-.7 1.6-1.6 1.6h-3.2v-5.6a1 1 0 0 0-1-1h-2.4a1 1 0 0 0-1 1v5.6H6.6c-.9 0-1.6-.7-1.6-1.6v-8.8H3.1c-.8 0-1.2-1-.6-1.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(240, 170, 90, 0.75));
+  transform-origin: 50% 100%;
+}
+html body:not(.ritsidan) .platstopp__not::before {
+  width: 13px;
+  height: 13px;
+  margin-right: -1px;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(115deg, #d48c45 0%, #f2b56d 35%, #fff4e2 50%, #f2b56d 65%, #d48c45 100%) 0 0 / 300% 100%;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.6 2.2c.8-.3 1.5.4 1.2 1.2l-7.6 17.9c-.4.9-1.7.8-1.9-.2l-1.6-6.7-6.7-1.6c-1-.2-1.1-1.5-.2-1.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.6 2.2c.8-.3 1.5.4 1.2 1.2l-7.6 17.9c-.4.9-1.7.8-1.9-.2l-1.6-6.7-6.7-1.6c-1-.2-1.1-1.5-.2-1.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(240, 170, 90, 0.7));
+}
+@media (max-width: 760px) {
+  html body:not(.ritsidan) .platstopp__etikett::before { width: 14px; height: 14px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body:not(.ritsidan) .platstopp__etikett::before { animation: lg-sym-studs 4.2s cubic-bezier(0.34, 1.4, 0.5, 1) 1.2s infinite; }
+  html body:not(.ritsidan) .platstopp__not::before { animation: lg-sym-glans 3.6s cubic-bezier(0.45, 0, 0.2, 1) infinite, lg-sym-sikta 7s cubic-bezier(0.34, 1.4, 0.5, 1) 2s infinite; }
+}
+@keyframes lg-sym-studs {
+  0%, 74%, 100% { transform: translateY(0) scale(1, 1); }
+  79% { transform: translateY(0) scale(1.12, 0.84); }
+  86% { transform: translateY(-4px) scale(0.94, 1.1); }
+  92% { transform: translateY(0) scale(1.06, 0.94); }
+  96% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes lg-sym-glans {
+  0% { background-position: 100% 0; }
+  55%, 100% { background-position: 0% 0; }
+}
+@keyframes lg-sym-sikta {
+  0%, 80%, 100% { transform: rotate(0deg) scale(1); }
+  85% { transform: rotate(-18deg) scale(1.15); }
+  91% { transform: rotate(8deg) scale(1); }
+  96% { transform: rotate(0deg); }
+}
