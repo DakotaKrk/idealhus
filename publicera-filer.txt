@@ -467,6 +467,7 @@ images/tumme/guide-prefab.webp
 images/tumme/guide-pris.webp
 images/tumme/guide-regler.webp
 images/tumme/guide-steg.webp
+images/tumme/guide-stockholm.webp
 images/tumme/hus-r1.webp
 images/tumme/hus-r2.webp
 images/tumme/hus-r3.webp
