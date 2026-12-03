@@ -707,6 +707,9 @@ html[data-tema="mork"] :is(.kplan__bild, .kplanstor, .ksam__plan) { background: 
 .kf__rum button { min-height: 34px; padding: 0 13px; font-size: 0.78125rem; }
 @container scen (max-width: 900px) { .kf__rum button { padding: 0 10px; min-height: 32px; } }
 @container scen (max-width: 640px) { .kf__rum { right: 16px; top: 12px; } }
+/* smal scen i datorlayout (t.ex. uppfälld Galaxy Z Fold med panelen öppen): rumsraden går över hela
+   bredden, så kartan ställer sig under den i stället för ovanpå den */
+@media (min-width: 861px) { @container scen (max-width: 640px) { .kf__karta:not(.kf__karta--oppen) { top: 64px; } } }
 
 /* Menyerna i verktygsraden (Vy, Miljö) får aldrig klippas eller hamna utanför scenen */
 .kf__verktyg .kf__popup { left: 50%; right: auto; translate: -50% 0; }
@@ -2143,3 +2146,5 @@ html.ritare-fyll .kf__scen .kf__spak, .kf__scen:fullscreen .kf__spak { bottom: c
 @media (prefers-reduced-motion: reduce) { .kf__verktyg .kf__popup { transition: none; } }
 /* (Mer-listans intoning håller inte kvar sitt slutläge, så att stängningen kan tona ut den) */
 .kf__verktyg .kf__popup.kf__merlista { animation-fill-mode: backwards; }
+/* guiden (guide3d.js) i en smal 3D-ruta (liggande telefon, iPhone Duo och Fold med panelen): utan prickar, mindre luft */
+@container scen (max-width: 480px) { .kf__scen .g3d { gap: 8px; padding: 5px; font-size: 0.8125rem; } .kf__scen .g3d__prickar { display: none; } .kf__scen .g3d__ikon { width: 30px; height: 30px; } }

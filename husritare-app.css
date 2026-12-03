@@ -619,3 +619,12 @@ html.ritare-fyll .kf__scen .kpris .kpris__sparasum, .kf__scen:fullscreen .kpris 
 html.ritare-fyll .kf__scen .kpris .kpris__lankar, .kf__scen:fullscreen .kpris .kpris__lankar { gap: 6px; margin-top: 6px; }
 html.ritare-fyll .kf__scen .kpris .kpris__lankar > *, .kf__scen:fullscreen .kpris .kpris__lankar > * { min-height: 40px; padding-top: 0; padding-bottom: 0; font-size: 0.8125rem; border-radius: 12px; }
 html.ritare-fyll .kf__scen .kpris .kpris__moms, .kf__scen:fullscreen .kpris .kpris__moms { margin: 6px 6px 2px; font-size: 0.625rem; }
+
+/* 2026-12-03: mellanbredd (uppfälld Galaxy Z Fold, ca 860–1000 px): prisrutan i toppraden krymper
+   och kortar texten i stället för att lägga sig under "Begär offert" */
+html.byggapp .btopp__hoger > .btopp__plats { flex: 0 1 auto; min-width: 0; }
+html.byggapp .btopp__hoger > :not(.btopp__plats) { flex-shrink: 0; }
+html.byggapp .btopp__hoger .kpris--topp { min-width: 0; max-width: 100%; }
+html.byggapp .kpris--topp .kpris__knapp { min-width: 0; max-width: 100%; overflow: hidden; }
+html.byggapp .kpris--topp .kpris__text { min-width: 0; overflow: hidden; }
+html.byggapp .kpris--topp :is(.kpris__namn, .kpris__pris) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

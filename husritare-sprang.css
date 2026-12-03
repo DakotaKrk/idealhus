@@ -53,7 +53,8 @@
 .kspr__pil:disabled { opacity: 0.35; cursor: default; }
 
 /* etiketterna i bilden */
-.kspr__lappar { position: absolute; z-index: 5; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.22s; }
+/* under verktygsraden (z 3) och dess meny: pluppen lade sig förut ovanpå "Fler verktyg" */
+.kspr__lappar { position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.22s; }
 .kspr__lappar--syns { opacity: 1; transition: opacity 0.4s 0.05s; }
 .kspr__lapp { position: absolute; left: 0; top: 0; will-change: transform; }
 /* etiketternas läge, ton och glidning sköts i skriptet (bara transform och opacitet) */

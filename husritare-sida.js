@@ -1486,6 +1486,9 @@ function ritaRum() {
 }
 // prick för var man står, flyttas live medan man glider och går
 let duPrick = null, sistPos = null;
+// rummet man klickat på: fliken står kvar på det medan man går dit (förut bytte den till varje rum
+// man passerade på vägen, så markören och raden hoppade fram och tillbaka)
+let malRum = null, malRumTid = 0;
 function kartaPunkt(x, z) {
   const ruta = kartaRuta(), H = MODELLER[val.modell];
   if (!ruta) return null;
@@ -1511,7 +1514,8 @@ function flyttadInne(pos) {
     }
   }
   const p = rumPunkter();
-  if (p.length && pos.rum >= 0 && pos.rum !== aktivtRum) {
+  if (malRum !== null && (pos.rum === malRum || performance.now() - malRumTid > 7000)) malRum = null;
+  if (p.length && pos.rum >= 0 && pos.rum !== aktivtRum && malRum === null) {
     aktivtRum = pos.rum;
     if (inneRumRad) inneRumRad.querySelectorAll('[data-rum-ga]').forEach(b => b.setAttribute('aria-pressed', String(+b.getAttribute('data-rum-ga') === aktivtRum)));
     if (kartaNamn && p[aktivtRum]) kartaNamn.textContent = p[aktivtRum].namn || '';
@@ -1660,7 +1664,7 @@ if (kanInne) {
     rumNer = null;
     const mal = ner || e.target;
     const g = mal.closest('[data-rum-ga]');
-    if (g) { aktivtRum = +g.getAttribute('data-rum-ga'); ritare.gaTill(aktivtRum); inneRumRad.querySelectorAll('[data-rum-ga]').forEach(b => b.setAttribute('aria-pressed', String(b === g))); rumTillVy(); fokusDuk(e); return; }
+    if (g) { aktivtRum = +g.getAttribute('data-rum-ga'); malRum = aktivtRum; malRumTid = performance.now(); ritare.gaTill(aktivtRum); inneRumRad.querySelectorAll('[data-rum-ga]').forEach(b => b.setAttribute('aria-pressed', String(b === g))); rumTillVy(); fokusDuk(e); return; }
     const b = mal.closest('[data-rum-vy]');
     if (b) { sistPos = null; sattInne(true, +b.getAttribute('data-rum-vy'), TONA); fokusDuk(e); }
   }));
@@ -3094,7 +3098,7 @@ if (kan('spak') && !FOTO) {
 // ---- Vad ingår?: sprängvyn med paketen (husritare-sprang.js) ----
 // Modulen tar knappen, panelen och etiketterna; Se inne, Öppna tak och Planlösning stänger den.
 if (ritare && ritare.sprang && !FOTO && !INB) {
-  import('./husritare-sprang.js?v=20261203u')
+  import('./husritare-sprang.js?v=20261203v')
     .then(m => m.kopplaSprang({ ritare, scen, knapp: document.querySelector('[data-vadingar]'), tillUte: () => bytLage('ute'), lage: vyLage }))
     .catch(e => console.warn('sprängvyn', e));
 }
