@@ -1774,3 +1774,10 @@ html body:not(.ritsidan) .ord-ljus { top: -0.18em; bottom: -0.4em; }
   }
 }
 html body:not(.ritsidan) .ord-ljus > span { top: 0.18em; }
+
+/* 44. Mobil: sidfotens nedersta rad (upphovsrätt + Integritetspolicy) står centrerad, och kapslarna
+   blir lika breda som sin text i stället för att dras ut över hela bredden. */
+@media (max-width: 760px) {
+  html body:not(.ritsidan) .site-footer__bottom { justify-items: center; text-align: center; }
+  html body:not(.ritsidan) .site-footer__bottom > * { width: fit-content; max-width: 100%; }
+}
