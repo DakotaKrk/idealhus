@@ -1,6 +1,7 @@
 # Skrivs av _extra.py - ändra inte för hand.
 404.html
 aga-och-hyra-ut.html
+attefallshus-50-kvm.html
 attefallshus-eller-friggebod.html
 attefallshus-med-bastu.html
 attefallshus-regler.html
@@ -18,6 +19,7 @@ kupa-30.html
 kupa-40.html
 offert.html
 om-oss.html
+prefab-hus-modulhus.html
 priser.html
 proffs.html
 pulpet-70.html
@@ -208,8 +210,10 @@ images/delning/hus3d-sadel-40.jpg
 images/delning/hus3d-sadel-50.jpg
 images/delning/hus3d-sadel-90.jpg
 images/delning/lyft-stommar.jpg
+images/delning/prefab-guide.jpg
 images/delning/stamning-gratt-hus-skargard.jpg
 images/delning/stamning-gront-hus-havet.jpg
+images/delning/stamning-gront-hus-sadel90.jpg
 images/delning/stamning-gront-hus-skog.jpg
 images/delning/stamning-gront-hus-solnedgang.jpg
 images/delning/stamning-rott-hus-klippor.jpg
@@ -258,6 +262,8 @@ images/foto/dronare-montage.webp
 images/foto/lyft-modul.webp
 images/foto/platta-guide-600.webp
 images/foto/platta-guide.webp
+images/foto/prefab-guide-600.webp
+images/foto/prefab-guide.webp
 images/generated-category-attefallshus-wide-01.webp
 images/generated-category-fritidshus-wide-01.webp
 images/generated-house-coast-01.webp
@@ -445,6 +451,7 @@ images/tex/uteplats-diff.webp
 images/tex/uteplats-nor.webp
 images/tex/vagdetaljer-diff.webp
 images/tex/vagdetaljer-nor.webp
+images/tumme/guide-50.webp
 images/tumme/guide-aretrunt.webp
 images/tumme/guide-bastu.webp
 images/tumme/guide-fhus.webp
@@ -452,6 +459,7 @@ images/tumme/guide-grund.webp
 images/tumme/guide-hus.webp
 images/tumme/guide-hyra.webp
 images/tumme/guide-kostnad.webp
+images/tumme/guide-prefab.webp
 images/tumme/guide-pris.webp
 images/tumme/guide-regler.webp
 images/tumme/guide-steg.webp

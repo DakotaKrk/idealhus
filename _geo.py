@@ -314,7 +314,8 @@ def skriv(f, s):
 
 andrade = []
 GUIDER = ['vad-kostar-ett-attefallshus.html', 'attefallshus-eller-friggebod.html', 'bo-i-attefallshus-aret-runt.html', 'fritidshus-bygglov.html',
-          'grund-attefallshus.html', 'attefallshus-med-bastu.html', 'hyra-ut-attefallshus.html']  # byggs av _guider.py
+          'grund-attefallshus.html', 'attefallshus-med-bastu.html', 'hyra-ut-attefallshus.html',
+          'prefab-hus-modulhus.html', 'attefallshus-50-kvm.html']  # byggs av _guider.py
 
 # Hussidorna
 for h in HUS:

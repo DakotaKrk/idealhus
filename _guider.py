@@ -280,7 +280,7 @@ STAMPEL_HUS = '<path class="rg-stampel__hus" d="M47 70V56l13-10 13 10v14z"/>'
 GUIDER = [
     dict(
         fil='vad-kostar-ett-attefallshus.html',
-        titel='Vad kostar ett attefallshus 2026? Priser per paket | Legohus Stockholm',
+        titel='Vad kostar ett attefallshus 2026? Pris till nyckelfärdigt | Legohus Stockholm',
         rubrik='Vad kostar ett attefallshus 2026?',
         h1='Vad kostar ett attefallshus 2026?',
         beskr='Vad ett attefallshus kostar 2026: från 350 000 kr som stomme till 995 000 kr nyckelfärdigt, inkl. moms. '
@@ -345,7 +345,7 @@ GUIDER = [
                     'Fler priser och vad som tillkommer finns på <a href="priser.html">Priser</a>.')),
         ],
         fragor=KOSTNAD_FRAGOR,
-        vidare=['pris', 'grund', 'regler'],
+        vidare=['pris', 'prefab', 'regler'],
         slut=('Se priset medan du väljer', 'Välj hus, paket och färger i Bygg online, se huset i 3D och priset direkt, '
               'och skicka det som en förfrågan.', ('rita-hus.html?modell=kupa-30', 'Öppna Bygg online')),
     ),
@@ -528,7 +528,7 @@ GUIDER = [
             ('kallor', 'Varifrån kommer uppgifterna?', 'Källor', kallor(REGLER_KALLA)),
         ],
         fragor=FRITID_FRAGOR,
-        vidare=['fhus', 'regler', 'kostnad'],
+        vidare=['fhus', 'femtio', 'kostnad'],
         slut=('Vad får du bygga på din tomt?', 'Svara på fem frågor om tomten, så räknar vi ut hur stort hus som ryms och '
               'om du behöver bygglov.', ('vad-far-jag-bygga.html', 'Räkna på din tomt')),
     ),
@@ -768,6 +768,184 @@ GUIDER += [
         vidare=['aretrunt', 'hus', 'kostnad'],
         slut=('Räkna på uthyrningen', 'Dra i reglagen med dina egna siffror och se hur mycket hyran täcker av husets kostnad.',
               ('aga-och-hyra-ut.html#kalkyl', 'Öppna kalkylen')),
+    ),
+]
+
+
+# --------------------------------------------------------------------------
+# Två guider till (2026-12-03): prefab och modulhus, attefallshus 50 kvm
+# --------------------------------------------------------------------------
+PREFAB_FRAGOR = [
+    ('Vad är ett prefab hus?',
+     'Ett hus vars delar tillverkas färdiga i en fabrik och monteras på tomten. Prefab är kort för prefabricerad. Delarna kan '
+     'vara väggelement och takkassetter som reses på plats, eller hela moduler som lyfts på grunden.'),
+    ('Vad är ett modulhus?',
+     'Ett hus som byggs färdigt i fabriken som en volym, med el, VVS, kök och badrum, och som lyfts på grunden med kran. '
+     'Det som återstår på tomten är montage och inkoppling.'),
+    ('Vad kostar ett modulhus?',
+     'Hos oss kostar Yasmine på 30&nbsp;m² 995&nbsp;000&nbsp;kr som nyckelfärdig modul, Linnéa på 40&nbsp;m² '
+     '1&nbsp;250&nbsp;000&nbsp;kr och Isabelle på 50&nbsp;m² 1&nbsp;325&nbsp;000&nbsp;kr, inkl. moms och montage på färdig '
+     'grund. Frakten tillkommer enligt zon.'),
+    ('Är en prefab stomme samma sak som en byggsats?',
+     'Inte riktigt. En byggsats är ofta virke som du bygger ihop själv. En prefab stomme består av väggar, takkassetter och '
+     'bjälklag som redan är byggda i fabriken, så på tomten reser du färdiga delar.'),
+    ('Kan jag bygga färdigt huset själv?',
+     'Ja. Prefab stomme och klimatskal är till för dig som bygger vidare själv eller med egen snickare. Med nyckelfärdig '
+     'modul är huset färdigt när det står på grunden.'),
+    ('Behöver ett modulhus bygglov?',
+     'Samma regler gäller som för andra hus. Inom attefallsmåtten, 30&nbsp;m² inom detaljplan och 50&nbsp;m² utanför, krävs '
+     'inget bygglov. Större hus kräver i regel bygglov.'),
+]
+
+FEMTIO_FRAGOR = [
+    ('Får man bygga ett attefallshus på 50 kvm?',
+     'Ja, utanför detaljplan. Sedan 1 december 2025 får ett attefallshus där vara 50&nbsp;m² byggnadsarea och 4,5&nbsp;m '
+     'högt utan bygglov. Inom detaljplan gäller 30&nbsp;m² och 4,0&nbsp;m.'),
+    ('Räknas loftet in i de 50 kvm?',
+     'Nej. Måttet gäller byggnadsarean, alltså den yta huset tar upp på marken. Ett loft under taket räknas inte, men '
+     'nockhöjden sätter gränsen för hur högt det kan bli.'),
+    ('Hur högt får ett attefallshus på 50 kvm vara?',
+     'Högst 4,5&nbsp;m till nocken utanför detaljplan. Våra hus har nockhöjd 4,0&nbsp;m, med loft under taket.'),
+    ('Måste jag anmäla ett attefallshus på 50 kvm?',
+     'Inte själva byggnaden. Men vatten, avlopp, ventilation och eldstad ska anmälas till kommunen.'),
+    ('Vad kostar ett attefallshus på 50 kvm?',
+     'Isabelle på 50&nbsp;m² kostar från 535&nbsp;000&nbsp;kr som prefab stomme och 1&nbsp;325&nbsp;000&nbsp;kr som '
+     'nyckelfärdig modul, inkl. moms. Frakten tillkommer enligt zon.'),
+    ('Kan man bo i ett attefallshus på 50 kvm?',
+     'Ja, om det byggs som komplementbostadshus med kök och badrum. Vad som krävs står i '
+     '<a href="bo-i-attefallshus-aret-runt.html">Bo i attefallshus året runt</a>.'),
+]
+
+TUMME.update({
+    'prefab': ('Prefab hus och modulhus', 'Skillnaden och vad det kostar.', 'prefab-hus-modulhus.html', 'guide-prefab.webp'),
+    'femtio': ('Attefallshus 50 kvm', 'Var det får byggas och vilka hus som passar.', 'attefallshus-50-kvm.html', 'guide-50.webp'),
+})
+
+GUIDER += [
+    dict(
+        fil='prefab-hus-modulhus.html',
+        datum='2026-12-03', datum_txt='3 december 2026',
+        titel='Prefab hus och modulhus: skillnad och pris 2026 | Legohus Stockholm',
+        rubrik='Prefab hus och modulhus',
+        h1='Prefab hus eller modulhus: vad är skillnaden?',
+        beskr='Vad prefab och modulhus betyder, hur de skiljer sig från en byggsats och vad de kostar: från 350 000 kr som '
+              'prefab stomme till 995 000 kr som nyckelfärdig modul, inkl. moms.',
+        lead='Både prefab och modulhus byggs i fabrik. Skillnaden är hur mycket av huset som är färdigt när det kommer till '
+             'tomten. Här är vad orden betyder och vad det kostar.',
+        las='4', bild='foto/prefab-guide', alt='Röda väggelement byggs i Legohus fabrik, med byggare i varselkläder i bakgrunden',
+        delning='prefab-guide.jpg', stampel='PREFAB · MODUL · 2026 ·',
+        kort='Ett prefab hus levereras som färdiga väggar, takkassetter och bjälklag som reses på tomten. Ett modulhus kommer '
+             'färdigt med el, VVS, kök och badrum och lyfts på grunden med kran. Hos oss kostar det från 350&nbsp;000&nbsp;kr '
+             'som prefab stomme och 995&nbsp;000&nbsp;kr som nyckelfärdig modul, inkl. moms.',
+        kortlank=('vad-kostar-ett-attefallshus.html', 'Se priserna'),
+        tal=[('2', '', 'sätt: element eller modul', True), ('350', 'tkr', 'prefab stomme, 30 m²', True),
+             ('995', 'tkr', 'nyckelfärdig modul, 30 m²', True), ('4', 'm', 'bred, Yasmine till Isabelle', True)],
+        sektioner=[
+            ('skillnad', 'Vad är skillnaden mellan prefab och modulhus?', 'Prefab eller modul',
+             p('Båda byggs under tak i fabrik. Skillnaden är hur mycket som är färdigt när huset kommer till tomten.',
+               'rg-ingress') + '\n\n' +
+             vs(('stomme', 'Prefab stomme', 'Färdiga delar', ['Väggelement', 'Takkassetter', 'Bjälklag',
+                                                             'Reses på tomten'], False),
+                ('bostad', 'Modulhus', 'Färdigt hus', ['El och VVS', 'Kök och badrum', 'Lyfts på grunden med kran'], True),
+                samma='Huset och måtten är desamma. Det är bara hur långt det är byggt som skiljer.')),
+            ('byggsats', 'Är prefab samma sak som en byggsats?', 'Byggsats',
+             p('Inte riktigt. En byggsats är ofta virke som du bygger ihop själv på tomten. Vår prefab stomme består av '
+               'väggelement på 170&nbsp;mm med ytterpanel, takkassetter, mellanbjälklag och innerväggsstomme, som redan är '
+               'byggda i fabriken och levereras emballerade vid tomtgränsen.') + '\n\n' +
+             citat('En byggsats bygger du ihop. En prefab stomme reser du.',
+                   ('Byggsats', 'Virke att bygga av'), ('Prefab stomme', 'Färdiga väggar och tak'))),
+            ('paket', 'Hur långt kan huset vara byggt?', 'Fyra paket',
+             p('Vi bygger samma hus i fyra steg, från stomme till nyckelfärdigt. Priserna gäller Yasmine på 30&nbsp;m², inkl. moms.') + '\n\n' +
+             tabell(['Paket', 'Det här får du', 'Pris'], [
+                 ['Prefab stomme', 'Väggelement, takkassetter och bjälklag, levererade vid tomtgränsen', '350&nbsp;000&nbsp;kr'],
+                 ['Klimatskal', 'Stommen plus isolering, fönster, dörrar, plåttak och montering', '595&nbsp;000&nbsp;kr'],
+                 ['Nyckelfärdig modul', 'Klimatskalet plus el, VVS, kök, badrum, golv, kranlyft och montage', '995&nbsp;000&nbsp;kr'],
+                 ['Nyckelfärdig + entreprenad', 'Allt ovan plus grund, markarbete, inkoppling och kommunprocess', 'från 1&nbsp;250&nbsp;000&nbsp;kr'],
+             ])),
+            ('pris', 'Vad kostar ett modulhus?', 'Pris per hus',
+             tabell(['Hus', 'Prefab stomme', 'Nyckelfärdig modul'], [
+                 ['Yasmine, 30&nbsp;m²', '350&nbsp;000&nbsp;kr', '995&nbsp;000&nbsp;kr'],
+                 ['Linnéa, 40&nbsp;m²', '450&nbsp;000&nbsp;kr', '1&nbsp;250&nbsp;000&nbsp;kr'],
+                 ['Isabelle, 50&nbsp;m², med bastu', '535&nbsp;000&nbsp;kr', '1&nbsp;325&nbsp;000&nbsp;kr'],
+                 ['Pulpet 70 och Sadel 90', 'På förfrågan', 'På förfrågan'],
+             ]) + '\n\n' +
+             p('Priserna är inkl. moms. Frakten tillkommer enligt zon, och grunden ingår bara i paketet med entreprenad. '
+               'Vad som tillkommer står i <a href="vad-kostar-ett-attefallshus.html">Vad kostar ett attefallshus?</a>')),
+            ('leverans', 'Hur kommer ett modulhus på plats?', 'Leveransen',
+             kort_lista([
+                 ('plan', 'Grunden är klar', 'Plattan eller plintarna är gjutna, och el, vatten och avlopp är framdragna.'),
+                 ('pil', 'Transporten', 'Huset kommer inplastat på lastbil, tillsammans med kranbil.'),
+                 ('stomme', 'Kranlyftet', 'Modulen lyfts på grunden och fästs.'),
+                 ('vvs', 'Montage och inkoppling', 'Huset monteras färdigt, kopplas in och slutkontrolleras.'),
+             ], 'rg-lov') + '\n\n' +
+             p('Hur grunden görs står i <a href="grund-attefallshus.html">Grund till attefallshus</a>.')),
+            ('fragor', 'Vanliga frågor om prefab hus och modulhus', 'Vanliga frågor', None),
+            ('kallor', 'Varifrån kommer uppgifterna?', 'Källor',
+             kallor('Paketen och priserna är Legohus Stockholms egna, inklusive moms, uppdaterade den 3 december 2026. Frakten '
+                    'tillkommer enligt zon och det exakta priset står i offerten. ' + REGLER_KALLA)),
+        ],
+        fragor=PREFAB_FRAGOR,
+        vidare=['kostnad', 'grund', 'hus'],
+        slut=('Se priset medan du väljer', 'Välj hus, paket och färger i Bygg online, se huset i 3D och priset direkt, '
+              'och skicka det som en förfrågan.', ('rita-hus.html?modell=kupa-30', 'Öppna Bygg online')),
+    ),
+    dict(
+        fil='attefallshus-50-kvm.html',
+        datum='2026-12-03', datum_txt='3 december 2026',
+        titel='Attefallshus 50 kvm: regler och hus med loft | Legohus Stockholm',
+        rubrik='Attefallshus 50 kvm',
+        h1='Attefallshus på 50 kvm: var får man bygga det?',
+        beskr='Sedan december 2025 får ett attefallshus vara 50 m² och 4,5 m högt utanför detaljplan. Var det gäller, om '
+              'loftet räknas, och vilka hus som passar.',
+        lead='Sedan 1 december 2025 får ett attefallshus vara 50&nbsp;m² utanför detaljplan, i stället för 30. Här är var '
+             'det gäller, vad som räknas in och vilka hus som passar.',
+        las='3', bild='stamning/gront-hus-sadel90', alt='Grönt trähus med sadeltak och loft vid havet i solnedgång, illustration',
+        delning='stamning-gront-hus-sadel90.jpg', stampel='50 KVM · ATTEFALL · 2026 ·',
+        kort='Utanför detaljplan får ett attefallshus vara 50&nbsp;m² byggnadsarea och 4,5&nbsp;m högt, utan bygglov. Inom '
+             'detaljplan gäller 30&nbsp;m² och 4,0&nbsp;m. Huset byggs på en tomt med ett en- eller tvåbostadshus, och ett loft '
+             'räknas inte in i ytan.',
+        kortlank=('sadel-50.html', 'Se Isabelle, 50 m²'),
+        tal=[('50', 'm²', 'utanför detaljplan', True), ('4,5', 'm', 'nockhöjd utanför', True),
+             ('65', 'm²', 'sammanlagt på tomten', True), ('30', 'm²', 'inom detaljplan', True)],
+        sektioner=[
+            ('matten', 'Var får ett attefallshus vara 50 kvm?', 'Måtten',
+             p('Utanför detaljplan. Inom detaljplan är gränsen fortfarande 30&nbsp;m². Måtten gäller sedan 1 december 2025.') +
+             '\n\n' + MATT_TABELL),
+            ('detaljplan', 'Hur vet jag om tomten ligger utanför detaljplan?', 'Detaljplan',
+             p('Kommunens webbkarta eller planavdelning visar om tomten omfattas av en detaljplan. Många tomter på landet och '
+               'i skärgården gör det inte, men det gäller inte alla.') + '\n\n' +
+             p('I <a href="vad-far-jag-bygga.html">Vad får jag bygga på min tomt?</a> svarar du på några frågor och ser hur '
+               'stort hus som ryms.')),
+            ('loft', 'Räknas loftet in i de 50 kvm?', 'Loftet',
+             p('Nej. Måttet gäller byggnadsarean, den yta huset tar upp på marken. Ett loft under taket räknas inte in, men '
+               'nockhöjden sätter gränsen för hur högt det kan bli.') + '\n\n' +
+             citat('Ytan räknas på marken. Loftet räknas inte.',
+                   ('Byggnadsarea', 'Max 50&nbsp;m²'), ('Nockhöjd', 'Max 4,5&nbsp;m'))),
+            ('husen', 'Vilka hus passar?', 'Husen',
+             p('Våra tre minsta hus har sadeltak, loft och nockhöjd 4,0&nbsp;m. Alla tre ryms utanför detaljplan.') + '\n\n' +
+             tabell(['Hus', 'Mått', 'Rum', 'Nyckelfärdig modul'], [
+                 ['Yasmine, 30&nbsp;m²', '7,5&nbsp;×&nbsp;4&nbsp;m', 'Allrum, sovrum, WC/bad, loft', '995&nbsp;000&nbsp;kr'],
+                 ['Linnéa, 40&nbsp;m²', '10&nbsp;×&nbsp;4&nbsp;m', 'Allrum, sovrum, WC/bad, loft', '1&nbsp;250&nbsp;000&nbsp;kr'],
+                 ['Isabelle, 50&nbsp;m²', '12,5&nbsp;×&nbsp;4&nbsp;m', 'Allrum, sovrum, WC/bad, bastu, loft', '1&nbsp;325&nbsp;000&nbsp;kr'],
+             ]) + '\n\n' +
+             p('Priserna är inkl. moms. Inom detaljplan ryms bara Yasmine utan bygglov.')),
+            ('tomten', 'Hur mycket får stå på tomten?', 'Hela tomten',
+             p('Alla lovfria komplementbyggnader på tomten får tillsammans vara 65&nbsp;m² utanför detaljplan. Bygger du ett hus '
+               'på 50&nbsp;m² finns alltså 15&nbsp;m² kvar, till exempel för ett förråd.') + '\n\n' +
+             kort_lista([
+                 ('bostad', 'Ett bostadshus på tomten', 'Attefallshuset byggs på en tomt med ett en- eller tvåbostadshus.'),
+                 ('grans', 'Avstånd till tomtgränsen', 'Minst 4,5&nbsp;m, eller närmare med grannens skriftliga medgivande.'),
+                 ('vvs', 'Anmälan', 'Vatten, avlopp, ventilation och eldstad ska anmälas till kommunen.'),
+             ], 'rg-lov')),
+            ('fragor', 'Vanliga frågor om attefallshus på 50 kvm', 'Vanliga frågor', None),
+            ('kallor', 'Varifrån kommer uppgifterna?', 'Källor',
+             kallor('Kommunen avgör vad som gäller för just din tomt, så stäm av innan du bygger. Priserna är Legohus '
+                    'Stockholms egna, inklusive moms. ' + REGLER_KALLA)),
+        ],
+        fragor=FEMTIO_FRAGOR,
+        vidare=['isabelle', 'regler', 'aretrunt'],
+        slut=('Vad får du bygga på din tomt?', 'Svara på några frågor om tomten, så ser du hur stort hus som ryms, '
+              'hur högt det får bli och vad du behöver prata med kommunen om.', ('vad-far-jag-bygga.html', 'Räkna på din tomt')),
     ),
 ]
 
