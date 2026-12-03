@@ -1959,18 +1959,48 @@ html:not([data-tema="mork"]) body:not(.ritsidan) .kalkyl__siffra {
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html body:not(.ritsidan) .kalkyl__siffra:hover { transform: translateY(-2px); }
 }
+/* staplarna som i iOS: en insänkt glasskena, delarna blanka gelkapslar med glans upptill och ett
+   litet mellanrum, delarna glider ut när kalkylen kommer in i bild och när siffrorna ändras */
 html body:not(.ritsidan) .stapel__spar {
+  height: 18px;
+  padding: 3px;
+  gap: 3px;
   border-radius: 999px;
-  box-shadow: inset 0 1px 2px rgba(27, 25, 21, 0.14);
+  background: rgba(118, 118, 128, 0.12);
+  box-shadow: inset 0 1px 2px rgba(27, 25, 21, 0.12), 0 1px 0 rgba(255, 255, 255, 0.8);
+  overflow: hidden;
 }
 html body:not(.ritsidan) .stapel__del {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.05) 50%, rgba(0, 0, 0, 0.12));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  border-radius: 999px !important;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.12) 100%);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.12);
+  transform-origin: left center;
+  transition: width 0.7s cubic-bezier(0.34, 1.25, 0.64, 1), filter 0.2s ease;
 }
-html body:not(.ritsidan) .stapel__del:first-child { border-radius: 999px 0 0 999px; }
-html body:not(.ritsidan) .stapel__del:last-child { border-radius: 0 999px 999px 0; }
-html body:not(.ritsidan) .stapel__del:only-child { border-radius: 999px; }
-html body:not(.ritsidan) .stapel__prov { border-radius: 30%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+html body:not(.ritsidan) .stapel__del--ranta { background-color: var(--del1); }
+html body:not(.ritsidan) .stapel__del--drift { background-color: var(--del2); }
+html body:not(.ritsidan) .stapel__del--hyra { background-color: var(--del3); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html body:not(.ritsidan) .stapel__del {
+      animation: lg-stapel-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+}
+@keyframes lg-stapel-in { from { scale: 0.05 1; opacity: 0.4; } to { scale: 1 1; opacity: 1; } }
+html body:not(.ritsidan) .stapel__prov {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background-image: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.75) 0 18%, rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+html body:not(.ritsidan) .stapel__prov--ranta { background-color: var(--del1); }
+html body:not(.ritsidan) .stapel__prov--drift { background-color: var(--del2); }
+html body:not(.ritsidan) .stapel__prov--hyra { background-color: var(--del3); }
+html[data-tema="mork"] body:not(.ritsidan) .stapel__spar { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4); }
 
 /* =====================================================================================================
    47. Offertsidan (efter Bygg online).
@@ -2238,3 +2268,215 @@ html body:not(.ritsidan) .mmeny__modeller a:active::before { scale: 1.1; }
 @media (hover: hover) {
   html body:not(.ritsidan) .mmeny__modeller a:hover::before { scale: 1.06; }
 }
+/* reglagets skena: design.css ger en osynlig kant som pekyta - måla bara inuti den */
+html body:not(.ritsidan) .kalkyl__rad input { background-clip: padding-box, padding-box; }
+
+/* =====================================================================================================
+   52. Fabriksbilderna på startsidan (Hallen, Väggarna byggs på bord, Inplastat inför leverans).
+   Bilderna ligger i en glasram med ljus kant, bildtexten blir en frostad glaskapsel som svävar i
+   bildens nederkant (samma språk som filmens text) med numret som kopparpärla, och korten glider
+   upp en i taget när de kommer in i bild. Hover: kortet lyfter och bilden zoomar sakta.
+   ===================================================================================================== */
+html body:not(.ritsidan) .fabrik__bilder figure { position: relative; }
+html body:not(.ritsidan) .fabrik__ram {
+  border-radius: 24px;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.5),
+    0 0 0 0.5px rgba(27, 25, 21, 0.08),
+    0 2px 4px rgba(27, 25, 21, 0.06),
+    0 22px 40px -22px rgba(27, 25, 21, 0.55);
+  transition: transform 0.6s var(--lg-fjader), box-shadow 0.4s ease;
+}
+html body:not(.ritsidan) .fabrik__ram::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.22));
+}
+html body:not(.ritsidan) .fabrik__ram { position: relative; }
+html body:not(.ritsidan) .fabrik__ram img { transition: scale 1.2s var(--lg-ut); }
+html body:not(.ritsidan) .fabrik__bilder figcaption {
+  position: absolute;
+  left: 10px; bottom: 10px;
+  max-width: calc(100% - 20px);
+  z-index: 2;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px 6px 6px;
+  border-radius: 999px;
+  color: #1b1915;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.66));
+  -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), 0 8px 20px -10px rgba(0, 0, 0, 0.55);
+}
+html body:not(.ritsidan) .fabrik__bilder figcaption b {
+  display: grid; place-items: center; flex: none;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  font-size: 10px; letter-spacing: 0; color: #fff;
+  background: radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #ecb878, #cf8e48 55%, #9a5c26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 6px -2px rgba(150, 85, 30, 0.6);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html body:not(.ritsidan) .fabrik__bilder figure:hover .fabrik__ram {
+    transform: translateY(-5px);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.5), 0 0 0 0.5px rgba(27, 25, 21, 0.08), 0 34px 54px -26px rgba(27, 25, 21, 0.6);
+  }
+  html body:not(.ritsidan) .fabrik__bilder figure:hover .fabrik__ram img { scale: 1.06; }
+}
+html body:not(.ritsidan) .fabrik__bilder figure:active .fabrik__ram { transform: scale(0.97); transition-duration: 0.15s; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html body:not(.ritsidan) .fabrik__bilder li {
+      animation: lg-fabrik-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    html body:not(.ritsidan) .fabrik__bilder li:nth-child(2) { animation-range: entry 8% entry 88%; }
+    html body:not(.ritsidan) .fabrik__bilder li:nth-child(3) { animation-range: entry 16% entry 96%; }
+  }
+}
+@keyframes lg-fabrik-in { from { opacity: 0; translate: 0 40px; scale: 0.96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+html[data-tema="mork"] body:not(.ritsidan) .fabrik__bilder figcaption {
+  color: #f7f5f0;
+  background: linear-gradient(180deg, rgba(40, 34, 28, 0.7), rgba(20, 17, 14, 0.6));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+}
+html body:not(.ritsidan) .fabrik__bilder figcaption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 901px) { html body:not(.ritsidan) .fabrik__bilder figcaption { font-size: 0.8125rem; } }
+@media (min-width: 901px) { html body:not(.ritsidan) .fabrik__bilder figcaption { white-space: normal; border-radius: 16px; padding-block: 5px; } }
+
+/* =====================================================================================================
+   53. Fabriksfilmen på startsidan.
+   - Filmen får en ljus glaskant runt om.
+   - Texten blir en frostad glaskapsel med en liten "spelar"-indikator: tre kopparstaplar som gungar
+     i takt som i iOS Musik, och som stannar när man pausar.
+   - Pausknappen blir en mörk rökglaspärla med en kopparring som långsamt snurrar medan filmen går.
+   ===================================================================================================== */
+html body:not(.ritsidan) .fabrik__film {
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.4), var(--skugga-stor);
+}
+html body:not(.ritsidan) .fabrik__film::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 25%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.28));
+}
+html body:not(.ritsidan) .fabrik__bricka {
+  z-index: 2;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.66));
+  -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+}
+html body:not(.ritsidan) .fabrik__bricka::before {
+  content: ""; flex: none;
+  width: 14px; height: 14px;
+  background:
+    linear-gradient(#d0883f, #d0883f) 0 100% / 3px 60% no-repeat,
+    linear-gradient(#d0883f, #d0883f) 50% 100% / 3px 100% no-repeat,
+    linear-gradient(#d0883f, #d0883f) 100% 100% / 3px 40% no-repeat;
+  border-radius: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body:not(.ritsidan) .fabrik__bricka::before { animation: lg-ekv 1.1s ease-in-out infinite; }
+  html body:not(.ritsidan) .fabrik__paus::before { animation: mv-snurr 4s linear infinite; }
+}
+@keyframes lg-ekv {
+  0%, 100% { background-size: 3px 60%, 3px 100%, 3px 40%; }
+  25% { background-size: 3px 100%, 3px 45%, 3px 80%; }
+  50% { background-size: 3px 35%, 3px 75%, 3px 100%; }
+  75% { background-size: 3px 85%, 3px 55%, 3px 50%; }
+}
+html body:not(.ritsidan) .fabrik__paus[aria-pressed="true"] ~ .fabrik__bricka::before {
+  animation: none;
+  background-size: 3px 30%, 3px 30%, 3px 30%;
+}
+html body:not(.ritsidan) .fabrik__paus {
+  z-index: 2;
+  width: 46px; height: 46px;
+  background:
+    radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, rgba(50, 44, 37, 0.78), rgba(20, 17, 14, 0.82));
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 10px 22px -10px rgba(0, 0, 0, 0.7);
+  isolation: isolate;
+}
+html body:not(.ritsidan) .fabrik__paus::before {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%; z-index: -1; pointer-events: none;
+  padding: 2px;
+  background: conic-gradient(from var(--mv-vinkel, 0deg), rgba(240, 181, 110, 0) 0deg, rgba(240, 181, 110, 0.15) 120deg, #f0b56e 300deg, #ffe1b0 340deg, rgba(240, 181, 110, 0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.3s ease;
+}
+html body:not(.ritsidan) .fabrik__paus[aria-pressed="true"]::before { animation: none; opacity: 0.35; }
+html body:not(.ritsidan) .fabrik__paus svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+
+/* =====================================================================================================
+   54. Kopparorden i alla rubriker ("ditt hus.") som glas, och ortfältet i formuläret.
+   Ordet behåller sitt svep, men får ett glaslager ovanpå: blank ljus överkant, mörkare underkant,
+   präglat med ljuskant och ett mjukt kopparsken. Lagret har full storlek, så svepets position
+   flyttar bara kopparn under. Startsidans stora rubrik har sitt eget (38, 42).
+   ===================================================================================================== */
+html body:not(.ritsidan) :is(h1, h2, h3):not(.platstopp__rubrik) em,
+html body:not(.ritsidan) :is(h1, h2, h3):not(.platstopp__rubrik) em.syns {
+  background-image:
+    linear-gradient(180deg, rgba(255, 246, 228, 0.62) 0%, rgba(255, 246, 228, 0.18) 30%, rgba(255, 246, 228, 0) 46%, rgba(70, 34, 8, 0) 72%, rgba(70, 34, 8, 0.28) 100%),
+    linear-gradient(-45deg, #6e3d14 0%, #9a5a24 30%, #c98a45 42%, #e0a35f 50%, #c98a45 58%, #9a5a24 70%, #6e3d14 100%);
+  background-size: 100% 100%, 300% 100%;
+  background-repeat: no-repeat, repeat;
+  filter:
+    drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.85))
+    drop-shadow(0 1px 0 rgba(110, 61, 20, 0.22))
+    drop-shadow(0 8px 16px rgba(207, 142, 72, 0.22));
+}
+html[data-tema="mork"] body:not(.ritsidan) :is(h1, h2, h3):not(.platstopp__rubrik) em,
+html[data-tema="mork"] body:not(.ritsidan) :is(h1, h2, h3):not(.platstopp__rubrik) em.syns {
+  background-image:
+    linear-gradient(180deg, rgba(255, 248, 235, 0.55) 0%, rgba(255, 248, 235, 0) 42%, rgba(60, 30, 8, 0) 74%, rgba(60, 30, 8, 0.3) 100%),
+    linear-gradient(-45deg, #9a5a24 0%, #c98a45 30%, #f0b56e 46%, #ffe2b8 50%, #f0b56e 54%, #c98a45 70%, #9a5a24 100%);
+  filter: drop-shadow(0 -1px 0 rgba(255, 240, 215, 0.35)) drop-shadow(0 8px 18px rgba(240, 160, 80, 0.25));
+}
+
+/* ortfältet: glasfält med nålen i en liten kopparappikon */
+html body:not(.ritsidan) .contact-section .valgrupp--falt input {
+  min-height: 58px;
+  padding-left: 60px;
+  border-radius: 18px;
+  background-repeat: no-repeat;
+  background-clip: padding-box;
+  transition: border-color 0.25s, box-shadow 0.35s var(--lg-ut), background-color 0.25s, transform 0.4s var(--lg-fjader);
+}
+/* nålen i en kopparpärla */
+html body:not(.ritsidan) .contact-section .valgrupp--falt input {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E"),
+    radial-gradient(circle 11px at 40% 32%, rgba(255, 244, 225, 0.75), rgba(255, 244, 225, 0) 100%),
+    radial-gradient(circle closest-side, #e2a462 0%, #c8853f 66%, #9a5c26 94%, rgba(154, 92, 38, 0) 100%);
+  background-position: 21px 50%, 14px 50%, 14px 50%;
+  background-size: 18px 18px, 32px 32px, 32px 32px;
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .contact-section .valgrupp--falt input {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(27, 25, 21, 0.08);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(27, 25, 21, 0.04), 0 1px 2px rgba(60, 40, 20, 0.05), 0 14px 28px -20px rgba(60, 40, 20, 0.45);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .contact-section .valgrupp--falt input:focus {
+  background-color: #fff;
+  border-color: rgba(201, 138, 69, 0.7);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 4px rgba(240, 181, 110, 0.28), 0 16px 30px -18px rgba(143, 84, 36, 0.45);
+}
+html[data-tema="mork"] body:not(.ritsidan) .contact-section .valgrupp--falt input {
+  background-color: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html body:not(.ritsidan) .contact-section .valgrupp--falt input::placeholder { color: rgba(27, 25, 21, 0.42); }
+html[data-tema="mork"] body:not(.ritsidan) .contact-section .valgrupp--falt input::placeholder { color: rgba(247, 245, 240, 0.45); }
