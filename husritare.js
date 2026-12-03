@@ -6,9 +6,9 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxGeometry.js';
-import { skapaMiljo } from './husritare-miljo.js?v=20261204a';
-import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261204a';
-import { skapaPlanlager } from './husritare-plan.js?v=20261204a';
+import { skapaMiljo } from './husritare-miljo.js?v=20261204u';
+import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261204u';
+import { skapaPlanlager } from './husritare-plan.js?v=20261204u';
 
 // ---- Husen enligt ritningarna ------------------------------------------
 // Öppningar: [sida, x från vänster sett utifrån, bredd, underkant, höjd, typ, rutor]
@@ -7804,14 +7804,16 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
     return null;
   }
   // golvet eller en vägg i huvudrummet: en yta utan hål eller möbler, 2–4 m bort
-  function prodYta(id) {
-    const vyer = (INNE_VYER[val.modell] || []).filter(v => !nivaTal(v.niva)), Y0 = husGrupp.userData.delar.Y0, hus = husGrupp;
+  function prodYta(id, lista = null) {
+    // (panelen sitter inte i våtrummen: där är det kakel)
+    const vyer = (INNE_VYER[val.modell] || []).filter(v => !nivaTal(v.niva) && !(lista && /wc|bad|toa|dusch|bastu|tvätt/i.test(v.namn || ''))), Y0 = husGrupp.userData.delar.Y0, hus = husGrupp;
     // rummen i tur och ordning (huvudrummet först), 16 riktningar från vyns ståplats
     for (const v of vyer) {
       const oga = new THREE.Vector3(v.pos[0], Y0 + OGON, v.pos[2]);
       const bas = Math.atan2(v.mal[2] - v.pos[2], v.mal[0] - v.pos[0]);
-      for (let k = 0; k < 16; k++) {
-        const a = bas + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8), dx = Math.cos(a), dz = Math.sin(a);
+      const NK = lista ? 32 : 16;
+      for (let k = 0; k < NK; k++) {
+        const a = bas + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (2 * Math.PI / NK), dx = Math.cos(a), dz = Math.sin(a);
         if (id === 'golv') {
           for (const r of [2.1, 1.7, 2.6]) {
             const p = new THREE.Vector3(oga.x + dx * r, Y0, oga.z + dz * r);
@@ -7824,28 +7826,61 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
         }
         const t = prodTraff(oga, oga.clone().add(new THREE.Vector3(dx * 6, 0, dz * 6)), hus);
         if (!t || !t.face || t.distance < 1.3 || t.distance > 5) continue;
+        if (lista && /kakel|klinker/i.test((t.object.mesh && t.object.mesh.name) || t.object.name || '')) continue;   // våtrummets kakel: ingen panel
         const nn = t.face.normal.clone().transformDirection(t.object.matrixWorld).setY(0);
         if (nn.lengthSq() < 0.5) continue;
         nn.normalize();
         if (nn.dot(new THREE.Vector3(dx, 0, dz)) > -0.5) continue;   // en vägg man ser framifrån
-        const tg = new THREE.Vector3(-nn.z, 0, nn.x), c = t.point.clone().setY(Y0 + 1.35);
+        const tg = new THREE.Vector3(-nn.z, 0, nn.x), c0 = t.point.clone().setY(Y0 + 1.35);
+        // (kandidaterna: också 0,4 och 0,8 m åt sidorna längs samma vägg, förbi tavlor och hyllor)
+        for (const sk of lista ? [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2] : [0]) {
+        const c = c0.clone().addScaledVector(tg, sk);
         // samma vägg (samma djup) i hela rutan 1,2 × 1,1 m: inga fönster, dörrar eller skåp
         let hel = true;
         for (const [su, sv] of [[-0.6, -0.55], [0.6, -0.55], [-0.6, 0.55], [0.6, 0.55], [0, 0]]) {
-          const q = c.clone().addScaledVector(tg, su).setY(c.y + sv), fr = q.clone().addScaledVector(nn, 1.2);
+          // (bara det som sitter tätt intill väggen räknas här; möbler längre ut provas från kamerans plats)
+          const R0 = lista ? 0.4 : 1.2, q = c.clone().addScaledVector(tg, su).setY(c.y + sv), fr = q.clone().addScaledVector(nn, R0);
           const h = prodTraff(fr, q.clone().addScaledVector(nn, -0.3), hus);
-          if (!h || Math.abs(h.distance - 1.2) > 0.06) { hel = false; break; }
+          if (!h || Math.abs(h.distance - R0) > 0.06) { hel = false; break; }
         }
         if (!hel) continue;
         const b0 = new THREE.Box3().setFromPoints([c.clone().addScaledVector(tg, -0.6).setY(c.y - 0.55).addScaledVector(nn, -0.03), c.clone().addScaledVector(tg, 0.6).setY(c.y + 0.55).addScaledVector(nn, 0.03)]);
-        if (ladaPunkter(b0).filter(q => prodSer(oga, q, b0, hus)).length < 5) continue;   // inga möbler framför
+        if (!lista && ladaPunkter(b0).filter(q => prodSer(oga, q, b0, hus)).length < 5) continue;   // inga möbler framför (panelen: siktprovet från kamerans plats i prodYtaOrdna)
         const b = new THREE.Box3().setFromPoints([c.clone().addScaledVector(tg, -0.6).setY(c.y - 0.55).addScaledVector(nn, -0.03), c.clone().addScaledVector(tg, 0.6).setY(c.y + 0.55).addScaledVector(nn, 0.03)]);
+        // alla kandidater (panelens genomskärning provar dem i tur och ordning), utan dubbletter
+        if (lista) { const mitt = b.getCenter(new THREE.Vector3()); if (!lista.some(x => x.box.getCenter(prW).distanceTo(mitt) < 0.3 && x.n.dot(nn) > 0.9)) lista.push({ box: b, n: nn }); if (lista.length >= 60) return null; continue; }
         return { box: b, n: nn, fyll: 0.55 };
+        }
       }
     }
     return null;
   }
-  function prodMalInne(id) {
+  // panelens väggar i bästa ordning: där man kan ställa sig nära, rakt framför och se hela rutan,
+  // utan trappan (räcket, stegen) eller något annat emellan; de som inte går att se tas bort
+  function prodYtaOrdna(l) {
+    const tr = trappor(), ut = [], c = new THREE.Vector3();
+    const iTrappa = (ax, az, bx, bz) => tr.some(t => { const x0 = Math.min(t.xL, t.xH) - 0.08, x1 = Math.max(t.xL, t.xH) + 0.08, z0 = Math.min(t.z0, t.z1) - 0.08, z1 = Math.max(t.z0, t.z1) + 0.08;
+      for (let i = 1; i < 24; i++) { const x = ax + (bx - ax) * i / 24, z = az + (bz - az) * i / 24; if (x > x0 && x < x1 && z > z0 && z < z1) return true; } return false; });
+    for (const m of l.slice(0, 40)) {
+      let st = null;
+      try { st = prodStall({ box: m.box, n: m.n, fyll: 0.55, minFram: 0.82 }, null); } catch (e) { st = null; }   // (rakt framifrån som åkningen, prodMalInne)
+      if (!st || st.syn < 4 || st.skym > 0) continue;
+      m.box.getCenter(c);
+      if (iTrappa(st.x, st.z, c.x, c.z)) continue;
+      const r = Math.hypot(st.x - c.x, st.z - c.z), fram = Math.abs(new THREE.Vector3(st.x - c.x, 0, st.z - c.z).normalize().dot(m.n));
+      // nästan rakt framifrån (inte snett längs väggen förbi en garderob), och inte från ett våtrum
+      if (fram < 0.8) continue;
+      let nv = null, nd = Infinity;
+      (INNE_VYER[val.modell] || []).forEach(v => { if (nivaTal(v.niva) !== st.niva) return; const d = Math.hypot(v.pos[0] - st.x, v.pos[2] - st.z); if (d < nd) { nd = d; nv = v; } });
+      if (nv && /wc|bad|toa|dusch|bastu|tvätt/i.test(nv.namn || '')) continue;
+      ut.push({ m, p: st.poang + fram * 2 - Math.max(0, r - 2.2) * 2.5 });
+    }
+    ut.sort((a, b) => b.p - a.p);
+    return ut.map(x => x.m);
+  }
+  function prodMalInne(id, ram) {
+    // panelens genomskärning (husritare-sprang.js) i väggen som prodYta valde: kameran ställer sig framför den
+    if (id === 'panel' && ram && ram.min && ram.max && ram.n) return { box: new THREE.Box3(V3(ram.min), V3(ram.max)), n: V3(ram.n).setY(0).normalize(), fyll: ram.fyll || 0.55, maxR: 2.3, minFram: 0.82 };   // (nära: med kortet uppe på en smal skärm backade kameran ut ur rummet)
     const ud = inneData(), Y0 = husGrupp.userData.delar.Y0, K = kamera.position;
     const ank = ud.produktAnkare || {}, L = ank.lador && ank.lador[id];
     const nara = l => { let b = null, bd = Infinity; l.forEach(x => { const d = x.box.distanceToPoint(K); if (d < bd) { bd = d; b = x; } }); return b; };
@@ -7945,6 +7980,12 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
     ladaHorn(box).forEach(p => { prV.copy(p).project(prodKam); if (prV.z > 1) { ut += 2; return; } ut = Math.max(ut, X0 - prV.x, prV.x - X1, prV.y - Yu, Yn - prV.y); });
     return Math.max(0, ut);
   }
+  // nio punkter över lådan (mitt i djupet), för siktprovet
+  function prodRutnat(b) {
+    const l = [];
+    for (const f of [0.15, 0.5, 0.85]) for (const g of [0.18, 0.5, 0.82]) l.push(new THREE.Vector3(b.min.x + (b.max.x - b.min.x) * f, b.min.y + (b.max.y - b.min.y) * g, b.min.z + (b.max.z - b.min.z) * f));
+    return l;
+  }
   function prodStall(m, fy) {
     const Y0 = husGrupp.userData.delar.Y0, c = m.box.getCenter(new THREE.Vector3());
     const niva = m.niva !== undefined ? m.niva : (m.box.min.y - Y0 > 2.0 ? 1 : 0);
@@ -7956,12 +7997,12 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
     for (let k = 0; k < 32; k++) {
       const a = k / 32 * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a), dir = new THREE.Vector3(dx, 0, dz);
       const fram = m.n ? dir.dot(m.n) : 0.6;
-      if (m.n && fram < 0.15) continue;
+      if (m.n && fram < (m.minFram || 0.15)) continue;
       const oY = ogonVid(c.x + dx, c.z + dz, golvY, niva);
       const d = new THREE.Vector3(dx, (oY - c.y) / 2, dz).normalize();
-      const r0 = Math.min(3.6, Math.max(1.0, prodPassa(m.box, d, m.fyll || 0.55, true, fy)));
+      const r0 = Math.min(m.maxR || 3.6, Math.max(1.0, prodPassa(m.box, d, m.fyll || 0.55, true, fy)));
       for (const f of [1, 1.2, 0.85, 1.45, 0.7, 1.8, 0.55, 0.45]) {
-        const r = Math.max(0.6, r0 * f), b = Math.max(m.box.max.x - m.box.min.x, m.box.max.z - m.box.min.z) / 2;
+        const r = Math.min(m.maxR || 9, Math.max(0.6, r0 * f)), b = Math.max(m.box.max.x - m.box.min.x, m.box.max.z - m.box.min.z) / 2;
         const x = c.x + dx * r, z = c.z + dz * r;
         if (Math.hypot(x - c.x, z - c.z) < b * 0.6 + 0.4) continue;
         if (Math.abs(x) > HH.L / 2 - 0.15 || Math.abs(z) > HH.W / 2 - 0.15) continue;   // inne i huset
@@ -7978,9 +8019,12 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       if (!prodSer(oga, c, m.box, husGrupp)) continue;
       provade++;
       const syn = ladaPunkter(m.box).slice(1).filter(p => prodSer(oga, p, m.box, husGrupp)).length;
-      const p = k.poang + syn * 0.9 - prodUtanfor(oga, prodForskjut(oga, c, fy, true), m.box, fy) * 14;
-      if (!bast || p > bast.poang) bast = { ...k, poang: p, oga, syn };
-      if (syn === 4 && k === kand[0]) break;
+      // också ett rutnät 3 × 3 över lådans yta: en taklampa, en hylla eller ett räcke mitt i bilden
+      // syns inte i hörnen men skymmer det man ska se
+      const skym = prodRutnat(m.box).filter(p => !prodSer(oga, p, m.box, husGrupp)).length;
+      const p = k.poang + syn * 0.9 - skym * 2.2 - prodUtanfor(oga, prodForskjut(oga, c, fy, true), m.box, fy) * 14;
+      if (!bast || p > bast.poang) bast = { ...k, poang: p, oga, syn, skym };
+      if (syn === 4 && !skym && k === kand[0]) break;
     }
     if (!bast) return null;
     // blicken rättas så att lådans ruta på skärmen (inte bara mitten, perspektivet) hamnar mitt i den fria delen
@@ -7996,7 +8040,7 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       const hoger = dv.clone().cross(UPP).normalize(), upp = hoger.clone().cross(dv).normalize();
       mal.addScaledVector(hoger, ex * hf * L).addScaledVector(upp, ey * vf * L);
     }
-    return { x: bast.x, z: bast.z, golvY, niva, mal, syn: bast.syn, poang: bast.poang - Math.hypot(bast.x - kamera.position.x, bast.z - kamera.position.z) * 0.15 };
+    return { x: bast.x, z: bast.z, golvY, niva, mal, syn: bast.syn, skym: bast.skym, poang: bast.poang - Math.hypot(bast.x - kamera.position.x, bast.z - kamera.position.z) * 0.15 };
   }
   function visaProdukt(id, opt) {
     prodNu = null;
@@ -8025,7 +8069,7 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       return { ute: true };
     }
     let m = null;
-    try { m = prodMalInne(id); } catch (e) { console.warn(e); }
+    try { m = prodMalInne(id, o.ram); } catch (e) { console.warn(e); }
     if (!m) return false;
     // flera kandidater (innerdörrarna): den som syns bäst och helast
     let s = null;
@@ -8152,6 +8196,8 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
     vy: akTill,
     // produktkorten: åk till en del (fonster, tak, kylfrys …) och släpp närbilden
     produkt: visaProdukt, produktSlut, produktRuta, produktProv,
+    // inne: väggen för panelens genomskärning (en fri, plan bit vägg som syns från ett rum), { min, max, n } i världen
+    produktYta: id => { if (!husGrupp || !inneLage || id !== 'panel') return null; prodListor = new Map(); const l = []; prodYta(id, l); const o = prodYtaOrdna(l); return (o.length ? o : l).map(m => ({ min: m.box.min.toArray(), max: m.box.max.toArray(), n: m.n.toArray(), fri: o.includes(m) })); },
     // siktnätet byggs i förväg (sidan: när pekaren når produktlistan), annars vid första valet
     produktForbered() { try { if (husGrupp && byggT >= 1) { prodListor = new Map(); prodNatFor(); } } catch (e) { console.warn(e); } },
     gar: () => !!gang.glid,
@@ -8194,6 +8240,8 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       // snabb stråle mot husets fasta nät (rutnätet ovan, under 1 ms): avståndet till första träffen eller null.
       // Genomskärningen letar en fri plats med ~70 strålar per prövad ruta; med Raycaster tog det 2,5 s (sidan frös)
       stral(a, d, L) { if (!husGrupp) return null; const h = prodNatStrale(prodNatFor(), a, d, L); return h ? h.t : null; },
+      // samma stråle, men med föremålet den träffade (panelens snitt gömmer tavlor och hyllor i rutan)
+      stralObj(a, d, L) { if (!husGrupp) return null; const G = prodNatFor(), h = prodNatStrale(G, a, d, L); return h ? { t: h.t, obj: G.fasta[G.M[h.tri]] } : null; },
       steg(fn) { sprangSteg = typeof fn === 'function' ? fn : null; begarRender(); },
       begarRender, skugga() { nySkugga = true; }, ljus() { try { lageLjus(); } catch (e) { console.warn(e); } },
       // program för nät med rätt antal klippplan (renderer.compile tar annars antalet från det senast ritade)

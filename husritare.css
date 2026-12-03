@@ -2148,3 +2148,8 @@ html.ritare-fyll .kf__scen .kf__spak, .kf__scen:fullscreen .kf__spak { bottom: c
 .kf__verktyg .kf__popup.kf__merlista { animation-fill-mode: backwards; }
 /* guiden (guide3d.js) i en smal 3D-ruta (liggande telefon, iPhone Duo och Fold med panelen): utan prickar, mindre luft */
 @container scen (max-width: 480px) { .kf__scen .g3d { gap: 8px; padding: 5px; font-size: 0.8125rem; } .kf__scen .g3d__prickar { display: none; } .kf__scen .g3d__ikon { width: 30px; height: 30px; } }
+
+/* 2026-12-04: i helskärm låg kartan (inne) under prisbrickan, som sedan 2026-12-02 sitter uppe till
+   höger. Kartan flyttas ned under brickan och går undan medan paketlistan är utfälld. */
+html.ritare-fyll .kf__scen:has(.kpris:not([hidden])) .kf__karta:not(.kf__karta--oppen) { top: calc(var(--kpris-nere, 148px) + env(safe-area-inset-top, 0px)); max-height: calc(100% - var(--kpris-nere, 148px) - env(safe-area-inset-top, 0px) - var(--hel-b) - 84px); }
+html.ritare-fyll .kf__scen:has(.kpris.kpris--oppen) .kf__karta { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s ease, visibility 0s linear 0.16s; }

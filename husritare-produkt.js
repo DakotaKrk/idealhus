@@ -35,7 +35,7 @@ export const PRODUKTER = [
     info: ['Stenull i väggar, bjälklag och tak, dold bakom panelen.', 'Exempel: Flexibatts, där ena kanten fjädrar så att skivan kläms fast mellan reglarna.'],
     lank: 'https://www.rockwool.com/se/produkter/flexibatts/',
     alt: [['Isover']] },
-  { id: 'panel', del: 'Invändig panel', plats: 'inne', paket: 'nyckel', marke: 'Moelven', modell: 'Trend Slät Vit', likv: true,
+  { id: 'panel', del: 'Invändig panel', plats: 'inne', snitt: true, paket: 'nyckel', marke: 'Moelven', modell: 'Trend Slät Vit', likv: true,
     info: ['Färdigmålad furupanel med slät yta och smalt spår, för väggar och tak inomhus.', 'Lister från Moelven eller UNE.'],
     lank: 'https://www.moelven.com/se/se/tra-inomhus/innerpanel/trend-slat-vit/',
     alt: [['UNE Produkter (lister)', 'https://uneprodukter.se/sebe-listen/']] },

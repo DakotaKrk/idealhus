@@ -280,6 +280,7 @@ html.byggapp .kf__vanster > .kspr.kspr--under { border-radius: var(--i-r-panel);
   html.byggapp .bpanel__mobil .btopp__offert, html.byggapp .kpris--topp .kpris__knapp { border-radius: 999px; }
   html.byggapp .kpris--topp .kpris__val { transform-origin: bottom left; }
   html.byggapp .kf__scen .kf__verktyg { bottom: 34px; height: 56px; padding: 6px; }
+  html.byggapp:not(.ritare-fyll) .kf__scen .kf__karta { bottom: 98px; }   /* kartan ovanför raden (34 + 56 + 8), inte bakom den */
   html.byggapp .kf__scen .kf__lager { bottom: 102px; }
   html.byggapp .bpanel__steg { padding: 12px 12px 20px; }
   html.byggapp .kf__vanster > .kspr.kspr--under { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); }

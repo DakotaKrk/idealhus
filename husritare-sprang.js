@@ -2330,15 +2330,65 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     return t;
   }
+  // Moelven Trend Slät Vit: färdigmålad gran 14 × 120 mm, slät yta, smalt spår i fogen. En bräda
+  // = hela texturens bredd (u 0…1), 0,5 m per varv på höjden. Granens ådring anas genom färgen
+  function panelTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 1024;
+    const x = c.getContext('2d');
+    x.fillStyle = '#f5f3ee'; x.fillRect(0, 0, 256, 1024);
+    let fro = 11; const sl = () => { fro = (fro * 16807) % 2147483647; return fro / 2147483647; };
+    for (let i = 0; i < 46; i++) {
+      x.strokeStyle = 'rgba(176,160,132,' + (0.035 + sl() * 0.06).toFixed(3) + ')'; x.lineWidth = 1 + sl() * 3;
+      let xx = 14 + sl() * 228; x.beginPath(); x.moveTo(xx, 0);
+      for (let y = 0; y <= 1024; y += 64) { xx += (sl() - 0.5) * 5; x.lineTo(xx, y); }
+      x.stroke();
+    }
+    for (let i = 0; i < 2; i++) {   // en kvist som anas under färgen
+      const kx = 40 + sl() * 176, ky = sl() * 1024, gr = x.createRadialGradient(kx, ky, 0, kx, ky, 16);
+      gr.addColorStop(0, 'rgba(150,128,96,0.16)'); gr.addColorStop(1, 'rgba(150,128,96,0)');
+      x.fillStyle = gr; x.beginPath(); x.ellipse(kx, ky, 12, 22, 0, 0, Math.PI * 2); x.fill();
+    }
+    for (let i = 0; i < 9000; i++) { x.fillStyle = sl() < 0.5 ? 'rgba(0,0,0,0.018)' : 'rgba(255,255,255,0.05)'; x.fillRect(sl() * 256, sl() * 1024, 1.5, 1.5); }
+    // spåret: fasad kant ned i fogen (skugga till vänster, ljus fas och skugga till höger)
+    const v = x.createLinearGradient(0, 0, 12, 0); v.addColorStop(0, 'rgba(60,55,48,0.55)'); v.addColorStop(0.45, 'rgba(120,112,100,0.22)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = v; x.fillRect(0, 0, 12, 1024);
+    const h = x.createLinearGradient(240, 0, 256, 0); h.addColorStop(0, 'rgba(255,255,255,0)'); h.addColorStop(0.55, 'rgba(255,255,255,0.7)'); h.addColorStop(0.8, 'rgba(150,142,130,0.35)'); h.addColorStop(1, 'rgba(70,64,56,0.55)');
+    x.fillStyle = h; x.fillRect(240, 0, 16, 1024);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  }
+  // brädans baksida: omålad gran med stämpel och sågade spår
+  function bradBakTex() {
+    const t = traTextur('v'); const c = t.image, x = c.getContext('2d');
+    x.fillStyle = 'rgba(90,70,40,0.35)'; x.font = 'bold 15px sans-serif'; x.save(); x.translate(70, 120); x.rotate(Math.PI / 2); x.fillText('14×120  GRAN  C24', 0, 0); x.restore();
+    for (let y = 0; y < 512; y += 9) { x.fillStyle = 'rgba(120,90,50,0.06)'; x.fillRect(0, y, 128, 2); }
+    t.needsUpdate = true; return t;
+  }
+  // en panelbräda b × h × d: framsidan målad med spåren i kanterna, baksidan rå
+  function snBrada(b, h, d) {
+    const g = new THREE.BoxGeometry(b, h, d), uv = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < uv.count; i++) {
+      if (n.getZ(i) > 0.5) uv.setXY(i, (p.getX(i) + b / 2) / b, (p.getY(i) + h / 2) / 0.5);
+      else { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); uv.setXY(i, uv.getX(i) * (ax > 0.5 ? d : b) / 0.4, uv.getY(i) * (ay > 0.5 ? d : h) / 0.4); }
+    }
+    return g;
+  }
+  const PANEL_TEX = panelTex(), BRADBAK_TEX = bradBakTex();
   const SN_MAT = {
     kant: new THREE.MeshStandardMaterial({ color: 0x8c7a62, roughness: 0.9 }),
     bak: new THREE.MeshStandardMaterial({ color: F.gips, roughness: 0.95 }),
-    traV: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, map: traTextur('v') }),
+    traV: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, map: (() => {
+      // hållfasthetsstämpeln på regeln (sorterat virke), en gång per 0,4 m
+      const t = traTextur('v'), x = t.image.getContext('2d');
+      x.save(); x.translate(64, 300); x.rotate(-Math.PI / 2); x.fillStyle = 'rgba(40,52,110,0.55)'; x.font = 'bold 22px sans-serif'; x.textAlign = 'center';
+      x.fillText('C24  T2', 0, 8); x.strokeStyle = 'rgba(40,52,110,0.45)'; x.lineWidth = 2; x.strokeRect(-52, -16, 104, 32); x.restore();
+      t.needsUpdate = true; return t; })() }),
     traU: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, map: traTextur('u', true) }),
     sagat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, map: traTextur('v') }),
     ull: (() => { const t = ULL.clone(); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ color: 0xe8dca6, roughness: 1, map: t, bumpMap: t, bumpScale: 0.8 }); })(),
     vind: new THREE.MeshStandardMaterial({ color: 0xc4bfae, roughness: 0.9, map: tryckTextur('#c9c4b4', 'rgba(60,84,120,0.5)', [120]) }),
-    plast: new THREE.MeshPhysicalMaterial({ color: 0xdfe8ee, roughness: 0.25, metalness: 0, transparent: true, opacity: 0.38, clearcoat: 0.6, depthWrite: false }),
+    plast: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0, transparent: true, opacity: 0.42, clearcoat: 0.6, depthWrite: false, map: tryckTextur('#e2eaef', 'rgba(36,78,140,0.55)', [64, 192]) }),
     gips: new THREE.MeshStandardMaterial({ color: 0xdedbd2, roughness: 0.95 }),
     duk: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, map: tryckTextur('#2f3338', 'rgba(205,210,204,0.55)', [120]) }),
     spont: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, map: traTextur('u') }),
@@ -2352,7 +2402,11 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     sida: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }),
     gipsBak: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: tryckTextur('#cfc4ab', 'rgba(70,70,70,0.45)', [96]) }),
     tejp: new THREE.MeshStandardMaterial({ color: 0x7d93ad, roughness: 0.45 }),
+    panel: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.58, map: PANEL_TEX }),
+    panelBak: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, map: BRADBAK_TEX }),
   };
+  // brädans material i lådans ordning (+x, −x, +y, −y, fram, bak): målad runt om, rå baksida
+  const bradMat = (fm, bm) => [fm, fm, fm, fm, fm, bm];
   Object.keys(SN_MAT).forEach(k => { if (k !== 'ram') stencilProv(SN_MAT[k]); });
   // avståndet längs riktningen d från p till första ytan i rot (eller null)
   function snAvst(rot, p, d) {
@@ -2370,18 +2424,45 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
   }
   // en ruta (u0..u1, v0..v1) på en plan yta i ramen M (u, v i planet, +n ut): ytans läge n0 om hela
   // rutan är samma plana yta utan något framför (lampor, laddbox, rör), annars null
-  function snYta(rot, M, u0, u1, v0, v1) {
+  function snYta(rot, M, u0, u1, v0, v1, tol = 0.035, K = 0.07) {
     const ut = new THREE.Vector3().setFromMatrixColumn(M, 2).normalize().negate();
-    const l = [];
-    const K = 0.07, ua = u0 - K, ub = u1 + K, va = v0 - K, vb = v1 + K;
-    for (let iu = 0; iu <= 8; iu++) for (let iv = 0; iv <= 7; iv++) {
-      const p = new THREE.Vector3(ua + (ub - ua) * iu / 8, va + (vb - va) * iv / 7, 1).applyMatrix4(M);
+    const noga = tol < 0.01, l = [], obj = [];
+    const ua = u0 - K, ub = u1 + K, va = v0 - K, vb = v1 + K, nu = noga ? 16 : 8, nv = noga ? 14 : 7;
+    snYta.gom = [];
+    for (let iu = 0; iu <= nu; iu++) for (let iv = 0; iv <= nv; iv++) {
+      const p = new THREE.Vector3(ua + (ub - ua) * iu / nu, va + (vb - va) * iv / nv, 1).applyMatrix4(M);
+      if (noga && typeof I.stralObj === 'function') {
+        const h = I.stralObj(p, ut, 3);
+        if (!h) return null;
+        l.push(1 - h.t); obj.push(h.obj);
+        continue;
+      }
       const d = snAvst(rot, p, ut);
       if (d === null) return null;
       l.push(1 - d);
     }
     const mn = Math.min(...l), mx = Math.max(...l);
-    return mx - mn < 0.035 ? mx : null;
+    // noga (inne): väggen är medianen. Ett hål eller ett hörn (djupare) och en möbel nära framför
+    // stoppar rutan; det som hänger på väggen (tavla, hylla, strömbrytare: högst 15 cm ut och ett
+    // eget litet föremål) klipps bort inom rutan medan snittet är öppet. Det som står längre ut i rummet skymmer inte
+    if (noga) {
+      // kakel eller klinker någonstans i rutan: ett våtrum, där sitter ingen panel
+      if (obj.some(o => o && /kakel|klinker/i.test(o.name || ''))) return null;
+      const med = l.slice().sort((a, b) => a - b)[l.length >> 1], gom = new Set();
+      for (let i = 0; i < l.length; i++) {
+        const x = l[i];
+        if (x < med - 0.01) return null;
+        if (x <= med + tol || x >= med + 0.35) continue;
+        const o = obj[i];
+        if (!o || x > med + 0.15) return null;
+        // (föremålets nät; materialen är delade av alla hus, så det får en egen kopia, se snitt)
+        if (![].concat(o.material).every(m => m && (m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshLambertMaterial))) return null;
+        gom.add(o);
+      }
+      snYta.gom = [...gom];
+      return med;
+    }
+    return mx - mn < tol ? mx : null;
   }
   function snLada(w, h, d) { const g = new THREE.BoxGeometry(w, h, d); return g; }
   // tvärsnittets textur: x = djupet (0 i ytan … 1 i z = -D), skikten som färgband med lite brus
@@ -2479,12 +2560,13 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     m.position.set((u0 + u1) / 2, (v0 + v1) / 2, (z0 + z1) / 2);
     return m;
   }
-  function snitt(typ) {
+  function snitt(typ, yta) {
     const hus = I.hus();
     if (!hus || !hus.userData.delar) return null;
     if (S.pa || S.bygge) stang(true);
-    if (SN.grupp && SN.typ === typ && SN.hus === hus && SN.mal === 1) return SN.svar;
+    if (SN.grupp && SN.typ === typ && SN.hus === hus && SN.mal === 1 && (typ !== 'panel' || !yta || SN.yta === JSON.stringify(yta))) return SN.svar;
     snittStang(true);
+    SN.gom = [];
     const dl = hus.userData.delar;
     const Hm = Object.values(HUS).find(x => Math.abs(x.L - hus.userData.L) < 0.01 && Math.abs(x.W - hus.userData.W) < 0.01);
     if (!Hm) return null;
@@ -2629,6 +2711,156 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
       for (let u = sC + 0.05; u < X1; u += 0.6) snBit(delar, u - 0.0225, u + 0.0225, YA, YB, -0.05, -0.025, SN_MAT.traV, new THREE.Vector3(0, 0, 0.18), 0.66);
       for (let v = YA + 0.12; v < YB; v += 0.35) { snBit(delar, sD, X1, v - 0.035, v + 0.035, -0.025, -0.003, SN_MAT.traU, null, 0); sag(0.36, X0); }
       sKvar = sE;   // plåtvåderna till höger om sE stannar kvar (locket)
+    } else if (typ === 'panel') {
+      // Inne: väggen som motorn valde (yta = { min, max, n } i världen: plan, utan fönster,
+      // dörrar, skåp eller möbler framför, och synlig från ett rum). Rutan centreras på den.
+      // yta: kandidaterna i tur och ordning; den första där hela rutan (och 7 cm runt) är samma plana
+      // vägg på millimetern vinner: ingen tavla, hylla, strömbrytare, lampa eller list i vägen
+      const kand = Array.isArray(yta) ? yta : yta ? [yta] : [];
+      const inv = new THREE.Matrix4().copy(hus.matrixWorld).invert();
+      let c = null, nrm = null, budget = 120, reserv = null, gom = [];
+      w = 1.2; h = 1.1;
+      for (const k of kand) {
+        if (!k || !k.min || !k.max || !k.n) continue;
+        // en vägg med fri sikt (ingen trappa eller lampa emellan) vinner över en ren vägg bakom något
+        if (k.fri === false && reserv && reserv.fri !== false) break;
+        const cc = new THREE.Vector3().fromArray(k.min).add(new THREE.Vector3().fromArray(k.max)).multiplyScalar(0.5).applyMatrix4(inv);
+        const nr = new THREE.Vector3().fromArray(k.n).transformDirection(inv).setY(0);
+        if (nr.lengthSq() < 0.5) continue;
+        nr.normalize();
+        const ua = UP.clone().cross(nr).normalize();   // höger hand: u × v = n
+        // rutan glider också längs väggen (och lite upp/ned) förbi en tavla, en säng eller ett hörn intill
+        for (const [du, dv] of [[0, 0], [-0.15, 0], [0.15, 0], [-0.3, 0], [0.3, 0], [-0.45, 0], [0.45, 0], [-0.6, 0], [0.6, 0], [0, 0.15], [-0.15, 0.15], [0.15, 0.15], [0, 0.28], [-0.3, 0.28], [0.3, 0.28]]) {
+          if (--budget < 0) break;
+          const cs = cc.clone().addScaledVector(ua, du).addScaledVector(UP, dv);
+          const Ms = new THREE.Matrix4().makeBasis(ua, UP, nr).setPosition(cs);
+          const nn = snYta([hus], Ms, -w / 2, w / 2, -h / 2, h / 2, 0.006, 0.02);
+          if (nn === null) continue;
+          // helst en ren vägg; annars den första där bara tavlor och hyllor sitter i vägen (de göms)
+          if (snYta.gom.length) { if (!reserv) reserv = { fri: k.fri, M: Ms.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, nn)), c: cs, nrm: nr, gom: snYta.gom }; continue; }
+          M = Ms.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, nn)); c = cs; nrm = nr;
+          break;
+        }
+        if (M || budget < 0) break;
+      }
+      if (!M && reserv) { M = reserv.M; c = reserv.c; nrm = reserv.nrm; gom = reserv.gom; }
+      if (!M) return null;
+      // tavlor och hyllor framför rutan: näten får egna kopior av sina (delade) material, som behåller
+      // motorns klippning och dessutom slänger det som ligger i en låda framför rutan (högst 17 cm ut).
+      // Lådan följer kameran: rummets koordinater → lådans, satt före varje bild
+      if (gom.length) {
+        const ut = new THREE.Matrix4().copy(hus.matrixWorld).multiply(M).invert(), U = { value: new THREE.Matrix4() };
+        const hw = (w / 2 + 0.02).toFixed(4), hh = (h / 2 + 0.02).toFixed(4);
+        gom.forEach(o => {
+          const gml = o.material, ob = o.onBeforeRender;
+          const ny = [].concat(gml).map(m => {
+            const c = m.clone();
+            c.onBeforeCompile = sh => {
+              sh.uniforms.uSnBox = U;
+              sh.fragmentShader = 'uniform mat4 uSnBox;' + String.fromCharCode(10) + sh.fragmentShader.replace('#include <clipping_planes_fragment>',
+                '#include <clipping_planes_fragment>' + String.fromCharCode(10) + '{ vec3 sbp = (uSnBox * vec4(-vViewPosition, 1.0)).xyz; if (abs(sbp.x) < ' + hw + ' && abs(sbp.y) < ' + hh + ' && sbp.z > 0.002 && sbp.z < 0.17) discard; }');
+            };
+            c.customProgramCacheKey = () => 'snbox' + hw + hh;
+            return c;
+          });
+          o.material = Array.isArray(gml) ? ny : ny[0];
+          o.onBeforeRender = function (r, sc, cam) { U.value.multiplyMatrices(ut, cam.matrixWorld); if (ob) ob.apply(this, arguments); };
+          SN.gom.push({ o, gml, ob, ny });
+        });
+      }
+      // ytterväggen (rutan nära husets kant) har installationsskikt och ångspärr, innerväggen bara reglar
+      const ax = Math.abs(nrm.x) > 0.5 ? 'x' : 'z', yttre = Math.abs(c[ax]) > (ax === 'x' ? Hm.L : Hm.W) / 2 - 0.5;
+      // Väggen inifrån, uppsågad trappstegsvis: Moelven Trend Slät Vit 14 × 120 mm (stående, spont
+      // med smalt spår, dold spikning i fjädern), installationsskikt 45 × 45 c 600 liggande med ull,
+      // ångspärr 0,2 mm med tejpad skarv, reglar 45 × 170 c 600 med ull och vindskydd längst ut
+      // (innervägg: reglar 45 × 70 med ull och nästa rums panel bakom). Elen: en dosa i
+      // installationsskiktet och VP-röret upp genom ett urtag i läkten.
+      const fasF = snYta2(snYtfarg(hus, M)), pf = '#' + fasF.getHexString();
+      SN_MAT.panel.color.set(0xffffff);   // Trend Slät Vit: vit oavsett väggens ton i rummet
+      const P0 = -0.014, I1 = yttre ? -0.059 : P0, A1 = yttre ? -0.0594 : P0, R1 = yttre ? -0.2294 : -0.084, D = yttre ? 0.2384 : 0.098;
+      const band = yttre ? [[0, 0.014, pf], [0.014, 0.059, '#c9a873'], [0.059, 0.0594, '#8fa3ae'], [0.0594, 0.2294, '#d6ca94'], [0.2294, D, '#c4bfae']]
+        : [[0, 0.014, pf], [0.014, 0.084, '#d6ca94'], [0.084, D, pf]];
+      SN_MAT.sida.map = snTvarTex(band, D); SN_MAT.sida.needsUpdate = true;
+      halD = D;
+      const X0 = -w / 2 - 0.06, X1 = w / 2 + 0.06, YA = -h / 2 - 0.06, YB = h / 2 + 0.06;
+      const sA = -w / 2 + 0.27, sB = sA + 0.22, sC = sB + 0.17, sD = w / 2 - 0.28, sE = sD + 0.24;   // trappstegen
+      const uEl = (yttre ? sC : sA) + 0.11, vEl = -0.2;   // dosan (ca 1,15 m över golvet)
+      // längst in: vindskyddet (ytterväggen) eller baksidan av nästa rums panel
+      if (yttre) snBit(delar, X0, X1, YA, YB, -D, R1, SN_MAT.vind, null, 0);
+      else {
+        // innerväggen: nästa rums panel, brädornas omålade baksidor (med stämpel) syns mellan reglarna
+        const bak = bradMat(SN_MAT.panelBak, SN_MAT.panelBak);
+        for (let u = X0; u < X1 - 0.001; u += 0.12) {
+          const b2 = Math.min(0.12, X1 - u), m = new THREE.Mesh(snBrada(b2 - 0.0016, YB - YA, D + R1), bak);
+          m.position.set(u + b2 / 2, (YA + YB) / 2, (-D + R1) / 2); delar.push({ obj: m, fran: new THREE.Vector3(), fas: 0, u0: u, u1: u + b2 });
+        }
+      }
+      // reglar c 600 och ull emellan, från sA
+      const regU = []; for (let u = -w / 2 + 0.12 + 0.6; u < X1 + 0.6; u += 0.6) regU.push(u);
+      const ullTom = yttre ? null : [uEl - 0.042, uEl + 0.042];   // innerväggen: dosan sitter i regelfacket
+      regU.forEach(u => { if (u + 0.0225 > sA && u - 0.0225 < X1) snBit(delar, Math.max(sA, u - 0.0225), Math.min(X1, u + 0.0225), YA, YB, R1, A1, SN_MAT.traV, null, 0); });
+      const kanter = [sA].concat(regU.filter(u => u > sA && u < X1)).concat([X1]);
+      for (let i = 0; i < kanter.length - 1; i++) {
+        const a2 = i ? kanter[i] + 0.0225 : kanter[i], b2 = i < kanter.length - 2 ? kanter[i + 1] - 0.0225 : kanter[i + 1];
+        const bitar = ullTom && ullTom[0] < b2 && ullTom[1] > a2 ? [[a2, ullTom[0]], [ullTom[1], b2]] : [[a2, b2]];
+        bitar.forEach(([p0, p1], j) => {
+          if (p1 - p0 < 0.03) return;
+          delar.push({ obj: snUll(p0, p1, YA, YB, R1, A1 - 0.002), fran: new THREE.Vector3(), fas: 0, u0: p0, u1: p1 });
+          if (i === 0 && j === 0) sag(0.68, X0);
+        });
+      }
+      if (yttre) {
+        // ångspärren från sB, med en tejpad skarv
+        snBit(delar, sB, X1, YA, YB, A1, I1, SN_MAT.plast, null, 0); sag(0.58, X0);
+        snBit(delar, sB + 0.09, sB + 0.14, YA, YB, I1, I1 + 0.0004, SN_MAT.tejp, null, 0); sag(0.56, X0);
+        // installationsskiktet: liggande läkt c 600 (urtag för VP-röret) och ull mellan
+        const lv = [-0.4, 0.2];
+        lv.forEach((v, i) => {
+          [[sC, uEl - 0.016], [uEl + 0.016, X1]].forEach(([p0, p1]) => { if (p1 - p0 > 0.01) { snBit(delar, p0, p1, v - 0.0225, v + 0.0225, I1, P0, SN_MAT.traU, null, 0); sag(0.46 + i * 0.03, X0); } });
+          regU.filter(u => u > sC && u < X1).forEach(u => { const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.002, 10).rotateX(Math.PI / 2), SN_MAT.skruv); sk.position.set(u, v, P0 - 0.001); delar.push({ obj: sk, fran: new THREE.Vector3(), fas: 0 }); });
+        });
+        const vg = [YA, -0.4225, -0.3775, 0.1775, 0.2225, YB];
+        for (let k = 0; k < vg.length; k += 2) [[sC, uEl - 0.042], [uEl + 0.042, X1]].forEach(([p0, p1], j) => {
+          if (p1 - p0 < 0.03) return;
+          delar.push({ obj: snUll(p0, p1, vg[k], vg[k + 1], I1, P0 - 0.003), fran: new THREE.Vector3(), fas: 0, u0: p0, u1: p1 });
+          if (j === 0) sag(0.48, X0);
+        });
+      }
+      // elen: dosan med lock mot rummet, VP-röret upp till taket genom urtagen
+      {
+        const zd = P0 - 0.0225, grå = SN_MAT.dosa;
+        const dosa = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.042, 28).rotateX(Math.PI / 2), grå);
+        dosa.position.set(uEl, vEl, zd - 0.002); delar.push({ obj: dosa, fran: new THREE.Vector3(), fas: 0 });
+        const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.003, 28).rotateX(Math.PI / 2), grå);
+        fl.position.set(uEl, vEl, P0 - 0.0018); delar.push({ obj: fl, fran: new THREE.Vector3(), fas: 0 });
+        const rl = YB - (vEl + 0.03);
+        const vp = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0105, rl, 14, 1, true), SN_MAT.vp);
+        vp.geometry.attributes.uv.array.forEach((_, i, a) => { if (i % 2 === 1) a[i] *= rl / 0.012; });
+        vp.position.set(uEl, vEl + 0.03 + rl / 2, zd); delar.push({ obj: vp, fran: new THREE.Vector3(), fas: 0 });
+        // EKK 3G1,5 ut ur dosans sida åt höger, genom reglarnas borrhål (mitt i facket på innerväggen)
+        const kz = yttre ? zd : (R1 + A1) / 2, kl = X1 - (uEl + 0.034);
+        if (kl > 0.02) {
+          const k = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, kl, 10, 1, true).rotateZ(Math.PI / 2), SN_MAT.kabel);
+          k.position.set(uEl + 0.034 + kl / 2, vEl - 0.008, kz); delar.push({ obj: k, fran: new THREE.Vector3(), fas: 0 });
+          // dosans två skruvöron
+          [-1, 1].forEach(sd => { const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.002, 10).rotateX(Math.PI / 2), SN_MAT.skruv); sk.position.set(uEl + sd * 0.026, vEl, P0 - 0.0012); delar.push({ obj: sk, fran: new THREE.Vector3(), fas: 0 }); });
+        }
+      }
+      // två lösa panelbrädor mellan sD och sE, som läggs dit sist: fjädern åt vänster med dold
+      // spikning (dyckert snett genom fjädern i varje läkt/regel), smalt spår mellan brädorna
+      const spikV = yttre ? [-0.4, 0.2] : [-0.45, 0.05, 0.45];
+      for (let i = 0; i < 2; i++) {
+        const u0 = sD + i * 0.12, u1 = u0 + 0.12, st = 0.74 + i * 0.08;
+        const b = new THREE.Mesh(snBrada(0.12 - 0.0016, h - 0.002, -P0), bradMat(SN_MAT.panel, SN_MAT.panelBak));
+        b.position.set((u0 + u1) / 2, 0, P0 / 2);
+        delar.push({ obj: b, fran: new THREE.Vector3(), fas: 0, inn: { fran: new THREE.Vector3(0.07, 0.02, 0.2), start: st, sving: 0.55 } });
+        // fjädern (5 × 6 mm) i brädans vänstra kant och spåret vid fogen
+        snBit(delar, u0 - 0.0055, u0 + 0.001, -h / 2 + 0.001, h / 2 - 0.001, P0 + 0.004, P0 + 0.0095, SN_MAT.sagat, null, 0); delar[delar.length - 1].inn = { fran: new THREE.Vector3(0.05, 0, 0.16), start: st };
+        snBit(delar, u0 - 0.0008, u0 + 0.0008, -h / 2 + 0.001, h / 2 - 0.001, -0.0016, -0.0004, SN_MAT.fog, null, 0); delar[delar.length - 1].inn = { fran: new THREE.Vector3(0.05, 0, 0.16), start: st };
+        spikV.forEach((v, j) => { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.0014, 0.0014, 0.02, 6).rotateX(Math.PI / 2).rotateY(0.7), SN_MAT.skruv); sp.position.set(u0 - 0.002, v, P0 + 0.002); delar.push({ obj: sp, fran: new THREE.Vector3(Math.sin(0.7), 0, Math.cos(0.7)).multiplyScalar(0.03), fas: 0, inn: { fran: new THREE.Vector3(Math.sin(0.7), 0, Math.cos(0.7)).multiplyScalar(0.03), start: st + 0.1 + j * 0.015, tid: 0.05 } }); });
+        void b;
+      }
+      sKvar = sE;   // väggens egen panel till höger om sE stannar kvar (locket)
     } else return null;
     // hålet går från vänsterkanten till sågkanten (sKvar): till höger om den ligger fasadens egen
     // panel (plåt) kvar, så den sågade kanten är hålets högra sida och inget avviker i mönstret
@@ -2649,19 +2881,18 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     plan.push(new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.0015));
     { const ramG = new THREE.Group(); g.add(ramG); SN.ram = ramG; }
     {
-      const bw = typ === 'isolering' ? 0.12 : 0.2375, n = Math.ceil(hw / bw - 1e-6), lock = [];
+      const bw = typ === 'underlagsduk' ? 0.2375 : 0.12, n = Math.ceil(hw / bw - 1e-6), lock = [];
       for (let i = 0; i < n; i++) {
         const u0 = -w / 2 + i * bw, u1 = Math.min(hu1, u0 + bw), b2 = u1 - u0;
-        const mm = SN_MAT.yta.clone();
-        mm.stencilWrite = false; mm.stencilFunc = THREE.AlwaysStencilFunc; mm.clippingPlanes = null;
-        mm.transparent = true; mm.opacity = 1;
-        const dj = typ === 'isolering' ? 0.022 : 0.004;
-        const m = new THREE.Mesh(snUv(snLada(b2 - 0.002, h, dj), b2, h, dj), mm);
+        const fri = x => { x.stencilWrite = false; x.stencilFunc = THREE.AlwaysStencilFunc; x.clippingPlanes = null; x.transparent = true; x.opacity = 1; return x; };
+        const mm = typ === 'panel' ? bradMat(fri(SN_MAT.panel.clone()), fri(SN_MAT.panelBak.clone())) : fri(SN_MAT.yta.clone());
+        const dj = typ === 'isolering' ? 0.022 : typ === 'panel' ? 0.014 : 0.004;
+        const m = new THREE.Mesh(typ === 'panel' ? snBrada(b2 - 0.0016, h, dj) : snUv(snLada(b2 - 0.002, h, dj), b2, h, dj), mm);
         m.position.set((u0 + u1) / 2, 0, 0.0015 - dj / 2); m.renderOrder = 7; m.castShadow = true; m.receiveShadow = false;
         // de som ligger till vänster om sKvar lyfts bort, från höger (vid sågkanten) mot vänster
         const nLyft = n, kvar = false;
         const ord = Math.max(0, nLyft - 1 - i) / Math.max(1, nLyft - 1);
-        lock.push({ m, bas: m.position.clone(), start: kvar ? 99 : 0.02 + ord * 0.24, vrid: (i % 2 ? 1 : -1) * (0.08 + (i * 37 % 7) * 0.015) });
+        lock.push({ m, b2, bryt: typ === 'panel', bas: m.position.clone(), start: kvar ? 99 : 0.02 + ord * (typ === 'panel' ? 0.3 : 0.24), vrid: (i % 2 ? 1 : -1) * (0.08 + (i * 37 % 7) * 0.015) });
         g.add(m);
       }
       SN.lock = lock;
@@ -2669,18 +2900,21 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     const varldPlan = () => plan.map(p => p.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(hus.matrixWorld, g.matrix)));
     const klipp = varldPlan();
     I.renderer.localClippingEnabled = true;
-    [...new Set(delar.map(d => d.obj.material))].forEach(m => { m.clippingPlanes = klipp; });
+    [...new Set(delar.flatMap(d => [].concat(d.obj.material)))].forEach(m => { m.clippingPlanes = klipp; });
+    // de lösa brädorna kommer in framifrån, genom rummet: egna material utan stencil och klippning
+    delar.filter(d => d.inn).forEach(d => { const egen = x => { const m = x.clone(); m.stencilWrite = false; m.stencilFunc = THREE.AlwaysStencilFunc; m.clippingPlanes = null; return m; }; d.obj.material = Array.isArray(d.obj.material) ? d.obj.material.map(egen) : egen(d.obj.material); d.obj.castShadow = true; d.egenMat = true; });
     g.userData.klipp = klipp;
     hus.add(g); g.updateMatrixWorld(true);
+    SN.yta = typ === 'panel' ? JSON.stringify(yta) : null;
     SN.grupp = g; SN.typ = typ; SN.hus = hus; SN.delar = delar; SN.w = w; SN.h = h; SN.t = 0; SN.mal = 1; SN.mask = [g.children[0], g.children[1], g.children[2], SN.ram];
     snSatt(lugn ? 1 : 0.001);
     if (lugn) SN.t = 1;
     I.steg(snSteg);
     // målet i världen: rutan, lite djup
     const box = new THREE.Box3();
-    [[-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2]].forEach(([u, v]) => [0.03, typ === 'isolering' ? -0.28 : -0.13].forEach(z => box.expandByPoint(new THREE.Vector3(u, v, z).applyMatrix4(g.matrixWorld))));
+    [[-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2]].forEach(([u, v]) => (typ === 'panel' ? [0.03, 0.004] : [0.03, typ === 'isolering' ? -0.28 : -0.13]).forEach(z => box.expandByPoint(new THREE.Vector3(u, v, z).applyMatrix4(g.matrixWorld))));
     const n = new THREE.Vector3(0, 0, 1).transformDirection(g.matrixWorld).normalize();
-    SN.svar = { min: box.min.toArray(), max: box.max.toArray(), n: n.toArray(), fyll: 0.5 };
+    SN.svar = { min: box.min.toArray(), max: box.max.toArray(), n: n.toArray(), fyll: typ === 'panel' ? 0.55 : 0.5 };
     I.begarRender();
     return SN.svar;
   }
@@ -2691,11 +2925,25 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     const syns = t > 0.004;
     SN.mask.forEach(m => { m.scale.set(1, 1, 1); m.visible = syns; });
     (SN.lock || []).forEach(L => {
-      const e = inUt(Math.min(1, Math.max(0, (t - L.start) / 0.32)));
-      L.m.position.copy(L.bas); L.m.position.z += e * 0.42; L.m.position.y += Math.sin(e * Math.PI) * 0.06 + e * 0.1;
-      L.m.rotation.set(-e * 0.35, 0, L.vrid * e);
+      L.m.position.copy(L.bas);
+      let e;
+      if (L.bryt) {
+        // panelbrädan bänds loss: högerkanten släpper först (fjädern sitter kvar i spåret till
+        // vänster), sedan dras brädan ut ur fogen, lyfts och läggs undan
+        const b = Math.min(1, Math.max(0, (t - L.start) / 0.12)), ry = inUt(b) * 0.32;
+        e = inUt(Math.min(1, Math.max(0, (t - L.start - 0.09) / 0.26)));
+        L.m.position.x += -L.b2 / 2 + Math.cos(ry) * L.b2 / 2 - e * 0.05;
+        L.m.position.z += Math.sin(ry) * L.b2 / 2 + e * 0.38;
+        L.m.position.y += Math.sin(e * Math.PI) * 0.05 + e * 0.12;
+        L.m.rotation.set(-e * 0.28, -ry - e * 0.5, L.vrid * e);
+      } else {
+        e = inUt(Math.min(1, Math.max(0, (t - L.start) / 0.32)));
+        L.m.position.z += e * 0.42; L.m.position.y += Math.sin(e * Math.PI) * 0.06 + e * 0.1;
+        L.m.rotation.set(-e * 0.35, 0, L.vrid * e);
+      }
       const o = 1 - Math.min(1, Math.max(0, (e - 0.45) / 0.55));
-      L.m.material.opacity = o; L.m.material.depthWrite = o > 0.98; L.m.visible = o > 0.01;
+      [].concat(L.m.material).forEach(m => { m.opacity = o; m.depthWrite = o > 0.98; });
+      L.m.visible = o > 0.01;
     });
     SN.delar.forEach(d => {
       d.obj.position.copy(d.bas);
@@ -2705,6 +2953,15 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
         d.obj.scale.x = (d.u1 - vanster) / (d.u1 - d.u0);
         d.obj.position.x = (vanster + d.u1) / 2;
       }
+      // lösa delar som läggs dit (panelbrädorna): glider in framifrån och sätter sig i fogen
+      if (d.inn) {
+        const k = inUt(Math.min(1, Math.max(0, (t - d.inn.start) / (d.inn.tid || 0.16))));
+        d.obj.position.addScaledVector(d.inn.fran, 1 - k);
+        // brädan svänger in kring fjädern och trycks på plats
+        if (d.inn.sving) d.obj.rotation.y = -(1 - k) * (1 - k) * d.inn.sving;
+        d.obj.visible = syns && k > 0.001;
+        return;
+      }
       d.obj.visible = syns;
     });
   }
@@ -2712,21 +2969,24 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     if (!SN.grupp) return false;
     if (SN.hus !== I.hus()) { snittStang(true); return false; }
     const fore = SN.t;
-    if (SN.mal > SN.t) SN.t = Math.min(1, SN.t + dt / SNITT_UT);
+    if (SN.mal > SN.t) SN.t = Math.min(1, SN.t + dt / (SN.typ === 'panel' ? 3.2 : SNITT_UT));
     else if (SN.mal < SN.t) SN.t = Math.max(0, SN.t - dt / SNITT_IN);
     if (SN.t !== fore) snSatt(SN.t);
     if (SN.t === 0 && SN.mal === 0) { snittStang(true); return true; }
     return SN.t !== SN.mal;
   }
+  function snGomTillbaka() { (SN.gom || []).forEach(({ o, gml, ob, ny }) => { o.material = gml; o.onBeforeRender = ob; ny.forEach(m => m.dispose()); }); SN.gom = []; }
   function snittStang(direkt) {
-    if (!SN.grupp) return;
+    if (!SN.grupp) { snGomTillbaka(); return; }
     if (!direkt && !lugn && SN.t > 0) { SN.mal = 0; I.steg(snSteg); I.begarRender(); return; }
     const g = SN.grupp;
     if (g.parent) g.parent.remove(g);
     g.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
-    (SN.lock || []).forEach(L => L.m.material.dispose()); SN.lock = null;
+    (SN.lock || []).forEach(L => [].concat(L.m.material).forEach(m => m.dispose())); SN.lock = null;
+    (SN.delar || []).forEach(d => { if (d.egenMat) [].concat(d.obj.material).forEach(m => m.dispose()); });
     Object.values(SN_MAT).forEach(m => { m.clippingPlanes = null; });
     if (SN_MAT.sida.map) { SN_MAT.sida.map.dispose(); SN_MAT.sida.map = null; SN_MAT.sida.needsUpdate = true; }
+    snGomTillbaka();
     SN.grupp = null; SN.typ = null; SN.delar = null; SN.svar = null; SN.mal = 0; SN.t = 0;
     if (!S.bygge) I.steg(null);
     I.begarRender();

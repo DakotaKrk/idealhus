@@ -6,13 +6,13 @@
 // ritare.inneVyer, ritare.miljoLista); annars syns sidan som förut.
 // Inbäddat läge (?inbaddad=1, för husens egna sidor i en iframe): bara scenen och en
 // kort verktygsrad, länk till hela husritaren, och 3D:n startar först när den syns.
-import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261204a';
-import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261204a';
-import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261204a';
+import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261204u';
+import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261204u';
+import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261204u';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { visaGuide3d, guideSteg } from './guide3d.js?v=20261203s';
 
-const MOTOR_V = '20261204a';
+const MOTOR_V = '20261204d';
 // Standardutseendet: utan val i adressen (och när man kommer tillbaka till sidan med bakåtknappen
 // eller laddar om den) möts man av samma bild varje gång: Linnéa i falurött med svart tak och
 // vita detaljer, vinter, gyllene timmen, kameran i startvyn. Adressen som sidan själv skriver
@@ -3098,7 +3098,7 @@ if (kan('spak') && !FOTO) {
 // ---- Vad ingår?: sprängvyn med paketen (husritare-sprang.js) ----
 // Modulen tar knappen, panelen och etiketterna; Se inne, Öppna tak och Planlösning stänger den.
 if (ritare && ritare.sprang && !FOTO && !INB) {
-  import('./husritare-sprang.js?v=20261203v')
+  import('./husritare-sprang.js?v=20261204u')
     .then(m => m.kopplaSprang({ ritare, scen, knapp: document.querySelector('[data-vadingar]'), tillUte: () => bytLage('ute'), lage: vyLage }))
     .catch(e => console.warn('sprängvyn', e));
 }
@@ -3114,7 +3114,7 @@ const prodSynlig = P => (!P.loft || harLoft()) && (!P.modeller || P.modeller.inc
 let prodFok = null, prodPa = false;
 // Esc medan kameran ännu åker dit (kortet syns inte än): avbryt valet
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && prodPa && prodKort && !prodKort.oppen()) { e.stopPropagation(); e.preventDefault(); stangProdukt(false); } }, true);
-// genomskärningen (isolering, underlagsduk) och fokusramen bort
+// genomskärningen (isolering, underlagsduk, invändig panel) och fokusramen bort
 function prodStad(snittOcksa = true) {
   if (prodFok) prodFok.gom();
   const sv = ritare && ritare.sprangVy;
@@ -3207,10 +3207,10 @@ async function oppnaProdukt(id, kalla) {
   let svar = false;
   const opt = { fri: prodFri() };
   // dolda delar: en genomskärning i väggen eller taket öppnas, kameran åker till den
-  if (P.snitt && ritare.sprangVy && ritare.sprangVy.snitt) { try { const r = ritare.sprangVy.snitt(id); if (r) opt.ram = r; } catch (e) { console.warn(e); } }
+  if (P.snitt && ritare.sprangVy && ritare.sprangVy.snitt) { try { const yta = P.plats === 'inne' && kan('produktYta') ? ritare.produktYta(id) : null; const r = ritare.sprangVy.snitt(id, yta); if (r) opt.ram = r; } catch (e) { console.warn(e); } }
   // motorn tackar nej medan kameran fortfarande åker (förra klicket) eller huset byggs: försök igen tills den
-  // är ledig (högst ~2,5 s) i stället för att klicket försvinner ("ibland händer inget")
-  for (let f = 0; f < 32 && jobb === prodJobb; f++) {
+  // är ledig (högst ~6,5 s: in genom dörren tar en stund) i stället för att klicket försvinner ("ibland händer inget")
+  for (let f = 0; f < 80 && jobb === prodJobb; f++) {
     try { svar = ritare.produkt(id, opt); } catch (e) { console.warn(e); }
     if (svar || !((ritare.flyger && ritare.flyger()) || (ritare.upptagen && ritare.upptagen()))) break;
     await new Promise(r => setTimeout(r, 80));

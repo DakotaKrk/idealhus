@@ -2563,7 +2563,7 @@ function bordsdukning(y, sk = 0.11) {
       for (const s of [-1, 1]) ton('#e2d6c0', () => box('tyg', lx ? 0.012 : B, 0.0036, lx ? B : 0.012, lx ? s * (L / 2 - 0.02) : 0, y + 0.0018, lx ? 0 : s * (L / 2 - 0.02))); }));
     y += 0.003; SENBORD = null; }
   ton('#d9d2c6', () => svarv('keramik', [[0, 0], [0.05, 0], [0.09, 0.02], [sk, 0.06], [sk - 0.005, 0.065], [0.08, 0.03], [0, 0.025]], -0.12, y, 0.02, 44));   // 44 segment: kanten var kantig på nära håll
-  frukter(-0.12, y + 0.03, 0.02, 0.7);
+  frukter(-0.12, y + 0.03, 0.02, 0.7, [[0, -0.005], [0.08, 0], [sk - 0.005, 0.035], [0.3, 0.3]].map(([r, h]) => [r / 0.7, h / 0.7]));   // skålens insida, i fruktens oskalade mått
   vas(0.16, y, -0.04, '#8c8f80', 0.2, true);
   // ljuslykta i mässing och glas (Poly Haven) eller ljusstake i mässing med ett kronljus
   if (phMobel('Lantern_01', mx(0.04, y, 0.15, 0.4), { h: 0.27, glod: true, liten: true })) return;
@@ -4701,45 +4701,68 @@ function hall(x) {
 // Fruktskål: svarvad keramikskål (36 segment) med godstjocklek, och frukt i dämpade färger.
 function fruktskal(x, y, z) {
   ton('#ebe6dd', () => glans(0.6, () => svarv('keramik', [[0, 0], [0.05, 0], [0.056, 0.006], [0.1, 0.035], [0.135, 0.07], [0.14, 0.078], [0.134, 0.08], [0.128, 0.072], [0.094, 0.04], [0.05, 0.016], [0, 0.014]], x, y, z, 36)));
-  frukter(x, y + 0.016, z, 1);
+  // skålens insida (radie, höjd) räknat från frukternas golv
+  frukter(x, y + 0.016, z, 1, [[0, -0.002], [0.05, 0], [0.094, 0.024], [0.128, 0.056], [0.2, 0.2]]);
 }
-// Äpplen (tillplattade, med fördjupning och skaft), citron, apelsin, päron och bananer.
-function frukter(x, y, z, s = 1) {
+// Äpplen (tillplattade, med fördjupning och skaft), apelsin, citron och bananer.
+// Frukten ligger i en ring på skålens insida (inn: profilen [radie, höjd] i oskalade mått),
+// var och en vilar mot golvet eller sluttningen utan att gå in i grannen. Bananklasen läggs
+// ovanpå: varje banan lyfts så att den vilar på frukten under den och inte går igenom någon.
+function frukter(x, y, z, s = 1, inn = [[0, 0], [1, 0]]) {
   const S = (r, sx, sy, sz) => new T.SphereGeometry(r * s, 20, 14).scale(sx, sy, sz);
-  const appel = (dx, dz, fg, a) => {
-    const g = S(0.037, 1, 0.88, 1), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const yy = p.getY(i) / (0.037 * s * 0.88); if (yy > 0.75) p.setY(i, p.getY(i) - 0.006 * s * (yy - 0.75) * 4); }
+  const golv = d => { for (let i = 1; i < inn.length; i++) if (d <= inn[i][0]) { const [a, ha] = inn[i - 1], [b, hb] = inn[i]; return ha + (hb - ha) * (d - a) / (b - a); } return inn[inn.length - 1][1]; };
+  // mittens höjd för en frukt (halva bredden R, halva höjden Rv) med mitten på radien d
+  const vila = (d, R, Rv) => { let h = -1; for (let k = -10; k <= 10; k++) { const u = k / 10, dd = Math.abs(d + u * R); h = Math.max(h, golv(dd) + Rv * Math.sqrt(1 - u * u)); } return h; };
+  const F = [], ring = 0.065, va = 0.5;
+  const plats = (i, R, Rv) => { const a = va + i * 2 * PI / 5, d = ring; return { a, dx: Math.cos(a) * d, dz: Math.sin(a) * d, y: vila(d, R, Rv), R, Rv }; };
+  const appel = (i, fg) => {
+    const f = plats(i, 0.037, 0.037 * 0.88), g = S(0.037, 1, 0.88, 1), p = g.attributes.position;
+    for (let j = 0; j < p.count; j++) { const yy = p.getY(j) / (0.037 * s * 0.88); if (yy > 0.75) p.setY(j, p.getY(j) - 0.006 * s * (yy - 0.75) * 4); }
     g.computeVertexNormals();
-    ton(fg, () => lagg('keramik', g, mx(x + dx * s, y + 0.032 * s, z + dz * s, a)));
-    ton('#5b4330', () => lagg('ek', new T.CylinderGeometry(0.0018 * s, 0.0022 * s, 0.018 * s, 6), mx(x + dx * s, y + 0.06 * s, z + dz * s, 0, 0.3, 0)));
+    ton(fg, () => lagg('keramik', g, mx(x + f.dx * s, y + f.y * s, z + f.dz * s, i)));
+    ton('#5b4330', () => lagg('ek', new T.CylinderGeometry(0.0018 * s, 0.0022 * s, 0.018 * s, 6), mx(x + f.dx * s, y + (f.y + 0.026) * s, z + f.dz * s, 0, 0.3, 0)));
+    F.push(f);
   };
-  appel(0, 0.02, '#a94d3c', 0); appel(0.06, -0.02, '#9aa152', 1); appel(-0.05, -0.035, '#b4553f', 2);
-  ton('#d4bd58', () => lagg('keramik', S(0.03, 1.35, 0.95, 0.95), mx(x - 0.055 * s, y + 0.03 * s, z + 0.04 * s, 0.4)));
-  ton('#d4853a', () => lagg('keramik', S(0.036, 1, 0.94, 1), mx(x + 0.02 * s, y + 0.065 * s, z - 0.005 * s)));
-  ton('#b9b35c', () => svarv('keramik', [[0, 0], [0.02 * s, 0.002], [0.034 * s, 0.03 * s], [0.03 * s, 0.05 * s], [0.018 * s, 0.07 * s], [0.012 * s, 0.085 * s], [0, 0.09 * s]], x + 0.07 * s, y, z + 0.045 * s, 20));
+  appel(0, '#a94d3c'); appel(1, '#9aa152'); appel(3, '#b4553f');
+  // apelsin med en liten fördjupning och ett mörkt fäste
+  { const f = plats(2, 0.036, 0.034); F.push(f);
+    ton('#d4853a', () => lagg('keramik', S(0.036, 1, 0.94, 1), mx(x + f.dx * s, y + f.y * s, z + f.dz * s)));
+    ton('#6b5a32', () => lagg('ek', new T.SphereGeometry(0.004 * s, 8, 6).scale(1, 0.4, 1), mx(x + f.dx * s, y + (f.y + 0.0338) * s, z + f.dz * s))); }
+  // citron på längden mot skålens mitt (smal åt grannarna)
+  { const f = plats(4, 0.0405, 0.0285); f.y = Math.max(f.y, vila(ring, 0.0285, 0.0285)); F.push({ ...f, R: 0.0405 });
+    ton('#d4bd58', () => lagg('keramik', S(0.03, 1.35, 0.95, 0.95), mx(x + f.dx * s, y + f.y * s, z + f.dz * s, -f.a))); }
   // bananer: en klase om tre, 18 cm långa och böjda, med femkantigt snitt (fem mjuka åsar),
   // trubbig mörk blomände och en hals som smalnar mot en gemensam stjälk. Bananerna
-  // fläktar ut från stjälken och ligger på frukten (förr små, lösa fingrar som stack upp).
-  const ks = V(x + 0.085 * s, y + 0.072 * s, z + 0.035 * s);   // klasens stjälk i skålens kant
+  // fläktar ut från stjälken vid kanten och ligger över frukten.
+  const k = new T.QuadraticBezierCurve3(V(-0.18, 0.04, 0), V(-0.09, -0.018, 0), V(0, 0, 0));
+  const kx = 0.095, kz = -0.01, rb = 0.0165, c = V(0, 0, 0);
+  let stj = 0;
   for (let i = 0; i < 3; i++) {
-    const k = new T.QuadraticBezierCurve3(V(-0.18, 0.04, 0), V(-0.09, -0.018, 0), V(0, 0, 0));
-    const g = new T.TubeGeometry(k, 20, 1, 10, false), p = g.attributes.position, c = V(0, 0, 0);
+    const ry = (i - 1) * 0.4 - 0.1;   // stjälken vid +x, bananerna in över skålens mitt
+    // lägsta stjälkhöjd där banan i inte går in i någon frukt (provat längs bananen)
+    let h = golv(0.13) + rb;
+    for (let j = 0; j <= 24; j++) {
+      k.getPoint(j / 24, c);
+      const wx = kx + c.x * Math.cos(ry), wz = kz - c.x * Math.sin(ry);
+      F.forEach(f => { const R = f.R + rb, Rv = f.Rv + rb, q = Math.hypot(wx - f.dx, wz - f.dz); if (q < R) h = Math.max(h, f.y + Rv * Math.sqrt(1 - (q / R) ** 2) - c.y); });
+    }
+    const g = new T.TubeGeometry(k, 20, 1, 10, false), p = g.attributes.position, cc = V(0, 0, 0);
     for (let j = 0; j <= 20; j++) {
       const u = j / 20;
-      let rr = 0.0165 * Math.pow(Math.sin(PI * Math.min(1, 0.05 + u * 0.75)), 0.5);
+      let rr = rb * Math.pow(Math.sin(PI * Math.min(1, 0.05 + u * 0.75)), 0.5);
       if (u > 0.84) rr *= 1 - 0.55 * (u - 0.84) / 0.16;   // halsen mot stjälken
-      k.getPointAt(u, c);
-      for (let q = 0; q <= 10; q++) { const n = j * 11 + q, f = rr * (1 - 0.07 * Math.cos(PI * q)); p.setXYZ(n, c.x + (p.getX(n) - c.x) * f, c.y + (p.getY(n) - c.y) * f, c.z + (p.getZ(n) - c.z) * f); }
+      k.getPointAt(u, cc);
+      for (let q = 0; q <= 10; q++) { const n = j * 11 + q, f = rr * (1 - 0.07 * Math.cos(PI * q)); p.setXYZ(n, cc.x + (p.getX(n) - cc.x) * f, cc.y + (p.getY(n) - cc.y) * f, cc.z + (p.getZ(n) - cc.z) * f); }
     }
     g.computeVertexNormals();
     g.scale(s, s, s);
-    // fläkt runt stjälken; den mellersta ligger lite högre (ovanpå de andra)
-    const m = mx(ks.x, ks.y + (i === 1 ? 0.012 : 0) * s, ks.z, -0.3 + (i - 1) * 0.42, 0, -0.06);
+    const m = mx(x + kx * s, y + h * s, z + kz * s, ry);
     ton(['#dcc25e', '#e3ca66', '#d6bb57'][i], () => glans(2.2, () => lagg('keramik', g, m)));
     ton('#3b2f24', () => lagg('ek', new T.SphereGeometry(0.0058 * s, 8, 6).translate(-0.18 * s, 0.04 * s, 0), m.clone()));
+    stj = Math.max(stj, h);
   }
-  // gemensam stjälk (krona) i gröngrått
-  ton('#7d7a4a', () => lagg('ek', new T.CylinderGeometry(0.0055 * s, 0.0075 * s, 0.03 * s, 8).rotateZ(-1.0).translate(0.012 * s, 0.009 * s, 0), mx(ks.x, ks.y, ks.z, -0.3)));
+  // gemensam stjälk (krona) i gröngrått, där halsarna möts
+  ton('#7d7a4a', () => lagg('ek', new T.CylinderGeometry(0.0055 * s, 0.0075 * s, 0.03 * s, 8).rotateZ(-1.0).translate(0.012 * s, 0.009 * s, 0), mx(x + kx * s, y + stj * s, z + kz * s, -0.1)));
 }
 
 // Redskapskruka: avsmalnande glaserad kruka med rundad kant och fot, och blandade
