@@ -2135,3 +2135,106 @@ html body:not(.ritsidan) .guide__lista > li::before {
   background: radial-gradient(circle at 35% 30%, #fff, #f2b56d 55%, #c37a35);
   box-shadow: 0 0 5px rgba(240, 170, 90, 0.6);
 }
+
+/* =====================================================================================================
+   50. "Vad får jag bygga?" i menyn: en levande iOS-knapp.
+   - Kroppen blir blankt glas med en ljus spegelkant upptill och en varm botten.
+   - Bakom knappen andas ett mjukt, suddigt norrsken i koppar som långsamt roterar (som Siri/Apple
+     Intelligence-glöden, men i sajtens färger), och ringen runt kanten fortsätter att snurra lugnt.
+   - Ikonen blir en mörk glas-squircle som gör ett litet glatt hopp med en lutning med jämna mellanrum,
+     och plustecknet (måttet) glimmar.
+   - Hover: knappen lyfter, ikonen lutar sig. Tryck: fjädrande krympning.
+   ===================================================================================================== */
+html:not([data-tema="mork"]) body:not(.ritsidan) .main-nav .main-nav__verktyg:not(.main-nav__link--active) {
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #fffdf9 0%, #fdefdb 60%, #f9e1c1 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1.5px 3px rgba(196, 122, 50, 0.16),
+    0 1px 2px rgba(120, 70, 20, 0.08),
+    0 12px 26px -12px rgba(201, 128, 52, 0.8);
+}
+html body:not(.ritsidan) .main-nav .main-nav__verktyg {
+  transition: transform 0.5s var(--lg-fjader), box-shadow 0.4s ease;
+}
+html body:not(.ritsidan) .main-nav .main-nav__verktyg::after {
+  inset: -9px -12px;
+  border-radius: 999px;
+  background: conic-gradient(from var(--mv-vinkel, 0deg), #ffb35c, #ffe2b4, #ee8a46, #fff0d6, #f6a85a, #ffb35c);
+  filter: blur(14px);
+  opacity: 0.5;
+}
+html body:not(.ritsidan) .main-nav__verktyg-ikon {
+  border-radius: 34%;
+  background:
+    radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(160deg, #3d372f, #161411);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(240, 181, 110, 0.35), 0 6px 12px -5px rgba(27, 25, 21, 0.7);
+  transition: rotate 0.5s var(--lg-fjader), scale 0.5s var(--lg-fjader);
+}
+html body:not(.ritsidan) .main-nav__verktyg-ikon svg { filter: drop-shadow(0 0 0 rgba(246, 200, 143, 0)); }
+@media (prefers-reduced-motion: no-preference) {
+  html body:not(.ritsidan) .main-nav .main-nav__verktyg::before {
+    animation: mv-snurr 7s linear infinite;
+  }
+  html body:not(.ritsidan) .main-nav .main-nav__verktyg::after {
+    animation: mv-snurr 9s linear infinite, lg-aura 4.2s ease-in-out infinite;
+  }
+  html body:not(.ritsidan) .main-nav__verktyg-ikon {
+    animation: lg-ikonhopp 6.5s cubic-bezier(0.3, 0.7, 0.4, 1) 2.2s infinite;
+  }
+  html body:not(.ritsidan) .main-nav__verktyg-ikon svg {
+    animation: lg-ikonglim 6.5s ease-in-out 2.2s infinite;
+  }
+  html body:not(.ritsidan) .main-nav__verktyg-text { animation-iteration-count: infinite; animation-duration: 7s; }
+}
+@keyframes lg-aura {
+  0%, 100% { opacity: 0.32; scale: 0.94; }
+  50% { opacity: 0.72; scale: 1.05; }
+}
+@keyframes lg-ikonhopp {
+  0%, 74%, 100% { translate: 0 0; rotate: 0deg; scale: 1; }
+  79% { translate: 0 -4px; rotate: -10deg; scale: 1.1; }
+  85% { translate: 0 0; rotate: 6deg; scale: 0.96; }
+  90% { rotate: -3deg; scale: 1.02; }
+  95% { rotate: 1deg; scale: 1; }
+}
+@keyframes lg-ikonglim {
+  0%, 74%, 100% { filter: drop-shadow(0 0 0 rgba(246, 200, 143, 0)); }
+  82% { filter: drop-shadow(0 0 4px rgba(255, 210, 150, 0.95)); }
+}
+@media (hover: hover) {
+  html body:not(.ritsidan) .main-nav .main-nav__verktyg:hover { transform: translateY(-2px) scale(1.02); }
+  html body:not(.ritsidan) .main-nav .main-nav__verktyg:hover .main-nav__verktyg-ikon { rotate: -8deg; scale: 1.08; animation-play-state: paused; }
+  html body:not(.ritsidan) .main-nav .main-nav__verktyg:hover::after { opacity: 0.85; }
+}
+html body:not(.ritsidan) .main-nav .main-nav__verktyg:active { transform: scale(0.95); transition-duration: 0.12s; }
+html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__verktyg:not(.main-nav__link--active) {
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #3d352b, #1d1a16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 26px -12px rgba(240, 181, 110, 0.5);
+}
+
+/* 51. Storlekskapseln i mobilmenyn (30 m², 40 m² …): blank gel med spegelkant upptill och mörkare
+   underkant, tydligare kopparsiffror, och den poppar fjädrande när man trycker på raden. */
+html:not([data-tema="mork"]) body:not(.ritsidan) .mmeny__modeller a::before {
+  padding: 4px 10px 5px;
+  color: #7a4418;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.25) 48%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(180deg, #fde9cc 0%, #f6d3a2 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 1px rgba(160, 95, 35, 0.22),
+    inset 0 0 0 0.5px rgba(196, 122, 50, 0.5),
+    0 3px 8px -3px rgba(160, 95, 35, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.01em;
+  transition: scale 0.45s var(--lg-fjader), box-shadow 0.3s ease;
+}
+html body:not(.ritsidan) .mmeny__modeller a:active::before { scale: 1.1; }
+@media (hover: hover) {
+  html body:not(.ritsidan) .mmeny__modeller a:hover::before { scale: 1.06; }
+}
