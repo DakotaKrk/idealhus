@@ -170,4 +170,6 @@ if ($ok && KVITTO) {
 }
 @file_put_contents(LOGG, date('Y-m-d H:i:s') . ' ' . implode(' ', $logg) . ($bild !== '' ? ' bild' : '') . (!empty($f['bild_url']) ? ' bildlänk' : '') . "\n", FILE_APPEND);
 if (!$ok) svar(500, ['ok' => false, 'fel' => 'skickades inte']);
+// besöksstatistiken räknar förfrågan (bara typen, inget om kunden)
+if (is_file(__DIR__ . '/besok.php')) { try { require_once __DIR__ . '/besok.php'; lh_besok_handelse(($f['typ'] ?? '') === 'offert' ? 'offert' : 'kontakt'); } catch (Throwable $e) {} }
 svar(200, ['ok' => true]);

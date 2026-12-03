@@ -2,11 +2,16 @@
 <html lang="sv">
   <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-KXYDMGB7V3k7eTalQlLvKheBSU0KdLl6IAgRAp/SFTk=' 'sha256-WPwioOxqCWwRtLEQBVdKMod2Qdpd3+5ZhmMYopWhvVM=' 'sha256-mvfJv4zHPS5gvWq/NW3B0eWnrccdca8ygQLdc94MYNY=' 'sha256-xCUDw0nzIX+gCKH+2LXVClz8NayJ6lJt6uschj7gZe8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; frame-src 'self'; base-uri 'self'; form-action 'self'; worker-src 'none'" data-ih-csp>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-KXYDMGB7V3k7eTalQlLvKheBSU0KdLl6IAgRAp/SFTk=' 'sha256-WPwioOxqCWwRtLEQBVdKMod2Qdpd3+5ZhmMYopWhvVM=' 'sha256-mvfJv4zHPS5gvWq/NW3B0eWnrccdca8ygQLdc94MYNY=' 'sha256-xCUDw0nzIX+gCKH+2LXVClz8NayJ6lJt6uschj7gZe8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; frame-src 'self'; base-uri 'self'; form-action 'self'; worker-src 'self'" data-ih-csp>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#f8f4ed">
     <script src="tema-tidigt.js?v=20261101m"></script>
+    <!-- Virveln från inloggningen fortsätter här tills vyn är ritad (virvel.js, som Uperformances laddning.js) och sidbytena (vt.js) -->
+    <link rel="stylesheet" href="virvel.css?v=20261127e">
+    <link rel="stylesheet" href="vt.css?v=20261127e">
+    <script src="vt.js?v=20261127e"></script>
+    <script src="virvel.js?v=20261127e" data-crm></script>
     <title>Legohus CRM</title>
     <link rel="icon" href="../images/legohus.svg" type="image/svg+xml">
     <!-- Ej inloggad: till inloggningen, med adressen man ville till. -->
@@ -47,7 +52,7 @@
     <link rel="stylesheet" href="samtal.css?v=20261110i">
     <link rel="stylesheet" href="samtal-dela.css?v=20261029b">
     <link rel="stylesheet" href="oversikt.css?v=20261101i">
-    <link rel="stylesheet" href="glas.css?v=20261102f">
+    <link rel="stylesheet" href="glas.css?v=20261102g">
     <link rel="stylesheet" href="assistent.css?v=20261112k">
   </head>
   <body>

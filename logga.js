@@ -345,3 +345,23 @@
     'input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none}';
   (document.head || document.documentElement).appendChild(s);
 })();
+
+/* Besöksräknaren (2026-12-03): en rad per sidvisning till besok.php. Inga kakor, inget i
+   localStorage, ingen IP sparas (se besok.php). Hoppar över robotar, förhandsvisningar
+   och sidor öppnade som fil. Statistiken visas på statistik.php. */
+(function () {
+  try {
+    if (navigator.webdriver || location.protocol.indexOf('http') !== 0) return;
+    if (document.visibilityState === 'prerender') return;
+    var q = new URLSearchParams(location.search);
+    var data = JSON.stringify({
+      p: location.pathname,
+      r: document.referrer || '',
+      u: q.get('utm_source') || '',
+      w: window.innerWidth || 0
+    });
+    var url = 'besok.php';
+    if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([data], { type: 'text/plain' }))) return;
+    fetch(url, { method: 'POST', body: data, keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'text/plain' } }).catch(function () {});
+  } catch (e) { /* räknaren får aldrig störa sidan */ }
+})();
