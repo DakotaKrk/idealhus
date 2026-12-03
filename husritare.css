@@ -222,6 +222,14 @@ html.inbaddad .ritare__laddar .kl-logga { height: clamp(34px, 9vw, 52px); }
 .ritare__tips svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; animation: k-vrid 1.6s ease-in-out 0.8s 2; }
 .ritare__tips.borta { opacity: 0; translate: -50% -4px; }
 .kf__scen--dragit:not(.kf__scen--inne) .ritare__tips:not(.kf__tips--besked) { opacity: 0; }
+/* guiden (guide3d.js) står i handens ställe; den går undan inne, i planen, när kameran flyger och under språnget */
+.kf__scen--guide:not(.kf__scen--inne) .ritare__tips:not(.kf__tips--besked) { opacity: 0; }
+.kf__scen:is(.kf__scen--inne, .kf__scen--plan, .kf__scen--flyger, .kf__scen--sprang) .g3d { opacity: 0; pointer-events: none; }
+.kf__scen .g3d__stang { pointer-events: auto; }
+.kf__scen:is(.kf__scen--inne, .kf__scen--plan, .kf__scen--flyger, .kf__scen--sprang) .g3d .g3d__stang { pointer-events: none; }
+html.byggapp .kf__scen .g3d { top: 18px; }
+/* sammanfattningens 3D: nere i bildens kant (uppe sitter rutans stängknapp) */
+.ksam__bild .g3d { top: auto; bottom: 12px; }
 /* inne ligger tipset ovanför verktygen; html.inbaddad satte förr top också, och då
    drogs tipset ut till en hög mörk kapsel mitt i bilden */
 html .kf__scen--inne .ritare__tips, html.inbaddad .kf__scen--inne .ritare__tips { top: auto; bottom: 84px; }

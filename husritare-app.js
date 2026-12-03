@@ -836,7 +836,14 @@ function bygg() {
     e.preventDefault();
     tillOffert();
   }, true);
-  let paVag = false;
+  let paVag = false, varPaOffert = false;
+  // Tillbaka från offerten ur webbläsarens sidminne (bakåt): 3D-grafiken kan då komma tillbaka
+  // trasig (delar av bilen och huset saknades på mobilen). Ladda om med samma val, utan intro.
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted || !varPaOffert) return;
+    const q = new URLSearchParams(location.search); q.set('intro', '0');
+    location.replace('?' + q.toString() + location.hash);
+  });
   async function tillOffert() {
     if (paVag) return;
     paVag = true;
@@ -869,6 +876,7 @@ function bygg() {
     catch (e) { try { data.bild = ''; sessionStorage.setItem('bygg-offert', JSON.stringify(data)); } catch (e2) { try { data.produkt = ''; sessionStorage.setItem('bygg-offert', JSON.stringify(data)); } catch (e3) { /* privat läge: sidan läser adressen */ } } }
     const ut = new URLSearchParams();
     ['modell', 'paket', 'ritat'].forEach(n => { if (q.get(n)) ut.set(n, q.get(n)); });
+    varPaOffert = true;
     setTimeout(() => { location.href = 'offert.html?' + ut.toString(); }, lugn() ? 0 : 180);
     setTimeout(() => { paVag = false; H.classList.remove('bapp-ut'); }, 2500);
   }

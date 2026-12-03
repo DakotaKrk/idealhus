@@ -10,6 +10,7 @@ import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261203n';
 import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261203n';
 import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261203n';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
+import { visaGuide3d, guideSteg } from './guide3d.js?v=20261203r';
 
 const MOTOR_V = '20261203n';
 // Standardutseendet: utan val i adressen (och när man kommer tillbaka till sidan med bakåtknappen
@@ -193,6 +194,7 @@ try {
     laddar.classList.add('klar'); scen.classList.add('kf__scen--klar');
     try { if (typeof ritare.starta === 'function') ritare.starta(); } catch (e) { console.warn(e); }
     setTimeout(() => laddar.classList.add('borta'), 1200);
+    setTimeout(startaGuide, 900);
     setTimeout(visaDorrTips, 5000);
   };
   const redo = ritare.redo && typeof ritare.redo.then === 'function' ? ritare.redo : Promise.resolve();
@@ -228,7 +230,7 @@ function visaTips(text, ms = 4000) {
 const DORR_TIPS = 'legohus-dorr-tips';
 function dorrTipsSett() { try { localStorage.setItem(DORR_TIPS, '1'); } catch (e) { /* privat läge */ } }
 function visaDorrTips() {
-  if (INB || FOTO || vyLage() !== 'ute') return;
+  if (INB || FOTO || vyLage() !== 'ute' || scen.classList.contains('kf__scen--guide')) return;
   try { if (localStorage.getItem(DORR_TIPS)) return; } catch (e) { return; }
   dorrTipsSett();
   visaTips(finPekare.matches ? 'Klicka på dörren för att gå in' : 'Tryck på dörren för att gå in', 5000);
@@ -240,7 +242,23 @@ function gomHanden() {
   try { sessionStorage.setItem(TIPS_NYCKEL, '1'); } catch (e) { /* privat läge */ }
 }
 try { if (sessionStorage.getItem(TIPS_NYCKEL)) gomHanden(); } catch (e) { /* privat läge */ }
-if (!harDragit) setTimeout(() => { if (!harDragit) gomHanden(); }, 5000);
+// Guiden (guide3d.js) ersätter handen: hur man vrider, zoomar och går in genom dörren, efter
+// vad man har för skärm. En gång per besök, när huset syns (efter laddningssidan). Den tonar
+// bort efter ett varv, med krysset eller när man rör huset; då går handen också undan.
+let guide3d = null;
+if (!harDragit && !FOTO) scen.classList.add('kf__scen--guide');
+function startaGuide() {
+  if (FOTO || harDragit || guide3d) return;
+  const H = document.documentElement;
+  if (H.classList.contains('bintro-pa')) {
+    const mo = new MutationObserver(() => { if (!H.classList.contains('bintro-pa')) { mo.disconnect(); setTimeout(startaGuide, 450); } });
+    mo.observe(H, { attributes: true, attributeFilter: ['class'] });
+    return;
+  }
+  if (vyLage() !== 'ute') { scen.classList.remove('kf__scen--guide'); gomHanden(); return; }
+  dorrTipsSett();   // dörren är med i guiden: inget eget dörrtips efteråt
+  guide3d = visaGuide3d(scen, { steg: guideSteg('ritare'), tema: 'mork', duk, nar: () => { scen.classList.remove('kf__scen--guide'); gomHanden(); } });
+}
 
 // ---- inne: hur man går (chipet ovanför verktygen och ?-knappen) ----
 // glider in när man kliver in, går bort efter 4 s eller vid första rörelsen
@@ -2489,8 +2507,7 @@ function summa3dAka(pos, mal, tid = 600) {
 function summa3dTagit() {
   if (!summa3d.styr) return;
   summa3d.styr.autoRotate = false;
-  const t = summa3d.tips;
-  if (t && !t.hidden) { t.classList.add('ksam__tips--ut'); setTimeout(() => { t.hidden = true; }, 300); }
+  if (summa3d.guide) summa3d.guide.stang();
 }
 function summa3dStart(duk) {
   const S = ritare && ritare.sprang;
@@ -2545,8 +2562,10 @@ function summa3dStart(duk) {
   st.update();
   summa3d.start = { pos: summa3d.kam.position.clone(), mal: st.target.clone() };
   st.autoRotate = !lugn();
-  summa3d.tips.hidden = false; summa3d.tips.classList.remove('ksam__tips--ut');
-  summa3d.tips.lastChild.textContent = matchMedia('(pointer: coarse)').matches ? 'Dra i sidled för att vrida' : 'Dra för att vrida · dubbelklicka för att börja om';
+  // texten finns kvar för skärmläsare (aria-describedby); det synliga är guiden (guide3d.js), en gång per besök
+  summa3d.tips.hidden = true;
+  summa3d.tips.lastChild.textContent = matchMedia('(pointer: coarse)').matches ? 'Dra i sidled för att vrida, nyp för att zooma, tryck två gånger för att börja om' : 'Dra för att vrida, scrolla för att zooma, dubbelklicka för att börja om';
+  if (!summa3d.guideVisad) { summa3d.guideVisad = true; summa3d.guide = visaGuide3d(duk.parentElement, { steg: guideSteg('vy'), tema: 'ljus', duk }); }
   duk.parentElement.classList.add('ksam__bild--3d');
   summa3d.oppen = true;
   summa3dBegar();
@@ -2555,6 +2574,7 @@ function summa3dStart(duk) {
 // rutan stängd: ingen bildruta till, huvudvyn ritas om av motorn (inget annat att släppa: samma motor)
 function summa3dStopp() {
   summa3d.oppen = false; summa3d.aka = null;
+  if (summa3d.guide) summa3d.guide.stang();
   if (summa3d.ram) { cancelAnimationFrame(summa3d.ram); summa3d.ram = 0; }
   if (summa3d.styr) summa3d.styr.autoRotate = false;
   const S = ritare && ritare.sprang;

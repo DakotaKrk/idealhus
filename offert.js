@@ -7,6 +7,7 @@
 // Skicka: förfrågan skickas i bakgrunden till skicka.php, som mejlar den från servern.
 // (Utan FORM_ENDPOINT öppnas besökarens e-postprogram med förfrågan ifylld, mailto.)
 import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261203n';
+import { visaGuide3d, guideSteg, PEK } from './guide3d.js?v=20261203r';
 
 const FORM_ENDPOINT = 'skicka.php';
 const FORM_MOTTAGARE = 'info@legohusstockholm.se';
@@ -86,15 +87,13 @@ const ovriga = rader.filter(r => !r[2] && !KULORER[r[0]] && !DOLJ.includes(r[0])
 if (ovriga.length) { const o = $('[data-off-ovrigt]'); o.hidden = false; o.innerHTML = ovriga.map(([dt, dd]) => '<div><dt>' + esc(dt) + '</dt><dd>' + esc(dd) + '</dd></div>').join(''); }
 if (!kulorRader.length && !ovriga.length) $('[data-off-kulor-del]').hidden = true;
 
-document.querySelectorAll('[data-off-andra], [data-off-tillbaka]').forEach(a => {
-  a.href = hus.adress;
-  // tillbaka i historiken när man kom från ritaren (då står ritaren kvar som den var)
-  a.addEventListener('click', e => {
-    let franRitaren = false;
-    try { franRitaren = !!document.referrer && new URL(document.referrer).origin === location.origin && /rita-hus\.html/.test(new URL(document.referrer).pathname); } catch (x) { franRitaren = false; }
-    if (franRitaren && history.length > 1 && !H.classList.contains('off-klar')) { e.preventDefault(); history.back(); }
-  });
-});
+// Ändra i ritaren: ritaren laddas på nytt med alla val (adressen), utan intro. Förut backade
+// knappen i historiken; då kom ritaren ur sidminnet och 3D-bilden kunde vara trasig på mobilen.
+const tillRitaren = (() => {
+  try { const u = new URL(hus.adress, location.href); u.searchParams.set('intro', '0'); return u.pathname.split('/').pop() + u.search + u.hash; }
+  catch (x) { return hus.adress; }
+})();
+document.querySelectorAll('[data-off-andra], [data-off-tillbaka]').forEach(a => { a.href = tillRitaren; });
 
 // ---- bilden: studiobild från ritaren > kundens vy > modellens foto (platshållare för 3D-vyn) ----
 const bild = $('[data-off-bild]'), bildNy = $('[data-off-bild-ny]'), scen = $('[data-off-scen]');
@@ -387,10 +386,22 @@ function studio(R) {
 
 // startvyn: 3/4 framifrån (entrén syns), lite ovanför, huset fyller ca 78 % av rutan
 function startVy(R) {
+  const T = R.sprang.THREE, az = 0.6, el = 0.22;
+  return passaVy(R, new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)));
+}
+// kameran längs riktningen rikt (från huset mot kameran), på det avstånd där hela huset ryms i
+// just den här rutan. Kundens vy från ritaren använder samma: vinkeln behålls men avståndet räknas
+// om, för ritarens ruta var bredare än offertens och huset klipptes annars av i kanten.
+// hela: räkna med husets verkliga mått (takfot, trappa, altan), inte bara motorns ext, och
+// centrera huset i rutan – från andra vinklar än startvyn sticker taket annars ut i kanten.
+function passaVy(R, rikt, hela = false) {
   const s = R.sprang, T = s.THREE, kam = s.kamera, h = s.hus(), e = h.userData.ext, hojd = h.userData.hojd;
   const box = new T.Box3(new T.Vector3(e.x0, 0, e.z0), new T.Vector3(e.x1, hojd + 0.3, e.z1));
+  if (hela) {
+    const verklig = new T.Box3().setFromObject(h);
+    if (!verklig.isEmpty()) { box.union(verklig); box.min.y = Math.max(box.min.y, 0); }
+  }
   const c = box.getCenter(new T.Vector3()), mal = new T.Vector3(c.x, c.y * 0.8, c.z);
-  const az = 0.6, el = 0.22, rikt = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   const horn = [];
   for (let i = 0; i < 8; i++) horn.push(new T.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
   const prov = new T.PerspectiveCamera(kam.fov, kam.aspect, 0.1, 500);
@@ -400,6 +411,12 @@ function startVy(R) {
     let x0 = 1, x1 = -1, y0 = 1, y1 = -1;
     horn.forEach(v => { const p = v.clone().project(prov); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
     d *= Math.max((x1 - x0) / 2 / 0.8, (y1 - y0) / 2 / 0.72);
+    if (hela) {
+      // flytta målpunkten så att husets bild hamnar mitt i rutan (samma djup som målet)
+      const djup = mal.clone().project(prov).z;
+      const mitt = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, djup).unproject(prov);
+      mal.add(mitt.sub(mal));
+    }
   }
   return { pos: mal.clone().addScaledVector(rikt, d), mal, d };
 }
@@ -417,7 +434,17 @@ function tagit() {
   const s = live.R && live.R.sprang;
   if (s) s.styr.autoRotate = false;
   if (tips && !tips.hidden) { tips.classList.add('off-scen__tips--ut'); setTimeout(() => { tips.hidden = true; }, 320); }
+  stangGuide();
 }
+
+// ---- guiden (guide3d.js): hur man vrider och zoomar, efter vad man har för skärm ----
+let guide = null;
+function visaGuide() {
+  if (live.tagit || (guide && guide.oppen)) return;
+  const ram = scen.querySelector('.off-scen__ram');
+  guide = visaGuide3d(ram, { steg: guideSteg('vy'), tema: 'ljus', duk: ram && ram.querySelector('canvas') });
+}
+function stangGuide() { if (guide) guide.stang(); }
 
 async function startaLive() {
   if (live.startar || live.R || !kanLive()) return;
@@ -461,7 +488,8 @@ async function startaLive() {
     if (!live.duk) return;
     scen.classList.add('off-scen--live');
     H.dataset.offLive = String(Math.round(performance.now() - t0));
-    if (tips) { tips.hidden = false; tips.querySelector('span').textContent = 'Dra för att vrida'; }
+    if (tips) { tips.hidden = false; tips.querySelector('span').textContent = PEK ? 'Dra i sidled för att vrida' : 'Dra för att vrida'; }
+    visaGuide();
     if (kundLage || hus.vy) $('[data-off-vyer]').hidden = false;
     kopplaLive(duk);
   } catch (e) {
@@ -508,7 +536,17 @@ function kopplaLive(duk) {
 function visaVy(vad) {
   if (!live.R) return false;
   tagit();
-  if (vad === 'kund' && live.kund) { scen.classList.remove('off-scen--bild'); aka(live.kund.pos, live.kund.mal, 1.1); return true; }
+  if (vad === 'kund' && live.kund) {
+    scen.classList.remove('off-scen--bild');
+    // kundens vinkel (riktning och höjd), men på det avstånd där hela huset ryms i den här rutan
+    const rikt = live.kund.pos.clone().sub(live.kund.mal);
+    if (rikt.lengthSq() < 1e-6) { aterstall(); return true; }
+    rikt.normalize();
+    if (rikt.y < 0.04) { rikt.y = 0.04; rikt.normalize(); }   // aldrig under marken
+    const v = passaVy(live.R, rikt, true);
+    aka(v.pos, v.mal, 1.1);
+    return true;
+  }
   if (vad === 'kund' && vyer.kund) { visaBild(vyer.kund, hus.namn + ', din vy från ritaren'); scen.classList.add('off-scen--bild'); return true; }
   scen.classList.remove('off-scen--bild');
   aterstall();
@@ -520,6 +558,7 @@ function stangLive() {
   live.R = null; live.duk = null; live.tagit = false;
   scen.classList.remove('off-scen--live', 'off-scen--bild');
   if (tips) tips.hidden = true;
+  stangGuide();
   if (R) { try { R.snurra && R.snurra(false); R.sprang.renderer.dispose(); R.sprang.renderer.forceContextLoss(); } catch (e) { /* redan borta */ } }
   if (duk) duk.remove();
 }
