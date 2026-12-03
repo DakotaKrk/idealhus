@@ -979,11 +979,11 @@ function oppningsbar(namn, typ, axel, max, start, m, fn, rum = null) {
   // inte "syns" från rummet man senast stod nära (närmaste rumspunkt inom 1,6 m, utan hänsyn
   // till väggar och öppna dörrar). Då stod skåp, kyl och garderober utan luckor – allt
   // innehåll syntes fast de var stängda. Det rör 15–40 små meshar per hus.
-  if (typ !== 'dorr') rum = '';
+  if (typ !== 'dorr' && typ !== 'skjutdorr') rum = '';
   m.decompose(fast.position, fast.quaternion, fast.scale);
   fast.name = 'fäste-' + namn; obj.name = namn; fast.add(obj);
   if (PROV && PROV.oppna && PROV.oppna.test(namn)) start = 1;
-  if (start) { if (typ === 'lada') obj.position[axel] = max; else obj.rotation[axel] = max; }
+  if (start) { if (typ === 'lada' || typ === 'skjutdorr') obj.position[axel] = max; else obj.rotation[axel] = max; }
   OPP.push({ obj, fast, typ, axel, max, start, namn, rum, acc, m, lager: LAGER });
   return OPP.length - 1;
 }
@@ -1430,6 +1430,8 @@ function eluttagVid(x, z, y = 0.25, n = 2, marg = 0.7) {
         if (s < lo + W / 2 + 0.06 || s > hi - W / 2 - 0.06) continue;
         // öppningar: innerväggarnas dörrar (plus dörrbladets sväng) och ytterväggarnas fönster och dörrar
         if (v && v.hal.some(o => s > o.a - W / 2 - 0.12 && s < o.b + W / 2 + 0.12)) continue;
+        // skjutdörrarnas blad, öppet eller stängt, på samma sida av väggen
+        if (v && v.park.some(o => o.sd === Math.sign(f - v.c) && s > o.a - W / 2 - 0.04 && s < o.b + W / 2 + 0.04)) continue;
         if (ytter && HAL.some(o => { if (Math.abs(o.f.n.x + nx) > 0.5 || Math.abs(o.f.n.z + nz) > 0.5) return false; if (o.v0 > y + 0.06) return false;
           const pa = o.f.o.clone().addScaledVector(o.f.u, o.u0), pb = o.f.o.clone().addScaledVector(o.f.u, o.u1), a = langs === 'x' ? pa.x : pa.z, b = langs === 'x' ? pb.x : pb.z;
           return s > Math.min(a, b) - W / 2 - 0.12 && s < Math.max(a, b) + W / 2 + 0.12; })) continue;
@@ -1654,6 +1656,7 @@ function oppningsDetaljer(H) {
 // ---- Mellanväggar med dörrar ----
 // axel 'x': väggen går längs x vid z = c. axel 'z': längs z vid x = c.
 // dorrar: { a, b, h, gang: 'a'|'b' (gångjärnssida), sida: +1|-1 (öppnar mot +z resp. +x), vinkel, mk }
+// skjutdörr: { a, b, h, sida: väggsidan bladet glider på (+1|-1), skjut: åt vilket håll längs väggen det öppnar (+1|-1) }
 // oppna: { a, b, h } öppningar utan dörrblad. topp: höjd eller utelämnad = upp till taket.
 function vagg(axel, c, s0, s1, op = {}) {
   const t = op.t ?? 0.1, bunn = op.bunn ?? 0;
@@ -1663,7 +1666,8 @@ function vagg(axel, c, s0, s1, op = {}) {
     return axel === 'x' ? Math.max(CEIL(s, c - t / 2), CEIL(s, c + t / 2)) : Math.max(CEIL(c - t / 2, s), CEIL(c + t / 2, s));
   };
   const hal = [...(op.dorrar || []).map(d => ({ a: d.a, b: d.b, h: d.h ?? 2.1, dorr: true })), ...(op.oppna || []).map(d => ({ a: d.a, b: d.b, h: d.h ?? 2.1 }))].sort((p, q) => p.a - q.a);
-  VAGGAR.push({ axel, c, lo, hi, t, topp, bunn, hal });
+  const VG = { axel, c, lo, hi, t, topp, bunn, hal, park: [] };
+  VAGGAR.push(VG);
   const P = (sd, s, v) => (axel === 'x' ? V(s, v, c + sd * t / 2) : V(c + sd * t / 2, v, s));
   const N = sd => (axel === 'x' ? V(0, 0, sd) : V(sd, 0, 0));
   const E = axel === 'x' ? V(1, 0, 0) : V(0, 0, 1);
@@ -1732,72 +1736,79 @@ function vagg(axel, c, s0, s1, op = {}) {
       else { box('vit', kt, d.h ?? 2.1, 0.022, c, (d.h ?? 2.1) / 2, d.a + 0.011); box('vit', kt, d.h ?? 2.1, 0.022, c, (d.h ?? 2.1) / 2, d.b - 0.011); box('vit', kt, 0.022, d.b - d.a - 0.044, c, (d.h ?? 2.1) - 0.011, (d.a + d.b) / 2); }
     });
     // dörrstopp: 12 x 30 mm list i karmen bakom det stängda bladet (inte i bastudörren)
-    if (d.mk !== 'glas') ton('#f3f1ec', () => {
+    if (d.mk !== 'glas' && !d.skjut) ton('#f3f1ec', () => {
       const dh = d.h ?? 2.1, n0 = c + d.sida * (t / 2 - 0.041 - 0.015);
       if (axel === 'x') { box('vit', 0.012, dh - 0.022, 0.03, d.a + 0.028, (dh - 0.022) / 2, n0); box('vit', 0.012, dh - 0.022, 0.03, d.b - 0.028, (dh - 0.022) / 2, n0); }
       else { box('vit', 0.03, dh - 0.022, 0.012, n0, (dh - 0.022) / 2, d.a + 0.028); box('vit', 0.03, dh - 0.022, 0.012, n0, (dh - 0.022) / 2, d.b - 0.028); }
     });
-    const w = d.b - d.a - 0.056, h = (d.h ?? 2.1) - 0.03, th = (d.vinkel ?? 85) * PI / 180;
-    const sh = d.gang === 'a' ? d.a + 0.026 : d.b - 0.026, dir = d.gang === 'a' ? 1 : -1;
-    // gångjärnets ram: x längs dörrbladet mot låskanten, y upp; bladet stängt i öppningen
-    const Xa = E.clone().multiplyScalar(dir), Ya = V(0, 1, 0), Za = V(0, 0, 0).crossVectors(Xa, Ya);
-    // gångjärnet sitter i bladets yta i väggens liv (inte inne i väggen): bladet ligger
-    // från ytan och 4 cm in, och svänger ut i rummet utan att gå in i väggänden
-    const hp = P(d.sida, sh, 0).addScaledVector(N(d.sida), 0.0005);
-    const m = BAS.clone().multiply(new T.Matrix4().makeBasis(Xa, Ya, Za).setPosition(hp));
-    const s = Za.dot(N(d.sida)) < 0 ? 1 : -1;   // positiv vinkel = öppnar åt d.sida
-    const tj = d.mk === 'glas' ? 0.032 : 0.04, zb = (tj / 2 + 0.0005) * s;   // bladets mitt (lokalt z), inåt i öppningen
-    // dörren heter efter rummet den hör till: rummet på andra sidan om hallen, korridoren eller
-    // allrummet (sovrummet den slår in i, badet den slår ut från); annars sidan den inte slår mot
-    const glasd = d.mk === 'glas', rumSida = sd => { const q = P(sd, (d.a + d.b) / 2, 0).addScaledVector(N(sd), 0.5); return rumVid(q.x, q.z, null, true) || ''; };
-    const gemen = r => /hall|korridor|allrum|vardagsrum|kök/i.test(r), rIn = rumSida(d.sida), rUt = rumSida(-d.sida);
-    const dRum = rIn && gemen(rUt) && !gemen(rIn) ? rIn : rUt || rIn;
-    const namn = glasd ? 'Bastudörr' : 'Dörr ' + dRum.toLowerCase();
-    const idx = oppningsbar(namn, 'dorr', 'y', s * th, 1, m, () => {
-      if (!glasd) rbx(d.mk || 'vit', w, h, tj, w / 2, h / 2 + 0.006, zb, Math.min(0.004, tj / 2 - 0.0005), 0, 0, 1);
-      // tre gångjärn i bladets kant vid gångjärnsaxeln
-      ton('#a9a7a2', () => { for (const y of [0.2, 1.05, 1.9]) lagg('vit', new T.CylinderGeometry(0.007, 0.007, 0.09, 12), mx(0, y, 0)); });
-      if (glasd) {
-        // glasdörr: smal ram (35 mm) med rundade kanter runt glasrutan; handtag i borstat stål på två distanser med rosetter, fäst i ramens
-        // låssida på båda sidor
-        const rb = 0.035, yc = h / 2 + 0.006;
-        // ram i ljus al (som bastupanelen) runt en klar, härdad glasruta
-        ton('#c9a274', () => {
-          rbx('ek', w, rb, tj, w / 2, 0.006 + rb / 2, zb, 0.005, 0, 0, 2);
-          rbx('ek', w, rb, tj, w / 2, h + 0.006 - rb / 2, zb, 0.005, 0, 0, 2);
-          rbx('ek', rb, h - 2 * rb + 0.002, tj, rb / 2, yc, zb, 0.005, 0, 0, 2);
-          rbx('ek', rb, h - 2 * rb + 0.002, tj, w - rb / 2, yc, zb, 0.005, 0, 0, 2);
+    let idx;
+    if (d.skjut) idx = skjutDorr(d, axel, c, t, P, N, E, VG);
+    else {
+      const w = d.b - d.a - 0.056, h = (d.h ?? 2.1) - 0.03, th = (d.vinkel ?? 85) * PI / 180;
+      const sh = d.gang === 'a' ? d.a + 0.026 : d.b - 0.026, dir = d.gang === 'a' ? 1 : -1;
+      // gångjärnets ram: x längs dörrbladet mot låskanten, y upp; bladet stängt i öppningen
+      const Xa = E.clone().multiplyScalar(dir), Ya = V(0, 1, 0), Za = V(0, 0, 0).crossVectors(Xa, Ya);
+      // gångjärnet sitter i bladets yta i väggens liv (inte inne i väggen): bladet ligger
+      // från ytan och 4 cm in, och svänger ut i rummet utan att gå in i väggänden
+      const hp = P(d.sida, sh, 0).addScaledVector(N(d.sida), 0.0005);
+      const m = BAS.clone().multiply(new T.Matrix4().makeBasis(Xa, Ya, Za).setPosition(hp));
+      const s = Za.dot(N(d.sida)) < 0 ? 1 : -1;   // positiv vinkel = öppnar åt d.sida
+      const tj = d.mk === 'glas' ? 0.032 : 0.04, zb = (tj / 2 + 0.0005) * s;   // bladets mitt (lokalt z), inåt i öppningen
+      // dörren heter efter rummet den hör till: rummet på andra sidan om hallen, korridoren eller
+      // allrummet (sovrummet den slår in i, badet den slår ut från); annars sidan den inte slår mot
+      const glasd = d.mk === 'glas', rumSida = sd => { const q = P(sd, (d.a + d.b) / 2, 0).addScaledVector(N(sd), 0.5); return rumVid(q.x, q.z, null, true) || ''; };
+      const gemen = r => /hall|korridor|allrum|vardagsrum|kök/i.test(r), rIn = rumSida(d.sida), rUt = rumSida(-d.sida);
+      const dRum = rIn && gemen(rUt) && !gemen(rIn) ? rIn : rUt || rIn;
+      const namn = glasd ? 'Bastudörr' : 'Dörr ' + dRum.toLowerCase();
+      idx = oppningsbar(namn, 'dorr', 'y', s * th, 1, m, () => {
+        if (!glasd) rbx(d.mk || 'vit', w, h, tj, w / 2, h / 2 + 0.006, zb, Math.min(0.004, tj / 2 - 0.0005), 0, 0, 1);
+        // tre gångjärn i bladets kant vid gångjärnsaxeln
+        ton('#a9a7a2', () => { for (const y of [0.2, 1.05, 1.9]) lagg('vit', new T.CylinderGeometry(0.007, 0.007, 0.09, 12), mx(0, y, 0)); });
+        if (glasd) {
+          // glasdörr: smal ram (35 mm) med rundade kanter runt glasrutan; handtag i borstat stål på två distanser med rosetter, fäst i ramens
+          // låssida på båda sidor
+          const rb = 0.035, yc = h / 2 + 0.006;
+          // ram i ljus al (som bastupanelen) runt en klar, härdad glasruta
+          ton('#c9a274', () => {
+            rbx('ek', w, rb, tj, w / 2, 0.006 + rb / 2, zb, 0.005, 0, 0, 2);
+            rbx('ek', w, rb, tj, w / 2, h + 0.006 - rb / 2, zb, 0.005, 0, 0, 2);
+            rbx('ek', rb, h - 2 * rb + 0.002, tj, rb / 2, yc, zb, 0.005, 0, 0, 2);
+            rbx('ek', rb, h - 2 * rb + 0.002, tj, w - rb / 2, yc, zb, 0.005, 0, 0, 2);
+          });
+          box('glas', w - 2 * rb + 0.008, h - 2 * rb + 0.008, 0.008, w / 2, yc, zb);
+          const hx = w - rb / 2;
+          ton('#cfccc6', () => { for (const k of [1, -1]) {
+            const yta = zb + k * tj / 2;
+            for (const y of [0.86, 1.14]) {
+              stal(new T.CylinderGeometry(0.013, 0.015, 0.004, 20).rotateX(PI / 2), mx(hx, y, yta + k * 0.002));
+              stal(new T.CylinderGeometry(0.0065, 0.0065, 0.04, 14).rotateX(PI / 2), mx(hx, y, yta + k * 0.02));
+            }
+            stal(new T.CapsuleGeometry(0.011, 0.32, 4, 16), mx(hx, 1.0, yta + k * 0.046));
+          } });
+          return;
+        }
+        // trycke på 1,0 m på båda sidor: rosett mot bladet (+0,5 mm), hals och grepp
+        // (samma trycke som ytterdörren; greppet pekar in mot gångjärnet; i dörrens egen ram)
+        // borstat stål (metall med mjuk glans, förr matt svart: såg ut som ett platt streck), samma
+        // på båda sidor; låsvred i badrummet, annars en nyckelskylt under trycket
+        ton('#c2bfb9', () => {
+          for (const k of [1, -1]) trycke('diskstal', BAS, w - 0.07, 1.0, zb + k * tj / 2, k, -1, /wc|bad|toa/i.test(dRum) ? true : 'nyckel');
         });
-        box('glas', w - 2 * rb + 0.008, h - 2 * rb + 0.008, 0.008, w / 2, yc, zb);
-        const hx = w - rb / 2;
-        ton('#cfccc6', () => { for (const k of [1, -1]) {
-          const yta = zb + k * tj / 2;
-          for (const y of [0.86, 1.14]) {
-            stal(new T.CylinderGeometry(0.013, 0.015, 0.004, 20).rotateX(PI / 2), mx(hx, y, yta + k * 0.002));
-            stal(new T.CylinderGeometry(0.0065, 0.0065, 0.04, 14).rotateX(PI / 2), mx(hx, y, yta + k * 0.02));
-          }
-          stal(new T.CapsuleGeometry(0.011, 0.32, 4, 16), mx(hx, 1.0, yta + k * 0.046));
-        } });
-        return;
+      }, glasd ? 'Bastu' : dRum);
+      // låsbleck i karmen vid låskanten
+      {
+        const lk = d.gang === 'a' ? d.b : d.a, q = P(0, lk, 1.0), in1 = d.gang === 'a' ? -0.0015 : 0.0015;
+        ton('#9a9a96', () => axel === 'x' ? box('svart', 0.003, 0.18, 0.024, q.x + in1, 1.0, q.z) : box('svart', 0.024, 0.18, 0.003, q.x, 1.0, q.z + in1));
       }
-      // trycke på 1,0 m på båda sidor: rosett mot bladet (+0,5 mm), hals och grepp
-      // (samma trycke som ytterdörren; greppet pekar in mot gångjärnet; i dörrens egen ram)
-      // borstat stål (metall med mjuk glans, förr matt svart: såg ut som ett platt streck), samma
-      // på båda sidor; låsvred i badrummet, annars en nyckelskylt under trycket
-      ton('#c2bfb9', () => {
-        for (const k of [1, -1]) trycke('diskstal', BAS, w - 0.07, 1.0, zb + k * tj / 2, k, -1, /wc|bad|toa/i.test(dRum) ? true : 'nyckel');
-      });
-    }, glasd ? 'Bastu' : dRum);
-    // låsbleck i karmen vid låskanten
-    {
-      const lk = d.gang === 'a' ? d.b : d.a, q = P(0, lk, 1.0), in1 = d.gang === 'a' ? -0.0015 : 0.0015;
-      ton('#9a9a96', () => axel === 'x' ? box('svart', 0.003, 0.18, 0.024, q.x + in1, 1.0, q.z) : box('svart', 0.024, 0.18, 0.003, q.x, 1.0, q.z + in1));
     }
     // stängd dörr spärrar dörröppningen (motorn släpper hindret när dörren är öppen)
     if (HINDER && bunn === 0) HINDER.push(axel === 'x' ? { x0: d.a, z0: c - t / 2, x1: d.b, z1: c + t / 2, niva: 'botten', dorr: idx } : { x0: c - t / 2, z0: d.a, x1: c + t / 2, z1: d.b, niva: 'botten', dorr: idx });
     // strömbrytare vid låskanten, på båda sidor av väggen (d.bryt: eget läge, där låskanten är skymd)
-    const sb = d.bryt ?? (d.gang === 'a' ? d.b + 0.17 : d.a - 0.17);
-    if (sb > lo + 0.06 && sb < hi - 0.06) for (const sd of [1, -1]) {
+    const sb0 = d.bryt ?? (d.gang === 'a' ? d.b + 0.17 : d.a - 0.17);
+    for (const sd of [1, -1]) {
+      // skjutdörr: på bladets sida sitter brytaren på andra sidan öppningen (bladet glider över väggen åt skjut-hållet)
+      const sb = d.skjut && sd === d.sida ? (d.skjut < 0 ? d.b + 0.115 : d.a - 0.115) : d.skjut ? (d.skjut < 0 ? d.a - 0.17 : d.b + 0.17) : sb0;
+      if (!(sb > lo + 0.06 && sb < hi - 0.06)) continue;
       const q = P(sd, sb, 1.1).addScaledVector(N(sd), 0.006);
       // ram med en vippa som står ut lite och lutar (en strömbrytare, inte en vit ruta)
       const qa = P(sd, sb, 1.1).addScaledVector(N(sd), 0.0045), qb = P(sd, sb, 1.1).addScaledVector(N(sd), 0.0105);
@@ -1806,6 +1817,73 @@ function vagg(axel, c, s0, s1, op = {}) {
       BRYT.push(V(q.x, q.y, q.z).applyMatrix4(BAS));
     }
   });
+}
+
+// Skjutdörr på väggens yta (d.sida), som glider åt d.skjut längs väggen när den öppnas.
+// Vitmålat blad (40 mm, rundade kanter) med fyra frästa spår per sida, försänkta grepp i
+// borstat stål på båda sidor och ett kantgrepp, upphängt i två vagnar i en skena av borstad
+// aluminium ovanför fodret (fäst i väggen med distanser), och en golvstyrning i svart.
+// Bladet går 5 cm förbi öppningen på var sida och står 28 mm från väggen, fritt från fodret.
+// Ger motorns index (typ 'skjutdorr': läget längs bladets x).
+function skjutDorr(d, axel, c, t, P, N, E, VG) {
+  const sd = d.sida, dir = d.skjut < 0 ? -1 : 1, dh = d.h ?? 2.0;
+  const ov = 0.05, bw = d.b - d.a + 2 * ov, dist = d.b - d.a + ov, sc = (d.a + d.b) / 2;
+  const y0 = 0.008, y1 = dh + 0.035, bh = y1 - y0, tj = 0.04, zb = 0.028 + tj / 2;   // bladets mitt ut från väggytan
+  // ramen: x längs väggen (E), y upp, z ut i rummet på bladets sida
+  const Xa = E.clone(), Ya = V(0, 1, 0), Za = N(sd).clone();
+  if (V(0, 0, 0).crossVectors(Xa, Ya).dot(Za) < 0) Xa.negate();   // högerhänt ram: x vänds, läget räknas då åt andra hållet
+  const xs = Xa.dot(E);   // +1 om x går som väggens s, annars -1
+  const ram = sv => BAS.clone().multiply(new T.Matrix4().makeBasis(Xa, Ya, Za).setPosition(P(sd, sv, 0)));
+  // var bladet står öppet och stängt (väggens s): uttag och tavlor hålls borta därifrån
+  const s0 = Math.min(d.a - ov, d.a - ov + dir * dist), s1 = Math.max(d.b + ov, d.b + ov + dir * dist);
+  VG.park.push({ sd, a: s0, b: s1 });
+  // skenan: från bladets ena läge till det andra plus ändstopp, ovanför fodret, under taket
+  const ry = Math.min(y1 + 0.012 + 0.0225, VG.topp(sc) - 0.03), rl = s1 - s0 + 0.06;
+  iRam(ram((s0 + s1) / 2), () => {
+    ton('#c9c6c0', () => rbx('diskstal', rl, 0.045, 0.042, 0, ry, zb + 0.003, 0.006, 0, 0, 2));
+    // spåret under skenan och ändlocken i grafit
+    ton('#2a2927', () => {
+      box('svart', rl - 0.02, 0.0015, 0.012, 0, ry - 0.0228, zb);
+      for (const k of [-1, 1]) rbx('svart', 0.008, 0.047, 0.044, k * (rl / 2 + 0.002), ry, zb + 0.003, 0.003, 0, 0, 1);
+    });
+    // väggfästen: platta mot väggen och distanser fram till skenan, med skruvskallar
+    for (const k of [-0.42, -0.14, 0.14, 0.42]) {
+      const x = k * (rl - 0.1);
+      ton('#bdbab4', () => { rbx('diskstal', 0.05, 0.04, 0.005, x, ry, 0.0025, 0.002, 0, 0, 1); box('diskstal', 0.022, 0.022, zb - 0.018, x, ry, (zb - 0.016) / 2 + 0.004); });
+    }
+  });
+  // golvstyrningen: en svart klack i bladets spår, där bladet alltid passerar
+  iRam(ram(dir < 0 ? d.a - ov - 0.04 : d.b + ov + 0.04), () => ton('#1c1b1a', () => {
+    rbx('svart', 0.05, 0.018, 0.018, 0, 0.009, zb - 0.017, 0.003, 0, 0, 1);
+    rbx('svart', 0.05, 0.018, 0.018, 0, 0.009, zb + 0.017, 0.003, 0, 0, 1);
+    box('svart', 0.05, 0.003, 0.054, 0, 0.0015, zb);
+  }));
+  // bladet heter efter rummet på bladets sida (sovrummet)
+  const q = P(sd, sc, 0).addScaledVector(N(sd), 0.5), rum = rumVid(q.x, q.z, null, true) || '';
+  // greppkanten: den kant som står i öppningen när dörren är öppen
+  const gk = -dir * xs, gx = gk * (bw / 2 - 0.075);
+  return oppningsbar('Skjutdörr ' + rum.toLowerCase(), 'skjutdorr', 'x', dir * xs * dist, 0, ram(sc), () => {
+    rbx(d.mk || 'vit', bw, bh, tj, 0, y0 + bh / 2, zb, 0.004, 0, 0, 2);
+    // frästa spår: fyra smala, skuggade band per sida (1 mm ut, så att de inte flimrar mot bladet)
+    ton('#d6d3cc', () => { for (let i = 1; i <= 4; i++) for (const k of [-1, 1]) box('vit', bw - 0.16, 0.004, 0.001, 0, y0 + bh * i / 5, zb + k * (tj / 2 + 0.0005)); });
+    // försänkt grepp på båda sidor: rundad stålram kring en mörk skål
+    for (const k of [-1, 1]) {
+      const zy = zb + k * (tj / 2 + 0.001);
+      ton('#c7c4be', () => rbx('diskstal', 0.042, 0.19, 0.002, gx, 1.0, zy, 0.012, 0, 0, 2));
+      ton('#2b2a28', () => rbx('svart', 0.03, 0.172, 0.001, gx, 1.0, zy + k * 0.0012, 0.009, 0, 0, 2));
+      ton('#8e8b85', () => box('diskstal', 0.024, 0.006, 0.0008, gx, 1.07, zy + k * 0.0018));   // fingerkanten i skålens topp fångar ljuset
+    }
+    // kantgrepp i bladets kant (det man drar i när dörren står helt öppen)
+    ton('#c7c4be', () => rbx('diskstal', 0.003, 0.11, 0.022, gk * (bw / 2 + 0.0012), 1.0, zb, 0.001, 0, 0, 1));
+    ton('#2b2a28', () => box('svart', 0.0008, 0.08, 0.012, gk * (bw / 2 + 0.0028), 1.0, zb));
+    // vagnarna: stålplattor på bladets översida, uppe i skenan, med två skruvskallar var
+    for (const k of [-1, 1]) {
+      const x = k * (bw / 2 - 0.13);
+      ton('#c2bfb9', () => { rbx('diskstal', 0.07, ry - 0.0225 - y1 + 0.03, 0.006, x, (y1 - 0.03 + ry - 0.0225) / 2, zb + tj / 2 + 0.003, 0.002, 0, 0, 1);
+        rbx('diskstal', 0.07, 0.006, tj + 0.012, x, y1 + 0.003, zb, 0.002, 0, 0, 1); });
+      ton('#8e8b85', () => { for (const dx of [-0.02, 0.02]) cyl('diskstal', 0.005, 0.005, 0.003, x + dx, y1 - 0.012, zb + tj / 2 + 0.0075, 10, false, PI / 2); });
+    }
+  }, rum);
 }
 
 // Möter väggänden vid s (vägg längs axel vid c, tjocklek t) en annan yta i samma plan?
@@ -5647,7 +5725,7 @@ function bastu(x0, x1, z0, z1) {
 // ---- Husen ----
 const MODELL = {
   *'sadel-30'() {
-    vagg('z', -2.02, -1.75, 1.75, { topp: LU, dorrar: [{ a: 0.2, b: 1.0, h: 2.1, gang: 'b', sida: -1, vinkel: 88 }] });   // slår in i sovrummet: öppen mot hallen stod bladet utmed trappan, som en vit skiva i trapphålet
+    vagg('z', -2.02, -1.75, 1.75, { topp: LU, dorrar: [{ a: 0.2, b: 1.0, h: 2.0, sida: -1, skjut: -1 }] });   // skjutdörr på sovrumssidan, glider mot sängen (en slagdörr stod som en vit skiva i trapphålet)
     vagg('x', 0.035, -1.97, 0.25, { topp: LU, dorrar: [{ a: -1.55, b: -0.75, h: 2.1, gang: 'a', sida: 1, vinkel: 75 }] });
     vagg('z', 0.30, -1.75, 0.09, { topp: LU });
     yield;   // (väggar, trappa och loft i var sitt steg)
@@ -5681,7 +5759,7 @@ const MODELL = {
     // garderob mot gaveln söder om sängen (rummet hade ingenstans för kläderna); mattan i gången
     med(-3.2, 0.92, PI / 2, () => garderob(0.9, 0.6, 2.0, 2));
     matta(-2.48, 0.76, 0.7, 1.0, 0, '#d8cdbb', 1);
-    vagghylla(-2.07, -0.6, -PI / 2, 0.6, 1.45, true);   // kort ranka: den långa hängde ner framför nattduksbordets lampa
+    vagghylla(-2.07, 1.4, -PI / 2, 0.6, 1.45, true);   // kort ranka (den långa hängde framför nattduksbordets lampa); söder om dörren, där skjutdörren inte går
     plafond(-2.75, 0.4);
     spot(-1.45, 0.56); spot(-0.45, 0.56);   // hallen framför loftet: infällda i takfallet
     hallen(-0.08, 0.085, 0);   // krokar och skor på badrumsväggen i hallen (hallen var tom); rocken fri från strömbrytaren (x -0,58)
@@ -5699,7 +5777,7 @@ const MODELL = {
   },
 
   *'sadel-40'() {
-    vagg('z', -3.07, -1.75, 1.75, { topp: LU, dorrar: [{ a: 0.18, b: 0.98, h: 2.1, gang: 'b', sida: -1, vinkel: 88 }] });   // slår in i sovrummet: öppen mot hallen stod bladet utmed trappan, som en vit skiva i trapphålet
+    vagg('z', -3.07, -1.75, 1.75, { topp: LU, dorrar: [{ a: 0.18, b: 0.98, h: 2.0, sida: -1, skjut: -1 }] });   // skjutdörr på sovrumssidan, glider mot sängen (en slagdörr stod som en vit skiva i trapphålet)
     vagg('x', 0.02, -3.02, -0.82, { topp: LU, dorrar: [{ a: -2.67, b: -1.94, h: 2.1, gang: 'a', sida: 1, vinkel: 75 }] });
     vagg('z', -0.765, -1.75, 0.08, { topp: LU });
     yield;   // (väggar, trappa och loft i var sitt steg)

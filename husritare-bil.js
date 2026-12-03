@@ -1293,7 +1293,10 @@ export function skapaBil(THREE, rot, VU) {
   const VM = {};
   function vMat(kat) {
     if (VM[kat]) return VM[kat];
-    const P = o => spara(new THREE.MeshPhysicalMaterial(o)), S = o => spara(new THREE.MeshStandardMaterial(o));
+    // (förr MeshPhysicalMaterial med klarlack: på vissa grafikkort länkades det programmet inte, och då ritades
+    // lacken, rutorna och grillen inte alls – bara inredningen och hjulen syntes. Standard med lite lägre
+    // roughness ger nästan samma glans och fungerar överallt.)
+    const P = ({ clearcoat, clearcoatRoughness, ...o }) => spara(new THREE.MeshStandardMaterial(clearcoat ? { ...o, roughness: Math.max(0.06, o.roughness * 0.7) } : o)), S = o => spara(new THREE.MeshStandardMaterial(o));
     const f = {
       lack: () => P({ color: 0x1c2c44, metalness: 0.4, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05 }),   // mörkblå metallic
       svart: () => S({ color: 0x0b0b0c, roughness: 0.62, metalness: 0 }),
@@ -1321,9 +1324,9 @@ export function skapaBil(THREE, rot, VU) {
       s.lineTo(x0 + r, h); s.quadraticCurveTo(x0, h, x0, h - r); s.lineTo(x0, r); s.quadraticCurveTo(x0, 0, x0 + r, 0); return s;
     };
     const kropp = new THREE.Mesh(spara(new THREE.ExtrudeGeometry(rr(0.2, 0.3, 0.04), { depth: 0.07, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.01, bevelSegments: 3, curveSegments: 6 })),
-      spara(new THREE.MeshPhysicalMaterial({ color: 0x2c2f33, roughness: 0.42, metalness: 0.15, clearcoat: 0.4, clearcoatRoughness: 0.2 })));
+      spara(new THREE.MeshStandardMaterial({ color: 0x2c2f33, roughness: 0.36, metalness: 0.15 })));
     const front = new THREE.Mesh(spara(new THREE.ExtrudeGeometry(rr(0.15, 0.17, 0.025), { depth: 0.004, bevelEnabled: false, curveSegments: 6 })),
-      spara(new THREE.MeshPhysicalMaterial({ color: 0x121315, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04 })));
+      spara(new THREE.MeshStandardMaterial({ color: 0x121315, roughness: 0.1, metalness: 0 })));
     front.position.set(0, 0.09, 0.084);
     g.add(kropp, front);
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });

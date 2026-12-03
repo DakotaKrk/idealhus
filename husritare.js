@@ -6,9 +6,9 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxGeometry.js';
-import { skapaMiljo } from './husritare-miljo.js?v=20261203n';
-import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261203n';
-import { skapaPlanlager } from './husritare-plan.js?v=20261203n';
+import { skapaMiljo } from './husritare-miljo.js?v=20261204a';
+import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261204a';
+import { skapaPlanlager } from './husritare-plan.js?v=20261204a';
 
 // ---- Husen enligt ritningarna ------------------------------------------
 // Öppningar: [sida, x från vänster sett utifrån, bredd, underkant, höjd, typ, rutor]
@@ -4313,7 +4313,7 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
   const OPP_TID = 0.45, LAMP_TID = 0.25, NA_E = 2, NA_E2 = 2.4, NA_PEK = 3.6, SITT_Y = 1.15;
   const AXEL = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
   const TONING = new THREE.Color(0xfff0dc);
-  const OPP_ORD = { dorr: 'dörr', lucka: 'lucka', lada: 'låda' };
+  const OPP_ORD = { dorr: 'dörr', lucka: 'lucka', lada: 'låda', skjutdorr: 'skjutdörr' };
   const BRYT_GEO = new THREE.BoxGeometry(0.14, 0.18, 0.14);
   const iaQ = new THREE.Quaternion(), iaQ2 = new THREE.Quaternion(), iaV = new THREE.Vector3(), iaV2 = new THREE.Vector3(), iaV3 = new THREE.Vector3(), iaBox = new THREE.Box3();
   // mal: det pekaren eller siktet står på ({ sort: 'opp' | 'sitt' | 'lampa', i, d }); auto: dörrar öppnas när man går in i dem
@@ -4353,9 +4353,10 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       ut.opp[i] = null;
       if (!x || !x.obj || !x.obj.isObject3D) return;
       try {
-        const typ = x.typ === 'lucka' || x.typ === 'lada' ? x.typ : 'dorr';
-        const axel = AXEL[x.axel] ? x.axel : typ === 'lada' ? 'z' : typ === 'lucka' ? 'x' : 'y';
-        const max = tal(x.max) && x.max !== 0 ? x.max : typ === 'lada' ? 0.35 : typ === 'lucka' ? -1.6 : 1.65;
+        // skjutdorr: innerdörr som glider längs väggen (läget längs axel, som en låda)
+        const typ = x.typ === 'lucka' || x.typ === 'lada' || x.typ === 'skjutdorr' ? x.typ : 'dorr';
+        const axel = AXEL[x.axel] ? x.axel : typ === 'lada' ? 'z' : typ === 'lucka' || typ === 'skjutdorr' ? 'x' : 'y';
+        const max = tal(x.max) && x.max !== 0 ? x.max : typ === 'lada' ? 0.35 : typ === 'skjutdorr' ? -0.85 : typ === 'lucka' ? -1.6 : 1.65;
         const obj = x.obj, start = x.start === 1 || x.start === true ? 1 : 0;
         // pivån står i sin hållare: stängd = läge och vridning 0 (inredningen har redan satt start)
         const q1 = obj.quaternion.clone(), p1 = obj.position.clone();
@@ -4444,7 +4445,7 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       return;
     }
     const obj = o.obj;
-    if (o.typ === 'lada') { obj.position.copy(o.p0); obj.position[o.axel] += o.max * o.t; }
+    if (o.typ === 'lada' || o.typ === 'skjutdorr') { obj.position.copy(o.p0); obj.position[o.axel] += o.max * o.t; }
     else obj.quaternion.copy(o.q0).multiply(iaQ.setFromAxisAngle(AXEL[o.axel], (o.typ === 'dorr' ? Math.abs(o.max) * o.tecken : o.max) * o.t));
     if (!obj.matrixAutoUpdate) obj.updateMatrix();
     obj.matrixWorldNeedsUpdate = true;
@@ -4523,7 +4524,7 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
     if (auto && o.k >= 0) return false;
     // auto-öppningen vilar en sekund efter att man själv stängt dörren
     if (auto && o.stangd && performance.now() - o.stangd < 1000) return false;
-    if (till === 0 && o.typ === 'dorr' && !o.fonster && inneLage && iStorrOppning(o)) return false;
+    if (till === 0 && (o.typ === 'dorr' || o.typ === 'skjutdorr') && !o.fonster && inneLage && iStorrOppning(o)) return false;
     if (till === 0 && !auto) o.stangd = performance.now();
     // dörrarna slår åt ett håll, som i Sverige: gångjärnssidan och slagriktningen är fasta
     // (inredningens max, efter planritningen), oavsett från vilken sida man öppnar
@@ -4555,6 +4556,8 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       if (b.dorr < 0 || (niva !== -2 && b.niva !== -1 && b.niva !== niva)) continue;
       const o = ut.opp[b.dorr];
       if (!o || o.mal > 0.5) continue;
+      // badrum, toalett och bastu öppnas bara med ett klick (man vill inte att toadörren slår upp när man går förbi)
+      if (/wc|bad|toa|dusch|bastu/i.test(o.namn)) continue;
       const dx = x - Math.min(b.x1, Math.max(b.x0, x)), dz = z - Math.min(b.z1, Math.max(b.z0, z));
       if (dx * dx + dz * dz < R * R) vaxlaOpp(b.dorr, true);
     }
@@ -5012,7 +5015,7 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       if (o.k >= 0) {
         o.k = Math.min(1, o.k + dt / OPP_TID);
         let f;
-        if (o.typ === 'lada' || o.typ === 'skjut') f = utC(o.k);   // lådor och skjutdörrar glider
+        if (o.typ === 'lada' || o.typ === 'skjut' || o.typ === 'skjutdorr') f = utC(o.k);   // lådor och skjutdörrar glider
         else {
           f = inUt(o.k);
           // dörrar: en liten översväng som sätter sig (öppnar en aning förbi, studsar upp lite vid stängning)
