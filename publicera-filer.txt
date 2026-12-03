@@ -63,6 +63,7 @@ husritare-fab.js
 husritare-folk.js
 husritare-inne.js
 husritare-ios.css
+husritare-glas.css
 husritare-laddning.js
 husritare-miljo.js
 husritare-natur.js

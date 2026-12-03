@@ -6,9 +6,9 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxGeometry.js';
-import { skapaMiljo } from './husritare-miljo.js?v=20261204u';
-import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261204u';
-import { skapaPlanlager } from './husritare-plan.js?v=20261204u';
+import { skapaMiljo } from './husritare-miljo.js?v=20261205u';
+import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261205u';
+import { skapaPlanlager } from './husritare-plan.js?v=20261205u';
 
 // ---- Husen enligt ritningarna ------------------------------------------
 // Öppningar: [sida, x från vänster sett utifrån, bredd, underkant, höjd, typ, rutor]
@@ -2243,13 +2243,20 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
 
   // ---- Mått ----
   function etikett(text) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 96;
+    // en vit glaskapsel (Liquid Glass): mjuk skugga, ljusare upptill, spegelkant och en virke-prick före talet
+    const c = document.createElement('canvas'); c.width = 512; c.height = 192;
     const x = c.getContext('2d');
-    x.fillStyle = 'rgba(255,255,255,.94)';
-    x.beginPath(); x.roundRect(8, 18, 240, 60, 30); x.fill();
-    x.fillStyle = '#1b1915'; x.font = '600 34px Poppins, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(text, 128, 49);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    x.save(); x.shadowColor = 'rgba(40,28,16,.35)'; x.shadowBlur = 22; x.shadowOffsetY = 8;
+    const f = x.createLinearGradient(0, 36, 0, 156); f.addColorStop(0, 'rgba(255,255,255,.98)'); f.addColorStop(1, 'rgba(244,240,234,.94)');
+    x.fillStyle = f; x.beginPath(); x.roundRect(20, 36, 472, 116, 58); x.fill(); x.restore();
+    const k = x.createLinearGradient(0, 36, 0, 152); k.addColorStop(0, 'rgba(255,255,255,1)'); k.addColorStop(0.5, 'rgba(255,255,255,0)'); k.addColorStop(1, 'rgba(27,25,21,.1)');
+    x.strokeStyle = k; x.lineWidth = 3; x.beginPath(); x.roundRect(21.5, 37.5, 469, 113, 56.5); x.stroke();
+    x.font = '600 62px Poppins, system-ui, sans-serif'; x.textBaseline = 'middle';
+    const w = Math.min(x.measureText(text).width, 380), p0 = 256 - (w + 30) / 2;
+    const d = x.createRadialGradient(p0 + 9, 91, 1, p0 + 11, 94, 12); d.addColorStop(0, '#ffe2b8'); d.addColorStop(1, '#c9803f');
+    x.fillStyle = d; x.beginPath(); x.arc(p0 + 11, 95, 11, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#1b1915'; x.textAlign = 'left'; x.fillText(text, p0 + 30, 97, 380);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
     s.scale.set(2.2, 0.82, 1); s.renderOrder = 10;
     return s;

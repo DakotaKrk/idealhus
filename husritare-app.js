@@ -341,6 +341,8 @@ function bygg() {
     if (!sist) {
       nastaText.innerHTML = '<small>Nästa · steg ' + (i + 2) + ' av ' + N + '</small><b>' + esc(STEG[i + 1].rubrik) + '</b>';
       nasta.setAttribute('aria-label', 'Nästa steg: ' + STEG[i + 1].rubrik + ', steg ' + (i + 2) + ' av ' + N);
+      // texten glider in från det håll man går åt (husritare-glas.css)
+      if (byte && !lugn()) { nastaText.classList.remove('bnasta--in', 'bnasta--bak'); void nastaText.offsetWidth; nastaText.classList.add('bnasta--in'); if (i < forraSteg) nastaText.classList.add('bnasta--bak'); }
     }
     forra.setAttribute('aria-label', i ? 'Föregående steg: ' + STEG[i - 1].rubrik : 'Föregående');
     if (forlopp) forlopp.style.setProperty('--p', ((i + 1) / N).toFixed(4));
