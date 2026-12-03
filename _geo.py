@@ -189,7 +189,7 @@ def faq_nod(url, fragor):
 
 def og_bild(s):
     m = re.search(r'<meta property="og:image" content="([^"]+)"', s)
-    return m.group(1) if m else BAS + 'images/delning/stamning-linnea-vinter.jpg'
+    return m.group(1) if m else BAS + 'images/delning/stamning-gront-hus-skog.jpg'
 
 
 def produkt_nod(h, s):
@@ -258,7 +258,7 @@ def app_nod():
         'featureList': ['Fem husmodeller i 3D', 'Fyra paket med pris direkt (inkl. moms)', 'Kulörer på fasad, tak och fönster',
                         'Gå in i huset och se rummen', 'Miljöer: villatomt, skog, sjö, kust, vinter och trädgård',
                         'Planritning med mått', 'Helskärm på dator och mobil', 'Skicka huset som offertförfrågan'],
-        'screenshot': BAS + 'images/delning/stamning-linnea-vinter.jpg',
+        'screenshot': BAS + 'images/delning/stamning-gront-hus-skog.jpg',
         'provider': {'@id': ORG}, 'publisher': {'@id': ORG},
     }
 

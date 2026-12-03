@@ -25,9 +25,9 @@ PROFFS_ETIKETT = "För dig som bygger"
 # Bild och en rad om varje kategori. En rullgardin med bara namn
 # tvingar besokaren att gissa vad skillnaden ar.
 KATEGORI_INFO = {
-    "Attefallshus": ("tumme/meny-attefallshus.webp?v=4",
+    "Attefallshus": ("tumme/meny-attefallshus.webp?v=3",
                      "Tre modeller, utan bygglov"),
-    "Fritidshus": ("tumme/meny-fritidshus.webp?v=4",
+    "Fritidshus": ("tumme/meny-fritidshus.webp?v=3",
                    "För helger och långa somrar"),
     "Proffs": ("tumme/meny-proffs.webp",
                "Väggar, block och moduler"),

@@ -188,13 +188,13 @@ TUMME = {  # länkkorten längst ned
     'friggebod': ('Attefallshus eller friggebod?', 'Vad skillnaden var och vad som gäller nu.', 'attefallshus-eller-friggebod.html', 'guide-friggebod.webp'),
     'aretrunt': ('Bo i attefallshus året runt', 'Vad som krävs för att huset ska vara en bostad.', 'bo-i-attefallshus-aret-runt.html', 'guide-aretrunt.webp'),
     'fritidshus': ('Bygglov för fritidshus', 'När det krävs och när du slipper.', 'fritidshus-bygglov.html', 'guide-fritidshus.webp'),
-    'hus': ('Se vårt attefallshus', 'Yasmine: mått, rum och planlösning.', 'kupa-30.html', 'guide-hus-v.webp'),
+    'hus': ('Se vårt attefallshus', 'Yasmine: mått, rum och planlösning.', 'kupa-30.html', 'guide-hus.webp'),
     'pris': ('Vad ett hus kostar', 'Vad som ingår, vad som tillkommer och vad som styr priset.', 'priser.html', 'guide-pris.webp'),
-    'fhus': ('Se våra fritidshus', 'Fyra hus på 40–90 m².', 'fritidshus.html', 'guide-fhus-v.webp'),
+    'fhus': ('Se våra fritidshus', 'Fyra hus på 40–90 m².', 'fritidshus.html', 'guide-fhus.webp'),
     'grund': ('Grund till attefallshus', 'Platta eller plintar, och vad som ska vara klart.', 'grund-attefallshus.html', 'guide-grund.webp'),
-    'bastu': ('Attefallshus med bastu', 'Måtten och när anmälan krävs.', 'attefallshus-med-bastu.html', 'guide-bastu-v.webp'),
-    'hyra': ('Hyra ut attefallshus', 'Vad som krävs och hur hyran beskattas.', 'hyra-ut-attefallshus.html', 'guide-hyra-v.webp'),
-    'isabelle': ('Se Isabelle', '50 m² med bastu och loft.', 'sadel-50.html', 'guide-bastu-v.webp'),
+    'bastu': ('Attefallshus med bastu', 'Måtten och när anmälan krävs.', 'attefallshus-med-bastu.html', 'guide-bastu.webp'),
+    'hyra': ('Hyra ut attefallshus', 'Vad som krävs och hur hyran beskattas.', 'hyra-ut-attefallshus.html', 'guide-hyra.webp'),
+    'isabelle': ('Se Isabelle', '50 m² med bastu och loft.', 'sadel-50.html', 'guide-bastu.webp'),
 }
 
 KOSTNAD_FRAGOR = [
@@ -287,8 +287,8 @@ GUIDER = [
               'Vad som ingår i varje paket och vad som tillkommer.',
         lead='Ett attefallshus kan kosta allt från en stomme du bygger vidare på själv till ett nyckelfärdigt hus på '
              'färdig grund. Här är våra priser för varje paket, vad som ingår och vad som tillkommer.',
-        las='4', bild='stamning/yasmine-vinter', alt='Yasmine, grått attefallshus med vita knutar och trädäck i snöig skog, illustration',
-        delning='stamning-yasmine-vinter.jpg', stampel='PRISER 2026 · INKL. MOMS ·',
+        las='4', bild='stamning/gratt-hus-skargard', alt='Yasmine, grått attefallshus med sadeltak och trädäck i skärgården, illustration',
+        delning='stamning-gratt-hus-skargard.jpg', stampel='PRISER 2026 · INKL. MOMS ·',
         kort='Hos oss kostar attefallshuset Yasmine på 30&nbsp;m² från 350&nbsp;000&nbsp;kr som stomme och '
              '995&nbsp;000&nbsp;kr nyckelfärdigt, inklusive moms. Med grund, inkoppling och kommunprocess kostar det från '
              '1&nbsp;250&nbsp;000&nbsp;kr. Frakten tillkommer enligt zon.',
@@ -669,8 +669,8 @@ GUIDER += [
               'vårt hus med bastu.',
         lead='En bastu är en av de vanligaste sakerna att bygga som attefallshus. Själva byggnaden kräver ingen anmälan, men '
              'ett vedeldat aggregat och en dusch gör det. Här är vad som gäller.',
-        las='3', bild='stamning/isabelle-vinter', alt='Rött trähus med vita knutar och rött plåttak på snöiga klippor vid havet, illustration',
-        delning='stamning-isabelle-vinter.jpg', stampel='BASTU · ATTEFALL · 2026 ·',
+        las='3', bild='stamning/gront-hus-solnedgang', alt='Grönt trähus med stora glaspartier vid havet i solnedgång, illustration',
+        delning='stamning-gront-hus-solnedgang.jpg', stampel='BASTU · ATTEFALL · 2026 ·',
         kort='En bastu får byggas som komplementbyggnad utan bygglov, inom samma mått som ett attefallshus: 30&nbsp;m² inom '
              'detaljplan och 50&nbsp;m² utanför. Ett vedeldat aggregat och en dusch med vatten och avlopp ska anmälas till kommunen.',
         kortlank=('sadel-50.html', 'Se Isabelle med bastu'),
@@ -721,8 +721,8 @@ GUIDER += [
               'av hyran är skattefritt per bostad och år.',
         lead='Ett attefallshus kan bli en hyresintäkt, som bostad året om eller som stuga några veckor om året. Här är vad '
              'som krävs av huset och hur hyran beskattas.',
-        las='3', bild='stamning/linnea-vinter', alt='Vitt trähus med svart plåttak bland snöiga tallar, illustration',
-        delning='stamning-linnea-vinter.jpg', stampel='UTHYRNING · SKATT · 2026 ·',
+        las='3', bild='stamning/gront-hus-skog', alt='Grönt trähus med rött plåttak i en glänta i skogen, illustration',
+        delning='stamning-gront-hus-skog.jpg', stampel='UTHYRNING · SKATT · 2026 ·',
         kort='Ja. Byggs huset som komplementbostadshus, med kök och badrum, kan det hyras ut som bostad. Hyr du ut privat är '
              '40&nbsp;000&nbsp;kr plus 20 procent av hyran skattefritt per bostad och år, och överskottet beskattas med 30 procent.',
         kortlank=('aga-och-hyra-ut.html#kalkyl', 'Räkna på uthyrningen'),
@@ -977,7 +977,7 @@ STHLM_FRAGOR = [
 ]
 
 TUMME.update({
-    'stockholm': ('Attefallshus i Stockholm', 'Regler, pris och leverans i Stockholm.', 'attefallshus-stockholm.html', 'guide-stockholm-v.webp'),
+    'stockholm': ('Attefallshus i Stockholm', 'Regler, pris och leverans i Stockholm.', 'attefallshus-stockholm.html', 'guide-stockholm.webp'),
 })
 
 GUIDER += [
@@ -991,8 +991,8 @@ GUIDER += [
               'och hur huset kommer till tomten. Från 350 000 kr inkl. moms.',
         lead='Vi bygger attefallshus under tak i vår fabrik i Sverige och levererar dem till tomter i Stockholmsområdet. Här '
              'är vad som gäller i Stockholm, vad det kostar och hur huset kommer på plats.',
-        las='4', bild='stamning/yasmine-vinter', alt='Yasmine, grått attefallshus med vita knutar och trädäck i snöig skog, illustration',
-        delning='stamning-yasmine-vinter.jpg', stampel='STOCKHOLM · ATTEFALL · 2026 ·',
+        las='4', bild='stamning/gratt-hus-skargard', alt='Yasmine, grått attefallshus med sadeltak och trädäck i skärgården, illustration',
+        delning='stamning-gratt-hus-skargard.jpg', stampel='STOCKHOLM · ATTEFALL · 2026 ·',
         kort='I Stockholm får ett attefallshus vara 30&nbsp;m² och 4,0&nbsp;m högt inom detaljplan, där de flesta villatomter '
              'ligger, och 50&nbsp;m² och 4,5&nbsp;m utanför, som ofta i skärgården. Vatten, avlopp och ventilation anmäls till '
              'kommunen. Hos oss kostar Yasmine på 30&nbsp;m² från 350&nbsp;000&nbsp;kr, och nyckelfärdig modul 995&nbsp;000&nbsp;kr, '

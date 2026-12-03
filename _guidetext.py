@@ -413,7 +413,7 @@ def sektioner_html():
 
 VIDARE = [
     ("Se våra attefallshus", "Modellerna, storlekarna och vad de innehåller.",
-     "attefallshus.html", "guide-hus-v.webp"),
+     "attefallshus.html", "guide-hus.webp"),
     ("Vad ett hus kostar", "Vad som ingår, vad som tillkommer och vad som styr priset.",
      "priser.html", "guide-pris.webp"),
     ("Så fungerar det", "Sju steg från första samtalet till slutbesiktning.",
