@@ -138,7 +138,7 @@ import re
 # Gamla modellsidor som .htaccess skickar vidare (2026-12-01) laddas inte upp.
 OMDIRIGERADE = {"sadel-30.html", "sadel-30-bred.html", "sadel-40.html", "pulpet-30.html", "kupa-50.html"}
 SIDFILER = sorted(f for f in os.listdir(".") if f.endswith(".html") and not f.startswith("_") and f not in OMDIRIGERADE) + [
-    "styles.css", "design.css", "premium.js", "ios.css", "logga.js", "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "c41219981449ef0cdfc4634202fac7c8.txt",
+    "styles.css", "design.css", "premium.js", "ios.css", "logga.js", "guide3d.js", "sitemap.xml", "robots.txt", "llms.txt", "llms-full.txt", "c41219981449ef0cdfc4634202fac7c8.txt",
     "favicon.ico", "apple-touch-icon.png", ".htaccess", "skicka.php", "skicka-mejl.php", "skicka-installningar.php", "images/mejl/legohus-logo.png"]
 text = "".join(io.open(f, encoding="utf-8", errors="ignore").read()
                for f in SIDFILER if f.endswith((".html", ".css", ".js")))

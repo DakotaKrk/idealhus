@@ -34,6 +34,7 @@ design.css
 premium.js
 ios.css
 logga.js
+guide3d.js
 sitemap.xml
 robots.txt
 llms.txt
