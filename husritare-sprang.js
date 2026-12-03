@@ -125,7 +125,7 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     // isärdragningen: hur långt isär huset är (0–100 %), med lägena Ihop, Lite och Helt
     '<div class="kspr__mangd"><div class="kspr__mangd-topp"><span id="kspr-mangd-namn">Isärdragning</span><output class="kspr__mangd-varde" aria-hidden="true">100 %</output></div>' +
     '<div class="kspr__reglage" role="slider" tabindex="0" aria-labelledby="kspr-mangd-namn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="Helt isär, 100 %">' +
-    '<span class="kspr__spar"><span class="kspr__fyll"></span></span>' + MANGD_LAGEN.map(m => '<span class="kspr__mark" style="--m:' + m.v + '"></span>').join('') + '<span class="kspr__knopp"></span></div>' +
+    '<span class="kspr__spar"><span class="kspr__fyll"></span></span>' + MANGD_LAGEN.filter(m => m.v > 0 && m.v < 1).map(m => '<span class="kspr__mark" style="--m:' + m.v + '"></span>').join('') + '<span class="kspr__knopp"></span></div>' +
     '<div class="kspr__mangd-lagen">' + MANGD_LAGEN.map(m => '<button type="button" data-kspr-mangd="' + m.v + '" style="--m:' + m.v + '">' + m.t + '</button>').join('') + '</div></div>' +
     // foten (Föregående / Nästa eller Begär offert): alltid hel, utanför den rullande listan
     '<div class="kspr__fot"></div>';
@@ -176,7 +176,14 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     if (d !== undefined) { e.preventDefault(); e.stopPropagation(); satsMangd(Math.round((S.mangd + d) * 20) / 20); return; }
     if (e.key === 'Home') { e.preventDefault(); satsMangd(0); } else if (e.key === 'End') { e.preventDefault(); satsMangd(1); }
   });
-  panel.addEventListener('click', e => { const b = e.target.closest('[data-kspr-mangd]'); if (b) satsMangd(+b.dataset.ksprMangd); });
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('[data-kspr-mangd]');
+    if (!b) return;
+    // knoppen och fyllningen glider till läget (vid dragning följer de fingret direkt)
+    reglage.classList.add('kspr__reglage--glid'); clearTimeout(M.glid);
+    M.glid = setTimeout(() => reglage.classList.remove('kspr__reglage--glid'), 420);
+    satsMangd(+b.dataset.ksprMangd);
+  });
   // Skift + rullning i bilden (fångas före kamerans zoom)
   let rullTid = 0;
   scen.addEventListener('wheel', e => {
@@ -756,7 +763,15 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     JORD = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0, map: t, bumpMap: t, bumpScale: 1.6, side: THREE.DoubleSide });
     return JORD;
   }
+  // Schaktets hål i marken: masken skriver om djupet (alltid) så att rören under marken syns. Förut
+  // gjorde den det överallt i sin ruta, så rören syntes genom väggar och tak som stod framför.
+  // Nu märker först schaktets ovansida stencilen där den syns (djupprov: inget framför den), och
+  // masken skär bara där. Egen bit (4); fasaden har 1 och väggsnittet 2.
+  const ENT_BIT = 4;
   const ENT_MASK = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, depthFunc: THREE.AlwaysDepth, side: THREE.BackSide });
+  ENT_MASK.stencilWrite = true; ENT_MASK.stencilWriteMask = 0; ENT_MASK.stencilFuncMask = ENT_BIT; ENT_MASK.stencilRef = ENT_BIT; ENT_MASK.stencilFunc = THREE.EqualStencilFunc;
+  const ENT_OPPN = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: true, side: THREE.FrontSide });
+  ENT_OPPN.stencilWrite = true; ENT_OPPN.stencilWriteMask = ENT_BIT; ENT_OPPN.stencilRef = ENT_BIT; ENT_OPPN.stencilFunc = THREE.AlwaysStencilFunc; ENT_OPPN.stencilZPass = THREE.ReplaceStencilOp;
   function trianglar(lista) {
     // lista: [[p, färg], ...] i grupper om tre; ger icke-indexerad geometri med färg per hörn
     const g = new THREE.BufferGeometry(), p = [], f = [];
@@ -917,8 +932,10 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     pad.geometry.setAttribute('color', new THREE.Float32BufferAttribute(pad.geometry.userData.farg.flatMap(c => [c.r, c.g, c.b]), 3));
     const mg = new THREE.BoxGeometry(2 * bT - 0.004, D + 0.12, s1 - s0 - 0.002); mg.translate(0, -(D + 0.12) / 2 + 0.006, (s0 + s1) / 2 + 0.001); mg.applyMatrix4(vrid);
     const mask = new THREE.Mesh(mg, ENT_MASK); mask.renderOrder = 5; mask.frustumCulled = false;
+    // ovansidan märker stencilen där schaktet syns, före grusbädden (som schaktet skär igenom)
+    const oppn = new THREE.Mesh(mg, ENT_OPPN); oppn.renderOrder = 3.5; oppn.frustumCulled = false; oppn.castShadow = false; oppn.receiveShadow = false; oppn.raycast = () => {};
     pad.userData.tagg = 'grund';
-    post.mesh.add(pad, mask);
+    post.mesh.add(pad, oppn, mask);
     const P = s => new THREE.Vector3(n[0] * s, 0, n[1] * s);
     const nv = new THREE.Vector3(n[0], 0, n[1]);
     return {
