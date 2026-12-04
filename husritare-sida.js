@@ -6,9 +6,9 @@
 // ritare.inneVyer, ritare.miljoLista); annars syns sidan som förut.
 // Inbäddat läge (?inbaddad=1, för husens egna sidor i en iframe): bara scenen och en
 // kort verktygsrad, länk till hela husritaren, och 3D:n startar först när den syns.
-import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261208e';
-import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261208e';
-import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261208e';
+import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261208f';
+import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261208f';
+import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261208f';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { visaGuide3d, guideSteg } from './guide3d.js?v=20261203s';
 
@@ -3098,7 +3098,7 @@ if (kan('spak') && !FOTO) {
 // ---- Vad ingår?: sprängvyn med paketen (husritare-sprang.js) ----
 // Modulen tar knappen, panelen och etiketterna; Se inne, Öppna tak och Planlösning stänger den.
 if (ritare && ritare.sprang && !FOTO && !INB) {
-  import('./husritare-sprang.js?v=20261208e')
+  import('./husritare-sprang.js?v=20261208f')
     .then(m => m.kopplaSprang({ ritare, scen, knapp: document.querySelector('[data-vadingar]'), tillUte: () => bytLage('ute'), lage: vyLage }))
     .catch(e => console.warn('sprängvyn', e));
 }

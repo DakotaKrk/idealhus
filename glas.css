@@ -3019,7 +3019,7 @@ html body:not(.ritsidan) .platstopp__rubrik .bygg { display: none; }
    ===================================================================================================== */
 html body:not(.ritsidan) .bygg__jul { display: none !important; }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  @media (prefers-reduced-motion: no-preference) {
     html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__jul {
       display: block !important;
       left: 3.085em; top: -1.26em;
@@ -3660,7 +3660,7 @@ html body:not(.ritsidan) .bygg__jul { display: none !important; }
    ===================================================================================================== */
 html body:not(.ritsidan) .platstopp__rubrik .bygg__kran { display: none; }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  @media (prefers-reduced-motion: no-preference) {
     html body:not(.ritsidan) .platstopp__rubrik .bygg .bygg__kran {
       display: block;
       overflow: visible;
@@ -3800,4 +3800,29 @@ html body:not(.ritsidan) .platstopp__rubrik .bygg__kran { display: none; }
   78.5% { transform: translateY(-9px); }
   80% { transform: translateY(-15.4px); }
   83%, 100% { transform: translateY(-30.8px); }
+}
+
+/* =====================================================================================================
+   62. Julscenen och kranen på mobilen. Raderna står tätt där, så i julläget glider raden med ordet ner
+   och gör plats för taket, kranen och tomten, och glider upp igen när scenen tonat ut. Utanför
+   december står kranen och taket kvar som dolda på mobilen.
+   ===================================================================================================== */
+@media (max-width: 900px) {
+  html body:not(.ritsidan) .platstopp__rubrik:not(.platstopp__rubrik--jul) .bygg .bygg__kran { display: none; }
+  html body:not(.ritsidan) .platstopp__rubrik--jul :is(.bygg__tak, .bygg__fonster) { display: block; }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    @media (prefers-reduced-motion: no-preference) {
+      html body:not(.ritsidan) .platstopp__rubrik--jul .platstopp__rad:has(em[data-bygg]) {
+        animation: lg-bygg-oppna 0s linear 0.85s both, lg-jul-plats 11s linear 0.55s both;
+      }
+      html.lh-intro:not(.lh-intro-ut) body:not(.ritsidan) .platstopp__rubrik--jul .platstopp__rad:has(em[data-bygg]) {
+        animation-play-state: paused;
+      }
+    }
+  }
+}
+@keyframes lg-jul-plats {
+  0% { padding-top: 0; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+  5%, 94.55% { padding-top: 1.35em; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+  100% { padding-top: 0; }
 }
