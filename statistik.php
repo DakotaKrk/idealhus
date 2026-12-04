@@ -71,10 +71,11 @@ foreach ($besok as $b) {
   if ($b['n'] === 1) $enSida++;
 }
 arsort($kallor); arsort($enheter);
-$sidLista = [];
-foreach ($sidor as $p => $s) $sidLista[] = ['p' => sidnamn($p, $NAMN), 'url' => $p, 'b' => count($s['b']), 'v' => $s['v']];
+$sidLista = []; $trasiga = [];
+foreach ($sidor as $p => $s) if ($p === '/404.html') continue; elseif ($p[0] === '!') $trasiga[] = ['url' => substr($p, 1), 'b' => count($s['b']), 'v' => $s['v']]; else $sidLista[] = ['p' => sidnamn($p, $NAMN), 'url' => $p, 'b' => count($s['b']), 'v' => $s['v']];
 usort($sidLista, fn($a, $b) => $b['b'] <=> $a['b']);
 $sidLista = array_slice($sidLista, 0, 12);
+usort($trasiga, fn($a, $b) => $b['v'] <=> $a['v']);
 $serie = [];
 foreach ($dagar as $d => $x) $serie[] = [$d, count($x['b']), $x['v']];
 $forfr = $hand['offert'] + $hand['kontakt'];
@@ -185,6 +186,13 @@ th{font:500 13px Poppins,sans-serif;color:var(--t3)}.n{text-align:right;font-var
     </tbody></table></div>
     <?php endif; ?>
   </div>
+  <?php if ($trasiga): ?>
+  <div class="kort"><h2>Adresser som inte finns</h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>Adress</th><th class="n">Besök</th><th class="n">Visningar</th></tr></thead><tbody>
+    <?php foreach ($trasiga as $s): ?><tr><td><?= e($s['url']) ?></td><td class="n"><?= tal($s['b']) ?></td><td class="n"><?= tal($s['v']) ?></td></tr><?php endforeach; ?>
+    </tbody></table></div>
+  </div>
+  <?php endif; ?>
 
   <p class="not">Räknaren startade <?= $rader ? e($datum($forsta) . ' ' . date('Y', $forsta)) : 'idag' ?>. Inga kakor och inga IP-adresser sparas. Robotar och sökmotorer räknas inte. ”Direkt” betyder att besökaren skrev in adressen, använde ett bokmärke eller kom från en app som inte talar om varifrån.</p>
 </div>

@@ -358,6 +358,7 @@
       p: location.pathname,
       r: document.referrer || '',
       u: q.get('utm_source') || '',
+      f: /^Sidan finns inte/.test(document.title) ? 1 : 0,
       w: window.innerWidth || 0
     });
     var url = 'besok.php';

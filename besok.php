@@ -87,6 +87,9 @@ $sida = (string) ($in['p'] ?? '/');
 $sida = '/' . ltrim(preg_replace('/[^a-z0-9\/._-]/i', '', strtok($sida, '?#')), '/');
 if ($sida === '/index.html') $sida = '/';
 $sida = substr($sida, 0, 120);
+// 404-sidan (logga.js skickar f=1): spara den trasiga adressen med ! först, så att statistiken
+// kan lista den för sig. Den som öppnar /404.html direkt räknas inte.
+if (!empty($in['f'])) { if ($sida === '/404.html') lh_ok(); $sida = '!' . $sida; }
 
 // varifrån: utm_source, Instagrams egen webbläsare, annars hänvisande sajt
 $utm = strtolower(substr(preg_replace('/[^a-z0-9_.-]/i', '', (string) ($in['u'] ?? '')), 0, 40));
