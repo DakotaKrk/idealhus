@@ -516,3 +516,4 @@ vendor/three/addons/shaders/OutputShader.js
 vendor/three/addons/utils/BufferGeometryUtils.js
 vendor/three/addons/utils/SkeletonUtils.js
 vendor/three/three.module.min.js
+images/legohus-logga-512.png
