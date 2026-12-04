@@ -247,6 +247,9 @@ images/fabrik/hero-fabrik-1200.webp
 images/fabrik/hero-fabrik-2000.webp
 images/fabrik/hero-fabrik-mobil-1000.webp
 images/fabrik/hero-fabrik-original.webp
+images/fabrik/hero-fabrik-vinter-1200.webp
+images/fabrik/hero-fabrik-vinter-1586.webp
+images/fabrik/hero-fabrik-vinter-mobil-1000.webp
 images/fabrik/team-i-hallen-1200.webp
 images/fabrik/team-i-hallen-800.webp
 images/fabrik/vaggar-med-fonster-1200.webp
