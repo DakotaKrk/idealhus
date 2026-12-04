@@ -3802,7 +3802,8 @@
 
   /* ---- snömössorna ---- */
   // bara de viktigaste knapparna får snö, så att den inte tar över
-  var MAL = '.header-button, .menu-button, .platstopp__knapp--fylld, .site-footer__button, .cta-bar__button, .mmeny__cta';
+  // inte mobilmenyns knapp: den står i en rullande panel och snön la sig över länkarna ovanför
+  var MAL = '.header-button, .menu-button, .platstopp__knapp--fylld, .site-footer__button, .cta-bar__button';
   var mossor = [];
   function klipper(el) {
     var o = getComputedStyle(el);
@@ -3972,11 +3973,12 @@
     m.el.style.top = m.y.toFixed(2) + 'px';
   }
   function lagg(m) { mat(m); skriv(m); }
-  function allaMossor() {
-    var i;
+  function allaMossor(bara) {
+    var i, m;
     for (i = mossor.length - 1; i >= 0; i--) if (!mossor[i].mal.isConnected) { mossor[i].el.remove(); mossor.splice(i, 1); }
-    for (i = 0; i < mossor.length; i++) mat(mossor[i]);
-    for (i = 0; i < mossor.length; i++) skriv(mossor[i]);
+    // varje bildruta (bara = true): bara mössor som sitter bredvid knappen; de inne i knappen följer med av sig själva
+    for (i = 0; i < mossor.length; i++) { m = mossor[i]; if (bara && m.ro && !m.forst) { m.hoppa = true; continue; } m.hoppa = false; mat(m); }
+    for (i = 0; i < mossor.length; i++) if (!mossor[i].hoppa) skriv(mossor[i]);
   }
   // istappar som hänger under menyraden: en tunn snökant längs den raka delen av underkanten
   // och spetsiga tappar i olika längd, speglade kring mitten
@@ -4080,9 +4082,12 @@
     mossor.push(m);
     lagg(m);
     if (!mal.classList.contains('site-header__inner')) {
-      mal.addEventListener('pointerenter', function () { smulor(m); });
-      mal.addEventListener('pointerdown', function () { smulor(m); });
+      // bara med mus: på telefonen fick varje tryck och varje svep över knappen snön att vicka och hoppa
+      mal.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') smulor(m); });
+      mal.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') smulor(m); });
     }
+    // mössor inne i knappen följer knappen av sig själva; mät om bara när knappen byter storlek
+    if (m.inne && window.ResizeObserver) { m.ro = true; new ResizeObserver(omlagg).observe(mal); }
   }
   function svep() {
     var lista = document.querySelectorAll(MAL);
@@ -4217,7 +4222,7 @@
     if (window.ResizeObserver) new ResizeObserver(omlagg).observe(body);
     // knappar som glider (rubrikens julscen, menyer, entréer) - följ med utan att fråga varje bildruta
     (function folj() {
-      if (!document.hidden) allaMossor();
+      if (!document.hidden) allaMossor(true);
       requestAnimationFrame(folj);
     })();
     var vantar = false;

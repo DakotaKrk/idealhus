@@ -4005,3 +4005,38 @@ html[data-tema="mork"] body:not(.ritsidan) #topp-rubrik em[data-bygg].safari-ord
   89.55% { transform: translateY(-0.025em) scale(1.02); }
   92.73% { transform: none; }
 }
+
+/* =====================================================================================================
+   66. Mobilmenyn öppen (premium.js sätter html.meny-oppen): den fasta raden "Begär offert" glider undan.
+   Den låg annars ovanpå menyns egen "Börja här" längst ner och snön på knapparna krockade. Raden är
+   ändå inert medan menyn är öppen.
+   ===================================================================================================== */
+@media (max-width: 1040px) {
+  html.meny-oppen body:not(.ritsidan) .cta-bar,
+  html.meny-oppen body:not(.ritsidan) .cta-bar--synlig {
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.3s;
+  }
+}
+
+/* =====================================================================================================
+   67. Snön sitter inne i knapparna (december, body.jul-sno). "Börja här", "Begär offert" och sidfotens
+   knapp klipper annars allt utanför sig (overflow: hidden för glansen), och då måste snön ligga bredvid
+   knappen och flyttas efter den varje bildruta - på iPhone hann den inte med när menyraden ändrades vid
+   rullning och snön hoppade. Nu får knapparna synligt överflöde och glansen hålls inne på annat sätt:
+   hovringsglansen i "Börja här" sveper som en bakgrund inne i knappen, och det sneda svepet (::after),
+   som sticker ut utanför knappen, vilar under december.
+   ===================================================================================================== */
+html body.jul-sno:not(.ritsidan) :is(.header-button, .cta-bar__button, .site-footer__button) { overflow: visible; }
+html body.jul-sno:not(.ritsidan) :is(.header-button, .cta-bar__button, .site-footer__button)::before { border-radius: inherit; }
+html body.jul-sno:not(.ritsidan) :is(.header-button, .cta-bar__button, .site-footer__button)::after { opacity: 0 !important; animation: none !important; }
+html body.jul-sno:not(.ritsidan) .header-button::before,
+html body.jul-sno:not(.ritsidan) .header-button:active::before {
+  transform: none;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  background-repeat: no-repeat;
+  transition: background-position 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+}
+html body.jul-sno:not(.ritsidan) .header-button:hover::before { transform: none; background-position: 0% 0; }
