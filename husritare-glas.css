@@ -1415,3 +1415,104 @@ html.byggapp body.ritsidan .kf__verktyg .ritare__reglage:active::-webkit-slider-
 html.byggapp body.ritsidan .kf__verktyg .ritare__reglage::-moz-range-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, #f0a85a, #ffe9bd 40%, #f6c47e 70%, #59608f); }
 html.byggapp body.ritsidan .kf__verktyg .ritare__reglage::-moz-range-thumb { width: 22px; height: 22px; background: radial-gradient(circle at 50% 60%, #fff 0%, var(--sol) 75%); box-shadow: 0 0 14px 3px color-mix(in srgb, var(--sol) 70%, transparent), 0 3px 8px rgba(0, 0, 0, 0.45); }
 @media (prefers-reduced-motion: reduce) { html.byggapp body.ritsidan .kf__verktyg .ritare__reglage::-webkit-slider-thumb { animation: none; } }
+
+/* ---------- Mer pop och premium i panelen (2026-12-04), dator och mobil ----------
+   Steget som öppnas byggs upp i tur och ordning (rubrik, namn, nyckeltal, lista) med en mjuk
+   oskärpa som släpper. Nyckeltalen och husets namn i listan poppar när huset byts (husritare-app.js
+   sätter .kny / .glans). Det valda huskortet får djupare glöd, en ljusreflex som drar förbi när det
+   landar och en varm ton på kvadratmetern. Flikens markör fjädrar, den valda siffran studsar.
+   Nästa-knappen får en glans som drar förbi med jämna mellanrum. Allt släcks med Reducera rörelse. */
+html.byggapp body.ritsidan .bflik[aria-selected="true"] { color: var(--k-text); font-weight: 600; }
+html.byggapp body.ritsidan .bflik[aria-selected="true"] b { box-shadow: var(--g-prim-kant), 0 3px 8px -3px color-mix(in srgb, var(--i-prim) 70%, transparent); }
+html.byggapp body.ritsidan .bflikar__markor { box-shadow: var(--g-bricka-kant), 0 1px 2px rgba(27, 25, 21, 0.1), 0 8px 18px -8px rgba(60, 40, 20, 0.42); }
+
+/* huskortet: djupare glöd och en varm ton på siffran */
+html.byggapp body.ritsidan .bsteg .kmodeller__falt { overflow: hidden;
+  box-shadow: inset 0 0 0 1.5px var(--i-prim), inset 0 1px 0 #fff, inset 0 -10px 18px -14px color-mix(in srgb, var(--i-prim) 34%, transparent),
+    0 2px 4px rgba(27, 25, 21, 0.06), 0 16px 32px -14px color-mix(in srgb, var(--i-prim) 58%, transparent), 0 0 0 4px color-mix(in srgb, var(--i-prim) 9%, transparent); }
+html[data-tema="mork"].byggapp body.ritsidan .bsteg .kmodeller__falt { box-shadow: inset 0 0 0 1.5px var(--i-prim), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 32px -14px rgba(0, 0, 0, 0.75), 0 0 0 4px color-mix(in srgb, var(--i-prim) 14%, transparent); }
+html.byggapp body.ritsidan .bsteg .kmodeller__falt::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.75) 50%, transparent 100%); transform: translateX(-120%) skewX(-16deg); }
+html[data-tema="mork"].byggapp body.ritsidan .bsteg .kmodeller__falt::after { background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%); }
+html.byggapp body.ritsidan .bsteg .kmodell__text b,
+html.byggapp body.ritsidan .bsteg .kmodell__fakta em { transition: color 0.3s ease, font-weight 0.3s ease, transform 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+html.byggapp body.ritsidan .bsteg .kmodell input:checked + .kmodell__kort .kmodell__text b { font-weight: 500; }
+html.byggapp body.ritsidan .bsteg .kmodell input:checked + .kmodell__kort .kmodell__fakta em sup { color: var(--i-prim); }
+html.byggapp body.ritsidan .bsteg .kmodell:not(.kmodell--vald) .kmodell__ritning { opacity: 0.78; transition: transform 0.42s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.3s ease; }
+@media (hover: hover) {
+  html.byggapp body.ritsidan .bsteg .kmodell:not(.kmodell--vald):hover .kmodell__ritning { opacity: 1; transform: translateY(-2px) scale(1.04); }
+}
+
+/* nyckeltalen: en ljusare överkant, som en glasskiva */
+html.byggapp body.ritsidan .bsteg .kf__nyckel { box-shadow: var(--g-bricka-kant), 0 1px 1px rgba(27, 25, 21, 0.04), 0 10px 24px -14px rgba(60, 40, 20, 0.32); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* markören fjädrar, den valda siffran studsar */
+  html.byggapp body.ritsidan .bflikar__markor { transition: transform 0.55s cubic-bezier(0.3, 1.32, 0.5, 1), width 0.55s cubic-bezier(0.3, 1.32, 0.5, 1); }
+  html.byggapp body.ritsidan .bflik[aria-selected="true"] b { animation: bflik-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  @keyframes bflik-pop { 0% { scale: 0.6; } 100% { scale: 1; } }
+
+  /* steget byggs upp i tur och ordning */
+  html.byggapp body.ritsidan .bsteg.bsteg--in { animation: none; }
+  html.byggapp body.ritsidan .bsteg.bsteg--in :is(.bsteg__nr, .bsteg__rubrik, .kf__huvud > *, .bsteg__inne > *:not(.kgrupp), .kgrupp__inre > *) {
+    animation: bsteg-del 0.6s cubic-bezier(0.23, 1, 0.32, 1) both; }
+  html.byggapp body.ritsidan .bsteg.bsteg--in .bsteg__rubrik { animation-delay: 0.04s; }
+  html.byggapp body.ritsidan .bsteg.bsteg--in .kf__huvud > :nth-child(1),
+  html.byggapp body.ritsidan .bsteg.bsteg--in .bsteg__inne > :nth-child(1):not(.kgrupp) { animation-delay: 0.08s; }
+  html.byggapp body.ritsidan .bsteg.bsteg--in .kf__huvud > :nth-child(2),
+  html.byggapp body.ritsidan .bsteg.bsteg--in .bsteg__inne > :nth-child(2):not(.kgrupp) { animation-delay: 0.12s; }
+  html.byggapp body.ritsidan .bsteg.bsteg--in .kf__huvud > :nth-child(n+3),
+  html.byggapp body.ritsidan .bsteg.bsteg--in .bsteg__inne > :nth-child(n+3):not(.kgrupp) { animation-delay: 0.16s; }
+  html.byggapp body.ritsidan .bsteg.bsteg--in .kgrupp__inre > * { animation-delay: 0.2s; }
+  @keyframes bsteg-del { from { opacity: 0; transform: translateY(12px) scale(0.985); filter: blur(5px); } }
+
+  /* huset byts: siffrorna poppar, kortet får en ljusreflex */
+  html.byggapp body.ritsidan .bsteg .kf__nyckel.kny dd { animation: kny-pop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+  html.byggapp body.ritsidan .bsteg .kf__nyckel.kny > div:nth-child(2) dd { animation-delay: 0.05s; }
+  html.byggapp body.ritsidan .bsteg .kf__nyckel.kny > div:nth-child(3) dd { animation-delay: 0.1s; }
+  @keyframes kny-pop { 0% { opacity: 0.2; transform: translateY(6px) scale(0.9); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
+  html.byggapp body.ritsidan .bsteg .kmodeller__falt.glans::after { animation: falt-glans 0.9s cubic-bezier(0.23, 1, 0.32, 1) 0.18s; }
+  @keyframes falt-glans { 0% { opacity: 0; transform: translateX(-120%) skewX(-16deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateX(330%) skewX(-16deg); } }
+  html.byggapp body.ritsidan .bsteg .kmodell input:checked + .kmodell__kort .kmodell__fakta em { animation: fakta-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  @keyframes fakta-pop { 0% { scale: 0.86; } 100% { scale: 1; } }
+
+  /* Nästa: en glans som drar förbi med jämna mellanrum (hovring och nytt steg har egna) */
+  html.byggapp body.ritsidan .bfot__nasta[data-bnasta]::after { animation: nasta-vila 7s cubic-bezier(0.23, 1, 0.32, 1) 2.5s infinite; }
+  @keyframes nasta-vila { 0% { opacity: 0; transform: skewX(-18deg) translateX(0); } 3% { opacity: 1; } 14%, 100% { opacity: 0; transform: skewX(-18deg) translateX(420%); } }
+}
+
+/* ---------- Stegets rubrik, mjukare (2026-12-04) ----------
+   Steg-etiketten blir en liten mjuk kapsel i virke-ton, rubriken sätts i Manrope (rundare än Poppins)
+   i lättare vikt och mjukare färg, och husets namn får en varm mörk ton i stället för ren svart. */
+html.byggapp body.ritsidan .bsteg__nr { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 5px 10px 5px 8px; border-radius: 999px;
+  font: 600 0.65625rem/1 var(--sans); letter-spacing: 0.1em; color: var(--k-accent-djup);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--i-prim) 12%, #fff) 0%, color-mix(in srgb, var(--i-prim) 7%, transparent) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 0.5px color-mix(in srgb, var(--i-prim) 22%, transparent); }
+html.byggapp body.ritsidan .bsteg__nr::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--g-prim); box-shadow: 0 0 6px color-mix(in srgb, var(--i-prim) 60%, transparent); }
+html[data-tema="mork"].byggapp body.ritsidan .bsteg__nr { color: var(--k-accent); background: color-mix(in srgb, var(--i-prim) 14%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 0.5px color-mix(in srgb, var(--i-prim) 30%, transparent); }
+html.byggapp body.ritsidan .bsteg__rubrik { font: 500 1.375rem/1.15 var(--sans); letter-spacing: -0.02em; color: color-mix(in srgb, var(--k-text) 86%, var(--i-prim)); }
+html.byggapp body.ritsidan .bsteg .kf__namn { font-weight: 300; letter-spacing: -0.04em; color: color-mix(in srgb, var(--k-text) 80%, var(--i-prim)); }
+html[data-tema="mork"].byggapp body.ritsidan :is(.bsteg__rubrik, .bsteg .kf__namn) { color: color-mix(in srgb, var(--k-text) 90%, var(--i-prim)); }
+html.byggapp body.ritsidan .bsteg .kf__planlank { font-weight: 500; }
+@media (max-width: 860px) { html.byggapp body.ritsidan .bsteg__rubrik { font-size: 1.25rem; } }
+
+/* Prisväljarens rubrik ("Paket för Yasmine"): samma mjuka kapsel som stegets etikett */
+html.byggapp body.ritsidan .kpris--topp .kpris__rubrik { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin: 6px 8px 10px; padding: 5px 10px 5px 8px; border-radius: 999px;
+  font: 600 0.65625rem/1 var(--sans); letter-spacing: 0.1em; color: var(--k-accent-djup);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--i-prim) 12%, #fff) 0%, color-mix(in srgb, var(--i-prim) 7%, transparent) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 0.5px color-mix(in srgb, var(--i-prim) 22%, transparent); }
+html.byggapp body.ritsidan .kpris--topp .kpris__rubrik::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--g-prim); box-shadow: 0 0 6px color-mix(in srgb, var(--i-prim) 60%, transparent); }
+html[data-tema="mork"].byggapp body.ritsidan .kpris--topp .kpris__rubrik { color: var(--k-accent); background: color-mix(in srgb, var(--i-prim) 14%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 0.5px color-mix(in srgb, var(--i-prim) 30%, transparent); }
+
+/* Symmetri (2026-12-04): nyckeltalens tre rutor lika breda, och på mobilen står steg-etiketten och
+   rubriken mitt över rutan. "1 sovrum + loft" krymper lite på smala skärmar så att den ryms. */
+html.byggapp body.ritsidan .bsteg .kf__nyckel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.byggapp body.ritsidan .bsteg .kf__nyckel > div { padding-inline: 4px; }
+html.byggapp body.ritsidan .bsteg .kf__nyckel b.kf__rumtext { font-size: 0.875rem; }
+@media (max-width: 860px) {
+  html.byggapp body.ritsidan .bsteg__topp { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  html.byggapp body.ritsidan .bsteg .kf__nyckel b.kf__rumtext { font-size: clamp(0.8125rem, 3.6vw, 0.9rem); }
+}
+/* förloppslinjen lika lång som rutorna under den, samma kant på båda sidor */
+html.byggapp body.ritsidan .bpanel__forlopp { left: 20px; right: 20px; }
+@media (max-width: 860px) { html.byggapp body.ritsidan .bpanel__forlopp { left: 16px; right: 16px; } }

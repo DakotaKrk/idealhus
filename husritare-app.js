@@ -940,3 +940,18 @@ if (H.classList.contains('byggapp') && $('.kf__panel')) {
   try { intro(); } catch (e) { console.warn('bygg online: laddningen', e); slappIntro(); }
   try { bygg(); } catch (e) { console.warn('bygg online', e); }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Huset byts: nyckeltalen poppar och det valda kortet får en ljusreflex (husritare-glas.css,
+// "Mer pop och premium"). Klasserna tas bort och sätts igen så att animeringen spelas varje gång.
+// ---------------------------------------------------------------------------------------------
+$$('input[name="modell"]').forEach(r => r.addEventListener('change', () => {
+  if (lugn()) return;
+  requestAnimationFrame(() => {
+    [['.bsteg .kf__nyckel', 'kny'], ['.bsteg .kmodeller__falt', 'glans']].forEach(([s, k]) => {
+      const el = $(s);
+      if (!el) return;
+      el.classList.remove(k); void el.offsetWidth; el.classList.add(k);
+    });
+  });
+}));

@@ -3452,8 +3452,34 @@
       return radio;
     }
 
+    // Raderna glider till sina nya platser när ett paket öppnas och ett annat stängs (FLIP:
+    // förra lägena mäts i vila, de nya efter bytet, och skillnaden spelas upp som en förflyttning).
+    // Ramen följer med i höjd. Stil och övriga rörelser i glas.css 69.
+    var ram = lista.querySelector('.paketlista__ram');
+    var forra = null;
+    function mat() { return { ram: ram ? ram.offsetHeight : 0, rader: rader.map(function (r) { return r.offsetTop - rader[0].offsetTop; }) }; }
+    function glid() {
+      var ny = mat(), f = forra;
+      forra = ny;
+      if (!f || !rader[0].animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var kurva = { duration: 520, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+      rader.forEach(function (r, i) {
+        var dy = f.rader[i] - ny.rader[i];
+        if (Math.abs(dy) > 0.5) r.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], kurva);
+      });
+      if (ram && Math.abs(f.ram - ny.ram) > 0.5) {
+        ram.animate([{ height: f.ram + 'px', overflow: 'hidden' }, { height: ny.ram + 'px', overflow: 'hidden' }], kurva);
+      }
+    }
+    var matVila = function () { forra = mat(); };
+    window.addEventListener('resize', matVila, { passive: true });
+    window.addEventListener('load', matVila);
+    // mät igen precis före varje val (bilder och typsnitt kan ha flyttat raderna sedan sist)
+    lista.addEventListener('pointerdown', matVila, true);
+    lista.addEventListener('keydown', matVila, true);
+
     lista.addEventListener('change', function (e) {
-      if (e.target.classList.contains('paketlista__radio')) { uppdatera(); if (e.target.checked) sparaPaket(e.target.value); }
+      if (e.target.classList.contains('paketlista__radio')) { uppdatera(); glid(); if (e.target.checked) sparaPaket(e.target.value); }
     });
 
     // Panelen.
@@ -3533,6 +3559,7 @@
       uppdatera();
     }
     forval();
+    matVila();
     // Tillbaka från ritaren med bakåtknappen (sidan ur minnet) eller val i en annan flik.
     window.addEventListener('pageshow', function (e) { if (e.persisted) forval(); });
     window.addEventListener('storage', function (e) { if (e.key === NYCKEL) forval(); });
