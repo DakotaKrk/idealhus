@@ -21,7 +21,7 @@ RedirectMatch 301 (?i)^/yasmine(\.html?)?/?$ https://legohusstockholm.se/kupa-30
 RedirectMatch 301 (?i)^/linn(e|é)a(\.html?)?/?$ https://legohusstockholm.se/kupa-40.html
 RedirectMatch 301 (?i)^/isabelle(\.html?)?/?$ https://legohusstockholm.se/sadel-50.html
 RedirectMatch 301 (?i)^/(bygg-?online|husritare|rita)(\.html?)?/?$ https://legohusstockholm.se/rita-hus.html
-RedirectMatch 301 (?i)^/(index\.php|home|hem)/?$ https://legohusstockholm.se/
+RedirectMatch 301 (?i)^/(home|hem)/?$ https://legohusstockholm.se/
 
 # Typer som servern annars inte känner till (3D-modeller och ljusbilder i Bygg online).
 AddType model/gltf-binary .glb
