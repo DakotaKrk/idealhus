@@ -3967,3 +3967,41 @@ html[data-tema="mork"] body:not(.ritsidan) .site-header__inner::before {
   -webkit-backdrop-filter: blur(22px) saturate(1.6);
   backdrop-filter: blur(22px) saturate(1.6);
 }
+
+/* =====================================================================================================
+   65. "fritidshus." på iPhone och i Safari (2026-12-04). Safari-motorn kan tappa text med
+   background-clip: text, så premium.js ger ordet klassen safari-ord. Då får ordet en fast kopparfärg
+   som tonar in när bygget fylls (samma tider som 58 och julversionen i 60), i stället för att stå
+   färdigt och vitt från början. Konturen och reglarna (::before, ::after) är oförändrade.
+   ===================================================================================================== */
+html body:not(.ritsidan) #topp-rubrik em[data-bygg].safari-ord {
+  --ord: #eba862;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: var(--ord);
+  -webkit-text-fill-color: var(--ord);
+}
+@media (max-width: 900px) {
+  html body:not(.ritsidan) #topp-rubrik em[data-bygg].safari-ord { --ord: #b0672a; }
+}
+html[data-tema="mork"] body:not(.ritsidan) #topp-rubrik em[data-bygg].safari-ord { --ord: #e2a86a; }
+@media (prefers-reduced-motion: no-preference) {
+  html body:not(.ritsidan) #topp-rubrik em[data-bygg].safari-ord { animation-name: lg-safari-ord-fyll; }
+  html body:not(.ritsidan) #topp-rubrik.platstopp__rubrik--jul em[data-bygg].safari-ord { animation-name: lg-safari-julord-fyll; }
+}
+@keyframes lg-safari-ord-fyll {
+  0%, 60% { color: transparent; -webkit-text-fill-color: transparent; transform: none; }
+  74.5% { transform: translateY(-0.015em) scale(1.012); }
+  78% { transform: none; }
+  86%, 100% { color: var(--ord); -webkit-text-fill-color: var(--ord); transform: none; }
+  92% { transform: translateY(-0.02em) scale(1.018); }
+}
+@keyframes lg-safari-julord-fyll {
+  0%, 77.27% { color: transparent; -webkit-text-fill-color: transparent; transform: none; }
+  28.64% { transform: translateY(-0.015em) scale(1.012); }
+  31.36% { transform: none; }
+  87.27%, 100% { color: var(--ord); -webkit-text-fill-color: var(--ord); transform: none; }
+  89.55% { transform: translateY(-0.025em) scale(1.02); }
+  92.73% { transform: none; }
+}

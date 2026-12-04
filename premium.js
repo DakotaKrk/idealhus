@@ -3719,6 +3719,8 @@
     return m[Math.min(1, m.length - 1)];
   }
   function fixa(el) {
+    // "fritidshus." som byggs: fast koppar som tonar in i takt med bygget (glas.css 65), inte stillastående
+    if (el.hasAttribute('data-bygg')) { el.classList.add('safari-ord'); return; }
     // Nollställ först så att gradienten för rätt tema läses (vid temabyte).
     el.style.removeProperty('background-image');
     el.style.removeProperty('-webkit-text-fill-color');
@@ -4161,9 +4163,10 @@
       // iOS ändrar höjden när adressfältet visas och göms: ta bara ny storlek när det spelar roll
       if (B && innerWidth === B && innerHeight <= H && H - innerHeight < 160) return;
       H = innerWidth === B ? Math.max(innerHeight, H) : innerHeight; B = innerWidth;
+      smal = B < 700;   // vikbara telefoner (Fold) byter bredd när de fälls upp
       duk.width = Math.round(B * dpr); duk.height = Math.round(H * dpr);
       duk.style.width = B + 'px'; duk.style.height = H + 'px';
-      var antal = Math.min(140, Math.round(B * H / (smal ? 5200 : 8000)));
+      var antal = Math.min(smal ? 110 : 140, Math.round(B * H / (smal ? 5200 : 8000)));
       while (flingor.length < antal) flingor.push(ny(false));
       flingor.length = antal;
     }

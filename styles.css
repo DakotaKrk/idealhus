@@ -11510,7 +11510,7 @@ html[data-tema="mork"] .ordband span:nth-of-type(2n) {
 /* Samma sak för rubrikernas kopparord, men bara på iPhone och iPad där
    felet finns. På dator och Android får ljuset passera som förut. */
 @supports (-webkit-touch-callout: none) {
-  h1 em,
+  h1 em:not([data-bygg]),
   h2 em,
   h3 em,
   .skimmer,
@@ -11525,7 +11525,7 @@ html[data-tema="mork"] .ordband span:nth-of-type(2n) {
     color: var(--koppar) !important;
   }
 
-  html[data-tema="mork"] h1 em,
+  html[data-tema="mork"] h1 em:not([data-bygg]),
   html[data-tema="mork"] h2 em,
   html[data-tema="mork"] h3 em,
   html[data-tema="mork"] .skimmer,
