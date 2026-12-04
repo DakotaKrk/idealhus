@@ -3762,3 +3762,399 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/* Julsnö (bara december, inte i Bygg online).
+   1. Snöfall på en duk över sidan: tre djup (små och suddiga långt bort, stora och skarpa nära), runda
+      flingor och sexarmade kristaller som snurrar sakta, en bris som vänder och ibland en vindby.
+   2. Snömössor som fastnat på knapparna, appikonerna, menyknappen och menyn: ritade efter knappens
+      rundning, tjockast i mitten med knöliga puffar, blå skuggkant, glans, små gropar, glitter som
+      blinkar och istappar. De lägger sig med en studs; när man rör en knapp gungar snön och smulor faller.
+   Reducerad rörelse: mössorna står stilla, det snöar inte. */
+(function () {
+  if (new Date().getMonth() !== 11) return;
+  var body = document.body;
+  if (!body || body.classList.contains('ritsidan')) return;
+  var lugn = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS = 'http://www.w3.org/2000/svg', nr = 0, R = Math.random;
+  function f1(v) { return (Math.round(v * 10) / 10).toString(); }
+  function vakt(el, egen) {
+    // knapparnas egna ikonregler (storlek, streck, marginal, rörelse) får inte röra snön
+    var st = el.style;
+    st.setProperty('max-width', 'none', 'important'); st.setProperty('margin', '0', 'important');
+    st.setProperty('position', 'absolute', 'important'); st.setProperty('left', '0', 'important'); st.setProperty('top', '0', 'important');
+    st.setProperty('flex', 'none', 'important'); st.setProperty('stroke', 'none', 'important'); st.setProperty('fill', 'none', 'important');
+    if (egen) st.setProperty('overflow', 'visible', 'important');
+    // knappens hover-regler (t.ex. "svg { transform: translateX(4px) }") får inte flytta snön;
+    // inline utan important så att snöns egna animeringar fortfarande gäller
+    st.transform = 'none'; st.translate = 'none'; st.scale = 'none'; st.rotate = 'none'; st.transition = 'none';
+    ['background', 'border', 'box-shadow', 'padding', 'outline'].forEach(function (k) { st.setProperty(k, 'none', 'important'); });
+    st.setProperty('border-radius', '0', 'important'); st.setProperty('opacity', '1', 'important');
+    st.setProperty('color', 'inherit', 'important'); st.setProperty('mask', 'none', 'important'); st.setProperty('-webkit-mask', 'none', 'important');
+    st.setProperty('clip-path', 'none', 'important'); st.setProperty('inset', 'auto', 'important'); st.setProperty('left', '0', 'important'); st.setProperty('top', '0', 'important');
+  }
+  function stil(el, fyll, streck, bredd) {
+    el.style.setProperty('fill', fyll, 'important');
+    el.style.setProperty('stroke', streck, 'important');
+    if (bredd) el.style.setProperty('stroke-width', bredd, 'important');
+  }
+
+  /* ---- snömössorna ---- */
+  // bara de viktigaste knapparna får snö, så att den inte tar över
+  var MAL = '.header-button, .menu-button, .platstopp__knapp--fylld, .site-footer__button, .cta-bar__button, .mmeny__cta';
+  var mossor = [];
+  function klipper(el) {
+    var o = getComputedStyle(el);
+    return o.overflow !== 'visible' || o.overflowX !== 'visible' || o.overflowY !== 'visible';
+  }
+  function rita(m, w, hmax, rund, d) {
+    var y0 = hmax + 3, drypp = Math.min(8, hmax * 0.75);
+    function sank(x) {
+      var s = Math.min(d + x, d + (w - x));
+      if (s >= rund || rund <= 0) return 0;
+      var k = rund - s;
+      return rund - Math.sqrt(Math.max(0, rund * rund - k * k));
+    }
+    var n = Math.max(12, Math.round(w / 3.5)), topp = [], botten = [], maxSank = 0;
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, x = t * w, ned = sank(x);
+      maxSank = Math.max(maxSank, ned);
+      var avsmal = 0.34 + 0.66 * Math.pow(Math.sin(Math.PI * t), 0.6);
+      var knol = 0.72;
+      for (var q = 0; q < m.puff.length; q++) { var dq = (t - m.puff[q][0]) / m.puff[q][1]; knol += m.puff[q][2] * Math.exp(-dq * dq); }
+      topp.push([x, y0 + ned - Math.max(0.7, hmax * avsmal * Math.min(1.1, knol))]);
+      botten.push([x, y0 + ned]);
+    }
+    var H = Math.ceil(y0 + maxSank + drypp + 3);
+    var ovan = '';
+    for (i = 1; i < topp.length; i++) {
+      var mx = (topp[i - 1][0] + topp[i][0]) / 2, my = (topp[i - 1][1] + topp[i][1]) / 2;
+      ovan += 'Q' + f1(topp[i - 1][0]) + ' ' + f1(topp[i - 1][1]) + ' ' + f1(mx) + ' ' + f1(my);
+    }
+    ovan += 'L' + f1(topp[n][0]) + ' ' + f1(topp[n][1]);
+    // rundade ändar: snön buktar ut över kanten i stället för att sluta i en spets
+    var t0 = botten[0][1] - topp[0][1], tn = botten[n][1] - topp[n][1];
+    var kant = 'M' + f1(botten[0][0] + 1) + ' ' + f1(botten[0][1]) + 'C' + f1(-t0 * 0.55) + ' ' + f1(botten[0][1]) + ' ' + f1(-t0 * 0.45) + ' ' + f1(topp[0][1]) + ' ' + f1(topp[0][0] + 1.5) + ' ' + f1(topp[0][1]) + ovan +
+      'C' + f1(w + tn * 0.45) + ' ' + f1(topp[n][1]) + ' ' + f1(w + tn * 0.55) + ' ' + f1(botten[n][1]) + ' ' + f1(w - 1) + ' ' + f1(botten[n][1]);
+    var kropp = kant;
+    // istapparna längs underkanten: smala, spetsiga, olika långa
+    var tapp = '';
+    for (i = n - 1; i >= 1; i--) {
+      kropp += 'L' + f1(botten[i][0]) + ' ' + f1(botten[i][1]);
+    }
+    for (var j = 0; j < m.dr.length; j++) {
+      // mjuka droppar med runda ändar, som snö som börjat smälta över kanten
+      var dx = m.dr[j][0] * w, by = y0 + sank(dx) - 1.2, L = drypp * m.dr[j][1], r = Math.max(1.6, hmax * (m.dr[j][2] || 0.26));
+      tapp += 'M' + f1(dx - r * 1.5) + ' ' + f1(by) + 'C' + f1(dx - r * 0.9) + ' ' + f1(by) + ' ' + f1(dx - r) + ' ' + f1(by + L * 0.55) + ' ' + f1(dx - r * 0.75) + ' ' + f1(by + L * 0.85) +
+        'C' + f1(dx - r * 0.45) + ' ' + f1(by + L * 1.08) + ' ' + f1(dx + r * 0.45) + ' ' + f1(by + L * 1.08) + ' ' + f1(dx + r * 0.75) + ' ' + f1(by + L * 0.85) +
+        'C' + f1(dx + r) + ' ' + f1(by + L * 0.55) + ' ' + f1(dx + r * 0.9) + ' ' + f1(by) + ' ' + f1(dx + r * 1.5) + ' ' + f1(by) + 'Z';
+    }
+    // glansen: en ljus linje strax under ovankanten, bara i mitten
+    var a0 = Math.round(n * 0.14), a1 = Math.round(n * 0.86), glans = '';
+    for (i = a0; i <= a1; i++) glans += (i === a0 ? 'M' : 'L') + f1(topp[i][0]) + ' ' + f1(topp[i][1] + Math.max(1.1, hmax * 0.16));
+    // groparna: små blåa skuggor i snön
+    var grop = '';
+    for (j = 0; j < m.gr.length; j++) {
+      var gx = m.gr[j][0] * w, gi = Math.round(m.gr[j][0] * n), gy = topp[gi][1] + (botten[gi][1] - topp[gi][1]) * m.gr[j][1], gr = m.gr[j][2];
+      grop += 'M' + f1(gx - gr) + ' ' + f1(gy) + 'a' + f1(gr) + ' ' + f1(gr * 0.6) + ' 0 1 0 ' + f1(gr * 2) + ' 0a' + f1(gr) + ' ' + f1(gr * 0.6) + ' 0 1 0 ' + f1(-gr * 2) + ' 0Z';
+    }
+    var svg = m.svg;
+    if (!svg) {
+      svg = m.svg = document.createElementNS(NS, 'svg');
+      var id = 'snog' + (++nr);
+      svg.innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/>' +
+        '<stop offset="0.42" stop-color="#f7fafe"/><stop offset="0.82" stop-color="#dde8f4"/><stop offset="1" stop-color="#c6d7ea"/></linearGradient>' +
+        '<linearGradient id="' + id + 't" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4fa"/><stop offset="0.6" stop-color="#f7fafd"/><stop offset="1" stop-color="#c9d9ea"/></linearGradient></defs>' +
+        '<path class="sno-skugga"/><path class="sno-tapp"/><path class="sno-kropp"/><path class="sno-kant"/><path class="sno-grop"/><path class="sno-glans"/><g class="sno-glitter"></g>';
+      vakt(svg, true);
+      var p = svg.querySelectorAll('path');
+      // ingen kontur längs underkanten: den blev ett streck mot knappen. Bara ovansidan får en tunn kant.
+      stil(p[0], 'rgba(70, 48, 26, 0.13)', 'rgba(70, 48, 26, 0.06)', '1.6px');
+      p[0].setAttribute('transform', 'translate(0 1.4)');
+      stil(p[1], 'url(#' + id + 't)', 'none');
+      stil(p[2], 'url(#' + id + ')', 'none');
+      stil(p[3], 'none', 'rgba(120, 150, 186, 0.55)', '0.75px');
+      p[3].style.setProperty('stroke-linecap', 'round', 'important');
+      stil(p[4], 'rgba(140, 170, 205, 0.26)', 'none');
+      stil(p[5], 'none', 'rgba(255, 255, 255, 0.95)', Math.max(1, hmax * 0.13).toFixed(2) + 'px');
+      p[5].style.setProperty('stroke-linecap', 'round', 'important');
+      m.el.appendChild(svg);
+    }
+    var ps = svg.querySelectorAll('path');
+    ps[0].setAttribute('d', kropp + 'Z' + tapp);
+    ps[1].setAttribute('d', tapp || 'M0 0');
+    ps[2].setAttribute('d', kropp + 'Z');
+    ps[3].setAttribute('d', kant);
+    ps[4].setAttribute('d', grop || 'M0 0');
+    ps[5].setAttribute('d', glans || 'M0 0');
+    // glittret: små fyruddiga stjärnor på ovansidan som blinkar i otakt
+    var g = svg.lastChild, gl = '';
+    for (j = 0; j < m.gl.length; j++) {
+      var ti = Math.round(m.gl[j][0] * n), sx = topp[ti][0], sy = topp[ti][1] + 1.2, s = m.gl[j][1];
+      gl += '<path class="snoglimt" style="animation-delay:' + m.gl[j][2].toFixed(2) + 's;transform-origin:' + f1(sx) + 'px ' + f1(sy) + 'px" d="M' + f1(sx) + ' ' + f1(sy - s) +
+        'Q' + f1(sx) + ' ' + f1(sy) + ' ' + f1(sx + s) + ' ' + f1(sy) + 'Q' + f1(sx) + ' ' + f1(sy) + ' ' + f1(sx) + ' ' + f1(sy + s) +
+        'Q' + f1(sx) + ' ' + f1(sy) + ' ' + f1(sx - s) + ' ' + f1(sy) + 'Q' + f1(sx) + ' ' + f1(sy) + ' ' + f1(sx) + ' ' + f1(sy - s) + 'Z"/>';
+    }
+    g.innerHTML = gl;
+    for (j = 0; j < g.childNodes.length; j++) stil(g.childNodes[j], '#ffffff', 'none');
+    svg.setAttribute('width', w); svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + H);
+    svg.style.setProperty('width', w + 'px', 'important'); svg.style.setProperty('height', H + 'px', 'important');
+    svg.style.setProperty('transform-origin', '50% ' + y0 + 'px');
+    m.el.style.width = w + 'px'; m.el.style.height = H + 'px';
+    return y0;
+  }
+  // mat(): bara läsningar (och en omritning när knappen bytt storlek); skriv(): bara skrivningar.
+  // Följaren mäter alla mössor först och skriver sedan, så att sidan inte behöver räknas om per mössa.
+  function mat(m) {
+    var mal = m.mal;
+    m.ny = null;
+    var bw = mal.offsetWidth, bh = mal.offsetHeight;
+    if (bw === undefined) { var rr = mal.getBoundingClientRect(); bw = Math.round(rr.width); bh = Math.round(rr.height); }   // SVG-ikoner
+    if (!bw || !bh || !mal.getClientRects().length) { m.vilkenSynlighet = 'hidden'; return; }
+    m.vilkenSynlighet = '';
+    if (m.bw !== bw || m.bh !== bh) {
+      m.bw = bw; m.bh = bh;
+      var radie = getComputedStyle(mal).borderTopLeftRadius, rund;
+      rund = /%/.test(radie) ? parseFloat(radie) / 100 * bw : (parseFloat(radie) || 0);
+      rund = Math.min(bh / 2, bw / 2, rund);
+      var cirkel = bw < bh * 1.4 && rund >= bh * 0.4;   // runda knappar (menyknappen): en liten snöklick på toppen
+      m.w = cirkel ? bw * 0.56 : Math.max(bw - rund * 0.7, bw * 0.74);
+      var hmax = cirkel ? Math.max(4.5, bh * 0.12) : Math.max(6, Math.min(16, bh * 0.33, bw * 0.2));
+      m.d = (bw - m.w) / 2;
+      m.y0 = rita(m, m.w, hmax, rund, m.d);
+    }
+    var r = mal.getBoundingClientRect(), e = m.el.getBoundingClientRect();
+    var sx = r.width / bw;                      // knappens egen skalning just nu (tryck, entré)
+    if (sx < 0.05) return;
+    var dx = (r.left + (r.width - m.w * sx) / 2) - e.left, dy = (r.top + (3 - m.y0) * sx) - e.top;
+    if (m.inne) { dx /= sx; dy /= sx; }          // inne i knappen räknas left/top i knappens oskalade mått
+    if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) return;   // står redan rätt: skriv ingenting
+    m.ny = [(m.x || 0) + dx, (m.y || 0) + dy];
+  }
+  function skriv(m) {
+    if (m.vilkenSynlighet === 'hidden') {
+      if (!m.dold) { m.dold = true; m.el.style.visibility = 'hidden'; }
+      return;
+    }
+    if (m.dold || m.forst) { m.dold = false; m.forst = false; m.el.style.visibility = ''; }
+    if (!m.ny) return;
+    m.x = m.ny[0]; m.y = m.ny[1];
+    m.el.style.left = m.x.toFixed(2) + 'px';
+    m.el.style.top = m.y.toFixed(2) + 'px';
+  }
+  function lagg(m) { mat(m); skriv(m); }
+  function allaMossor() {
+    var i;
+    for (i = mossor.length - 1; i >= 0; i--) if (!mossor[i].mal.isConnected) { mossor[i].el.remove(); mossor.splice(i, 1); }
+    for (i = 0; i < mossor.length; i++) mat(mossor[i]);
+    for (i = 0; i < mossor.length; i++) skriv(mossor[i]);
+  }
+  function smulor(m) {
+    if (lugn || m.vilar) return;
+    m.vilar = true;
+    setTimeout(function () { m.vilar = false; }, 900);
+    m.el.classList.add('snomossa--klar');
+    m.el.classList.remove('snomossa--vicka');
+    void m.el.offsetWidth;
+    m.el.classList.add('snomossa--vicka');
+    clearTimeout(m.vt);
+    m.vt = setTimeout(function () { m.el.classList.remove('snomossa--vicka'); }, 850);
+    var antal = 3 + Math.floor(R() * 3);
+    for (var i = 0; i < antal; i++) {
+      var s = document.createElement('i');
+      s.className = 'snosmula';
+      var st = 1.6 + R() * 2.4;
+      s.style.cssText = 'left:' + (8 + R() * 84).toFixed(1) + '%;top:' + (m.y0 - 1).toFixed(1) + 'px;width:' + st.toFixed(1) + 'px;height:' + st.toFixed(1) +
+        'px;--x:' + ((R() - 0.5) * 22).toFixed(1) + 'px;--y:' + (18 + R() * 26).toFixed(1) + 'px;animation-delay:' + (R() * 0.18).toFixed(2) + 's';
+      m.el.appendChild(s);
+      setTimeout(function (el) { return function () { el.remove(); }; }(s), 1400);
+    }
+  }
+  function mossa(mal) {
+    if (mal.__sno || mal.closest('.snomossa')) return;
+    mal.__sno = true;
+    var el = document.createElement('i');
+    el.className = 'snomossa';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.left = '0px'; el.style.top = '0px';
+    el.style.visibility = 'hidden';
+    var vard = klipper(mal) ? mal.parentNode : mal;
+    // En knapp utan position blir snöns fästpunkt först när den lyfts eller trycks (transform),
+    // och då hoppade snön en bildruta. Därför görs knappen till fästpunkt från början.
+    if (vard === mal && getComputedStyle(mal).position === 'static') mal.style.position = 'relative';
+    if (vard === mal) mal.appendChild(el);
+    else vard.insertBefore(el, mal);
+    // allt speglas kring mitten så att snön blir symmetrisk: en stor puff i mitten, par av puffar,
+    // droppar och gropar på var sin sida
+    var puff = [[0.5, 0.16, 0.3]], np = 1 + Math.floor(R() * 2);
+    for (var q = 0; q < np; q++) {
+      var pt = 0.18 + q * 0.14 + R() * 0.04, pb = 0.08 + R() * 0.04, ph = 0.14 + R() * 0.12;
+      puff.push([pt, pb, ph], [1 - pt, pb, ph]);
+    }
+    var dt0 = 0.2 + R() * 0.08, dl = 0.7 + R() * 0.25;
+    var dr = [[dt0, dl, 0.24], [1 - dt0, dl, 0.24]];
+    var gr = [], gt0 = 0.3 + R() * 0.08;
+    gr.push([gt0, 0.5, 0.9], [1 - gt0, 0.5, 0.9]);
+    var gl = [[0.5, 2.2, R() * 2]], g0 = 0.26 + R() * 0.06;
+    gl.push([g0, 1.6, 1.4 + R() * 1.2], [1 - g0, 1.6, 2.6 + R() * 1.2]);
+    var m = { inne: vard === mal, mal: mal, el: el, puff: puff, f2: 17 + R() * 10, p2: R() * 6.3, dr: dr, gr: gr, gl: gl };
+    el.style.setProperty('--fordroj', (0.3 + R() * 0.6).toFixed(2) + 's');
+    el.addEventListener('animationend', function (ev) { if (ev.animationName === 'lg-sno-lagg') el.classList.add('snomossa--klar'); });
+    m.forst = true;
+    mossor.push(m);
+    lagg(m);
+    if (!mal.classList.contains('site-header__inner')) {
+      mal.addEventListener('pointerenter', function () { smulor(m); });
+      mal.addEventListener('pointerdown', function () { smulor(m); });
+    }
+  }
+  function svep() {
+    var lista = document.querySelectorAll(MAL);
+    for (var i = 0; i < lista.length; i++) mossa(lista[i]);
+  }
+  var omTimer = 0;
+  function omlagg() {
+    clearTimeout(omTimer);
+    omTimer = setTimeout(allaMossor, 60);
+  }
+
+  /* ---- snöfallet ---- */
+  function sno() {
+    var duk = document.createElement('canvas');
+    duk.className = 'snofall';
+    duk.setAttribute('aria-hidden', 'true');
+    body.appendChild(duk);
+    var c = duk.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var B = 0, H = 0, flingor = [], rund = [], kristall = [];
+    // runda flingor: vit mitt, mjuk kant och en svag kall skugga så att de syns på ljus botten;
+    // de bortre är suddigare
+    for (var s = 0; s < 4; s++) {
+      var r = (1.6 + s * 1.5) * dpr, sida = Math.ceil(r * 2 + 8 * dpr), mitt = sida / 2;
+      var p = document.createElement('canvas');
+      p.width = p.height = sida;
+      var g = p.getContext('2d');
+      g.shadowColor = 'rgba(80, 105, 140, ' + (0.28 + s * 0.06) + ')';
+      g.shadowBlur = (s === 0 ? 1.5 : 3) * dpr;
+      var gr = g.createRadialGradient(mitt - r * 0.25, mitt - r * 0.25, 0, mitt, mitt, r);
+      gr.addColorStop(0, 'rgba(255,255,255,1)');
+      gr.addColorStop(s < 2 ? 0.4 : 0.62, 'rgba(255,255,255,0.95)');
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(mitt, mitt, r, 0, Math.PI * 2); g.fill();
+      rund.push(p);
+    }
+    // kristaller: sex armar med grenar
+    for (s = 0; s < 2; s++) {
+      var R2 = (5 + s * 2.5) * dpr, sd = Math.ceil(R2 * 2 + 8 * dpr), m2 = sd / 2;
+      var k = document.createElement('canvas');
+      k.width = k.height = sd;
+      var h = k.getContext('2d');
+      h.translate(m2, m2);
+      h.strokeStyle = 'rgba(255,255,255,0.97)';
+      h.lineCap = 'round';
+      h.shadowColor = 'rgba(80, 105, 140, 0.45)';
+      h.shadowBlur = 2.5 * dpr;
+      h.lineWidth = (0.9 + s * 0.25) * dpr;
+      for (var a = 0; a < 6; a++) {
+        h.save(); h.rotate(a * Math.PI / 3);
+        h.beginPath(); h.moveTo(0, 0); h.lineTo(0, -R2);
+        h.moveTo(0, -R2 * 0.45); h.lineTo(-R2 * 0.24, -R2 * 0.66); h.moveTo(0, -R2 * 0.45); h.lineTo(R2 * 0.24, -R2 * 0.66);
+        h.moveTo(0, -R2 * 0.72); h.lineTo(-R2 * 0.15, -R2 * 0.86); h.moveTo(0, -R2 * 0.72); h.lineTo(R2 * 0.15, -R2 * 0.86);
+        h.stroke(); h.restore();
+      }
+      h.fillStyle = '#fff'; h.beginPath(); h.arc(0, 0, 1.1 * dpr, 0, Math.PI * 2); h.fill();
+      kristall.push(k);
+    }
+    function ny(overst) {
+      var n = R();
+      var st = n < 0.42 ? 0 : n < 0.72 ? 1 : n < 0.9 ? 2 : 3;
+      var kr = st >= 2 && R() < 0.4 ? (st === 3 ? 1 : 0) : -1;
+      return {
+        x: R() * B, y: overst ? -16 - R() * 50 : R() * H,
+        s: st, k: kr,
+        v: 12 + st * 10 + R() * 9,
+        a: 8 + st * 5 + R() * 16,
+        f: 0.25 + R() * 0.55,
+        fas: R() * Math.PI * 2,
+        rot: R() * 6.28, vr: (R() - 0.5) * 1.2,
+        o: 0.5 + st * 0.12 + R() * 0.12
+      };
+    }
+    function storlek() {
+      // iOS ändrar höjden när adressfältet visas och göms: ta bara ny storlek när det spelar roll
+      if (B && innerWidth === B && innerHeight <= H && H - innerHeight < 160) return;
+      H = innerWidth === B ? Math.max(innerHeight, H) : innerHeight; B = innerWidth;
+      duk.width = Math.round(B * dpr); duk.height = Math.round(H * dpr);
+      duk.style.width = B + 'px'; duk.style.height = H + 'px';
+      var antal = Math.min(140, Math.round(B * H / 8000));
+      while (flingor.length < antal) flingor.push(ny(false));
+      flingor.length = antal;
+    }
+    storlek();
+    addEventListener('resize', storlek);
+    var forra = 0, tid = 0, by = 0, byMal = 0, nastaBy = 6 + R() * 8;
+    function ram(t) {
+      var dt = forra ? Math.min(0.05, (t - forra) / 1000) : 0.016;
+      forra = t; tid += dt;
+      if (document.hidden) { requestAnimationFrame(ram); return; }
+      // en lätt bris som vänder långsamt, och ibland en mjuk vindby
+      if (tid > nastaBy) { byMal = (R() < 0.5 ? -1 : 1) * (18 + R() * 22); nastaBy = tid + 9 + R() * 12; setTimeout(function () { byMal = 0; }, 1800 + R() * 1400); }
+      by += (byMal - by) * Math.min(1, dt * 1.2);
+      var vind = Math.sin(tid * 0.13) * 7 + Math.sin(tid * 0.041) * 5 + by;
+      c.clearRect(0, 0, duk.width, duk.height);
+      for (var i = 0; i < flingor.length; i++) {
+        var f = flingor[i];
+        f.y += f.v * dt;
+        f.fas += f.f * dt;
+        f.rot += f.vr * dt;
+        f.x += vind * (0.35 + f.s * 0.22) * dt;
+        if (f.y > H + 16) { flingor[i] = ny(true); continue; }
+        if (f.x < -40) f.x += B + 80; else if (f.x > B + 40) f.x -= B + 80;
+        var x = (f.x + Math.sin(f.fas) * f.a) * dpr, y = f.y * dpr;
+        c.globalAlpha = f.o * Math.min(1, (f.y + 16) / 70);
+        if (f.k >= 0) {
+          var sp = kristall[f.k];
+          c.setTransform(Math.cos(f.rot), Math.sin(f.rot), -Math.sin(f.rot), Math.cos(f.rot), x, y);
+          c.drawImage(sp, -sp.width / 2, -sp.height / 2);
+          c.setTransform(1, 0, 0, 1, 0, 0);
+        } else {
+          var rp = rund[f.s];
+          c.drawImage(rp, x - rp.width / 2, y - rp.height / 2);
+        }
+      }
+      c.globalAlpha = 1;
+      requestAnimationFrame(ram);
+    }
+    requestAnimationFrame(function (t) { forra = t; duk.classList.add('snofall--in'); requestAnimationFrame(ram); });
+  }
+
+  function start() {
+    body.classList.add('jul-sno');
+    svep();
+    setTimeout(svep, 1200);
+    addEventListener('resize', omlagg);
+    addEventListener('load', omlagg);
+    if (window.ResizeObserver) new ResizeObserver(omlagg).observe(body);
+    // knappar som glider (rubrikens julscen, menyer, entréer) - följ med utan att fråga varje bildruta
+    (function folj() {
+      if (!document.hidden) allaMossor();
+      requestAnimationFrame(folj);
+    })();
+    var vantar = false;
+    new MutationObserver(function (lista) {
+      for (var i = 0; i < lista.length; i++) {
+        var n = lista[i].addedNodes;
+        for (var j = 0; j < n.length; j++) {
+          var nod = n[j];
+          if (nod.nodeType !== 1 || nod.classList.contains('snomossa') || nod.classList.contains('snosmula') || (nod.closest && nod.closest('.snomossa'))) continue;
+          if (!vantar) { vantar = true; setTimeout(function () { vantar = false; svep(); omlagg(); }, 300); }
+          return;
+        }
+      }
+    }).observe(body, { childList: true, subtree: true });
+    if (!lugn) sno();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
