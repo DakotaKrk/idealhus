@@ -3819,9 +3819,9 @@
       var t = i / n, x = t * w, ned = sank(x);
       maxSank = Math.max(maxSank, ned);
       var avsmal = 0.34 + 0.66 * Math.pow(Math.sin(Math.PI * t), 0.6);
-      var knol = 0.72;
+      var knol = 0.58;
       for (var q = 0; q < m.puff.length; q++) { var dq = (t - m.puff[q][0]) / m.puff[q][1]; knol += m.puff[q][2] * Math.exp(-dq * dq); }
-      topp.push([x, y0 + ned - Math.max(0.7, hmax * avsmal * Math.min(1.1, knol))]);
+      topp.push([x, y0 + ned - Math.max(0.7, hmax * avsmal * Math.min(1.12, knol))]);
       botten.push([x, y0 + ned]);
     }
     var H = Math.ceil(y0 + maxSank + drypp + 3);
@@ -3857,35 +3857,60 @@
       var gx = m.gr[j][0] * w, gi = Math.round(m.gr[j][0] * n), gy = topp[gi][1] + (botten[gi][1] - topp[gi][1]) * m.gr[j][1], gr = m.gr[j][2];
       grop += 'M' + f1(gx - gr) + ' ' + f1(gy) + 'a' + f1(gr) + ' ' + f1(gr * 0.6) + ' 0 1 0 ' + f1(gr * 2) + ' 0a' + f1(gr) + ' ' + f1(gr * 0.6) + ' 0 1 0 ' + f1(-gr * 2) + ' 0Z';
     }
+    // Volym (iOS-känsla): ljuset faller in uppifrån - en mjuk skugga under snön där den ligger på
+    // knappen, en kall, mörkare kant runt om (snön är rund), en ljus kärna i varje puff och
+    // blanka glansfläckar. Filtren sitter bara på de stilla delarna, inte på glittret som blinkar.
     var svg = m.svg;
     if (!svg) {
       svg = m.svg = document.createElementNS(NS, 'svg');
       var id = 'snog' + (++nr);
-      svg.innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/>' +
-        '<stop offset="0.42" stop-color="#f7fafe"/><stop offset="0.82" stop-color="#dde8f4"/><stop offset="1" stop-color="#c6d7ea"/></linearGradient>' +
-        '<linearGradient id="' + id + 't" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4fa"/><stop offset="0.6" stop-color="#f7fafd"/><stop offset="1" stop-color="#c9d9ea"/></linearGradient></defs>' +
-        '<path class="sno-skugga"/><path class="sno-tapp"/><path class="sno-kropp"/><path class="sno-kant"/><path class="sno-grop"/><path class="sno-glans"/><g class="sno-glitter"></g>';
+      svg.innerHTML = '<defs>' +
+        '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfdff"/>' +
+        '<stop offset="0.45" stop-color="#eef4fa"/><stop offset="0.85" stop-color="#e2eaf4"/><stop offset="1" stop-color="#eaf0f7"/></linearGradient>' +
+        '<linearGradient id="' + id + 't" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1f9"/><stop offset="0.5" stop-color="#f8fbfe"/><stop offset="1" stop-color="#d4e1ee"/></linearGradient>' +
+        '<linearGradient id="' + id + 'v" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fb6d2" stop-opacity="0.45"/>' +
+        '<stop offset="0.16" stop-color="#b9cbe0" stop-opacity="0.1"/><stop offset="0.84" stop-color="#b9cbe0" stop-opacity="0.1"/><stop offset="1" stop-color="#9fb6d2" stop-opacity="0.45"/></linearGradient>' +
+        '<filter id="' + id + 'b" x="-10%" y="-40%" width="120%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>' +
+        '<filter id="' + id + 'g" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="0.55"/></filter>' +
+        '</defs>' +
+        '<path class="sno-skugga"/><path class="sno-tapp"/><path class="sno-kropp"/><path class="sno-volym"/><path class="sno-kant"/><path class="sno-grop"/>' +
+        '<g class="sno-glansfl"></g><path class="sno-glans"/><g class="sno-glitter"></g>';
       vakt(svg, true);
       var p = svg.querySelectorAll('path');
       // ingen kontur längs underkanten: den blev ett streck mot knappen. Bara ovansidan får en tunn kant.
-      stil(p[0], 'rgba(70, 48, 26, 0.13)', 'rgba(70, 48, 26, 0.06)', '1.6px');
-      p[0].setAttribute('transform', 'translate(0 1.4)');
+      stil(p[0], 'rgba(80, 52, 24, 0.22)', 'none');
+      p[0].setAttribute('transform', 'translate(0 2.4)');
+      p[0].setAttribute('filter', 'url(#' + id + 'b)');
       stil(p[1], 'url(#' + id + 't)', 'none');
       stil(p[2], 'url(#' + id + ')', 'none');
-      stil(p[3], 'none', 'rgba(120, 150, 186, 0.55)', '0.75px');
-      p[3].style.setProperty('stroke-linecap', 'round', 'important');
-      stil(p[4], 'rgba(140, 170, 205, 0.26)', 'none');
-      stil(p[5], 'none', 'rgba(255, 255, 255, 0.95)', Math.max(1, hmax * 0.13).toFixed(2) + 'px');
-      p[5].style.setProperty('stroke-linecap', 'round', 'important');
+      stil(p[3], 'url(#' + id + 'v)', 'none');
+      stil(p[4], 'none', 'rgba(126, 154, 190, 0.5)', '0.7px');
+      p[4].style.setProperty('stroke-linecap', 'round', 'important');
+      stil(p[5], 'rgba(140, 170, 205, 0.22)', 'none');
+      stil(p[6], 'none', 'rgba(255, 255, 255, 0.9)', Math.max(0.9, hmax * 0.11).toFixed(2) + 'px');
+      p[6].style.setProperty('stroke-linecap', 'round', 'important');
+      svg.querySelector('.sno-glansfl').setAttribute('filter', 'url(#' + id + 'g)');
+      m.id = id;
       m.el.appendChild(svg);
     }
     var ps = svg.querySelectorAll('path');
     ps[0].setAttribute('d', kropp + 'Z' + tapp);
     ps[1].setAttribute('d', tapp || 'M0 0');
     ps[2].setAttribute('d', kropp + 'Z');
-    ps[3].setAttribute('d', kant);
-    ps[4].setAttribute('d', grop || 'M0 0');
-    ps[5].setAttribute('d', glans || 'M0 0');
+    ps[3].setAttribute('d', kropp + 'Z');
+    ps[4].setAttribute('d', kant);
+    ps[5].setAttribute('d', grop || 'M0 0');
+    ps[6].setAttribute('d', glans || 'M0 0');
+    // blanka fläckar: en på toppen av varje puff, som ljus som speglas i snön
+    var fl = '';
+    for (j = 0; j < m.puff.length; j++) {
+      var pi = Math.round(m.puff[j][0] * n), px = topp[pi][0], py = topp[pi][1] + hmax * 0.3;
+      var prx = Math.max(2, w * m.puff[j][1] * 0.55), pry = Math.max(1.2, hmax * 0.2);
+      fl += '<ellipse cx="' + f1(px - prx * 0.15) + '" cy="' + f1(py) + '" rx="' + f1(prx) + '" ry="' + f1(pry) + '"/>';
+    }
+    var gf = svg.querySelector('.sno-glansfl');
+    gf.innerHTML = fl;
+    for (j = 0; j < gf.childNodes.length; j++) stil(gf.childNodes[j], 'rgba(255, 255, 255, 0.95)', 'none');
     // glittret: små fyruddiga stjärnor på ovansidan som blinkar i otakt
     var g = svg.lastChild, gl = '';
     for (j = 0; j < m.gl.length; j++) {
@@ -3918,8 +3943,10 @@
       rund = /%/.test(radie) ? parseFloat(radie) / 100 * bw : (parseFloat(radie) || 0);
       rund = Math.min(bh / 2, bw / 2, rund);
       var cirkel = bw < bh * 1.4 && rund >= bh * 0.4;   // runda knappar (menyknappen): en liten snöklick på toppen
-      m.w = cirkel ? bw * 0.56 : Math.max(bw - rund * 0.7, bw * 0.74);
-      var hmax = cirkel ? Math.max(4.5, bh * 0.12) : Math.max(6, Math.min(16, bh * 0.33, bw * 0.2));
+      var meny = mal.classList.contains('site-header__inner');
+      m.w = meny ? bw - rund * 1.1 : cirkel ? bw * 0.56 : Math.max(bw - rund * 0.7, bw * 0.74);
+      var hmax = meny ? 10 : cirkel ? Math.max(4.5, bh * 0.12) : Math.max(6, Math.min(16, bh * 0.33, bw * 0.2));
+      if (meny) istappar(m, bw, rund);
       m.d = (bw - m.w) / 2;
       m.y0 = rita(m, m.w, hmax, rund, m.d);
     }
@@ -3948,6 +3975,43 @@
     for (i = mossor.length - 1; i >= 0; i--) if (!mossor[i].mal.isConnected) { mossor[i].el.remove(); mossor.splice(i, 1); }
     for (i = 0; i < mossor.length; i++) mat(mossor[i]);
     for (i = 0; i < mossor.length; i++) skriv(mossor[i]);
+  }
+  // istappar som hänger under menyraden: en tunn snökant längs den raka delen av underkanten
+  // och spetsiga tappar i olika längd, speglade kring mitten
+  function istappar(m, bw, rund) {
+    if (!m.under) return;
+    var w = Math.max(40, bw - rund * 1.5), x0 = (bw - w) / 2, H = 16, i;
+    if (!m.tappar) {
+      m.tappar = [];
+      var antal = Math.max(4, Math.round(w / 34));
+      for (i = 0; i < Math.ceil(antal / 2); i++) m.tappar.push([(i + 0.5) / antal + (R() - 0.5) * 0.25 / antal, 4 + R() * 9, 1.6 + R() * 1.4]);
+    }
+    var kant = 'M0 0.5', steg = 24, j;
+    for (i = 0; i <= steg; i++) {
+      var x = i / steg * w, t = i / steg, tj = 1.4 + 1.6 * Math.pow(Math.sin(Math.PI * t), 0.4) + 0.5 * Math.sin(t * 31);
+      kant += 'L' + f1(x) + ' ' + f1(tj);
+    }
+    kant += 'L' + f1(w) + ' 0.5Z';
+    var tapp = '';
+    var alla = [];
+    for (j = 0; j < m.tappar.length; j++) { alla.push(m.tappar[j]); alla.push([1 - m.tappar[j][0], m.tappar[j][1], m.tappar[j][2]]); }
+    for (j = 0; j < alla.length; j++) {
+      var tx = alla[j][0] * w, L = alla[j][1], r = alla[j][2];
+      tapp += 'M' + f1(tx - r) + ' 1.5Q' + f1(tx - r * 0.5) + ' ' + f1(L * 0.6) + ' ' + f1(tx) + ' ' + f1(L) + 'Q' + f1(tx + r * 0.5) + ' ' + f1(L * 0.6) + ' ' + f1(tx + r) + ' 1.5Z';
+    }
+    var id = 'snoi' + (++nr);
+    m.under.style.left = x0 + 'px';
+    m.under.style.width = w + 'px';
+    m.under.style.height = H + 'px';
+    m.under.innerHTML = '<svg width="' + f1(w) + '" height="' + H + '" viewBox="0 0 ' + f1(w) + ' ' + H + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#eef4fa"/><stop offset="1" stop-color="#c9daec"/></linearGradient></defs>' +
+      '<path d="' + tapp + kant + '"/><path d="' + kant + '"/></svg>';
+    var sv = m.under.firstChild;
+    vakt(sv, true);
+    sv.style.setProperty('width', w + 'px', 'important'); sv.style.setProperty('height', H + 'px', 'important');
+    var pp = sv.querySelectorAll('path');
+    stil(pp[0], 'url(#' + id + ')', 'rgba(126, 154, 190, 0.45)', '0.6px');
+    stil(pp[1], '#fbfdff', 'none');
   }
   function smulor(m) {
     if (lugn || m.vilar) return;
@@ -3986,9 +4050,9 @@
     else vard.insertBefore(el, mal);
     // allt speglas kring mitten så att snön blir symmetrisk: en stor puff i mitten, par av puffar,
     // droppar och gropar på var sin sida
-    var puff = [[0.5, 0.16, 0.3]], np = 1 + Math.floor(R() * 2);
+    var puff = [[0.5, 0.13, 0.52]], np = 2;
     for (var q = 0; q < np; q++) {
-      var pt = 0.18 + q * 0.14 + R() * 0.04, pb = 0.08 + R() * 0.04, ph = 0.14 + R() * 0.12;
+      var pt = 0.33 - q * 0.15 + R() * 0.02, pb = 0.085 + R() * 0.02, ph = 0.42 - q * 0.1 + R() * 0.06;
       puff.push([pt, pb, ph], [1 - pt, pb, ph]);
     }
     var dt0 = 0.2 + R() * 0.08, dl = 0.7 + R() * 0.25;
@@ -4000,6 +4064,16 @@
     var m = { inne: vard === mal, mal: mal, el: el, puff: puff, f2: 17 + R() * 10, p2: R() * 6.3, dr: dr, gr: gr, gl: gl };
     el.style.setProperty('--fordroj', (0.3 + R() * 0.6).toFixed(2) + 's');
     el.addEventListener('animationend', function (ev) { if (ev.animationName === 'lg-sno-lagg') el.classList.add('snomossa--klar'); });
+    if (mal.classList.contains('site-header__inner')) {
+      var frost = document.createElement('i');
+      frost.className = 'snofrost';
+      frost.setAttribute('aria-hidden', 'true');
+      mal.appendChild(frost);
+      m.under = document.createElement('i');
+      m.under.className = 'snoistappar';
+      m.under.setAttribute('aria-hidden', 'true');
+      mal.appendChild(m.under);
+    }
     m.forst = true;
     mossor.push(m);
     lagg(m);
@@ -4025,16 +4099,18 @@
     duk.setAttribute('aria-hidden', 'true');
     body.appendChild(duk);
     var c = duk.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // mobilen: ljus botten och liten skärm - fler, lite större flingor med tydligare kall kant
+    var smal = innerWidth < 700, K = smal ? 1.3 : 1, kant = smal ? 0.16 : 0;
     var B = 0, H = 0, flingor = [], rund = [], kristall = [];
     // runda flingor: vit mitt, mjuk kant och en svag kall skugga så att de syns på ljus botten;
     // de bortre är suddigare
     for (var s = 0; s < 4; s++) {
-      var r = (1.6 + s * 1.5) * dpr, sida = Math.ceil(r * 2 + 8 * dpr), mitt = sida / 2;
+      var r = (1.6 + s * 1.5) * K * dpr, sida = Math.ceil(r * 2 + 10 * dpr), mitt = sida / 2;
       var p = document.createElement('canvas');
       p.width = p.height = sida;
       var g = p.getContext('2d');
-      g.shadowColor = 'rgba(80, 105, 140, ' + (0.28 + s * 0.06) + ')';
+      g.shadowColor = 'rgba(80, 105, 140, ' + (0.28 + s * 0.06 + kant) + ')';
       g.shadowBlur = (s === 0 ? 1.5 : 3) * dpr;
       var gr = g.createRadialGradient(mitt - r * 0.25, mitt - r * 0.25, 0, mitt, mitt, r);
       gr.addColorStop(0, 'rgba(255,255,255,1)');
@@ -4046,14 +4122,14 @@
     }
     // kristaller: sex armar med grenar
     for (s = 0; s < 2; s++) {
-      var R2 = (5 + s * 2.5) * dpr, sd = Math.ceil(R2 * 2 + 8 * dpr), m2 = sd / 2;
+      var R2 = (5 + s * 2.5) * K * dpr, sd = Math.ceil(R2 * 2 + 10 * dpr), m2 = sd / 2;
       var k = document.createElement('canvas');
       k.width = k.height = sd;
       var h = k.getContext('2d');
       h.translate(m2, m2);
       h.strokeStyle = 'rgba(255,255,255,0.97)';
       h.lineCap = 'round';
-      h.shadowColor = 'rgba(80, 105, 140, 0.45)';
+      h.shadowColor = 'rgba(80, 105, 140, ' + (0.45 + kant) + ')';
       h.shadowBlur = 2.5 * dpr;
       h.lineWidth = (0.9 + s * 0.25) * dpr;
       for (var a = 0; a < 6; a++) {
@@ -4069,7 +4145,7 @@
     function ny(overst) {
       var n = R();
       var st = n < 0.42 ? 0 : n < 0.72 ? 1 : n < 0.9 ? 2 : 3;
-      var kr = st >= 2 && R() < 0.4 ? (st === 3 ? 1 : 0) : -1;
+      var kr = st >= 2 && R() < (smal ? 0.5 : 0.4) ? (st === 3 ? 1 : 0) : -1;
       return {
         x: R() * B, y: overst ? -16 - R() * 50 : R() * H,
         s: st, k: kr,
@@ -4078,7 +4154,7 @@
         f: 0.25 + R() * 0.55,
         fas: R() * Math.PI * 2,
         rot: R() * 6.28, vr: (R() - 0.5) * 1.2,
-        o: 0.5 + st * 0.12 + R() * 0.12
+        o: Math.min(1, (smal ? 0.62 : 0.5) + st * 0.12 + R() * 0.12)
       };
     }
     function storlek() {
@@ -4087,7 +4163,7 @@
       H = innerWidth === B ? Math.max(innerHeight, H) : innerHeight; B = innerWidth;
       duk.width = Math.round(B * dpr); duk.height = Math.round(H * dpr);
       duk.style.width = B + 'px'; duk.style.height = H + 'px';
-      var antal = Math.min(140, Math.round(B * H / 8000));
+      var antal = Math.min(140, Math.round(B * H / (smal ? 5200 : 8000)));
       while (flingor.length < antal) flingor.push(ny(false));
       flingor.length = antal;
     }
