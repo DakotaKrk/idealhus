@@ -2654,3 +2654,1150 @@ html body:not(.ritsidan) .site-footer__bottom > span::before {
   48% { transform: scale(0.95) rotate(4deg); }
   56% { transform: scale(1) rotate(0deg); }
 }
+
+/* =====================================================================================================
+   58. "fritidshus." byggs som ett attefallshus innan det står klart (startsidans rubrik).
+   Fyra skeden, samma ordning som paketen:
+     1. Ritningen  - konturen ritas fram från vänster, som en ljus blyertslinje.
+     2. Stommen    - reglar (lodräta ribbor) reser sig nerifrån inne i bokstäverna.
+     3. Klimatskal - kopparn fylls på nerifrån, panel för panel (vågräta skarvar syns medan det byggs).
+     4. Nyckelfärdigt - skarvar och kontur tonar bort, en glans sveper över och ordet sätter sig.
+   Kopior av ordet ligger i ::before (kontur) och ::after (reglar och panel) via data-bygg.
+   Väntar medan entrén (lh-intro) visas. Ingen rörelse vid reducerad rörelse: ordet står färdigt.
+   ===================================================================================================== */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  @media (prefers-reduced-motion: no-preference) {
+    html body:not(.ritsidan) .platstopp__rubrik em[data-bygg] {
+      position: relative;
+      display: inline-block;
+      background-image:
+        linear-gradient(105deg, rgba(255, 255, 255, 0) 42%, rgba(255, 250, 240, 0.9) 50%, rgba(255, 255, 255, 0) 58%),
+        linear-gradient(180deg, #fff4e2 0%, #f9d6a2 22%, #eba862 48%, #cf8743 70%, #b06a2c 86%, #e9b27a 100%);
+      background-size: 300% 100%, 100% 100%;
+      background-position: 0% 0, 0 100%;
+      background-repeat: no-repeat;
+      animation: lg-bygg-fyll 4.2s cubic-bezier(0.45, 0.05, 0.25, 1) 0.55s both;
+    }
+    html body:not(.ritsidan) .platstopp__rubrik em[data-bygg]::before,
+    html body:not(.ritsidan) .platstopp__rubrik em[data-bygg]::after {
+      content: attr(data-bygg);
+      position: absolute;
+      inset: 0;
+      white-space: nowrap;
+      pointer-events: none;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+    /* 1. ritningen */
+    html body:not(.ritsidan) .platstopp__rubrik em[data-bygg]::before {
+      background: none;
+      -webkit-text-stroke: 1.5px rgba(255, 236, 210, 0.95);
+      filter: drop-shadow(0 0 6px rgba(240, 170, 90, 0.55));
+      animation: lg-bygg-ritning 4.2s cubic-bezier(0.65, 0, 0.35, 1) 0.55s both;
+    }
+    /* 2-3. reglar och panel */
+    html body:not(.ritsidan) .platstopp__rubrik em[data-bygg]::after {
+      background-image:
+        repeating-linear-gradient(180deg, rgba(110, 58, 18, 0.55) 0 0.022em, rgba(110, 58, 18, 0) 0.022em 0.13em),
+        repeating-linear-gradient(90deg, rgba(255, 232, 200, 0.95) 0 0.05em, rgba(255, 232, 200, 0) 0.05em 0.3em);
+      background-size: 100% 0%, 100% 0%;
+      background-position: 0 100%, 0 100%;
+      background-repeat: no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: lg-bygg-stomme 4.2s cubic-bezier(0.45, 0.05, 0.25, 1) 0.55s both;
+    }
+    /* vänta medan entrén visas, starta när loggan flyger upp */
+    html.lh-intro:not(.lh-intro-ut) body:not(.ritsidan) .platstopp__rubrik em[data-bygg],
+    html.lh-intro:not(.lh-intro-ut) body:not(.ritsidan) .platstopp__rubrik em[data-bygg]::before,
+    html.lh-intro:not(.lh-intro-ut) body:not(.ritsidan) .platstopp__rubrik em[data-bygg]::after {
+      animation-play-state: paused;
+    }
+  }
+}
+/* mobilen: ordet står på ljus botten - kontur och reglar i mörkare koppar */
+@media (max-width: 900px) {
+  html body:not(.ritsidan) .platstopp__rubrik em[data-bygg]::before {
+    -webkit-text-stroke-color: rgba(176, 106, 44, 0.9);
+    filter: none;
+  }
+  html body:not(.ritsidan) .platstopp__rubrik em[data-bygg]::after {
+    background-image:
+      repeating-linear-gradient(180deg, rgba(255, 248, 236, 0.75) 0 0.022em, rgba(255, 248, 236, 0) 0.022em 0.13em),
+      repeating-linear-gradient(90deg, rgba(196, 124, 58, 0.9) 0 0.05em, rgba(196, 124, 58, 0) 0.05em 0.3em);
+  }
+}
+@keyframes lg-bygg-ritning {
+  0% { clip-path: inset(-0.2em 100% -0.2em 0); opacity: 1; }
+  26% { clip-path: inset(-0.2em 0 -0.2em 0); opacity: 1; }
+  80% { opacity: 0.9; }
+  94%, 100% { clip-path: inset(-0.2em 0 -0.2em 0); opacity: 0; }
+}
+@keyframes lg-bygg-stomme {
+  0%, 16% { background-size: 100% 0%, 100% 0%; opacity: 1; }
+  42% { background-size: 100% 0%, 100% 100%; opacity: 1; }
+  74% { background-size: 100% 100%, 100% 100%; opacity: 1; }
+  86% { opacity: 0.85; }
+  97%, 100% { background-size: 100% 100%, 100% 100%; opacity: 0; }
+}
+@keyframes lg-bygg-fyll {
+  0%, 60% { background-size: 300% 100%, 100% 0%; background-position: 100% 0, 0 100%; transform: none; }
+  74.5% { transform: translateY(-0.015em) scale(1.012); }
+  78% { transform: none; }
+  86% { background-size: 300% 100%, 100% 100%; background-position: 100% 0, 0 100%; transform: none; }
+  92% { transform: translateY(-0.02em) scale(1.018); }
+  100% { background-size: 300% 100%, 100% 100%; background-position: 0% 0, 0 100%; transform: none; }
+}
+
+/* =====================================================================================================
+   59. Byggdetaljerna runt "fritidshus." (span.bygg i rubriken, dold för skärmläsare):
+   ritningens rutnät, ett måttband som dras ut under ordet och räknar upp till 90 m², en laserlinje som rider på
+   fyllningens överkant, Legohus-loggans tak och fyra fönster som formas över ordet och byggdamm när ordet sätter sig.
+   Samma klocka som 58 (4,2 s, start 0,55 s), väntar under entrén. Dolt vid reducerad rörelse.
+   ===================================================================================================== */
+@property --lg-m { syntax: "<integer>"; inherits: false; initial-value: 0; }
+html body:not(.ritsidan) .platstopp__rubrik .bygg { display: none; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* raden klipper ordet under sin entré; detaljerna går utanför, så klippet släpps efteråt */
+    html body:not(.ritsidan) .platstopp__rad:has(em[data-bygg]) { animation: lg-bygg-oppna 0s linear 0.85s both; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      -webkit-text-fill-color: currentColor;
+      --b-ljus: rgba(255, 236, 210, 0.95);
+      --b-linje: rgba(255, 228, 196, 0.22);
+      --b-glod: rgba(240, 170, 90, 0.85);
+      color: var(--b-ljus);
+    }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg > * {
+      position: absolute;
+      display: block;
+      animation-duration: 4.2s;
+      animation-delay: 0.55s;
+      animation-fill-mode: both;
+      animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
+    }
+    /* ritningens rutnät, tonar ut mot kanterna */
+    html body:not(.ritsidan) .bygg__rutnat {
+      inset: -0.22em -0.18em -0.3em;
+      background:
+        linear-gradient(var(--b-linje) 1px, transparent 1px) 0 0 / 0.25em 0.25em,
+        linear-gradient(90deg, var(--b-linje) 1px, transparent 1px) 0 0 / 0.25em 0.25em;
+      -webkit-mask: radial-gradient(closest-side, #000 55%, transparent);
+      mask: radial-gradient(closest-side, #000 55%, transparent);
+      animation-name: lg-bygg-rutnat;
+    }
+    /* måttband under ordet */
+    html body:not(.ritsidan) .bygg__matt {
+      left: 0.02em; right: 0.12em; bottom: -0.16em;
+      height: 0.1em;
+      counter-reset: m var(--lg-m);
+      animation-name: lg-bygg-matt;
+      animation-timing-function: linear;
+    }
+    /* bandet dras ut från vänster och studsar i ändläget; streck var tionde centimeter */
+    html body:not(.ritsidan) .bygg__matt::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-inline: 1.5px solid var(--b-ljus);
+      background:
+        linear-gradient(var(--b-ljus), var(--b-ljus)) center / 100% 1.5px no-repeat,
+        repeating-linear-gradient(90deg, var(--b-ljus) 0 1px, transparent 1px 0.6em) 0 50% / 100% 100% no-repeat,
+        repeating-linear-gradient(90deg, rgba(255, 236, 210, 0.55) 0 1px, transparent 1px 0.12em) 0 50% / 100% 44% no-repeat;
+      transform-origin: 0 50%;
+      animation: lg-matt-band 4.2s cubic-bezier(0.34, 1.4, 0.5, 1) 0.55s both;
+    }
+    html body:not(.ritsidan) .bygg__matt::after {
+      animation: lg-matt-lapp 4.2s ease-in-out 0.55s both;
+      content: counter(m) "\00a0m\00b2";
+      position: absolute;
+      left: 50%; top: 50%;
+      translate: -50% -50%;
+      padding: 0.15em 0.6em;
+      border-radius: 999px;
+      font: 600 max(0.11em, 10px)/1 var(--knappfont, inherit);
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: #3a2410;
+      -webkit-text-fill-color: #3a2410;
+      background: linear-gradient(180deg, #fff6e8, #f2c48a);
+      box-shadow: inset 0 1px 0 #fff, 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+    }
+    /* måttbandets dosa: drar ut bandet åt höger och rullar in det igen på slutet */
+    html body:not(.ritsidan) .bygg__dosa {
+      --w: calc(100% - 0.14em);
+      bottom: -0.2em;
+      left: 0.02em;
+      width: 0.18em; height: 0.18em;
+      margin-left: -0.02em;
+      border: 1.5px solid var(--b-ljus);
+      border-radius: 0.05em;
+      background: radial-gradient(circle at 50% 50%, transparent 0 28%, var(--b-ljus) 30% 38%, transparent 40%), rgba(255, 236, 210, 0.16);
+      filter: drop-shadow(0 0 4px var(--b-glod));
+      animation-name: lg-matt-dosa;
+      animation-timing-function: cubic-bezier(0.34, 1.4, 0.5, 1);
+    }
+    /* laserlinjen på fyllningens överkant */
+    html body:not(.ritsidan) .bygg__laser {
+      left: -0.06em; right: -0.04em; top: 100%;
+      height: 2px;
+      margin-top: -1px;
+      background: linear-gradient(90deg, transparent, var(--b-glod) 8%, #fff8ec 50%, var(--b-glod) 92%, transparent);
+      box-shadow: 0 0 10px 1px var(--b-glod), 0 0 2px #fff;
+      animation-name: lg-bygg-laser;
+    }
+    html body:not(.ritsidan) .bygg__laser::before,
+    html body:not(.ritsidan) .bygg__laser::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 7px; height: 7px;
+      margin-top: -3.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0 30%, var(--b-glod) 60%, transparent 72%);
+    }
+    html body:not(.ritsidan) .bygg__laser::before { left: -3px; }
+    html body:not(.ritsidan) .bygg__laser::after { right: -3px; }
+    /* takstolen över ordet */
+    html body:not(.ritsidan) .bygg__tak {
+      /* centrerat över bokstäverna f–s, inte över punkten */
+      left: -0.125em; bottom: calc(92% + 0.06em);
+      width: calc(100% + 0.02em); height: 0.5em;
+      overflow: visible;
+      fill: var(--b-ljus);
+      filter: drop-shadow(0 0 5px var(--b-glod));
+      transform-origin: 50% 100%;
+      animation-name: lg-bygg-tak;
+    }
+    /* loggans fyra fönster i gaveln under nocken */
+    html body:not(.ritsidan) .bygg__fonster {
+      left: calc(50% - 0.225em); top: -0.35em;
+      width: 0.22em; height: 0.22em;
+      --f: var(--b-ljus);
+      background:
+        linear-gradient(var(--f), var(--f)) 0 0 / 0.1em 0.1em no-repeat,
+        linear-gradient(var(--f), var(--f)) 100% 0 / 0.1em 0.1em no-repeat,
+        linear-gradient(var(--f), var(--f)) 0 100% / 0.1em 0.1em no-repeat,
+        linear-gradient(var(--f), var(--f)) 100% 100% / 0.1em 0.1em no-repeat;
+      filter: drop-shadow(0 0 4px var(--b-glod));
+      animation-name: lg-bygg-fonster;
+      animation-timing-function: cubic-bezier(0.34, 1.8, 0.5, 1);
+    }
+    /* byggdamm vid grunden när ordet sätter sig */
+    html body:not(.ritsidan) .bygg__damm {
+      left: -0.1em; right: -0.1em; bottom: -0.08em;
+      height: 0.3em;
+      background:
+        radial-gradient(circle at 8% 70%, rgba(255, 236, 210, 0.75) 0 2px, transparent 3px),
+        radial-gradient(circle at 22% 40%, rgba(255, 236, 210, 0.6) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 38% 75%, rgba(255, 236, 210, 0.7) 0 2px, transparent 3px),
+        radial-gradient(circle at 55% 35%, rgba(255, 236, 210, 0.55) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 70% 70%, rgba(255, 236, 210, 0.7) 0 2px, transparent 3px),
+        radial-gradient(circle at 86% 45%, rgba(255, 236, 210, 0.6) 0 1.5px, transparent 2.5px),
+        radial-gradient(60% 50% at 50% 100%, rgba(240, 190, 130, 0.35), transparent 70%);
+      transform-origin: 50% 100%;
+      animation-name: lg-bygg-damm;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* entrén */
+    html.lh-intro:not(.lh-intro-ut) body:not(.ritsidan) .platstopp__rubrik .bygg *,
+    html.lh-intro:not(.lh-intro-ut) body:not(.ritsidan) .platstopp__rubrik .bygg *::before,
+    html.lh-intro:not(.lh-intro-ut) body:not(.ritsidan) .platstopp__rubrik .bygg *::after {
+      animation-play-state: paused;
+    }
+  }
+}
+/* mobilen: ljus botten - detaljerna i koppar */
+@media (max-width: 900px) {
+  html body:not(.ritsidan) .platstopp__rubrik .bygg {
+    --b-ljus: rgba(176, 106, 44, 0.9);
+    --b-linje: rgba(176, 106, 44, 0.16);
+    --b-glod: rgba(232, 150, 70, 0.8);
+  }
+  html body:not(.ritsidan) .platstopp__rubrik .bygg__damm { filter: sepia(1) saturate(2) brightness(0.8); }
+  /* raderna står tätt på mobilen: taket skulle skära genom raden ovanför */
+  html body:not(.ritsidan) .platstopp__rubrik :is(.bygg__tak, .bygg__fonster) { display: none; }
+  html body:not(.ritsidan) .bygg__matt::after { box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(176, 106, 44, 0.35), 0 2px 6px -2px rgba(120, 70, 20, 0.35); }
+}
+@keyframes lg-bygg-oppna { to { overflow: visible; } }
+@keyframes lg-bygg-rutnat {
+  0% { opacity: 0; transform: scale(1.04); }
+  14% { opacity: 1; transform: scale(1); }
+  55% { opacity: 0.8; }
+  74%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes lg-bygg-matt {
+  0%, 22% { --lg-m: 0; }
+  74%, 100% { --lg-m: 90; }
+}
+@keyframes lg-matt-band {
+  0%, 8% { opacity: 0; transform: scaleX(0); }
+  9% { opacity: 1; transform: scaleX(0.02); }
+  20% { transform: scaleX(1.05); }
+  23% { transform: scaleX(0.98); }
+  26%, 86% { transform: scaleX(1); }
+  88% { opacity: 1; transform: scaleX(1.03); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  95% { opacity: 1; transform: scaleX(0); }
+  96%, 100% { opacity: 0; transform: scaleX(0); }
+}
+@keyframes lg-matt-dosa {
+  0%, 8% { opacity: 0; left: 0.02em; transform: scale(0.3); }
+  9% { opacity: 1; left: calc(0.02em + 0.02 * var(--w)); transform: scale(1.2) rotate(0deg); }
+  20% { left: calc(0.02em + 1.05 * var(--w)); transform: scale(1) rotate(200deg); }
+  23% { left: calc(0.02em + 0.98 * var(--w)); transform: rotate(170deg); }
+  26%, 86% { left: calc(0.02em + var(--w)); transform: rotate(180deg); }
+  88% { opacity: 1; left: calc(0.02em + 1.03 * var(--w)); transform: rotate(190deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  95% { opacity: 1; left: 0.02em; transform: scale(1.15) rotate(-160deg); }
+  97%, 100% { opacity: 0; left: 0.02em; transform: scale(0.3) rotate(-180deg); }
+}
+@keyframes lg-matt-lapp {
+  0%, 18% { opacity: 0; transform: scale(0.3); }
+  22% { opacity: 1; transform: scale(1.2); }
+  25% { transform: scale(0.92); }
+  28%, 73% { transform: scale(1); }
+  77% { transform: scale(1.22); }
+  80% { transform: scale(0.95); }
+  84% { opacity: 1; transform: scale(1); }
+  86% { opacity: 1; transform: scale(1.15); }
+  88.5%, 100% { opacity: 0; transform: scale(0.3); }
+}
+@keyframes lg-bygg-laser {
+  0%, 58% { top: 100%; opacity: 0; }
+  61% { opacity: 1; }
+  86% { top: 4%; opacity: 1; }
+  90%, 100% { top: 0%; opacity: 0; }
+}
+@keyframes lg-bygg-tak {
+  0%, 55% { opacity: 0; transform: translateY(-0.4em) rotate(0deg); }
+  56% { opacity: 1; transform: translateY(-0.4em) rotate(-2deg); }
+  62% { transform: translateY(-0.29em) rotate(1.6deg); }
+  68% { transform: translateY(-0.15em) rotate(-1deg); }
+  74% { transform: translateY(0.015em) rotate(0.3deg) scale(1.03, 0.84); }
+  76% { transform: translateY(0) rotate(0deg) scale(0.99, 1.07); }
+  78% { transform: translateY(0) rotate(0deg) scale(1); }
+  88% { opacity: 1; transform: translateY(0) scale(1); }
+  91% { transform: translateY(-0.03em) scale(1.02, 0.97); }
+  97%, 100% { opacity: 0; transform: translateY(-0.1em) scale(1.04, 1); }
+}
+@keyframes lg-bygg-fonster {
+  0%, 74% { opacity: 0; background-size: 0 0, 0 0, 0 0, 0 0; }
+  76% { opacity: 1; background-size: 0.1em 0.1em, 0 0, 0 0, 0 0; }
+  79% { background-size: 0.1em 0.1em, 0.1em 0.1em, 0 0, 0 0; }
+  82% { background-size: 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em, 0 0; }
+  85% { opacity: 1; background-size: 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em; }
+  96%, 100% { opacity: 0; background-size: 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em; }
+}
+@keyframes lg-bygg-damm {
+  0%, 40% { opacity: 0; transform: translateY(0.04em) scale(0.6, 0.4); }
+  43% { opacity: 0.8; transform: translateY(0) scale(0.9, 0.8); }
+  50% { opacity: 0; transform: translateY(-0.08em) scale(1.15, 1.1); }
+  57% { opacity: 0; transform: translateY(0.04em) scale(0.6, 0.4); }
+  60% { opacity: 0.7; transform: translateY(0) scale(0.9, 0.8); }
+  67% { opacity: 0; transform: translateY(-0.08em) scale(1.15, 1.1); }
+  75% { opacity: 0; transform: translateY(0.04em) scale(0.6, 0.4); }
+  77% { opacity: 1; transform: translateY(0) scale(1, 0.9); }
+  86% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-0.12em) scale(1.3, 1.25); }
+}
+
+/* =====================================================================================================
+   60. Julscenen på taket (bara december, bara dator - på mobilen syns inte taket).
+   Efter bygget reser sig en skorsten. Tomten går uppför taket med säcken på axeln (riktiga steg,
+   gungande gång), slänger ner säcken som studsar, vinkar och säger "God jul!", tar sats, hoppar upp
+   på skorstenskanten och sjunker ner - tofsen sist. Säcken hoppar efter men är för stor och kilas fast;
+   en vante sticker upp, rycker en gång (fast), två gånger - och säcken slinker igenom. Glitter och rök.
+   Allt under skorstensöppningen klipps bort, och kragen ritas framför, så det ser ut att åka ner i den.
+   Klockan är 11 s (start 0,55 s); taket och fönstren står kvar så länge i julläget, och ordet fylls
+   med koppar först när tomten och säcken är nere - då tonar allt runt ordet ut och ordet sätter sig.
+   Damm puffar upp bakom tomtens fötter, där säcken landar och på skorstenskanten.
+   Rubriken får klassen platstopp__rubrik--jul av ett litet skript i december.
+   ===================================================================================================== */
+html body:not(.ritsidan) .bygg__jul { display: none !important; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__jul {
+      display: block !important;
+      left: 3.085em; top: -1.26em;
+      width: 1.6em; height: 1.2em;
+      overflow: visible;
+      fill: none;
+      stroke: var(--b-ljus);
+      stroke-width: 1.4px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 4px var(--b-glod));
+      animation-name: lg-jul-scen;
+      animation-duration: 11s;
+    }
+    html body:not(.ritsidan) .bygg__jul * { vector-effect: non-scaling-stroke; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__jul :is(g:not([transform]), rect.jul__krage) {
+      animation-duration: 11s;
+      animation-delay: 0.55s;
+      animation-fill-mode: both;
+      animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
+      transform-box: fill-box;
+    }
+    /* färger: samma koppar, tomtens vita delar ifyllda så att han syns som tomte */
+    html body:not(.ritsidan) .bygg__jul .jul__mur { fill: rgba(255, 236, 210, 0.16); }
+    html body:not(.ritsidan) .bygg__jul .jul__sackkropp { fill: rgba(196, 122, 56, 0.62); }
+    html body:not(.ritsidan) .bygg__jul .jul__krage { fill: rgba(70, 40, 16, 0.85); stroke: var(--b-ljus); }
+    html body:not(.ritsidan) .bygg__jul .jul__tegel { stroke-width: 0.8px; opacity: 0.6; }
+    html body:not(.ritsidan) .bygg__jul :is(.jul__mage, .jul__lar) { fill: rgba(214, 130, 60, 0.6); }
+    html body:not(.ritsidan) .bygg__jul .jul__mossa { fill: rgba(214, 130, 60, 0.7); }
+    html body:not(.ritsidan) .bygg__jul :is(.jul__skagg, .jul__brem, .jul__tofs, .jul__vante) { fill: var(--b-ljus); }
+    html body:not(.ritsidan) .bygg__jul .jul__balte { fill: rgba(120, 66, 22, 0.6); }
+    html body:not(.ritsidan) .bygg__jul .jul__spanne { fill: none; stroke-width: 1px; }
+    html body:not(.ritsidan) .bygg__jul .jul__ansikte { fill: rgba(255, 214, 178, 0.55); }
+    html body:not(.ritsidan) .bygg__jul .jul__oga { fill: #2a1606; stroke: none; }
+    html body:not(.ritsidan) .bygg__jul .jul__glimt { fill: #fff; stroke: none; }
+    html body:not(.ritsidan) .bygg__jul .jul__stovel { fill: rgba(80, 44, 14, 0.6); }
+    html body:not(.ritsidan) .bygg__jul .jul__band { stroke-width: 1.8px; }
+    html body:not(.ritsidan) .bygg__jul .jul__lapp { stroke-width: 0.9px; stroke-dasharray: 1.6 1.3; fill: rgba(255, 236, 210, 0.12); }
+    html body:not(.ritsidan) .bygg__jul .jul__stjarna { fill: var(--b-ljus); stroke: none; }
+    html body:not(.ritsidan) .bygg__jul .jul__arm-rock { fill: rgba(214, 130, 60, 0.6); }
+    html body:not(.ritsidan) .bygg__jul :is(.jul__pals, .jul__mudd) { stroke: #fff4e2; stroke-width: 2.4px; }
+    html body:not(.ritsidan) .bygg__jul .jul__mustasch { fill: #fff4e2; stroke-width: 0.9px; }
+    html body:not(.ritsidan) .bygg__jul .jul__nasa { fill: #f2a35e; stroke-width: 0.9px; }
+    html body:not(.ritsidan) .bygg__jul .jul__kind { fill: rgba(240, 120, 70, 0.5); stroke: none; }
+    html body:not(.ritsidan) .bygg__jul .jul__bryn { stroke: #fff4e2; stroke-width: 1.3px; }
+    html body:not(.ritsidan) .bygg__jul .jul__glitter path { fill: #fff4e2; stroke: none; }
+    html body:not(.ritsidan) .bygg__jul .jul__rok circle { fill: rgba(255, 240, 225, 0.35); stroke-width: 1px; }
+    html body:not(.ritsidan) .bygg__jul .jul__bubbla path { fill: rgba(255, 246, 232, 0.95); stroke: #f2c48a; }
+    html body:not(.ritsidan) .bygg__jul .jul__bubbla text {
+      fill: #3a2410; stroke: none;
+      font: 700 13px/1 var(--knappfont, sans-serif);
+      letter-spacing: -0.2px;
+      -webkit-text-fill-color: #3a2410;
+    }
+    /* rörelserna */
+    html body:not(.ritsidan) .platstopp__rubrik--jul :is(.jul__skorsten, .jul__krage) { transform-origin: 50% 100%; animation-name: lg-jul-skorsten; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__krage { transform-origin: 50% 750%; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__tomte-flytt { animation-name: lg-jul-tomte-flytt; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__tomte { transform-origin: 50% 100%; animation-name: lg-jul-tomte; animation-timing-function: ease-in-out; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__ben { transform-origin: 50% 0%; animation-timing-function: ease-in-out; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__ben--v { animation-name: lg-jul-ben-v; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__ben--h { animation-name: lg-jul-ben-h; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__arm { transform-origin: 0% 100%; animation-name: lg-jul-arm; animation-timing-function: ease-in-out; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__arm-v { transform-origin: 100% 0%; animation-name: lg-jul-arm-v; animation-timing-function: ease-in-out; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__huvud { transform-origin: 50% 100%; animation-name: lg-jul-huvud; animation-timing-function: ease-in-out; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__sack-flytt { animation-name: lg-jul-sack-flytt; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__sack { transform-origin: 50% 100%; animation-name: lg-jul-sack; animation-timing-function: ease-in-out; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__hand { animation-name: lg-jul-hand; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__knut { transform-origin: 50% 100%; animation-name: lg-jul-knut; animation-timing-function: ease-in-out; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__glitter { transform-origin: 50% 100%; animation-name: lg-jul-glitter; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__rok { transform-origin: 50% 100%; animation-name: lg-jul-rok; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__bubbla { transform-origin: 10% 100%; animation-name: lg-jul-bubbla; }
+    /* nya detaljer: skugga på taket, öppningen i skorstenen, säckens skuggning, dammet */
+    html body:not(.ritsidan) .bygg__jul .jul__hal { fill: rgba(30, 14, 4, 0.9); stroke-width: 1px; }
+    html body:not(.ritsidan) .bygg__jul .jul__mark { fill: rgba(40, 18, 4, 0.45); stroke: none; }
+    html body:not(.ritsidan) .bygg__jul .jul__sackskugga { fill: rgba(110, 56, 18, 0.55); stroke: none; }
+    html body:not(.ritsidan) .bygg__jul .jul__sackglans { stroke: #fff8ec; stroke-width: 1.3px; opacity: 0.85; }
+    html body:not(.ritsidan) .bygg__jul .jul__veck { stroke-width: 0.8px; opacity: 0.7; }
+    html body:not(.ritsidan) .bygg__jul .jul__puff { fill: rgba(255, 236, 210, 0.3); stroke-width: 0.9px; opacity: 0; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__jul :is(.jul__tofs, .jul__oga, .jul__mage, .jul__mark) {
+      animation-duration: 11s;
+      animation-delay: 0.55s;
+      animation-fill-mode: both;
+      animation-timing-function: ease-in-out;
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+    }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__tofs { animation-name: lg-jul-tofs; }
+    html body:not(.ritsidan) .bygg__jul .jul__fart { stroke-dasharray: 0.5 5; stroke-width: 1.6px; opacity: 0; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__fart { animation: lg-jul-fart 11s linear 0.55s both; }
+    /* säcken formas om: vickar som en vattensäck, kilas fast och flyter ner i skorstenen (bara där CSS d går) */
+    @supports (d: path("M0 0")) {
+      html body:not(.ritsidan) .platstopp__rubrik--jul :is(.jul__sackkropp, .jul__sackskugga, .jul__sackglans) {
+        animation-duration: 11s;
+        animation-delay: 0.55s;
+        animation-fill-mode: both;
+        animation-timing-function: ease-in-out;
+      }
+      html body:not(.ritsidan) .platstopp__rubrik--jul .jul__sackkropp { animation-name: lg-jul-sackform; }
+      html body:not(.ritsidan) .platstopp__rubrik--jul .jul__sackskugga { animation-name: lg-jul-skuggform; }
+      html body:not(.ritsidan) .platstopp__rubrik--jul .jul__sackglans { animation-name: lg-jul-glansform; }
+      html body:not(.ritsidan) .platstopp__rubrik--jul .jul__hals { transform-origin: 50% 100%; animation-name: lg-jul-hals; animation-timing-function: ease-in-out; }
+    }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__oga { animation-name: lg-jul-blink; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__mage { transform-origin: 50% 100%; animation-name: lg-jul-mage; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__mark--tomte { animation-name: lg-jul-tmark; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__mark--sack { animation-name: lg-jul-smark; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .jul__puff {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation: lg-jul-puff 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
+    }
+    /* ordet: byggs i linjer som tomten, fylls med koppar först i slutet */
+    html body:not(.ritsidan) .platstopp__rubrik--jul em[data-bygg] { animation-name: lg-julord-fyll; animation-duration: 11s; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul em[data-bygg]::before { animation-name: lg-julord-ritning; animation-duration: 11s; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul em[data-bygg]::after { animation-name: lg-julord-stomme; animation-duration: 11s; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__laser { animation-name: lg-julord-laser; animation-duration: 11s; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__rutnat { animation-name: lg-julord-rutnat; animation-duration: 11s; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__damm { animation-name: lg-julord-damm; animation-duration: 11s; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__matt { animation-name: lg-julord-matt; animation-duration: 11s; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__matt::before { animation-name: lg-julord-band; animation-duration: 11s; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__dosa { animation-name: lg-julord-dosa; animation-duration: 11s; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__matt::after { animation-name: lg-julord-lapp; animation-duration: 11s; animation-timing-function: linear; }
+    /* taket och fönstren står kvar under scenen */
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__tak { animation-name: lg-jul-tak; animation-duration: 11s; }
+    html body:not(.ritsidan) .platstopp__rubrik--jul .bygg__fonster { animation-name: lg-jul-fonster; animation-duration: 11s; }
+  }
+}
+@keyframes lg-jul-scen { 0%, 39.27% { opacity: 0; } 40.15%, 87.27% { opacity: 1; } 94.55%, 100% { opacity: 0; } }
+@keyframes lg-jul-tak {
+  0%, 20.95% { opacity: 0; transform: translateY(-0.4em) rotate(0deg); }
+  21.38% { opacity: 1; transform: translateY(-0.4em) rotate(-2deg); }
+  23.65% { transform: translateY(-0.29em) rotate(1.6deg); }
+  25.96% { transform: translateY(-0.15em) rotate(-1deg); }
+  28.28% { transform: translateY(0.015em) rotate(0.3deg) scale(1.03, 0.84); }
+  29.02% { transform: translateY(0) rotate(0deg) scale(0.99, 1.07); }
+  29.9% { transform: translateY(0) rotate(0deg) scale(1); }
+  87.27% { opacity: 1; transform: translateY(0) scale(1); }
+  89.55% { transform: translateY(-0.03em) scale(1.02, 0.97); }
+  94.55%, 100% { opacity: 0; transform: translateY(-0.1em) scale(1.04, 1); }
+}
+@keyframes lg-jul-fonster {
+  0%, 27.93% { opacity: 0; background-size: 0 0, 0 0, 0 0, 0 0; }
+  28.8% { opacity: 1; background-size: 0.1em 0.1em, 0 0, 0 0, 0 0; }
+  30.11% { background-size: 0.1em 0.1em, 0.1em 0.1em, 0 0, 0 0; }
+  31.42% { background-size: 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em, 0 0; }
+  32.29%, 87.27% { opacity: 1; background-size: 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em; }
+  94.55%, 100% { opacity: 0; background-size: 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em, 0.1em 0.1em; }
+}
+@keyframes lg-jul-skorsten {
+  0%, 40.15% { transform: scaleY(0); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+  42.33% { transform: scale(0.92, 1.14); }
+  43.03% { transform: scale(1.06, 0.94); }
+  43.81%, 68.95% { transform: scale(1) rotate(0deg); }
+  69.29% { transform: scale(1.06, 0.95) rotate(0deg); }
+  69.64% { transform: scale(1.04, 0.97) rotate(-1.6deg); }
+  70.17% { transform: scale(1.05, 0.96) rotate(1.6deg); }
+  70.69% { transform: scale(1.04, 0.97) rotate(-1deg); }
+  71.3% { transform: scale(1.07, 0.94) rotate(0deg); }
+  71.65% { transform: scale(1) rotate(0deg); }
+  72.79% { transform: scale(1.05, 0.96); }
+  73.31% { transform: scale(1.16, 0.86); }
+  73.83% { transform: scale(0.93, 1.09); }
+  74.44% { transform: scale(1.04, 0.97); }
+  75.05% { transform: scale(1); }
+  85% { transform: scale(1); }
+  86.36% { transform: scale(1.12, 0.86); animation-timing-function: cubic-bezier(0.6, 0, 1, 1); }
+  89.55%, 100% { transform: scaleY(0); }
+}
+/* tomten: gå in, stå, ta sats, hoppa upp på kanten, sjunk ner */
+@keyframes lg-jul-tomte-flytt {
+  0%, 43.2% { transform: translate(60px, 10.2px); opacity: 0; }
+  44.07% { opacity: 1; }
+  51.05%, 62.66% { transform: translate(0, 0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  64.23% { transform: translate(-24px, -62px); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  65.45% { transform: translate(-41px, -49px); animation-timing-function: ease-out; }
+  65.8% { transform: translate(-41px, -50px); animation-timing-function: ease-in; }
+  66.59% { transform: translate(-41px, -49px); animation-timing-function: cubic-bezier(0.6, 0, 1, 1); }
+  67.72% { transform: translate(-41px, 24px); opacity: 1; }
+  67.9%, 100% { transform: translate(-41px, 24px); opacity: 0; }
+}
+@keyframes lg-jul-tomte {
+  0%, 43.64% { transform: translateY(0) scale(1) rotate(0deg); }
+  44.51% { transform: translateY(-3px) scale(0.94, 1.08) rotate(-4deg); }
+  45.03% { transform: translateY(0) scale(1.08, 0.92) rotate(0deg); }
+  45.91% { transform: translateY(-3px) scale(0.94, 1.08) rotate(4deg); }
+  46.43% { transform: translateY(0) scale(1.08, 0.92) rotate(0deg); }
+  47.3% { transform: translateY(-3px) scale(0.94, 1.08) rotate(-4deg); }
+  47.83% { transform: translateY(0) scale(1.08, 0.92) rotate(0deg); }
+  48.7% { transform: translateY(-3px) scale(0.94, 1.08) rotate(4deg); }
+  49.22% { transform: translateY(0) scale(1.08, 0.92) rotate(0deg); }
+  50.09% { transform: translateY(-2px) scale(0.96, 1.05) rotate(-3deg); }
+  51.05% { transform: translateY(0) scale(1.14, 0.86) rotate(0deg); }
+  51.75% { transform: scale(0.95, 1.06) rotate(-8deg); }
+  52.54% { transform: scale(1.04, 0.97) rotate(3deg); }
+  53.24% { transform: scale(1) rotate(0deg); }
+  55.68% { transform: rotate(3deg); }
+  57.77% { transform: rotate(-3deg); }
+  59.87% { transform: rotate(3deg); }
+  61.44% { transform: scale(1) rotate(0deg); }
+  62.66% { transform: scale(1.22, 0.72) rotate(0deg); }
+  63.27% { transform: scale(0.78, 1.28) rotate(-4deg); }
+  64.23% { transform: scale(0.92, 1.1) rotate(-14deg); }
+  65.11% { transform: scale(1) rotate(-6deg); }
+  65.45% { transform: scale(1.28, 0.74) rotate(0deg); }
+  65.8% { transform: scale(0.94, 1.08) rotate(0deg); }
+  66.07% { transform: scale(1) rotate(-8deg); }
+  66.33% { transform: scale(1) rotate(8deg); }
+  66.59% { transform: scale(1.06, 0.94) rotate(0deg); }
+  67.2%, 100% { transform: scale(0.56, 1.3) rotate(0deg); }
+}
+@keyframes lg-jul-ben-v {
+  0%, 43.64% { transform: rotate(0deg); }
+  44.51% { transform: rotate(18deg); } 45.38% { transform: rotate(-14deg); }
+  46.25% { transform: rotate(18deg); } 47.13% { transform: rotate(-14deg); }
+  48% { transform: rotate(18deg); } 48.87% { transform: rotate(-14deg); }
+  49.75% { transform: rotate(18deg); }
+  51.05%, 63.36% { transform: rotate(0deg); }
+  64.76% { transform: rotate(-22deg); }
+  65.45%, 100% { transform: rotate(0deg); }
+}
+@keyframes lg-jul-ben-h {
+  0%, 43.64% { transform: rotate(0deg); }
+  44.51% { transform: rotate(-14deg); } 45.38% { transform: rotate(18deg); }
+  46.25% { transform: rotate(-14deg); } 47.13% { transform: rotate(18deg); }
+  48% { transform: rotate(-14deg); } 48.87% { transform: rotate(18deg); }
+  49.75% { transform: rotate(-14deg); }
+  51.05%, 63.36% { transform: rotate(0deg); }
+  64.76% { transform: rotate(22deg); }
+  65.45%, 100% { transform: rotate(0deg); }
+}
+/* höger arm: håller säcken uppe, vinkar, sträcker upp i hoppet */
+@keyframes lg-jul-arm {
+  0%, 51.05% { transform: rotate(-35deg); }
+  52.36%, 53.67% { transform: rotate(100deg); }
+  54.63% { transform: rotate(-6deg); }
+  55.68% { transform: rotate(24deg); }
+  56.73% { transform: rotate(-10deg); }
+  57.77% { transform: rotate(24deg); }
+  58.82% { transform: rotate(-10deg); }
+  59.87% { transform: rotate(20deg); }
+  61.09%, 63.36% { transform: rotate(100deg); }
+  64.58%, 100% { transform: rotate(-20deg); }
+}
+@keyframes lg-jul-arm-v {
+  0%, 62.84% { transform: rotate(0deg); }
+  64.15%, 100% { transform: rotate(-120deg); }
+}
+@keyframes lg-jul-huvud {
+  0%, 53.67% { transform: rotate(0deg); }
+  54.81% { transform: rotate(-8deg); }
+  57.6% { transform: rotate(6deg); }
+  60.65%, 100% { transform: rotate(0deg); }
+}
+@keyframes lg-jul-bubbla {
+  0%, 54.55% { transform: scale(0.2); opacity: 0; }
+  55.68% { transform: scale(1.1); opacity: 1; }
+  56.55%, 61.09% { transform: scale(1); opacity: 1; }
+  62.14%, 100% { transform: scale(0.5) translateY(4px); opacity: 0; }
+}
+/* säcken: på axeln, slängs ner, studsar, hoppar till skorstenen, kilas fast, rycks igenom */
+@keyframes lg-jul-sack-flytt {
+  0%, 43.2% { transform: translate(14px, -22.1px); opacity: 0; }
+  44.07% { transform: translate(14px, -22.1px); opacity: 1; }
+  44.51% { transform: translate(10.2px, -26.7px); }
+  45.03% { transform: translate(5.7px, -23.5px); }
+  45.91% { transform: translate(-1.8px, -28.8px); }
+  46.43% { transform: translate(-6.3px, -25.5px); }
+  47.3% { transform: translate(-13.8px, -30.8px); }
+  47.83% { transform: translate(-18.2px, -27.6px); }
+  48.7% { transform: translate(-25.7px, -32.9px); }
+  49.22% { transform: translate(-30.2px, -29.6px); }
+  50.09% { transform: translate(-37.7px, -33.9px); }
+  51.05% { transform: translate(-46px, -32.3px); animation-timing-function: cubic-bezier(0.3, 0, 0.7, 0.4); }
+  52.01% { transform: translate(-26px, -46px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  53.06% { transform: translate(0, 0); animation-timing-function: ease-out; }
+  53.76% { transform: translate(0, -6px); animation-timing-function: ease-in; }
+  54.37% { transform: translate(0, 0); animation-timing-function: ease-out; }
+  54.81% { transform: translate(0, -1.5px); animation-timing-function: ease-in; }
+  55.16%, 67.2% { transform: translate(0, 0); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  68.25% { transform: translate(-40px, -84px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  69.12% { transform: translate(-78px, -45.3px); animation-timing-function: ease-out; }
+  69.47% { transform: translate(-78px, -48px); animation-timing-function: ease-in; }
+  69.82%, 70.87% { transform: translate(-78px, -45.3px); animation-timing-function: cubic-bezier(0.6, 0, 1, 1); }
+  71.3% { transform: translate(-78px, -38px); animation-timing-function: ease-out; }
+  71.65% { transform: translate(-78px, -49px); animation-timing-function: ease-in-out; }
+  72.09%, 72.79% { transform: translate(-78px, -46px); animation-timing-function: cubic-bezier(0.7, 0, 1, 1); }
+  73.22% { transform: translate(-78px, -14px); animation-timing-function: linear; }
+  73.66% { transform: translate(-78px, 40px); opacity: 1; }
+  73.75%, 100% { transform: translate(-78px, 40px); opacity: 0; }
+}
+@keyframes lg-jul-sack {
+  0%, 44.07% { transform: rotate(-8deg); }
+  44.51% { transform: scale(0.97, 1.04) rotate(-11deg); }
+  45.03% { transform: scale(1.04, 0.96) rotate(-5deg); }
+  45.91% { transform: scale(0.97, 1.04) rotate(-11deg); }
+  46.43% { transform: scale(1.04, 0.96) rotate(-5deg); }
+  47.3% { transform: scale(0.97, 1.04) rotate(-11deg); }
+  47.83% { transform: scale(1.04, 0.96) rotate(-5deg); }
+  48.7% { transform: scale(0.97, 1.04) rotate(-11deg); }
+  49.22% { transform: scale(1.04, 0.96) rotate(-5deg); }
+  51.05% { transform: rotate(-8deg); }
+  52.01% { transform: rotate(24deg); }
+  53.06% { transform: scale(1.3, 0.7) rotate(0deg); }
+  53.76% { transform: scale(0.96, 1.04) rotate(-3deg); }
+  54.37% { transform: scale(1.12, 0.88) rotate(2deg); }
+  54.81% { transform: scale(0.97, 1.03) rotate(-1deg); }
+  55.33%, 67.2% { transform: scale(1) rotate(0deg); }
+  67.72% { transform: scale(1.16, 0.82); }
+  68.07% { transform: scale(0.4, 1.1) rotate(-10deg); }
+  68.42% { transform: scale(-1.05, 1.05) rotate(-18deg); }
+  68.77% { transform: scale(0.4, 1.06) rotate(-6deg); }
+  69.12% { transform: scale(1.14, 0.86) rotate(0deg); }
+  69.47% { transform: scale(1) rotate(-5deg); }
+  69.82% { transform: rotate(5deg); }
+  70.17% { transform: rotate(-4deg); }
+  70.52% { transform: rotate(3deg); }
+  70.87% { transform: scale(1) rotate(0deg); }
+  71.3% { transform: scale(0.96, 1.06); }
+  71.65% { transform: scale(1.08, 0.92); }
+  71.91% { transform: scale(1) rotate(2deg); }
+  72.26% { transform: rotate(-2deg); }
+  72.79% { transform: scale(1.04, 0.96) rotate(0deg); }
+  73.22% { transform: scale(0.92, 1.12); }
+  73.66%, 100% { transform: scale(0.86, 1.2); }
+}
+/* rosetten på säcken släpar efter varje rörelse */
+@keyframes lg-jul-knut {
+  0%, 44.07% { transform: rotate(0deg); }
+  44.77% { transform: rotate(14deg); } 45.47% { transform: rotate(-8deg); }
+  46.17% { transform: rotate(14deg); } 46.87% { transform: rotate(-8deg); }
+  47.56% { transform: rotate(14deg); } 48.26% { transform: rotate(-8deg); }
+  48.96% { transform: rotate(14deg); } 49.66% { transform: rotate(-8deg); }
+  51.05% { transform: rotate(0deg); }
+  52.01% { transform: rotate(-30deg); }
+  53.24% { transform: rotate(22deg) scale(1.1); }
+  53.93% { transform: rotate(-14deg); }
+  54.63% { transform: rotate(8deg); }
+  55.33% { transform: rotate(-4deg); }
+  56.03%, 67.72% { transform: rotate(0deg); }
+  68.25% { transform: rotate(28deg); }
+  69.29% { transform: rotate(-26deg) scale(1.12); }
+  69.82% { transform: rotate(18deg); }
+  70.34% { transform: rotate(-14deg); }
+  70.87% { transform: rotate(8deg); }
+  71.3% { transform: rotate(-4deg) scale(0.9, 1.2); }
+  71.65% { transform: rotate(0deg) scale(1.2, 0.8); }
+  72.09% { transform: rotate(-10deg); }
+  72.61% { transform: rotate(10deg); }
+  73.22%, 100% { transform: rotate(0deg) scale(0.8, 1.2); }
+}
+/* vanten som sticker upp ur skorstenen och rycker */
+@keyframes lg-jul-hand {
+  0%, 69.82% { transform: translateY(16px); }
+  70.52%, 70.87% { transform: translateY(-4px); animation-timing-function: cubic-bezier(0.6, 0, 1, 1); }
+  71.3% { transform: translateY(4px); }
+  71.91%, 72.79% { transform: translateY(-3px); animation-timing-function: cubic-bezier(0.7, 0, 1, 1); }
+  73.66%, 100% { transform: translateY(20px); }
+}
+@keyframes lg-jul-glitter {
+  0%, 73.48% { transform: scale(0.2); opacity: 0; }
+  74.18% { transform: scale(1.3); opacity: 1; }
+  75.05% { transform: scale(1); opacity: 1; }
+  77.67%, 100% { transform: scale(0.8) translateY(-10px); opacity: 0; }
+}
+@keyframes lg-jul-tofs {
+  0%, 44.07% { transform: translate(0, 0); }
+  44.51% { transform: translate(-1px, 1.2px); } 45.03% { transform: translate(1px, -0.6px); }
+  45.91% { transform: translate(-1px, 1.2px); } 46.43% { transform: translate(1px, -0.6px); }
+  47.3% { transform: translate(-1px, 1.2px); } 47.83% { transform: translate(1px, -0.6px); }
+  48.7% { transform: translate(-1px, 1.2px); } 49.22% { transform: translate(1px, -0.6px); }
+  51.05% { transform: translate(0, 0); }
+  55.68% { transform: translate(-0.8px, 0.5px); } 57.77% { transform: translate(0.8px, -0.3px); }
+  59.87% { transform: translate(-0.8px, 0.5px); } 61.44% { transform: translate(0, 0); }
+  62.66% { transform: translate(0, 1.5px); }
+  63.27% { transform: translate(1.5px, 2.5px); }
+  64.23% { transform: translate(1px, 1px); }
+  65.45% { transform: translate(-1px, -2.2px); }
+  66.07% { transform: translate(1px, 0.8px); }
+  66.59% { transform: translate(0, 0); }
+  67.2%, 100% { transform: translate(0, -2px); }
+}
+@keyframes lg-jul-blink {
+  0%, 51.49% { transform: scaleY(1); } 51.84% { transform: scaleY(0.1); } 52.19%, 56.73% { transform: scaleY(1); }
+  57.08% { transform: scaleY(0.1); } 57.43%, 62.31% { transform: scaleY(1); }
+  62.66% { transform: scaleY(0.15); } 63.27%, 100% { transform: scaleY(1); }
+}
+@keyframes lg-jul-mage {
+  0%, 51.05% { transform: scale(1); } 51.49% { transform: scale(1.08, 0.92); } 52.01% { transform: scale(0.96, 1.04); } 52.54%, 65.45% { transform: scale(1); }
+  65.72% { transform: scale(1.1, 0.9); } 66.07% { transform: scale(0.95, 1.05); } 66.41%, 100% { transform: scale(1); }
+}
+@keyframes lg-jul-tmark {
+  0%, 43.64% { opacity: 0; transform: scale(1); }
+  44.07% { opacity: 1; transform: scale(1); }
+  44.51% { transform: scale(0.8); } 45.03% { transform: scale(1.05); }
+  45.91% { transform: scale(0.8); } 46.43% { transform: scale(1.05); }
+  47.3% { transform: scale(0.8); } 47.83% { transform: scale(1.05); }
+  48.7% { transform: scale(0.8); } 49.22% { transform: scale(1.05); }
+  51.05% { transform: scale(1.1); }
+  53.24%, 61.96% { opacity: 1; transform: scale(1); }
+  62.66% { transform: scale(1.2); }
+  63.27% { opacity: 0.8; transform: scale(0.9); }
+  63.88%, 100% { opacity: 0; transform: scale(0.3); }
+}
+@keyframes lg-jul-smark {
+  0%, 52.8% { opacity: 0; transform: scale(0.4); }
+  53.06% { opacity: 1; transform: scale(1.15, 1); }
+  53.76% { opacity: 0.6; transform: scale(0.8); }
+  54.37% { opacity: 1; transform: scale(1.05); }
+  54.98%, 67.2% { opacity: 1; transform: scale(1); }
+  67.72% { transform: scale(1.12); }
+  68.25%, 100% { opacity: 0; transform: scale(0.3); }
+}
+@keyframes lg-jul-rok {
+  0%, 73.48% { transform: translateY(6px) scale(0.2); opacity: 0; }
+  74.09% { opacity: 1; transform: translateY(-2px) scale(1.3); }
+  75.05% { transform: translateY(-4px) scale(1.1); }
+  80.29%, 100% { transform: translateY(-20px) scale(1.7); opacity: 0; }
+}
+
+@keyframes lg-jul-sackform {
+  0%, 44.07% { d: path("M-11 0C-15-8-13-16-6-20L-3-24Q0-26 3-24L6-20C13-16 15-8 11 0Q0 2.5-11 0Z"); }
+  44.51% { d: path("M-11 0C-16-8-15-16-8-20L-5-24Q-2-26 1-24L4-20C12-16 15-8 11 0Q0 2.5-11 0Z"); }
+  45.03% { d: path("M-11 0C-15-8-12-16-4-20L-1-24Q2-26 5-24L8-20C16-16 16-8 11 0Q0 2.5-11 0Z"); }
+  45.91% { d: path("M-11 0C-16-8-15-16-8-20L-5-24Q-2-26 1-24L4-20C12-16 15-8 11 0Q0 2.5-11 0Z"); }
+  46.43% { d: path("M-11 0C-15-8-12-16-4-20L-1-24Q2-26 5-24L8-20C16-16 16-8 11 0Q0 2.5-11 0Z"); }
+  47.3% { d: path("M-11 0C-16-8-15-16-8-20L-5-24Q-2-26 1-24L4-20C12-16 15-8 11 0Q0 2.5-11 0Z"); }
+  47.83% { d: path("M-11 0C-15-8-12-16-4-20L-1-24Q2-26 5-24L8-20C16-16 16-8 11 0Q0 2.5-11 0Z"); }
+  48.7% { d: path("M-11 0C-16-8-15-16-8-20L-5-24Q-2-26 1-24L4-20C12-16 15-8 11 0Q0 2.5-11 0Z"); }
+  49.22% { d: path("M-11 0C-15-8-12-16-4-20L-1-24Q2-26 5-24L8-20C16-16 16-8 11 0Q0 2.5-11 0Z"); }
+  51.05% { d: path("M-11 0C-15-8-13-16-6-20L-3-24Q0-26 3-24L6-20C13-16 15-8 11 0Q0 2.5-11 0Z"); }
+  52.01% { d: path("M-9 0C-12-9-11-18-5-23L-2.5-27Q0-29 2.5-27L5-23C11-18 12-9 9 0Q0 2-9 0Z"); }
+  53.06% { d: path("M-11 0C-15-8-13-16-6-20L-3-24Q0-26 3-24L6-20C13-16 15-8 11 0Q0 2.5-11 0Z"); }
+  53.76% { d: path("M-9 0C-12-9-11-18-5-23L-2.5-27Q0-29 2.5-27L5-23C11-18 12-9 9 0Q0 2-9 0Z"); }
+  54.37%, 67.72% { d: path("M-11 0C-15-8-13-16-6-20L-3-24Q0-26 3-24L6-20C13-16 15-8 11 0Q0 2.5-11 0Z"); }
+  68.25% { d: path("M-9 0C-12-9-11-18-5-23L-2.5-27Q0-29 2.5-27L5-23C11-18 12-9 9 0Q0 2-9 0Z"); }
+  68.77% { d: path("M-11 0C-15-8-13-16-6-20L-3-24Q0-26 3-24L6-20C13-16 15-8 11 0Q0 2.5-11 0Z"); }
+  69.12% { d: path("M-7 0C-8-6-19-11-6-21L-3-25Q0-27 3-25L6-21C19-11 8-6 7 0Q0 1.5-7 0Z"); }
+  69.64% { d: path("M-11 0C-16-8-15-16-8-20L-5-24Q-2-26 1-24L4-20C12-16 15-8 11 0Q0 2.5-11 0Z"); }
+  69.91% { d: path("M-7 0C-8-6-19-11-6-21L-3-25Q0-27 3-25L6-21C19-11 8-6 7 0Q0 1.5-7 0Z"); }
+  70.25% { d: path("M-11 0C-15-8-12-16-4-20L-1-24Q2-26 5-24L8-20C16-16 16-8 11 0Q0 2.5-11 0Z"); }
+  70.52% { d: path("M-7 0C-8-6-19-11-6-21L-3-25Q0-27 3-25L6-21C19-11 8-6 7 0Q0 1.5-7 0Z"); }
+  70.87% { d: path("M-7 0C-8-6-19-11-6-21L-3-25Q0-27 3-25L6-21C19-11 8-6 7 0Q0 1.5-7 0Z"); }
+  71.3% { d: path("M-6 0C-7-9-15-16-5-24L-2.5-28Q0-30 2.5-28L5-24C15-16 7-9 6 0Q0 1.5-6 0Z"); }
+  71.65% { d: path("M-7 0C-8-6-19-11-6-21L-3-25Q0-27 3-25L6-21C19-11 8-6 7 0Q0 1.5-7 0Z"); }
+  72.79% { d: path("M-7 0C-8-6-19-11-6-21L-3-25Q0-27 3-25L6-21C19-11 8-6 7 0Q0 1.5-7 0Z"); }
+  73.22% { d: path("M-6 0C-7-10-9-19-4-27L-2-31Q0-33 2-31L4-27C9-19 7-10 6 0Q0 1.5-6 0Z"); }
+  100% { d: path("M-6 0C-7-10-9-19-4-27L-2-31Q0-33 2-31L4-27C9-19 7-10 6 0Q0 1.5-6 0Z"); }
+}
+@keyframes lg-jul-skuggform {
+  0%, 44.07% { d: path("M5-19.5Q14-12 10.6-0.4L4-0.4Q9-9 5-19.5Z"); }
+  44.51% { d: path("M3-19.5Q13-12 10.6-0.4L4-0.4Q8-9 3-19.5Z"); }
+  45.03% { d: path("M7-19.5Q15-12 10.6-0.4L4-0.4Q10-9 7-19.5Z"); }
+  45.91% { d: path("M3-19.5Q13-12 10.6-0.4L4-0.4Q8-9 3-19.5Z"); }
+  46.43% { d: path("M7-19.5Q15-12 10.6-0.4L4-0.4Q10-9 7-19.5Z"); }
+  47.3% { d: path("M3-19.5Q13-12 10.6-0.4L4-0.4Q8-9 3-19.5Z"); }
+  47.83% { d: path("M7-19.5Q15-12 10.6-0.4L4-0.4Q10-9 7-19.5Z"); }
+  48.7% { d: path("M3-19.5Q13-12 10.6-0.4L4-0.4Q8-9 3-19.5Z"); }
+  49.22% { d: path("M7-19.5Q15-12 10.6-0.4L4-0.4Q10-9 7-19.5Z"); }
+  51.05% { d: path("M5-19.5Q14-12 10.6-0.4L4-0.4Q9-9 5-19.5Z"); }
+  52.01% { d: path("M4-22Q12-13 8.6-0.4L3.5-0.4Q8-10 4-22Z"); }
+  53.06% { d: path("M5-19.5Q14-12 10.6-0.4L4-0.4Q9-9 5-19.5Z"); }
+  53.76% { d: path("M4-22Q12-13 8.6-0.4L3.5-0.4Q8-10 4-22Z"); }
+  54.37%, 67.72% { d: path("M5-19.5Q14-12 10.6-0.4L4-0.4Q9-9 5-19.5Z"); }
+  68.25% { d: path("M4-22Q12-13 8.6-0.4L3.5-0.4Q8-10 4-22Z"); }
+  68.77% { d: path("M5-19.5Q14-12 10.6-0.4L4-0.4Q9-9 5-19.5Z"); }
+  69.12% { d: path("M5-20.5Q18-12 7-1L3.5-1Q12-10 5-20.5Z"); }
+  69.64% { d: path("M3-19.5Q13-12 10.6-0.4L4-0.4Q8-9 3-19.5Z"); }
+  69.91% { d: path("M5-20.5Q18-12 7-1L3.5-1Q12-10 5-20.5Z"); }
+  70.25% { d: path("M7-19.5Q15-12 10.6-0.4L4-0.4Q10-9 7-19.5Z"); }
+  70.52% { d: path("M5-20.5Q18-12 7-1L3.5-1Q12-10 5-20.5Z"); }
+  70.87% { d: path("M5-20.5Q18-12 7-1L3.5-1Q12-10 5-20.5Z"); }
+  71.3% { d: path("M4-23.5Q14-15 5.5-1L3-1Q9-12 4-23.5Z"); }
+  71.65% { d: path("M5-20.5Q18-12 7-1L3.5-1Q12-10 5-20.5Z"); }
+  72.79% { d: path("M5-20.5Q18-12 7-1L3.5-1Q12-10 5-20.5Z"); }
+  73.22% { d: path("M3.5-26Q8.5-16 5.5-1L3-1Q6-14 3.5-26Z"); }
+  100% { d: path("M3.5-26Q8.5-16 5.5-1L3-1Q6-14 3.5-26Z"); }
+}
+@keyframes lg-jul-glansform {
+  0%, 44.07% { d: path("M-7.5-15Q-10.5-9-8.6-3"); }
+  44.51% { d: path("M-8.5-15Q-11.5-9-8.8-3"); }
+  45.03% { d: path("M-6.5-15Q-10-9-8.4-3"); }
+  45.91% { d: path("M-8.5-15Q-11.5-9-8.8-3"); }
+  46.43% { d: path("M-6.5-15Q-10-9-8.4-3"); }
+  47.3% { d: path("M-8.5-15Q-11.5-9-8.8-3"); }
+  47.83% { d: path("M-6.5-15Q-10-9-8.4-3"); }
+  48.7% { d: path("M-8.5-15Q-11.5-9-8.8-3"); }
+  49.22% { d: path("M-6.5-15Q-10-9-8.4-3"); }
+  51.05% { d: path("M-7.5-15Q-10.5-9-8.6-3"); }
+  52.01% { d: path("M-6-17Q-9-10-7-3"); }
+  53.06% { d: path("M-7.5-15Q-10.5-9-8.6-3"); }
+  53.76% { d: path("M-6-17Q-9-10-7-3"); }
+  54.37%, 67.72% { d: path("M-7.5-15Q-10.5-9-8.6-3"); }
+  68.25% { d: path("M-6-17Q-9-10-7-3"); }
+  68.77% { d: path("M-7.5-15Q-10.5-9-8.6-3"); }
+  69.12% { d: path("M-9-14Q-15-10-8-5"); }
+  69.64% { d: path("M-8.5-15Q-11.5-9-8.8-3"); }
+  69.91% { d: path("M-9-14Q-15-10-8-5"); }
+  70.25% { d: path("M-6.5-15Q-10-9-8.4-3"); }
+  70.52% { d: path("M-9-14Q-15-10-8-5"); }
+  70.87% { d: path("M-9-14Q-15-10-8-5"); }
+  71.3% { d: path("M-7-18Q-12-12-6-6"); }
+  71.65% { d: path("M-9-14Q-15-10-8-5"); }
+  72.79% { d: path("M-9-14Q-15-10-8-5"); }
+  73.22% { d: path("M-5-20Q-7.5-13-5.5-6"); }
+  100% { d: path("M-5-20Q-7.5-13-5.5-6"); }
+}
+@keyframes lg-jul-hals {
+  0%, 44.07% { transform: translate(0, 0); }
+  44.51% { transform: translate(-2px, 0); }
+  45.03% { transform: translate(2px, 0); }
+  45.91% { transform: translate(-2px, 0); }
+  46.43% { transform: translate(2px, 0); }
+  47.3% { transform: translate(-2px, 0); }
+  47.83% { transform: translate(2px, 0); }
+  48.7% { transform: translate(-2px, 0); }
+  49.22% { transform: translate(2px, 0); }
+  51.05% { transform: translate(0, 0); }
+  52.01% { transform: translate(0, -3px) scale(0.9, 1); }
+  53.06% { transform: translate(0, 0); }
+  53.76% { transform: translate(0, -3px) scale(0.9, 1); }
+  54.37%, 67.72% { transform: translate(0, 0); }
+  68.25% { transform: translate(0, -3px) scale(0.9, 1); }
+  68.77% { transform: translate(0, 0); }
+  69.12% { transform: translate(0, -1px); }
+  69.64% { transform: translate(-2px, 0); }
+  69.91% { transform: translate(0, -1px); }
+  70.25% { transform: translate(2px, 0); }
+  70.52% { transform: translate(0, -1px); }
+  70.87% { transform: translate(0, -1px); }
+  71.3% { transform: translate(0, -4px) scale(0.85, 1); }
+  71.65% { transform: translate(0, -1px); }
+  72.79% { transform: translate(0, -1px); }
+  73.22% { transform: translate(0, -7px) scale(0.75, 1); }
+  100% { transform: translate(0, -7px) scale(0.75, 1); }
+}
+@keyframes lg-jul-fart {
+  0%, 63.36% { opacity: 0; }
+  64.06% { opacity: 0.9; }
+  65.98%, 100% { opacity: 0; }
+}
+@keyframes lg-jul-puff {
+  0% { opacity: 0; transform: translate(0, 1px) scale(0.2); }
+  18% { opacity: 0.95; transform: translate(0, 0) scale(0.85); }
+  100% { opacity: 0; transform: translate(var(--dx, 4px), -6px) scale(1.7); }
+}
+/* ordet i julläget (11 s): samma bygge de första 3 s, sedan står det i linjer till slutet */
+@keyframes lg-julord-ritning {
+  0% { clip-path: inset(-0.2em 100% -0.2em 0); opacity: 1; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  9.93% { clip-path: inset(-0.2em 0 -0.2em 0); opacity: 1; }
+  84.55% { opacity: 1; animation-timing-function: ease-in-out; }
+  90.91%, 100% { clip-path: inset(-0.2em 0 -0.2em 0); opacity: 0; }
+}
+@keyframes lg-julord-stomme {
+  0%, 6.11% { background-size: 100% 0%, 100% 0%; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1); }
+  16.04% { background-size: 100% 0%, 100% 100%; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1); }
+  28.25% { background-size: 100% 100%, 100% 100%; opacity: 1; }
+  83.64% { opacity: 1; animation-timing-function: ease-in-out; }
+  90%, 100% { background-size: 100% 100%, 100% 100%; opacity: 0; }
+}
+@keyframes lg-julord-fyll {
+  28.64% { transform: translateY(-0.015em) scale(1.012); }
+  31.36% { transform: none; }
+  0%, 77.27% { background-size: 300% 100%, 100% 0%; background-position: 100% 0, 0 100%; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  87.27% { background-size: 300% 100%, 100% 100%; background-position: 100% 0, 0 100%; transform: none; animation-timing-function: ease-out; }
+  89.55% { transform: translateY(-0.025em) scale(1.02); animation-timing-function: cubic-bezier(0.34, 1.4, 0.5, 1); }
+  92.73% { transform: none; background-position: 100% 0, 0 100%; animation-timing-function: ease-in-out; }
+  100% { background-size: 300% 100%, 100% 100%; background-position: 0% 0, 0 100%; transform: none; }
+}
+@keyframes lg-julord-laser {
+  0%, 75.91% { top: 100%; opacity: 0; }
+  77.27% { top: 100%; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  87.27% { top: 4%; opacity: 1; }
+  89.09%, 100% { top: 0%; opacity: 0; }
+}
+@keyframes lg-julord-rutnat {
+  0% { opacity: 0; transform: scale(1.04); }
+  5.35% { opacity: 1; transform: scale(1); }
+  21% { opacity: 0.8; }
+  28.25%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes lg-julord-matt {
+  0%, 8.36% { --lg-m: 0; }
+  28.25%, 100% { --lg-m: 90; }
+}
+@keyframes lg-julord-band {
+  0%, 3.05% { opacity: 0; transform: scaleX(0); }
+  3.45% { opacity: 1; transform: scaleX(0.02); animation-timing-function: cubic-bezier(0.34, 1.4, 0.5, 1); }
+  7.64% { transform: scaleX(1.05); animation-timing-function: ease-in-out; }
+  8.78% { transform: scaleX(0.98); }
+  9.93%, 84.55% { transform: scaleX(1); }
+  85.64% { opacity: 1; transform: scaleX(1.03); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  90% { opacity: 1; transform: scaleX(0); }
+  90.91%, 100% { opacity: 0; transform: scaleX(0); }
+}
+@keyframes lg-julord-dosa {
+  0%, 3.05% { opacity: 0; left: 0.02em; transform: scale(0.3); }
+  3.45% { opacity: 1; left: calc(0.02em + 0.02 * var(--w)); transform: scale(1.2) rotate(0deg); animation-timing-function: cubic-bezier(0.34, 1.4, 0.5, 1); }
+  7.64% { left: calc(0.02em + 1.05 * var(--w)); transform: scale(1) rotate(200deg); animation-timing-function: ease-in-out; }
+  8.78% { left: calc(0.02em + 0.98 * var(--w)); transform: rotate(170deg); }
+  9.93%, 84.55% { left: calc(0.02em + var(--w)); transform: rotate(180deg); }
+  85.64% { opacity: 1; left: calc(0.02em + 1.03 * var(--w)); transform: rotate(190deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  90% { opacity: 1; left: 0.02em; transform: scale(1.15) rotate(-160deg); }
+  90.91%, 100% { opacity: 0; left: 0.02em; transform: scale(0.3) rotate(-180deg); }
+}
+@keyframes lg-julord-lapp {
+  0%, 6.87% { opacity: 0; transform: scale(0.3); }
+  8.36% { opacity: 1; transform: scale(1.2); }
+  9.55% { transform: scale(0.92); }
+  10.73%, 27.82% { transform: scale(1); }
+  29.36% { transform: scale(1.22); }
+  30.55% { transform: scale(0.95); }
+  83.18% { opacity: 1; transform: scale(1); }
+  84.09% { opacity: 1; transform: scale(1.15); }
+  85.45%, 100% { opacity: 0; transform: scale(0.3); }
+}
+@keyframes lg-julord-damm {
+  0%, 15.27% { opacity: 0; transform: translateY(0.04em) scale(0.6, 0.4); }
+  16.42% { opacity: 0.8; transform: translateY(0) scale(0.9, 0.8); }
+  19.09% { opacity: 0; transform: translateY(-0.08em) scale(1.15, 1.1); }
+  21.73% { opacity: 0; transform: translateY(0.04em) scale(0.6, 0.4); }
+  22.91% { opacity: 0.7; transform: translateY(0) scale(0.9, 0.8); }
+  25.55% { opacity: 0; transform: translateY(-0.08em) scale(1.15, 1.1); }
+  28.64% { opacity: 0; transform: translateY(0.04em) scale(0.6, 0.4); }
+  29.4% { opacity: 1; transform: translateY(0) scale(1, 0.9); }
+  38.18% { opacity: 0; transform: translateY(-0.12em) scale(1.3, 1.25); }
+  86.82% { opacity: 0; transform: translateY(0.04em) scale(0.6, 0.4); }
+  88.18% { opacity: 0.9; transform: translateY(0) scale(1, 0.9); }
+  100% { opacity: 0; transform: translateY(-0.12em) scale(1.35, 1.3); }
+}
+
+/* =====================================================================================================
+   61. Byggplatsen: en tecknad lyftkran (bara dator). Masten skjuter upp och studsar, bommen fälls ut
+   från toppen åt båda håll, staget fjädrar upp, hytten poppar fram och motvikten dunsar ner. Vagnen
+   kör ut över nocken med kroken som pendlar efter, vajern rullas ut och Legohus-taket sänks ner på
+   ordet; kroken släpper med en studs, vagnen åker hem och kranen fälls ihop och sjunker ner. Hela kranen
+   lutar och fjädrar när vagnen tvärstannar och när lasten släpps, och en varningslampa blinkar i toppen.
+   ===================================================================================================== */
+html body:not(.ritsidan) .platstopp__rubrik .bygg__kran { display: none; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .bygg__kran {
+      display: block;
+      overflow: visible;
+      fill: none;
+      stroke: var(--b-ljus);
+      stroke-width: 1.3px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 4px var(--b-glod));
+      left: 0.34em; top: -1.3em; width: 5.36em; height: 2.35em;
+      animation-name: lg-kran;
+      animation-timing-function: linear;
+    }
+    html body:not(.ritsidan) .bygg__kran * { vector-effect: non-scaling-stroke; }
+    html body:not(.ritsidan) .bygg__kran .kran__gitter { stroke-width: 0.8px; opacity: 0.7; }
+    html body:not(.ritsidan) .bygg__kran :is(.kran__vikt, .kran__hytt rect) { fill: rgba(255, 236, 210, 0.22); }
+    html body:not(.ritsidan) .bygg__kran .kran__hytt path { fill: rgba(255, 246, 232, 0.5); stroke-width: 0.8px; }
+    html body:not(.ritsidan) .bygg__kran .kran__fot { stroke-width: 2.4px; }
+    html body:not(.ritsidan) .bygg__kran .kran__topp { stroke-width: 0.9px; }
+    html body:not(.ritsidan) .bygg__kran .kran__topp circle { fill: var(--b-ljus); }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg :is(.kran__hela, .kran__lampa, .kran__mast, .kran__bom, .kran__topp, .kran__hytt, .kran__vikt, .kran__vagn, .kran__pendel, .kran__vajer, .kran__krok) {
+      transform-box: fill-box;
+      animation: 4.2s cubic-bezier(0.45, 0.05, 0.25, 1) 0.55s both;
+    }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__hela { transform-box: view-box; transform-origin: 467px 225px; animation-name: lg-kran-hela; animation-timing-function: ease-in-out; }
+    html body:not(.ritsidan) .bygg__kran .kran__lampa { fill: #fff4e2; stroke: none; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__lampa { animation-name: lg-kran-lampa; animation-timing-function: steps(1, end); }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__mast { transform-origin: 50% 100%; animation-name: lg-kran-mast; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__bom { transform-box: view-box; transform-origin: 467px 24px; animation-name: lg-kran-bom; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__topp { transform-box: view-box; transform-origin: 467px 28px; animation-name: lg-kran-topp; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__hytt { transform-origin: 50% 50%; animation-name: lg-kran-hytt; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__vikt { transform-origin: 50% 100%; animation-name: lg-kran-vikt; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__vagn { transform-box: view-box; animation-name: lg-kran-vagn; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__pendel { transform-box: view-box; transform-origin: 0 33px; animation-name: lg-kran-pendel; animation-timing-function: ease-in-out; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__vajer { transform-origin: 50% 0%; animation-name: lg-kran-vajer; animation-timing-function: linear; }
+    html body:not(.ritsidan) .platstopp__rubrik .bygg .kran__krok { animation-name: lg-kran-krok; animation-timing-function: linear; }
+  }
+}
+@keyframes lg-kran { 0%, 1% { opacity: 0; } 2%, 99% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lg-kran-hela {
+  0%, 44% { transform: rotate(0deg); }
+  47% { transform: rotate(-0.9deg); }
+  50% { transform: rotate(0.5deg); }
+  53% { transform: rotate(-0.25deg); }
+  56%, 76% { transform: rotate(0deg); }
+  78% { transform: rotate(0.7deg); }
+  80% { transform: rotate(-0.35deg); }
+  82%, 88% { transform: rotate(0deg); }
+  90% { transform: rotate(0.6deg); }
+  92% { transform: rotate(-0.3deg); }
+  94%, 100% { transform: rotate(0deg); }
+}
+@keyframes lg-kran-lampa {
+  0%, 30% { opacity: 0; } 32% { opacity: 1; } 38% { opacity: 0.15; } 44% { opacity: 1; } 50% { opacity: 0.15; }
+  56% { opacity: 1; } 62% { opacity: 0.15; } 68% { opacity: 1; } 74% { opacity: 0.15; } 80% { opacity: 1; } 86%, 100% { opacity: 0; }
+}
+@keyframes lg-kran-mast {
+  0%, 2% { transform: scaleY(0); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  10% { transform: scaleY(1.12); }
+  13% { transform: scaleY(0.94); }
+  16% { transform: scaleY(1.03); }
+  18%, 96% { transform: scaleY(1); }
+  97.5% { transform: scaleY(1.06); animation-timing-function: cubic-bezier(0.6, 0, 1, 1); }
+  100% { transform: scaleY(0); }
+}
+@keyframes lg-kran-bom {
+  0%, 13% { transform: scaleX(0); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  22% { transform: scaleX(1.06); }
+  25% { transform: scaleX(0.97); }
+  28% { transform: scaleX(1.01); }
+  30%, 92% { transform: scaleX(1); }
+  93.5% { transform: scaleX(1.03); animation-timing-function: cubic-bezier(0.6, 0, 1, 1); }
+  97%, 100% { transform: scaleX(0); }
+}
+@keyframes lg-kran-topp {
+  0%, 20% { transform: scaleY(0); }
+  26% { transform: scaleY(1.15); }
+  29%, 91% { transform: scaleY(1); }
+  95%, 100% { transform: scaleY(0); }
+}
+@keyframes lg-kran-hytt {
+  0%, 15% { transform: scale(0); }
+  20% { transform: scale(1.25); }
+  23% { transform: scale(0.94); }
+  25%, 94% { transform: scale(1); }
+  96% { transform: scale(1.15); }
+  98%, 100% { transform: scale(0); }
+}
+@keyframes lg-kran-vikt {
+  0%, 24% { opacity: 0; transform: translateY(-28px); animation-timing-function: cubic-bezier(0.6, 0, 1, 1); }
+  25% { opacity: 1; }
+  28% { transform: translateY(0) scale(1.25, 0.75); }
+  30% { transform: scale(0.92, 1.08); }
+  32%, 91% { opacity: 1; transform: translateY(0) scale(1); }
+  94%, 100% { opacity: 0; transform: translateY(-10px) scale(1); }
+}
+/* vagnen kör ut över nocken (x 188), skjuter lite förbi och tillbaka; hem när taket ligger */
+@keyframes lg-kran-vagn {
+  0%, 27% { opacity: 0; transform: translateX(390px); }
+  29% { opacity: 1; transform: translateX(390px); }
+  46% { transform: translateX(182px); }
+  50% { transform: translateX(191px); }
+  53%, 83% { transform: translateX(188px); }
+  89% { transform: translateX(396px); }
+  91% { opacity: 1; transform: translateX(387px); }
+  92.5%, 100% { opacity: 0; transform: translateX(390px); }
+}
+/* kroken släpar efter när vagnen startar och svänger förbi när den stannar */
+@keyframes lg-kran-pendel {
+  0%, 29% { transform: rotate(0deg); }
+  33% { transform: rotate(-12deg); }
+  40% { transform: rotate(-5deg); }
+  46% { transform: rotate(13deg); }
+  50% { transform: rotate(-8deg); }
+  53% { transform: rotate(5deg); }
+  56% { transform: rotate(-2deg); }
+  59%, 83% { transform: rotate(0deg); }
+  86% { transform: rotate(10deg); }
+  89% { transform: rotate(4deg); }
+  91% { transform: rotate(-9deg); }
+  94% { transform: rotate(4deg); }
+  96% { transform: rotate(-1.5deg); }
+  98%, 100% { transform: rotate(0deg); }
+}
+@keyframes lg-kran-vajer {
+  0%, 56% { transform: scaleY(0.12); }
+  62% { transform: scaleY(0.38); }
+  68% { transform: scaleY(0.68); }
+  74%, 77% { transform: scaleY(1); }
+  83%, 100% { transform: scaleY(0.12); }
+}
+@keyframes lg-kran-krok {
+  0%, 56% { transform: translateY(-30.8px); }
+  62% { transform: translateY(-21.7px); }
+  68% { transform: translateY(-11.2px); }
+  74%, 77% { transform: translateY(0); }
+  78.5% { transform: translateY(-9px); }
+  80% { transform: translateY(-15.4px); }
+  83%, 100% { transform: translateY(-30.8px); }
+}
