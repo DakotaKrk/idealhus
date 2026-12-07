@@ -4117,3 +4117,163 @@ html[data-tema="mork"] body:not(.ritsidan) .paketlista__radio:checked { backgrou
 @keyframes pl-bock {
   0%, 25% { opacity: 0; scale: 0.3; }
 }
+
+/* =====================================================================================================
+   21. Våra hus-menyn i iOS-glas (2026-12-07): hela panelen som frostat glas (mer genomsläppligt, starkare
+   suddning och mättnad), alla celler som glasceller med halvpixelkant och ljus överkant, och en symmetrisk
+   uppställning på breda skärmar: guiderna som tre lika rutor med ikon (samma höjd som Fritidshus-raden
+   bredvid), och Prova-kortet som en hög widget som slutar i linje med Villor-cellen.
+   ===================================================================================================== */
+html:not([data-tema="mork"]) body:not(.ritsidan) .main-nav .main-nav__sub {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(251, 247, 241, 0.6) 55%, rgba(247, 239, 228, 0.64) 100%);
+  -webkit-backdrop-filter: blur(48px) saturate(2.1); backdrop-filter: blur(48px) saturate(2.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(255, 255, 255, 0.7), 0 0 0 0.5px rgba(27, 25, 21, 0.1), 0 44px 90px -44px rgba(60, 40, 15, 0.5), 0 16px 34px -24px rgba(60, 40, 15, 0.32);
+}
+html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub {
+  background: linear-gradient(160deg, rgba(44, 40, 36, 0.72), rgba(26, 23, 20, 0.66));
+  -webkit-backdrop-filter: blur(48px) saturate(1.8); backdrop-filter: blur(48px) saturate(1.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 44px 90px -44px rgba(0, 0, 0, 0.7);
+}
+/* glascellerna: modellerna och guiderna */
+html:not([data-tema="mork"]) body:not(.ritsidan) .main-nav .main-nav__sub :is(.main-nav__modeller, .main-nav__guider) a {
+  border-radius: 14px; background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(27, 25, 21, 0.08), 0 1px 2px rgba(60, 40, 20, 0.04), 0 8px 18px -14px rgba(60, 40, 20, 0.35);
+}
+html:not([data-tema="mork"]) body:not(.ritsidan) .main-nav .main-nav__sub :is(.main-nav__modeller, .main-nav__guider) a:hover {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(207, 142, 72, 0.4), 0 2px 4px rgba(60, 40, 20, 0.05), 0 14px 24px -14px rgba(120, 70, 20, 0.45);
+}
+html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub :is(.main-nav__modeller, .main-nav__guider) a { border-radius: 14px; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
+html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub :is(.main-nav__modeller, .main-nav__guider) a:hover { background: rgba(255, 255, 255, 0.11); }
+/* de stora raderna (Attefallshus, Fritidshus, Proffs): glascell på hover */
+html:not([data-tema="mork"]) body:not(.ritsidan) .main-nav .main-nav__sub > a:not(.main-nav__tips):hover { background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 0.5px rgba(27, 25, 21, 0.07); }
+/* Villor-cellen i samma glas som de andra cellerna */
+html:not([data-tema="mork"]) body:not(.ritsidan) .main-nav .main-nav__sub .meny-snart { border-radius: 14px; background: linear-gradient(100deg, rgba(255, 246, 232, 0.8), rgba(255, 255, 255, 0.55) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(196, 122, 50, 0.22), 0 1px 2px rgba(60, 40, 20, 0.04), 0 8px 18px -14px rgba(120, 70, 20, 0.4); }
+/* Prova-kortet: varmt tonat glas */
+html:not([data-tema="mork"]) body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__tips { background: linear-gradient(150deg, rgba(255, 244, 228, 0.85), rgba(250, 226, 192, 0.5)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(196, 122, 50, 0.24), 0 1px 2px rgba(60, 40, 20, 0.04), 0 12px 26px -16px rgba(120, 70, 20, 0.45); }
+html:not([data-tema="mork"]) body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__tips:hover { background: linear-gradient(150deg, rgba(255, 246, 232, 0.95), rgba(250, 222, 184, 0.62)); }
+
+@media (min-width: 1000px) {
+  html body:not(.ritsidan) .main-nav .main-nav__sub { border-radius: 30px; padding: 18px 20px; column-gap: 32px; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub::before { width: 0.5px; background: rgba(27, 25, 21, 0.12); }
+  /* guiderna: tre lika rutor med ikon, i höjd med Fritidshus-raden bredvid */
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__guider.main-nav__guider { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-self: center; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__guider a { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 76px; padding: 11px 12px 10px; font-size: 12.5px; line-height: 1.22; white-space: normal; }
+  /* rutan (::before) och ikonen i guld ovanpå (::after), samma mörka appikon som Villor och Prova */
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__guider a { position: relative; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__guider a::before { content: ""; order: 0; flex: none; width: 28px; height: 28px; margin: 0; border-radius: 8px; background: linear-gradient(160deg, #3b3029, #16120f 75%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 10px -6px rgba(27, 25, 21, 0.55); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__guider a::after { content: ""; position: absolute; left: 12px; top: 11px; width: 28px; height: 28px; margin: 0; opacity: 1; background: #f3c283; -webkit-mask: var(--gi) center / 16px no-repeat; mask: var(--gi) center / 16px no-repeat; transform: none; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__guider a:is(:hover, :focus-visible)::after { opacity: 1; transform: rotate(-8deg) scale(1.06); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__guider a[href^="attefallshus-regler"] { --gi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3.5h7l4 4v13H7z'/%3E%3Cpath d='M14 3.5v4h4M9.6 12.4h5.8M9.6 16h4'/%3E%3C/svg%3E"); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__guider a[href^="aga-och-hyra-ut"] { --gi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8.5' cy='14.5' r='4'/%3E%3Cpath d='M11.4 11.6 19.5 3.5M16.5 6.5l2.5 2.5M14.5 8.5l1.8 1.8'/%3E%3C/svg%3E"); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__guider a[href^="rita-hus"] { --gi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 19.5l1-4.2L16 4.8l3.2 3.2L8.7 18.5z'/%3E%3Cpath d='M13.8 7l3.2 3.2'/%3E%3C/svg%3E"); }
+  /* Prova som en hög widget: ikonen uppe till vänster, pilen uppe till höger, texten nederst */
+  html body:not(.ritsidan) .main-nav .main-nav__sub > .main-nav__tips.main-nav__tips { align-self: stretch; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); gap: 12px 14px; margin: 2px 8px 6px; padding: 14px; border-radius: 20px; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__tips .main-nav__tips-bild { grid-column: 1; grid-row: 1; width: 58px; height: 58px; border-radius: 16px; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__tips .main-nav__tips-pil { grid-column: 3; grid-row: 1; align-self: start; box-sizing: content-box; width: 14px; height: 14px; padding: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 0.5px rgba(27, 25, 21, 0.08); opacity: 0.75; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__tips .main-nav__tips-text { grid-column: 1 / -1; grid-row: 2; align-self: end; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__tips strong { font-size: 17px; letter-spacing: -0.02em; }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__tips .main-nav__tips-pil { background: rgba(255, 255, 255, 0.1); }
+}
+
+/* "Kommer snart"-kapseln, finare (2026-12-07): vitt glas med guldkant och mjuk guldskugga, texten i
+   borstad guldton, en lysande pärla som pulserar och ett glansdrag som far förbi då och då. */
+html body .meny-snart .meny-snart__pill { gap: 7px; padding: 7px 12px 7px 9px; background: linear-gradient(180deg, #fff 0%, rgba(255, 248, 238, 0.92) 100%); box-shadow: inset 0 0 0 0.5px rgba(196, 122, 50, 0.4), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(232, 170, 100, 0.12), 0 1px 2px rgba(120, 70, 20, 0.08), 0 6px 14px -8px rgba(176, 110, 40, 0.55); }
+html body .meny-snart .meny-snart__pill b { font: 650 11.5px/1 var(--knappfont, inherit); letter-spacing: -0.01em; background: linear-gradient(180deg, #b77630 0%, #7e4b16 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html body .meny-snart .meny-snart__pill i { width: 7px; height: 7px; background: radial-gradient(circle at 35% 32%, #ffe2b0 0%, #f2a84f 45%, #c9731f 100%); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 0 8px 1px rgba(240, 160, 70, 0.75); }
+html body .meny-snart .meny-snart__pill i::after { inset: -1px; background: transparent; box-shadow: 0 0 0 1.5px rgba(240, 160, 70, 0.7); animation: ms-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes ms-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+html body .meny-snart .meny-snart__pill::after { background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.95) 50%, transparent 65%); mix-blend-mode: soft-light; }
+html[data-tema="mork"] body .meny-snart .meny-snart__pill { background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06)); box-shadow: inset 0 0 0 0.5px rgba(240, 181, 110, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px -8px rgba(0, 0, 0, 0.6); }
+html[data-tema="mork"] body .meny-snart .meny-snart__pill b { background-image: linear-gradient(180deg, #ffdca6, #e2a259); }
+html[data-tema="mork"] body .meny-snart .meny-snart__pill i { box-shadow: 0 0 0 1.5px rgba(30, 26, 22, 0.9), 0 0 8px 1px rgba(240, 160, 70, 0.75); }
+@media (prefers-reduced-motion: reduce) { html body .meny-snart .meny-snart__pill i::after { animation: none; opacity: 0; } }
+/* utan pricken (2026-12-07): kapseln jämnt luftig på båda sidor */
+html body .meny-snart .meny-snart__pill { padding: 7px 12px; }
+
+/* =====================================================================================================
+   22. Våra hus-menyn på datorn i mobilmenyns form (2026-12-07): samma varma krämpanel, Attefallshus och
+   Fritidshus som två bildkort sida vid sida (bilden överst, namnet under), alla modeller i en vit grupplista
+   med hårfina linjer, priset efter namnet och storleken i en bärnstensfärgad kapsel. Proffs är samma sorts
+   kort i högerspalten, med guiderna och Prova under.
+   ===================================================================================================== */
+@media (min-width: 1000px) {
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub {
+    width: min(880px, calc(100vw - 250px)); padding: 16px; column-gap: 8px; row-gap: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 12px minmax(0, 1.12fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr); grid-auto-flow: row;
+  }
+  html:not([data-tema="mork"]) body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub {
+    background-color: #fbf5eb;
+    background-image: radial-gradient(90% 32% at 100% 0%, rgba(255, 210, 150, 0.5), transparent 65%), radial-gradient(80% 28% at 0% 100%, rgba(184, 205, 224, 0.42), transparent 65%), linear-gradient(165deg, #fffdf9, #fbf5eb 55%, #f6f1e7);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 50px 90px -30px rgba(27, 25, 21, 0.5), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(27, 25, 21, 0.06);
+  }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub::before { display: none; }
+  /* platserna i rutnätet */
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > * { margin: 0; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(1) { grid-column: 1 / 3; grid-row: 1; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(2) { grid-column: 1; grid-row: 2; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(4) { grid-column: 2; grid-row: 2; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(3) { grid-column: 1 / 3; grid-row: 3; margin-top: 10px; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(5) { grid-column: 1 / 3; grid-row: 4 / 6; align-self: stretch; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(6) { grid-column: 4; grid-row: 1; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(7) { grid-column: 4; grid-row: 2; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(8) { grid-column: 4; grid-row: 3; align-self: end; margin-top: 10px; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(9) { grid-column: 4; grid-row: 4; align-self: start; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(10) { grid-column: 4; grid-row: 5; margin: 8px 0 0; }
+  /* rubrikerna som i mobilen: liten versal med en kopparlinje framför */
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > .main-nav__sub-etikett { display: flex; align-items: center; gap: 10px; padding: 4px 4px 10px; border: 0; font: 600 11px/1.2 var(--knappfont, inherit); letter-spacing: 0.16em; text-transform: uppercase; color: #6c665c; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > .main-nav__sub-etikett::before { content: ""; flex: none; width: 28px; height: 1px; background: #8f5424; }
+  /* bildkorten: Attefallshus, Fritidshus och Proffs */
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips) {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; gap: 10px; padding: 6px 6px 12px; border-radius: 19px;
+    background: linear-gradient(160deg, #fff, rgba(255, 255, 255, 0.8));
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 2px 4px rgba(60, 40, 20, 0.05), 0 14px 28px -14px rgba(60, 40, 20, 0.45);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips):hover { transform: translateY(-2px); background: #fff; box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(196, 122, 50, 0.3), 0 4px 8px rgba(60, 40, 20, 0.06), 0 20px 34px -16px rgba(60, 40, 20, 0.5); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips) img { grid-column: 1; grid-row: 1; width: 100%; height: 132px; object-fit: cover; border-radius: 14px; transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips):hover img { scale: 1.03; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips) > span { grid-column: 1; grid-row: 2; display: grid; gap: 3px; padding: 0 28px 0 6px; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips) strong { font: 600 16px/1.2 var(--knappfont, inherit); letter-spacing: -0.015em; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips) em { font-size: 12px; line-height: 1.3; font-style: normal; color: #4f4a42; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips)::after { position: absolute; right: 12px; bottom: 16px; grid-column: auto; grid-row: auto; margin: 0; }
+  /* modellerna: en vit grupplista i två delar som ser ut som en */
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > .main-nav__modeller { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.74)); box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 12px 28px -16px rgba(60, 40, 20, 0.35); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(3) { border-radius: 16px 16px 0 0; box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.07); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > :nth-child(5) { border-radius: 0 0 16px 16px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.74)); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__modeller.main-nav__modeller a {
+    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: 0; background: transparent; box-shadow: none; font: 600 15px/1.2 var(--knappfont, inherit); letter-spacing: -0.01em; white-space: nowrap; color: var(--text);
+  }
+  html body:not(.ritsidan) .main-nav .main-nav__sub > :nth-child(5) a, html body:not(.ritsidan) .main-nav .main-nav__sub > :nth-child(5) .meny-snart { border-top: 0.67px solid rgba(27, 25, 21, 0.08); }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__modeller.main-nav__modeller a:hover { background: rgba(240, 181, 110, 0.1); box-shadow: none; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__modeller.main-nav__modeller .meny-pris { order: 1; margin: 0 0 0 2px; font-weight: 500; font-size: 13px; line-height: 1; letter-spacing: 0; color: #6c665c; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__modeller.main-nav__modeller a::before {
+    order: 2; margin: 0 0 0 auto; padding: 4px 10px 5px; border-radius: 999px; font: 600 12px/1.2 var(--knappfont, inherit); font-variant-numeric: tabular-nums; color: #7a4418;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.25) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, #fde9cc 0%, #f6d3a2 100%);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgba(160, 95, 35, 0.22), inset 0 0 0 0.5px rgba(196, 122, 50, 0.5), 0 3px 8px -3px rgba(160, 95, 35, 0.45);
+    transition: scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__modeller.main-nav__modeller a:hover::before { scale: 1.06; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__modeller.main-nav__modeller a::after { order: 3; flex: none; width: 14px; height: 14px; margin: 0; opacity: 0.35; }
+  /* Villor: en rad i listan, som i mobilen */
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub .main-nav__modeller .meny-snart { flex: 1 0 auto; min-height: 64px; margin: 0; padding: 10px 14px 10px 12px; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; background: linear-gradient(100deg, rgba(240, 181, 110, 0.1), transparent 75%); }
+  /* högerspalten: guiderna och Prova fyller ut ner till listans slut */
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > .main-nav__tips.main-nav__tips { align-self: stretch; margin: 8px 0 0; }
+  /* mörkt läge: samma form, mörk panel */
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub { background: linear-gradient(165deg, #2a2520, #1d1a16 60%, #171411); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 50px 90px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > .main-nav__sub-etikett { color: #b5ada0; }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > .main-nav__sub-etikett::before { background: #f0b56e; }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips) { background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 14px 28px -14px rgba(0, 0, 0, 0.7); }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips) em { color: #b5ada0; }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > .main-nav__modeller { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub > :nth-child(5) :is(a, .meny-snart) { border-top-color: rgba(255, 255, 255, 0.08); }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__modeller.main-nav__modeller .meny-pris { color: #b5ada0; }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub .main-nav__modeller.main-nav__modeller a::before { color: #f2c48a; background: linear-gradient(180deg, rgba(242, 196, 138, 0.2), rgba(242, 196, 138, 0.08)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 0.5px rgba(242, 196, 138, 0.35); }
+  html[data-tema="mork"] body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub .main-nav__modeller .meny-snart { background: linear-gradient(100deg, rgba(240, 181, 110, 0.08), transparent 75%); }
+}
+@media (min-width: 1000px) and (prefers-reduced-motion: reduce) {
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips), html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips) img { transition: none; }
+  html body:not(.ritsidan) .main-nav .main-nav__sub.main-nav__sub > a:not(.main-nav__tips):hover { transform: none; }
+}
