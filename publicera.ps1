@@ -45,13 +45,25 @@ $saknas = @($filer | Where-Object { -not (Test-Path -LiteralPath $_) })
 if ($saknas.Count) { throw ("Filer saknas: " + ($saknas -join ', ') + " - kör byggskripten först.") }
 # CSS laddas upp minifierad (2026-12-08, PageSpeed): _minifiera.mjs skriver kopior i _min/ utan
 # kommentarer och onödiga mellanrum. Originalen här ändras inte. Utan Node laddas originalen upp.
-$cssFiler = @($filer | Where-Object { $_ -like '*.css' })
-if ($cssFiler.Count -and (Get-Command node -ErrorAction SilentlyContinue) -and (Test-Path -LiteralPath '_minifiera.mjs')) {
-    & node _minifiera.mjs @cssFiler | Out-Null
+# CSS och skript får också en förkomprimerad kopia (_min/<fil>.br, brotli på högsta nivån) som laddas upp
+# bredvid filen; .htaccess skickar den till webbläsare som klarar brotli. Utan Node: inga .br-filer, och
+# gamla .br-filer på servern för de filerna skulle då vara inaktuella, så då stoppas uppladdningen.
+$kodFiler = @($filer | Where-Object { $_ -like '*.css' -or $_ -like '*.js' })
+if ($kodFiler.Count) {
+    if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Test-Path -LiteralPath '_minifiera.mjs')) {
+        throw "Node behövs för att minifiera och förkomprimera CSS och skript (_minifiera.mjs)."
+    }
+    & node _minifiera.mjs @kodFiler | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "_minifiera.mjs misslyckades." }
+    foreach ($k in $kodFiler) {
+        if (-not (Test-Path -LiteralPath (Join-Path '_min' "$k.br"))) { throw "Förkomprimerad kopia saknas: _min/$k.br" }
+        $filer += "$k.br"
+    }
 }
 # Filen som faktiskt laddas upp: den minifierade kopian om den finns och är nyare än originalet.
 function Kalla([string]$fil) {
     $min = Join-Path '_min' $fil
+    if ($fil -like '*.br') { return $min }
     if ($fil -like '*.css' -and (Test-Path -LiteralPath $min) -and
         (Get-Item -LiteralPath $min).LastWriteTime -ge (Get-Item -LiteralPath $fil).LastWriteTime) { return $min }
     return $fil
@@ -117,7 +129,7 @@ function LaddaUpp([string[]]$lista, [string]$cfg) {
 function Felaktiga([string[]]$lista) {
     $fel = @()
     foreach ($fil in $lista) {
-        if ($fil -eq '.htaccess') { continue }
+        if ($fil -like '*.htaccess') { continue }
         # .php körs på servern (källkoden visas aldrig), så storleken går inte att jämföra
         if ($fil -like '*.php') { continue }
         $lokal = (Get-Item -LiteralPath (Kalla $fil) -Force).Length

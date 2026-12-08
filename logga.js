@@ -82,6 +82,8 @@
   // så att de aldrig blir osynliga om observatören inte hinner (helsideskärmbild, utskrift, ankarhopp).
   var io = null;
   function startaNar(el) {
+    // sidhuvudets logga syns alltid direkt: ingen mätning (den tvingade fram en hel layout medan sidan tolkades, ~100 ms)
+    if (el.closest && el.closest('.site-header')) { el.setAttribute('data-lh-rita', ''); return; }
     var r = el.getBoundingClientRect();
     if (r.top < innerHeight && r.bottom > 0) { el.setAttribute('data-lh-rita', ''); return; }
     if (!('IntersectionObserver' in window)) { el.setAttribute('data-lh-rita', ''); return; }

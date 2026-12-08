@@ -55,3 +55,25 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.legohusstockholm\.se$ [NC]
 RewriteRule ^(.*)$ https://legohusstockholm.se/$1 [R=301,L]
 </IfModule>
+
+# Förkomprimerad CSS och skript (2026-12-08, PageSpeed). Servern komprimerar själv med låg
+# brotli-nivå; publicera.ps1 laddar upp en kopia med högsta nivån (fil.css.br) bredvid varje fil,
+# hälften så stor. Webbläsare som klarar brotli får den, alla andra får filen som förut.
+# Provat i en egen mapp hos Loopia först. Allt inom IfModule: saknas en modul hoppas blocket över.
+<IfModule mod_headers.c>
+<IfModule mod_rewrite.c>
+RewriteCond %{HTTP:Accept-Encoding} br
+RewriteCond %{REQUEST_FILENAME}.br -f
+RewriteRule ^(.+)\.(css|js)$ $1.$2.br [L,E=no-gzip:1,E=no-brotli:1]
+</IfModule>
+<FilesMatch "\.css\.br$">
+ForceType text/css
+Header set Content-Encoding br
+Header append Vary Accept-Encoding
+</FilesMatch>
+<FilesMatch "\.js\.br$">
+ForceType text/javascript
+Header set Content-Encoding br
+Header append Vary Accept-Encoding
+</FilesMatch>
+</IfModule>

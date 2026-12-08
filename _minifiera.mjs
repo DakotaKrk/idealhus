@@ -1,11 +1,12 @@
 // Minifierar sajtens CSS inför uppladdningen (2026-12-08, PageSpeed: "Minifiera CSS").
-// Försiktig med flit: tar bara bort kommentarer och onödiga mellanrum (vid { } ; och radbrytningar),
+// Försiktig med flit: tar bara bort kommentarer och onödiga mellanrum (vid { } ; : , > ! och radbrytningar) och sista ; i en regel,
 // skriver aldrig om regler eller värden, så att sidan ser exakt likadan ut. (lightningcss provades men
 // slog ihop några regler så att marginaler och kantbilder ändrades.)
 // Originalen här ändras aldrig; kopiorna hamnar i _min/ och publicera.ps1 laddar upp dem under originalens namn.
 //   node _minifiera.mjs styles.css design.css ...
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 const BS = String.fromCharCode(92);   // omvänt snedstreck
 
 export function minifiera(css) {
@@ -39,20 +40,33 @@ export function minifiera(css) {
     if (c === ' ') {
       const fore = r[r.length - 1], efter = ut[k + 1];
       if (fore === undefined || '{};'.includes(fore) || '{};'.includes(efter)) continue;
+      // också efter kolon och komma, och runt > (barnväljare och mediaintervall) och före !important
+      if (':,>'.includes(fore) || ',>!'.includes(efter)) continue;
     }
+    // sista semikolonet i en regel behövs inte
+    if (c === '}' && r[r.length - 1] === ';') r = r.slice(0, -1);
     r += c;
   }
   return r.trim() + '\n';
 }
 
+// Förkomprimering (2026-12-08): servern komprimerar själv med låg brotli-nivå (design.css 140 KB), här med
+// högsta nivån (75 KB). _min/<fil>.br laddas upp bredvid filen och .htaccess skickar den till webbläsare som
+// klarar brotli. CSS komprimeras från den minifierade kopian, skript från originalet.
+function brotli(buf) {
+  return zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } });
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1'))) {
   for (const fil of process.argv.slice(2)) {
-    if (!fil.endsWith('.css') || !fs.existsSync(fil)) continue;
+    if (!/\.(css|js)$/.test(fil) || !fs.existsSync(fil)) continue;
     const kod = fs.readFileSync(fil, 'utf8');
-    const min = minifiera(kod);
     const ut = path.join('_min', fil);
     fs.mkdirSync(path.dirname(ut), { recursive: true });
-    fs.writeFileSync(ut, min);
-    console.log(`${fil}: ${Math.round(Buffer.byteLength(kod) / 1024)} KB -> ${Math.round(Buffer.byteLength(min) / 1024)} KB`);
+    let ny = kod;
+    if (fil.endsWith('.css')) { ny = minifiera(kod); fs.writeFileSync(ut, ny); }
+    const br = brotli(Buffer.from(ny, 'utf8'));
+    fs.writeFileSync(ut + '.br', br);
+    console.log(`${fil}: ${Math.round(Buffer.byteLength(kod) / 1024)} KB -> ${Math.round(Buffer.byteLength(ny) / 1024)} KB, brotli ${Math.round(br.length / 1024)} KB`);
   }
 }
