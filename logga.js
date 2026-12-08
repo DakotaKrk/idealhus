@@ -148,7 +148,7 @@
 
   // ---- Entrén (2026-11-27, användaren: "en animerad laddningssida innan hemsidan, som Uperformance") ----
   // Första sidvisningen under besöket: loggan ritar sig på ben-färgad botten och flyger sedan upp till sidhuvudets logga.
-  // Bara ett visuellt lager: sidan under laddas och målas som vanligt (hjältebilden med full prioritet), lagret är
+  // Kortad 2026-12-08 (PageSpeed på datorn): borta före 1,1 s. Bara ett visuellt lager: sidan under laddas och målas som vanligt (hjältebilden med full prioritet), lagret är
   // aria-hidden och tar inga klick. Uppritningen sker i en egen tråd (husritare-laddning.js, OffscreenCanvas), så att
   // sidans skript inte får den att hacka. Utgången börjar när loggan är ritad (cirka 0,85 s) och hjältebilden är avkodad,
   // senast 1,0 s in i sidan, och är klar 0,55 s senare (allt borta före 1,6 s). Säkerhet: lagret tonar bort av sig självt (CSS).
@@ -157,7 +157,7 @@
   var INTRO = 'legohus-intro';
   var IFARG = '#82776b', IFARG_MORK = '#ece7df';
   STIL += ''
-    + '.lhi{position:fixed;inset:0;z-index:2147483000;pointer-events:none;animation:lhi-sakert .4s ease 1.2s forwards}'
+    + '.lhi{position:fixed;inset:0;z-index:2147483000;pointer-events:none;animation:lhi-sakert .3s ease .7s forwards}'
     + '.lhi__bak{position:absolute;inset:0;background:var(--ben,#f7f5f0);will-change:opacity}'
     + 'html[data-tema="mork"] .lhi__bak{background:#161411}'
     + '.lhi__marke{position:absolute;left:50%;top:46%;width:min(280px,62vw);aspect-ratio:1250/316;translate:-50% -50%;transform-origin:0 0;will-change:transform,opacity}'
@@ -167,7 +167,7 @@
     + '.lhi__duk{position:absolute;left:0;top:0;width:100%;height:100%;display:block}'
     + '.lhi__linje{position:absolute;left:50%;top:calc(46% + min(62px,15vw));width:64px;height:2px;translate:-50% 0;border-radius:2px;overflow:hidden;background:rgba(27,25,21,.09);will-change:opacity}'
     + 'html[data-tema="mork"] .lhi__linje{background:rgba(247,245,240,.12)}'
-    + '.lhi__linje i{display:block;height:100%;border-radius:inherit;background:var(--virke-djup,#8f5424);transform:scaleX(0);transform-origin:left;animation:lhi-fyll 1.1s cubic-bezier(.22,1,.36,1) .12s forwards}'
+    + '.lhi__linje i{display:block;height:100%;border-radius:inherit;background:var(--virke-djup,#8f5424);transform:scaleX(0);transform-origin:left;animation:lhi-fyll .6s cubic-bezier(.22,1,.36,1) .06s forwards}'
     + 'html[data-tema="mork"] .lhi__linje i{background:var(--virke,#f0b56e)}'
     // sidhuvudets logga står dold tills entréns logga landar på den (inget dubbelt märke under flygningen)
     + 'html.lh-intro:not(.lh-intro-landat) .site-header .logo__svg{opacity:0}'
@@ -199,8 +199,8 @@
     b.insertBefore(el, b.firstChild);
     // frist: utgången börjar senast här (1,0 s in i sidan). Säkerheten är en CSS-animation (går på grafikkortet): står
     // huvudtråden still när fristen passerat tonar lagret ändå bort, klart strax före 1,6 s.
-    var frist = Math.max(980, t0 + 600);
-    el.style.animationDelay = Math.round(frist - t0 + 180) + 'ms';
+    var frist = Math.max(620, t0 + 400);
+    el.style.animationDelay = Math.round(frist - t0 + 120) + 'ms';
     var bak = el.firstChild, marke = bak.nextSibling, linje = marke.nextSibling, s = marke.firstChild;
     var arb = null, ritad = false;
 
@@ -246,7 +246,7 @@
           tider: { ritad: 760, klar: 900, bort: [600, 260], tjock: [7, 4.5] } }, [off]);
         el.classList.add('lhi--duk');
         // första målningen: ritningen (760 ms) ska hinna bli klar före utgången (senast 1,0 s in i sidan); målas sidan sent ritas den fortare
-        requestAnimationFrame(function () { if (arb) arb.postMessage({ typ: 'kor', fart: 760 / Math.max(220, frist - performance.now() - 40) }); });
+        requestAnimationFrame(function () { if (arb) arb.postMessage({ typ: 'kor', fart: 760 / Math.max(160, frist - performance.now() - 40) }); });
       } catch (e) { el.classList.remove('lhi--duk'); var c = el.querySelector('.lhi__duk'); if (c) c.remove(); arb = null; }
     }
     if (!arb) ritad = true;    // SVG:n tonar in (lhi-in)
@@ -268,10 +268,10 @@
       var gatt = performance.now() - t0;
       var bild = bildKlar();
       // ritad (tråden: ytorna står klara) och bilden avkodad; senast 1,0 s in i sidan (minst 0,6 s synlig), så att allt är borta före 1,6 s
-      if ((ritad && bild && gatt >= 500) || performance.now() >= frist) { ut(); return; }
+      if ((ritad && bild && gatt >= 320) || performance.now() >= frist) { ut(); return; }
       setTimeout(koll, 40);
     }
-    setTimeout(koll, 300);
+    setTimeout(koll, 200);
 
     function stang() {
       slut = true;
@@ -285,7 +285,7 @@
     function ut() {
       slut = true;
       // huvudtråden kom för sent: säkerhetstoningen har redan börjat, låt den gå klart
-      if (performance.now() > frist + 180) { setTimeout(stang, Math.max(0, frist + 600 - performance.now())); return; }
+      if (performance.now() > frist + 120) { setTimeout(stang, Math.max(0, frist + 440 - performance.now())); return; }
       el.style.animation = 'none';
       html.classList.add('lh-intro-ut');
       var E = 'cubic-bezier(.32,.72,0,1)', mal = document.querySelector('.site-header .logo__svg, .site-header .logo img');
@@ -302,13 +302,13 @@
         nyck = [{ transform: 'none', opacity: 1 }, { transform: 'translate(-3%,-3%) scale(1.06)', opacity: 0 }];
       }
       try {
-        marke.animate(nyck, { duration: 540, easing: 'linear', fill: 'forwards' });
-        bak.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 80, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+        marke.animate(nyck, { duration: 400, easing: 'linear', fill: 'forwards' });
+        bak.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, delay: 30, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
         // landningen: sidhuvudets egen logga tar över på exakt samma plats
-        setTimeout(function () { html.classList.add('lh-intro-landat'); }, nyck.length > 2 ? 455 : 0);
-        linje.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+        setTimeout(function () { html.classList.add('lh-intro-landat'); }, nyck.length > 2 ? 335 : 0);
+        linje.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-out', fill: 'forwards' });
       } catch (e) { stang(); return; }
-      setTimeout(stang, 550);
+      setTimeout(stang, 410);
     }
     // bakåt till en sida som låg i minnet mitt i entrén: inget lager kvar
     addEventListener('pageshow', function (e) { if (e.persisted) stang(); });
