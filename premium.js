@@ -4266,6 +4266,12 @@
     }).observe(body, { childList: true, subtree: true });
     if (!lugn) sno();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  // Snön startar först när sidan har laddat klart och webbläsaren har tid över (2026-12-08, PageSpeed:
+  // mössorna mäter alla knappar, och gjort under laddningen gav det långa uppgifter som bromsade sidan).
+  function ledigStart() {
+    if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1200 });
+    else setTimeout(start, 200);
+  }
+  if (document.readyState === 'complete') ledigStart();
+  else addEventListener('load', ledigStart);
 })();

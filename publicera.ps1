@@ -43,7 +43,20 @@ if ($Bara) { $Bara = @($Bara | ForEach-Object { $_ -split ',' } | ForEach-Object
 if ($Bara) { $filer = @($filer | Where-Object { $Bara -contains $_ }) }
 $saknas = @($filer | Where-Object { -not (Test-Path -LiteralPath $_) })
 if ($saknas.Count) { throw ("Filer saknas: " + ($saknas -join ', ') + " - kör byggskripten först.") }
-$storlek = ($filer | ForEach-Object { (Get-Item -LiteralPath $_ -Force).Length } | Measure-Object -Sum).Sum
+# CSS laddas upp minifierad (2026-12-08, PageSpeed): _minifiera.mjs skriver kopior i _min/ utan
+# kommentarer och onödiga mellanrum. Originalen här ändras inte. Utan Node laddas originalen upp.
+$cssFiler = @($filer | Where-Object { $_ -like '*.css' })
+if ($cssFiler.Count -and (Get-Command node -ErrorAction SilentlyContinue) -and (Test-Path -LiteralPath '_minifiera.mjs')) {
+    & node _minifiera.mjs @cssFiler | Out-Null
+}
+# Filen som faktiskt laddas upp: den minifierade kopian om den finns och är nyare än originalet.
+function Kalla([string]$fil) {
+    $min = Join-Path '_min' $fil
+    if ($fil -like '*.css' -and (Test-Path -LiteralPath $min) -and
+        (Get-Item -LiteralPath $min).LastWriteTime -ge (Get-Item -LiteralPath $fil).LastWriteTime) { return $min }
+    return $fil
+}
+$storlek = ($filer | ForEach-Object { (Get-Item -LiteralPath (Kalla $_) -Force).Length } | Measure-Object -Sum).Sum
 Write-Host ("{0} filer, {1:N1} MB" -f $filer.Count, ($storlek / 1MB))
 
 if ($Prova) {
@@ -89,7 +102,7 @@ function LaddaUpp([string[]]$lista, [string]$cfg) {
     for ($i = 0; $i -lt $lista.Count; $i += 60) {
         $del = $lista[$i..([Math]::Min($i + 59, $lista.Count - 1))]
         $arg = $grund + @('--config', $cfg)
-        foreach ($fil in $del) { $arg += @('--upload-file', $fil, "ftp://$Server/$rot/$fil") }
+        foreach ($fil in $del) { $arg += @('--upload-file', (Kalla $fil), "ftp://$Server/$rot/$fil") }
         Write-Host ("  filer {0}-{1} av {2}" -f ($i + 1), ($i + $del.Count), $lista.Count)
         & $curl @arg
         $kod = $LASTEXITCODE
@@ -107,7 +120,7 @@ function Felaktiga([string[]]$lista) {
         if ($fil -eq '.htaccess') { continue }
         # .php körs på servern (källkoden visas aldrig), så storleken går inte att jämföra
         if ($fil -like '*.php') { continue }
-        $lokal = (Get-Item -LiteralPath $fil -Force).Length
+        $lokal = (Get-Item -LiteralPath (Kalla $fil) -Force).Length
         # Samma TLS-gräns som vid uppladdningen (annars blev även hämtningar
         # ibland avkortade och filen såg fel ut), och en tidsgräns så att
         # en hängande hämtning inte stoppar skriptet.

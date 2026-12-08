@@ -7,3 +7,4 @@ crm/guide/video/*.mp4
 # skicka.php:s mottagare och nyckel (bara datorn och servern)
 skicka-installningar.php
 rapport/
+_min/
