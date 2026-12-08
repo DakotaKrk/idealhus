@@ -7,6 +7,13 @@
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
+import { createRequire } from 'module';
+
+// Skripten minifieras med esbuild (2026-12-08, PageSpeed: "Minifiera JavaScript"), installerat i _bygg/
+// (cd _bygg; npm install). Saknas det laddas skripten upp som de är. Bara minifiering: ingen buntning och
+// inga nya språkfunktioner, och toppnivåns namn behålls (sidorna anropar t.ex. LegohusLogga.intro()).
+let esbuild = null;
+try { esbuild = createRequire(new URL('./_bygg/package.json', import.meta.url))('esbuild'); } catch (e) { /* inte installerat */ }
 const BS = String.fromCharCode(92);   // omvänt snedstreck
 
 export function minifiera(css) {
@@ -52,7 +59,7 @@ export function minifiera(css) {
 
 // Förkomprimering (2026-12-08): servern komprimerar själv med låg brotli-nivå (design.css 140 KB), här med
 // högsta nivån (75 KB). _min/<fil>.br laddas upp bredvid filen och .htaccess skickar den till webbläsare som
-// klarar brotli. CSS komprimeras från den minifierade kopian, skript från originalet.
+// klarar brotli. Båda komprimeras från den minifierade kopian.
 function brotli(buf) {
   return zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } });
 }
@@ -65,6 +72,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
     fs.mkdirSync(path.dirname(ut), { recursive: true });
     let ny = kod;
     if (fil.endsWith('.css')) { ny = minifiera(kod); fs.writeFileSync(ut, ny); }
+    else if (esbuild) {
+      ny = esbuild.transformSync(kod, { minify: true, legalComments: 'none', charset: 'utf8', target: 'esnext', loader: 'js' }).code;
+      fs.writeFileSync(ut, ny);
+    } else if (fs.existsSync(ut)) fs.unlinkSync(ut);
     const br = brotli(Buffer.from(ny, 'utf8'));
     fs.writeFileSync(ut + '.br', br);
     console.log(`${fil}: ${Math.round(Buffer.byteLength(kod) / 1024)} KB -> ${Math.round(Buffer.byteLength(ny) / 1024)} KB, brotli ${Math.round(br.length / 1024)} KB`);

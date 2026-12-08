@@ -541,3 +541,4 @@ images/fabrik/vaggelement-stallning-400.webp
 images/fabrik/hall-300.webp
 images/fabrik/vaggelement-produktion-300.webp
 images/fabrik/vaggelement-stallning-300.webp
+images/fabrik/hero-fabrik-vinter-mobil-700.webp

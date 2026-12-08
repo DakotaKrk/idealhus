@@ -1,0 +1,8 @@
+{
+  "name": "legohus-bygg",
+  "private": true,
+  "description": "Verktyg för uppladdningen (publicera.ps1 -> _minifiera.mjs): esbuild minifierar skripten. Installera: cd _bygg; npm install",
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

@@ -60,11 +60,12 @@ if ($kodFiler.Count) {
         $filer += "$k.br"
     }
 }
-# Filen som faktiskt laddas upp: den minifierade kopian om den finns och är nyare än originalet.
+# Filen som faktiskt laddas upp: den minifierade kopian om den finns och är nyare än originalet
+# (skripten minifieras bara om esbuild finns i _bygg/, annars tas en gammal kopia bort och originalet går upp).
 function Kalla([string]$fil) {
     $min = Join-Path '_min' $fil
     if ($fil -like '*.br') { return $min }
-    if ($fil -like '*.css' -and (Test-Path -LiteralPath $min) -and
+    if (($fil -like '*.css' -or $fil -like '*.js') -and (Test-Path -LiteralPath $min) -and
         (Get-Item -LiteralPath $min).LastWriteTime -ge (Get-Item -LiteralPath $fil).LastWriteTime) { return $min }
     return $fil
 }
