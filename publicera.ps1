@@ -41,6 +41,17 @@ $filer = @(Get-Content -LiteralPath 'publicera-filer.txt' -Encoding UTF8 |
 # (med powershell -File kommer listan som en enda text: dela den vid kommatecken)
 if ($Bara) { $Bara = @($Bara | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 if ($Bara) { $filer = @($filer | Where-Object { $Bara -contains $_ }) }
+# Det användaren valde (IndexNow meddelar bara de sidorna, inte sidor som läggs till automatiskt nedan).
+$valda = @($filer)
+# CSS per sida (2026-12-08, _delacss.mjs): sidorna laddas upp med en egen, rensad stilmall (sida-<namn>.css)
+# i stället för de fem gemensamma. Rensningen beror på stilmallarna OCH på skripten (klasser som skripten
+# lägger till behålls), så ändras någon av dem byggs och laddas ALLA sidor upp på nytt; annars kunde en
+# sida bli kvar med en gammal stilmall.
+$gemensamma = @('styles.css', 'design.css', 'nya-hus.css', 'ios.css', 'glas.css')
+$allaSidor = @(Get-Content -LiteralPath 'publicera-filer.txt' -Encoding UTF8 | Where-Object { $_ -match '^[^/#]+\.html$' })
+if (@($filer | Where-Object { $gemensamma -contains $_ -or $_ -match '^[^/]+\.(js|php)$' }).Count) {
+    foreach ($s in $allaSidor) { if ($filer -notcontains $s) { $filer += $s } }
+}
 $saknas = @($filer | Where-Object { -not (Test-Path -LiteralPath $_) })
 if ($saknas.Count) { throw ("Filer saknas: " + ($saknas -join ', ') + " - kör byggskripten först.") }
 # CSS laddas upp minifierad (2026-12-08, PageSpeed): _minifiera.mjs skriver kopior i _min/ utan
@@ -60,11 +71,28 @@ if ($kodFiler.Count) {
         $filer += "$k.br"
     }
 }
+$htmlFiler = @($filer | Where-Object { $_ -match '^[^/]+\.html$' })
+if ($htmlFiler.Count) {
+    if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Test-Path -LiteralPath '_delacss.mjs')) {
+        throw "Node behövs för CSS per sida (_delacss.mjs)."
+    }
+    & node _delacss.mjs @htmlFiler | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "_delacss.mjs misslyckades." }
+    foreach ($h in $htmlFiler) {
+        if (Test-Path -LiteralPath (Join-Path '_min' $h)) {
+            $css = 'sida-' + ($h -replace '\.html$', '') + '.css'
+            $filer += $css; $filer += "$css.br"
+        }
+    }
+}
 # Filen som faktiskt laddas upp: den minifierade kopian om den finns och är nyare än originalet
 # (skripten minifieras bara om esbuild finns i _bygg/, annars tas en gammal kopia bort och originalet går upp).
 function Kalla([string]$fil) {
     $min = Join-Path '_min' $fil
-    if ($fil -like '*.br') { return $min }
+    if ($fil -like '*.br' -or $fil -like 'sida-*.css') { return $min }
+    # sidor med CSS per sida: kopian med den egna stilmallen (byggd nyss av _delacss.mjs)
+    if ($fil -match '^[^/]+\.html$' -and (Test-Path -LiteralPath $min) -and
+        (Get-Item -LiteralPath $min).LastWriteTime -ge (Get-Item -LiteralPath $fil).LastWriteTime) { return $min }
     if (($fil -like '*.css' -or $fil -like '*.js') -and (Test-Path -LiteralPath $min) -and
         (Get-Item -LiteralPath $min).LastWriteTime -ge (Get-Item -LiteralPath $fil).LastWriteTime) { return $min }
     return $fil
@@ -182,7 +210,7 @@ Logga "Klart. Alla $($filer.Count) filer är uppladdade och kontrollerade på ht
 # snabbare. Nyckeln ligger i nyckelfilen på sajten. Går det inte är
 # uppladdningen ändå klar.
 $IndexNowNyckel = 'c41219981449ef0cdfc4634202fac7c8'
-$sidor = @($filer | Where-Object { $_ -match '\.(html|xml|txt)$' -and $_ -notmatch '^(404|huskort|offert)\.html$' -and $_ -ne "$IndexNowNyckel.txt" } |
+$sidor = @($valda | Where-Object { $_ -match '\.(html|xml|txt)$' -and $_ -notmatch '^(404|huskort|offert)\.html$' -and $_ -ne "$IndexNowNyckel.txt" } |
     ForEach-Object { if ($_ -eq 'index.html') { "https://$Doman/" } else { "https://$Doman/$_" } })
 if ($sidor.Count) {
     try {
