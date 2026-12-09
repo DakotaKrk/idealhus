@@ -990,3 +990,23 @@ html body:not(.ritsidan) .platstopp__etikett .pt-snart::before {
 
 /* Bygg online: husmenyns tak-text ryms även på smal mobil ("Sadeltak, kupa" kapades med en pixel) */
 html body .kmodell .kmodell__text small { letter-spacing: -0.015em; }
+
+/* Priser, storleksreglaget på mobil: zonnamnen fick inte plats och klipptes
+   ("Attef", "Utanför det"). Nu bryts de på två rader och "90 m²" trängs inte mot 80. */
+@media (max-width: 620px) {
+  html body .prisskala__linjal { grid-template-rows: 40px 38px 46px 22px; }
+  html body .zon { align-items: flex-end; overflow: visible; }
+  html body .zon b { flex: none; max-width: 100%; overflow: visible; white-space: normal; text-align: center; line-height: 1.15; }
+  html body .zon--a b { max-width: none; white-space: nowrap; }
+  html body .prisskala__siffror span:last-child { transform: translateX(-38%); }
+}
+
+/* Priser, lovgränserna på mobil: "inom detaljplan" och "utanför detaljplan"
+   gick ihop. Texten vid 30 m² hamnar nu till vänster om strecket och texten vid
+   50 m² till höger, så de pekar ut från varandra. */
+@media (max-width: 620px) {
+  html body .prisskala__granser .granser__mark:first-of-type { transform: translateX(-100%); justify-items: end; padding-right: 7px; }
+  html body .prisskala__granser .granser__mark:last-of-type { transform: none; justify-items: start; padding-left: 7px; }
+  html body .prisskala__granser .granser__mark:first-of-type::before { left: auto; right: -1px; transform: none; }
+  html body .prisskala__granser .granser__mark:last-of-type::before { left: -1px; transform: none; }
+}
