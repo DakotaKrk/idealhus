@@ -905,3 +905,14 @@ html[data-tema="mork"] body:not(.ritsidan) .mmeny .mmeny__guider.mmeny__guider a
 
 /* Faktarutan i sidtoppen: Tak är en vanlig rad, så rubriken behöver ingen plats för stämpeln */
 html body .kat-topp .hoffert--fakta .hoffert__huvud.hoffert__huvud { padding-right: 0; }
+
+/* Startsidans hero på dator: ljusare bild, mörkret bara där texten står (nere till vänster) */
+@media (min-width: 901px) {
+  html body:not(.ritsidan) .platstopp__lager--fabrik picture { filter: saturate(0.85) brightness(1.06) sepia(0.06); }
+  html body:not(.ritsidan) .platstopp[data-plats="fabriken"] .platstopp__sloja {
+    background:
+      linear-gradient(180deg, rgba(22, 17, 11, 0.26) 0%, rgba(22, 17, 11, 0) 16%),
+      radial-gradient(120% 90% at 0% 100%, rgba(22, 17, 11, 0.72) 0%, rgba(22, 17, 11, 0.4) 38%, rgba(22, 17, 11, 0) 66%),
+      linear-gradient(180deg, rgba(22, 17, 11, 0) 50%, rgba(22, 17, 11, 0.38) 100%);
+  }
+}
