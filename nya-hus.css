@@ -1021,3 +1021,11 @@ html body .rg-slut .rg-slut__inre.rg-slut__inre { border-radius: 28px; margin-bl
 /* Formulärets bildval visar nu husbilderna: korten får husbildens form 2:1 så att hela huset syns och ingen tom rand blir kvar. */
 html body .contact-section .bildval.bildval span:has(> img[src*="images/hus/"]) { aspect-ratio: 2 / 1 !important; }
 html body .contact-section .bildval.bildval span > img[src*="images/hus/"] { display: block; width: 100%; }
+
+/* Startsidans hero på mobil: samma ljusa bild som på dator, bara en svag skugga upptill bakom etiketterna */
+@media (max-width: 900px) {
+  html body:not(.ritsidan) .platstopp__lager--fabrik picture { filter: saturate(0.85) brightness(1.06) sepia(0.06); }
+  html body:not(.ritsidan) .platstopp[data-plats="fabriken"] .platstopp__sloja {
+    background: linear-gradient(180deg, rgba(22, 17, 11, 0.3) 0%, rgba(22, 17, 11, 0) 34%);
+  }
+}

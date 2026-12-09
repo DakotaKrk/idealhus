@@ -1015,7 +1015,7 @@ html body:not(.ritsidan) .site-footer__inner .site-footer__nav .site-footer__eti
 }
 /* kontaktkolumnen: e-posten som rad, knappen fyller bredden */
 html body:not(.ritsidan) .site-footer__inner > div:last-child > .site-footer__text { margin-inline: 6px; }
-html body:not(.ritsidan) .site-footer__inner > div:last-child .site-footer__button { display: flex; justify-content: center; margin-top: 14px; }
+html body:not(.ritsidan) .site-footer__inner > div:last-child .site-footer__button { display: flex; justify-content: center; margin-top: 26px; }
 /* första kolumnen: loggan lite större med ljuskant */
 html body:not(.ritsidan) .site-footer__inner > div:first-child { padding: 24px 22px 22px; }
 html body:not(.ritsidan) .site-footer__inner > div:first-child .site-footer__text { margin-top: 14px; }
