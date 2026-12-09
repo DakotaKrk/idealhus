@@ -19,7 +19,7 @@ function lh_mejl(array $f) {
   if (!empty($f['start'])) $kontakt[] = ['Önskad byggstart', $f['start']];
   // önskemål från kontaktformuläret
   $onskan = [];
-  foreach ([['Miljö', 'miljo'], ['Funderar på', 'hustyp'], ['Ska användas till', 'anvandning']] as [$e, $k]) if (!empty($f[$k])) $onskan[] = [$e, $f[$k]];
+  foreach ([['Färg', 'miljo'], ['Funderar på', 'hustyp'], ['Ska användas till', 'anvandning']] as [$e, $k]) if (!empty($f[$k])) $onskan[] = [$e, $f[$k]];
 
   // ---- HTML ----
   $K = ['kram' => '#f6f1e8', 'kort' => '#ffffff', 'ink' => '#1c150f', 'ink2' => '#5c5147', 'linje' => '#ebe3d6', 'guld' => '#c98a45', 'guldljus' => '#fbe9d2'];

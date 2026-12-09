@@ -229,12 +229,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -548,12 +548,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -863,12 +863,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -1323,12 +1323,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -1783,12 +1783,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -2245,12 +2245,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -2687,12 +2687,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -3127,12 +3127,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -3556,12 +3556,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -3842,12 +3842,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -4216,12 +4216,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -4502,12 +4502,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -4779,12 +4779,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -5050,12 +5050,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -5320,12 +5320,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -5586,12 +5586,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -5839,12 +5839,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -6091,12 +6091,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -6372,12 +6372,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -6626,12 +6626,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -6914,12 +6914,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -7184,12 +7184,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -7393,12 +7393,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -7637,12 +7637,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -7808,12 +7808,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 
@@ -7934,12 +7934,12 @@ Steg 1 av 2
 
 - Om dig
 
-Var ska huset stå?
+Vilken färg gillar du?
 
-Vid havet
-I skogen
-På fjället
-I trädgården
+Grått
+Rött
+Svart
+Vitt
 
 Vad funderar du på?
 

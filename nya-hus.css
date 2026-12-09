@@ -1010,3 +1010,14 @@ html body .kmodell .kmodell__text small { letter-spacing: -0.015em; }
   html body .prisskala__granser .granser__mark:first-of-type::before { left: auto; right: -1px; transform: none; }
   html body .prisskala__granser .granser__mark:last-of-type::before { left: -1px; transform: none; }
 }
+
+/* "Nästa steg" längst ner på guiderna: den inre panelen har kantlinje och skugga
+   men hade raka hörn. Nu rund som de andra panelerna. */
+html body .rg-slut .rg-slut__inre.rg-slut__inre { border-radius: 28px; margin-block: clamp(14px, 1.6vw, 22px); }
+@media (max-width: 620px) {
+  html body .rg-slut .rg-slut__inre.rg-slut__inre { border-radius: 22px; }
+}
+
+/* Formulärets bildval visar nu husbilderna: korten får husbildens form 2:1 så att hela huset syns och ingen tom rand blir kvar. */
+html body .contact-section .bildval.bildval span:has(> img[src*="images/hus/"]) { aspect-ratio: 2 / 1 !important; }
+html body .contact-section .bildval.bildval span > img[src*="images/hus/"] { display: block; width: 100%; }
