@@ -542,3 +542,7 @@ images/fabrik/hall-300.webp
 images/fabrik/vaggelement-produktion-300.webp
 images/fabrik/vaggelement-stallning-300.webp
 images/fabrik/hero-fabrik-vinter-mobil-700.webp
+images/stamning/gratt-hus-skargard-700.webp
+images/fabrik/hall-480.webp
+images/fabrik/vaggelement-produktion-480.webp
+images/fabrik/vaggelement-stallning-480.webp
