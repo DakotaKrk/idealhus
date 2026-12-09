@@ -3960,26 +3960,40 @@
   }
   // mat(): bara läsningar (och en omritning när knappen bytt storlek); skriv(): bara skrivningar.
   // Följaren mäter alla mössor först och skriver sedan, så att sidan inte behöver räknas om per mössa.
-  function mat(m) {
+  // (2026-12-09, PageSpeed "framtvingad flödesomformning") mat() är uppdelad i tre steg så att alla mössor
+  // mäts först, sedan ritas om och sist mäts på plats. Förut ritade en mössa om sig mitt bland de andras
+  // mätningar, och sidan räknades om en gång per mössa. Samma beräkningar, samma resultat.
+  function matStorlek(m) {
     var mal = m.mal;
-    m.ny = null;
+    m.ny = null; m.omrita = null;
     var bw = mal.offsetWidth, bh = mal.offsetHeight;
     if (bw === undefined) { var rr = mal.getBoundingClientRect(); bw = Math.round(rr.width); bh = Math.round(rr.height); }   // SVG-ikoner
     if (!bw || !bh || !mal.getClientRects().length) { m.vilkenSynlighet = 'hidden'; return; }
     m.vilkenSynlighet = '';
     if (m.bw !== bw || m.bh !== bh) {
-      m.bw = bw; m.bh = bh;
       var radie = getComputedStyle(mal).borderTopLeftRadius, rund;
       rund = /%/.test(radie) ? parseFloat(radie) / 100 * bw : (parseFloat(radie) || 0);
       rund = Math.min(bh / 2, bw / 2, rund);
-      var cirkel = bw < bh * 1.4 && rund >= bh * 0.4;   // runda knappar (menyknappen): en liten snöklick på toppen
-      var meny = mal.classList.contains('site-header__inner');
-      m.w = meny ? bw - rund * 1.1 : cirkel ? bw * 0.56 : Math.max(bw - rund * 0.7, bw * 0.74);
-      var hmax = meny ? 10 : cirkel ? Math.max(4.5, bh * 0.12) : Math.max(6, Math.min(16, bh * 0.33, bw * 0.2));
-      if (meny) istappar(m, bw, rund);
-      m.d = (bw - m.w) / 2;
-      m.y0 = rita(m, m.w, hmax, rund, m.d);
+      m.omrita = [bw, bh, rund, mal.classList.contains('site-header__inner')];
     }
+  }
+  function ritaOm(m) {
+    var o = m.omrita;
+    if (!o) return;
+    m.omrita = null;
+    var bw = o[0], bh = o[1], rund = o[2], meny = o[3];
+    m.bw = bw; m.bh = bh;
+    var cirkel = bw < bh * 1.4 && rund >= bh * 0.4;   // runda knappar (menyknappen): en liten snöklick på toppen
+    m.w = meny ? bw - rund * 1.1 : cirkel ? bw * 0.56 : Math.max(bw - rund * 0.7, bw * 0.74);
+    var hmax = meny ? 10 : cirkel ? Math.max(4.5, bh * 0.12) : Math.max(6, Math.min(16, bh * 0.33, bw * 0.2));
+    if (meny) istappar(m, bw, rund);
+    m.d = (bw - m.w) / 2;
+    m.y0 = rita(m, m.w, hmax, rund, m.d);
+  }
+  function mat(m) { matStorlek(m); ritaOm(m); matPlats(m); }
+  function matPlats(m) {
+    if (m.vilkenSynlighet === 'hidden') return;
+    var mal = m.mal, bw = m.bw;
     var r = mal.getBoundingClientRect(), e = m.el.getBoundingClientRect();
     var sx = r.width / bw;                      // knappens egen skalning just nu (tryck, entré)
     if (sx < 0.05) return;
@@ -4004,7 +4018,9 @@
     var i, m;
     for (i = mossor.length - 1; i >= 0; i--) if (!mossor[i].mal.isConnected) { mossor[i].el.remove(); mossor.splice(i, 1); }
     // varje bildruta (bara = true): bara mössor som sitter bredvid knappen; de inne i knappen följer med av sig själva
-    for (i = 0; i < mossor.length; i++) { m = mossor[i]; if (bara && m.ro && !m.forst) { m.hoppa = true; continue; } m.hoppa = false; mat(m); }
+    for (i = 0; i < mossor.length; i++) { m = mossor[i]; if (bara && m.ro && !m.forst) { m.hoppa = true; continue; } m.hoppa = false; matStorlek(m); }
+    for (i = 0; i < mossor.length; i++) if (!mossor[i].hoppa) ritaOm(mossor[i]);
+    for (i = 0; i < mossor.length; i++) if (!mossor[i].hoppa) matPlats(mossor[i]);
     for (i = 0; i < mossor.length; i++) if (!mossor[i].hoppa) skriv(mossor[i]);
   }
   // istappar som hänger under menyraden: en tunn snökant längs den raka delen av underkanten
@@ -4065,7 +4081,8 @@
       setTimeout(function (el) { return function () { el.remove(); }; }(s), 1400);
     }
   }
-  function mossa(mal) {
+  // f (från svep): knappens stil läst i förväg, [mal, klipper, statisk]; då mäts mössan av svep efteråt
+  function mossa(mal, f) {
     if (mal.__sno || mal.closest('.snomossa')) return;
     mal.__sno = true;
     var el = document.createElement('i');
@@ -4073,10 +4090,10 @@
     el.setAttribute('aria-hidden', 'true');
     el.style.left = '0px'; el.style.top = '0px';
     el.style.visibility = 'hidden';
-    var vard = klipper(mal) ? mal.parentNode : mal;
+    var vard = (f ? f[1] : klipper(mal)) ? mal.parentNode : mal;
     // En knapp utan position blir snöns fästpunkt först när den lyfts eller trycks (transform),
     // och då hoppade snön en bildruta. Därför görs knappen till fästpunkt från början.
-    if (vard === mal && getComputedStyle(mal).position === 'static') mal.style.position = 'relative';
+    if (vard === mal && (f ? f[2] : getComputedStyle(mal).position === 'static')) mal.style.position = 'relative';
     if (vard === mal) mal.appendChild(el);
     else vard.insertBefore(el, mal);
     // allt speglas kring mitten så att snön blir symmetrisk: en stor puff i mitten, par av puffar,
@@ -4107,7 +4124,7 @@
     }
     m.forst = true;
     mossor.push(m);
-    lagg(m);
+    if (!f) lagg(m);
     if (!mal.classList.contains('site-header__inner')) {
       // bara med mus: på telefonen fick varje tryck och varje svep över knappen snön att vicka och hoppa
       mal.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') smulor(m); });
@@ -4117,8 +4134,16 @@
     if (m.inne && window.ResizeObserver) { m.ro = true; new ResizeObserver(omlagg).observe(mal); }
   }
   function svep() {
-    var lista = document.querySelectorAll(MAL);
-    for (var i = 0; i < lista.length; i++) mossa(lista[i]);
+    // (2026-12-09) först läses alla knappars stil, sedan skapas mössorna och sist mäts alla på en gång:
+    // förut mättes varje mössa direkt, och sidan räknades om en gång per knapp
+    var lista = document.querySelectorAll(MAL), nya = [], i, mal;
+    for (i = 0; i < lista.length; i++) {
+      mal = lista[i];
+      if (mal.__sno || mal.closest('.snomossa')) continue;
+      nya.push([mal, klipper(mal), getComputedStyle(mal).position === 'static']);
+    }
+    for (i = 0; i < nya.length; i++) mossa(nya[i][0], nya[i]);
+    if (nya.length) allaMossor();
   }
   var omTimer = 0;
   function omlagg() {
