@@ -775,3 +775,133 @@ html body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__snart i { box-shadow: 
 @media (prefers-reduced-motion: reduce) {
   html body .main-nav .main-nav__sub.hm-panel.hm-panel :is(.hm__storlek, .hm__proffs, .hm__nivaer a, .hm__prova, .hm__lankar a) { transition: none; transform: none !important; }
 }
+/* mobilmenyn: korten följer husbildernas 2:1, inget tomt fält under bilden */
+html body .mmeny .mmeny__bild:has(> img[src*="tumme/meny-"]) { aspect-ratio: 2 / 1 !important; height: auto !important; }
+html body .mmeny .mmeny__bild > img[src*="tumme/meny-"] { height: 100% !important; }
+
+/* mobilmenyn: fyra sätt att köpa, som husmenyn på datorn (frostat glas) */
+html body .mmeny .mm-nivaer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+html body .mmeny .mm-nivaer a { display: flex; flex-direction: column; align-items: flex-start; height: 100%; padding: 13px 13px 12px; border-radius: 18px; color: var(--text); text-decoration: none; text-align: left; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(255, 255, 255, 0.7), 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 10px 22px -14px rgba(60, 38, 16, 0.25); -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%); transition: transform 0.15s ease, background-color 0.2s ease; -webkit-tap-highlight-color: transparent; }
+html body .mmeny .mm-nivaer a:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.8); }
+html body .mmeny .mm-nivaer li:last-child a { background: linear-gradient(165deg, rgba(255, 244, 228, 0.9), rgba(250, 226, 192, 0.5)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(196, 122, 50, 0.25), 0 10px 22px -14px rgba(60, 38, 16, 0.25); }
+html body .mmeny .mm-nr { display: grid; place-items: center; width: 24px; height: 24px; margin: 0 0 10px; border-radius: 50%; font: 600 11.5px/1 var(--knappfont, inherit); color: #9a5d1f; background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 240, 220, 0.8)); box-shadow: inset 0 0 0 0.5px rgba(196, 122, 50, 0.35), 0 2px 6px -2px rgba(196, 122, 50, 0.35); }
+html body .mmeny .mm-nivaer li:last-child .mm-nr { color: #fff; background: linear-gradient(180deg, #f6c487, #e39a4b); box-shadow: 0 3px 8px -2px rgba(196, 122, 50, 0.55); }
+html body .mmeny .mm-nivaer strong { display: block; margin: 0 0 3px; font: 600 14px/1.25 var(--knappfont, inherit); letter-spacing: -0.01em; color: var(--text); }
+html body .mmeny .mm-nivaer small { display: block; margin: 0 0 10px; font: 500 12px/1.35 var(--sans, inherit); color: var(--text-3); }
+html body .mmeny .mm-nivaer b { align-self: stretch; margin-top: auto; padding-top: 9px; border-top: 1px solid rgba(27, 25, 21, 0.07); font: 600 13.5px/1.2 var(--knappfont, inherit); letter-spacing: -0.01em; color: var(--text); white-space: nowrap; }
+html body .mmeny .mm-fot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 10px; font: 500 12px/1.4 var(--sans, inherit); color: var(--text-3); }
+html body .mmeny .mm-fot a { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 999px; font: 600 13px/1 var(--knappfont, inherit); color: var(--text); text-decoration: none; background: rgba(255, 255, 255, 0.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(27, 25, 21, 0.08); }
+html body .mmeny .mm-pil { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
+html body .mmeny .mm-villa { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 18px; padding: 10px 14px; border-radius: 16px; font: 600 13px/1 var(--knappfont, inherit); color: #9a5d1f; background: linear-gradient(180deg, rgba(255, 246, 234, 0.9), rgba(250, 226, 192, 0.5)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(196, 122, 50, 0.22); }
+html body .mmeny .mm-villa__prick { width: 6px; height: 6px; border-radius: 50%; background: var(--virke, #f0b56e); box-shadow: 0 0 0 3px rgba(240, 181, 110, 0.25); }
+html[data-tema="mork"] body .mmeny .mm-nivaer a, html[data-tema="mork"] body .mmeny .mm-fot a { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+html[data-tema="mork"] body .mmeny .mm-nivaer li:last-child a, html[data-tema="mork"] body .mmeny .mm-villa { background: linear-gradient(165deg, rgba(240, 181, 110, 0.18), rgba(240, 181, 110, 0.06)); color: var(--virke, #f0b56e); }
+html[data-tema="mork"] body .mmeny .mm-nr { color: var(--virke, #f0b56e); background: rgba(240, 181, 110, 0.14); }
+html[data-tema="mork"] body .mmeny .mm-nivaer li:last-child .mm-nr { color: #1b1915; background: var(--virke, #f0b56e); }
+html[data-tema="mork"] body .mmeny .mm-nivaer b { border-top-color: rgba(255, 255, 255, 0.08); }
+
+/* startsidans bild: 30–90 m² som en egen etikett under "Vår fabrik" */
+html body .platstopp__hoger { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+html body:not(.ritsidan) .platstopp__not.platstopp__not--yta { letter-spacing: 0.12em; }
+html body:not(.ritsidan) .platstopp__not.platstopp__not--yta::before { display: none; }
+@media (max-width: 900px) {
+  html body .platstopp__hoger { align-items: flex-start; }
+}
+
+/* mobilmenyn, finputs i iOS-stil */
+/* snöfallet ligger över allt: göms medan menyn är öppen så att inget faller över texten */
+html.meny-oppen .snofall { opacity: 0 !important; transition: opacity 0.25s ease; }
+/* villorna som en iOS-listcell: ikon, text och en pille till höger */
+html body .mmeny .mm-villa { justify-content: flex-start; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 18px; color: var(--text); text-align: left; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(27, 25, 21, 0.07), 0 10px 22px -14px rgba(60, 38, 16, 0.25); }
+html body .mmeny .mm-villa__ikon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(160deg, #3a332b, #1d1915); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 10px -4px rgba(27, 25, 21, 0.5); }
+html body .mmeny .mm-villa__ikon svg { width: 20px; height: 20px; fill: none; stroke: #f2b56d; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+html body .mmeny .mm-villa__text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+html body .mmeny .mm-villa__text strong { font: 600 15px/1.2 var(--knappfont, inherit); letter-spacing: -0.01em; color: var(--text); }
+html body .mmeny .mm-villa__text small { font: 500 12px/1.2 var(--sans, inherit); color: var(--text-3); }
+html body .mmeny .mm-villa em { flex: none; padding: 6px 10px; border-radius: 999px; font: 600 11.5px/1 var(--knappfont, inherit); font-style: normal; color: #9a5d1f; background: linear-gradient(180deg, rgba(255, 246, 234, 0.95), rgba(250, 226, 192, 0.6)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(196, 122, 50, 0.3); }
+html[data-tema="mork"] body .mmeny .mm-villa { background: rgba(255, 255, 255, 0.06); color: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+html[data-tema="mork"] body .mmeny .mm-villa em { color: var(--virke, #f0b56e); background: rgba(240, 181, 110, 0.14); box-shadow: inset 0 0 0 0.5px rgba(240, 181, 110, 0.35); }
+/* typografi: lite tydligare rubriker och siffror som står still */
+html body .mmeny .mm-nivaer strong { font-size: 15px; }
+html body .mmeny .mm-nivaer b { font-variant-numeric: tabular-nums; font-size: 14px; }
+html body .mmeny .mmeny__kort { -webkit-tap-highlight-color: transparent; transition: transform 0.15s ease; }
+html body .mmeny .mmeny__kort:active { transform: scale(0.97); }
+/* korten glider in efter varandra när menyn öppnas, som i iOS */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes mm-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+  html body .mmeny.mmeny--oppen :is(.mm-nivaer li, .mm-fot, .mm-villa) { animation: mm-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  html body .mmeny.mmeny--oppen .mm-nivaer li:nth-child(1) { animation-delay: 0.14s; }
+  html body .mmeny.mmeny--oppen .mm-nivaer li:nth-child(2) { animation-delay: 0.18s; }
+  html body .mmeny.mmeny--oppen .mm-nivaer li:nth-child(3) { animation-delay: 0.22s; }
+  html body .mmeny.mmeny--oppen .mm-nivaer li:nth-child(4) { animation-delay: 0.26s; }
+  html body .mmeny.mmeny--oppen .mm-fot { animation-delay: 0.3s; }
+  html body .mmeny.mmeny--oppen .mm-villa { animation-delay: 0.34s; }
+}
+
+/* nivåkorten utan priser: lugnare och stilrenare (dator och mobil) */
+html body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__nivaer a { padding: 16px 16px 18px; }
+html body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__nivaer small { margin: 0; line-height: 1.45; }
+html body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__nivaer strong { margin: 0 0 6px; }
+html body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__nr,
+html body .mmeny .mm-nr { color: #9a5d1f; background: transparent; box-shadow: inset 0 0 0 1px rgba(196, 122, 50, 0.35); }
+html body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__nivaer li:last-child .hm__nr,
+html body .mmeny .mm-nivaer li:last-child .mm-nr { color: #fff; background: #d99350; box-shadow: none; }
+html body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__nivaer li:last-child a,
+html body .mmeny .mm-nivaer li:last-child a { background: var(--hm-bricka, rgba(255, 255, 255, 0.55)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(196, 122, 50, 0.28), 0 10px 22px -14px rgba(60, 38, 16, 0.22); }
+html body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__fot { padding-top: 2px; }
+html body .mmeny .mm-nivaer a { padding: 14px 14px 15px; }
+html body .mmeny .mm-nivaer small { margin: 0; }
+html body .mmeny .mm-nivaer strong { margin: 0 0 4px; }
+html[data-tema="mork"] body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__nr,
+html[data-tema="mork"] body .mmeny .mm-nr { color: var(--virke, #f0b56e); box-shadow: inset 0 0 0 1px rgba(240, 181, 110, 0.4); }
+html[data-tema="mork"] body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__nivaer li:last-child a,
+html[data-tema="mork"] body .mmeny .mm-nivaer li:last-child a { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(240, 181, 110, 0.3); }
+html[data-tema="mork"] body .main-nav .main-nav__sub.hm-panel.hm-panel .hm__nivaer li:last-child .hm__nr,
+html[data-tema="mork"] body .mmeny .mm-nivaer li:last-child .mm-nr { color: #1b1915; background: var(--virke, #f0b56e); }
+
+/* =====================================================================
+   Faktarutan i husens kort: 2 × 2 helt symmetrisk. Lika luft på båda
+   sidor om mittlinjen, ikonen i en egen liten bricka, texten bryts aldrig
+   mot linjen. Storlek får en ytikon (sängen betydde rum).
+   ===================================================================== */
+html body { --ik-yta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3Cpath d='M8 16 16 8M8 11V8h3M16 13v3h-3'/%3E%3C/svg%3E"); }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; border-radius: 18px; }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 3px; align-items: center;
+  min-width: 0; padding: 13px 14px; border: 0; border-bottom: 1px solid var(--kort-linje, rgba(27, 25, 21, 0.08));
+}
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div:nth-child(odd) { padding: 13px 14px; border-right: 1px solid var(--kort-linje, rgba(27, 25, 21, 0.08)); }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div:nth-child(even) { padding: 13px 14px; border-left: 0; }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div:nth-last-child(-n+2) { border-bottom: 0; }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div::before {
+  grid-row: 1 / 3; align-self: center; width: 30px; height: 30px; border-radius: 10px;
+  background: rgba(196, 122, 50, 0.1);
+  -webkit-mask: none; mask: none;
+  box-shadow: inset 0 0 0 0.5px rgba(196, 122, 50, 0.22);
+}
+/* ikonen ritas av ::after ovanpå brickan */
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div { position: relative; }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div::after {
+  content: ""; position: absolute; top: 50%; left: 21px; width: 16px; height: 16px; margin-top: -8px; background: #b0712f;
+  -webkit-mask: var(--ik-tak) center / contain no-repeat; mask: var(--ik-tak) center / contain no-repeat;
+}
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div:nth-child(2)::after { -webkit-mask-image: var(--ik-yta); mask-image: var(--ik-yta); }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div:nth-child(3)::after { -webkit-mask-image: var(--ik-matt); mask-image: var(--ik-matt); }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div:nth-child(4)::after { -webkit-mask-image: var(--ik-hojd); mask-image: var(--ik-hojd); }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data dt { grid-column: 2; margin: 0; font: 600 0.625rem/1.1 var(--knappfont, inherit); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data dd { grid-column: 2; margin: 0; font: 600 0.875rem/1.25 var(--knappfont, inherit); letter-spacing: -0.01em; color: var(--text); overflow-wrap: normal; word-break: normal; hyphens: none; white-space: normal; text-wrap: balance; }
+html[data-tema="mork"] body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div::before { background: rgba(240, 181, 110, 0.12); box-shadow: inset 0 0 0 0.5px rgba(240, 181, 110, 0.3); }
+html[data-tema="mork"] body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div::after { background: var(--virke, #f0b56e); }
+html[data-tema="mork"] body:not(.ritsidan) .katsida .model-grid .model-card.model-card.model-card.model-card .model-card__data > div { border-color: rgba(255, 255, 255, 0.08); }
+
+/* Mobilmenyn: "Bra att veta" som en symmetrisk iOS-grupp (en kolumn, en ruta, tunna linjer) */
+html body:not(.ritsidan) .mmeny .mmeny__guider.mmeny__guider { display: block; margin: 0 0 4px; padding: 0; overflow: hidden; border-radius: 18px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(250, 244, 236, 0.85)); box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgba(27, 25, 21, 0.08), 0 10px 22px -14px rgba(60, 38, 16, 0.3); scroll-snap-type: none; }
+html body:not(.ritsidan) .mmeny .mmeny__guider.mmeny__guider a { display: flex; align-items: center; min-height: 48px; padding: 0 12px 0 16px; border-radius: 0; background: none; box-shadow: none; font: 600 0.9375rem/1.2 var(--knappfont, inherit); white-space: nowrap; position: relative; }
+html body:not(.ritsidan) .mmeny .mmeny__guider.mmeny__guider a + a::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 0.5px; margin: 0; background: rgba(27, 25, 21, 0.12); }
+html body:not(.ritsidan) .mmeny .mmeny__guider.mmeny__guider a:active { background: rgba(27, 25, 21, 0.04); }
+html[data-tema="mork"] body:not(.ritsidan) .mmeny .mmeny__guider.mmeny__guider { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+html[data-tema="mork"] body:not(.ritsidan) .mmeny .mmeny__guider.mmeny__guider a { background: none; box-shadow: none; }
+html[data-tema="mork"] body:not(.ritsidan) .mmeny .mmeny__guider.mmeny__guider a + a::before { background: rgba(255, 255, 255, 0.1); }
+
+/* Faktarutan i sidtoppen: Tak är en vanlig rad, så rubriken behöver ingen plats för stämpeln */
+html body .kat-topp .hoffert--fakta .hoffert__huvud.hoffert__huvud { padding-right: 0; }
