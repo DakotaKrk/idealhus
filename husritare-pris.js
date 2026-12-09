@@ -4,7 +4,7 @@
 // öppnar sprängvyn på det valda paketets steg, och byter man steg där byts paketet här.
 // Valet delas med modellsidorna (premium.js) via localStorage-nyckeln idealhus-paket och
 // följer med i adressen (?paket=) och i "Begär offert" (kontakt.html?modell=…&paket=…).
-// Priserna: kalkylen (priser.json, inkl. moms). Sadel 90 och Pulpet 70: pris på förfrågan.
+// Priserna: kalkylen (priser.json, inkl. moms). Victoria och Lilly: pris på förfrågan.
 
 export const PAKET = [
   { id: 'prefab-stomme', namn: 'Prefab stomme', kort: 'Prefab stomme' },

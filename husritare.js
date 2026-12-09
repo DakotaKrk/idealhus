@@ -6,9 +6,9 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from './vendor/three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './vendor/three/addons/geometries/RoundedBoxGeometry.js';
-import { skapaMiljo } from './husritare-miljo.js?v=20261209q';
-import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261209q';
-import { skapaPlanlager } from './husritare-plan.js?v=20261209q';
+import { skapaMiljo } from './husritare-miljo.js?v=20261213a';
+import { byggInne, byggInneSteg, INNE_VYER } from './husritare-inne.js?v=20261213a';
+import { skapaPlanlager } from './husritare-plan.js?v=20261213a';
 
 // ---- Husen enligt ritningarna ------------------------------------------
 // Öppningar: [sida, x från vänster sett utifrån, bredd, underkant, höjd, typ, rutor]
@@ -18,7 +18,7 @@ const HUS = {
     namn: 'Yasmine', yta: 30, L: 7.5, W: 4, tak: 'sadel', he: 2.6, hr: 3.62, altan: 'E',
     kupa: { langd: 3.8, hk: 3.45 },
     rum: [['Allrum', 14.8], ['Sovrum', 4.9], ['WC/bad', 3.7], ['Loft', 9.0]],
-    farg: { fasad: 'gran', tak: 'svart', detalj: 'gragron' },
+    farg: { fasad: 'vit', tak: 'antracit', detalj: 'svart' },
     oppningar: [
       ['S', 0.55, 0.78, 0, 2.1, 'f', 1], ['S', 0.52, 2.72, 2.77, 0.58, 'f', 3], ['S', 4.05, 0.89, 0, 2.1, 'd', 1], ['S', 5.08, 0.6, 0, 2.1, 'f', 1],
       ['N', 1.87, 0.78, 0, 2.1, 'dg', 1], ['N', 4.95, 0.61, 1.5, 0.6, 'f', 1],
@@ -29,7 +29,7 @@ const HUS = {
     namn: 'Linnéa', yta: 40, L: 10, W: 4, tak: 'sadel', he: 2.6, hr: 3.62, altan: 'E',
     kupa: { langd: 4.33, hk: 3.45 },
     rum: [['Allrum', 22.8], ['Sovrum', 5.6], ['WC/bad', 3.7], ['Loft', 9.7]],
-    farg: { fasad: 'mossgron', tak: 'rod', detalj: 'salvia' },
+    farg: { fasad: 'falu', tak: 'rod', detalj: 'falu' },
     oppningar: [
       ['S', 0.29, 2.71, 2.8, 0.58, 'f', 3], ['S', 0.35, 0.81, 0.13, 1.98, 'f', 1], ['S', 5.17, 0.87, 0, 2.11, 'd', 1], ['S', 6.6, 1.62, 0.9, 1.21, 'f', 2],
       ['N', 4.02, 0.81, 0, 2.1, 'dg', 1], ['N', 7.33, 0.59, 1.5, 0.6, 'f', 1],
@@ -40,7 +40,7 @@ const HUS = {
   'sadel-50': {
     namn: 'Isabelle', yta: 50, L: 12.5, W: 4, tak: 'sadel', altan: 'E', he: 2.47, hr: 2.47 + 2 * Math.tan(30 * Math.PI / 180),
     rum: [['Allrum', 25.1], ['Sovrum', 9.4], ['WC/bad', 3.9], ['Bastu', 2.0], ['Loft', 16.0]],
-    farg: { fasad: 'grabla', tak: 'tegel', detalj: 'beige' },
+    farg: { fasad: 'gra', tak: 'gra', detalj: 'gra' },
     oppningar: [
       ['N', 2.12, 1.63, 0.89, 1.21, 'f', 2], ['N', 4.12, 0.8, 0, 2.1, 'dg', 1], ['N', 6.51, 0.6, 1.5, 0.6, 'f', 1], ['N', 8.47, 0.6, 1.5, 0.6, 'f', 1],
       ['W', 0.25, 0.81, 0.1, 2.0, 'f', 1], ['W', 2.93, 0.81, 0.1, 2.0, 'f', 1],
@@ -49,7 +49,7 @@ const HUS = {
     ],
   },
   'pulpet-70': {
-    namn: 'Pulpet 70', yta: 70, L: 10, W: 7, tak: 'pulpet', hN: 3.06, hS: 3.67, trappa: 'betong',
+    namn: 'Lilly', yta: 70, L: 10, W: 7, tak: 'pulpet', hN: 3.06, hS: 3.67, trappa: 'betong',
     altan: 'S',
     rum: [['Vardagsrum/kök', 30.8], ['Sovrum', 7.1], ['Sovrum', 6.0], ['Sovrum', 6.0], ['WC/bad', 5.1], ['Hall', 3.8]],
     farg: { fasad: 'svart', tak: 'svart', detalj: 'svart' },
@@ -61,7 +61,7 @@ const HUS = {
     ],
   },
   'sadel-90': {
-    namn: 'Sadel 90', yta: 90, L: 12, W: 7, tak: 'sadel', trappa: 'betong', altan: 'N', snoskydd: true, he: 2.19, hr: 2.19 + 3.5 * Math.tan(22 * Math.PI / 180),
+    namn: 'Victoria', yta: 90, L: 12, W: 7, tak: 'sadel', trappa: 'betong', altan: 'N', snoskydd: true, he: 2.19, hr: 2.19 + 3.5 * Math.tan(22 * Math.PI / 180),
     rum: [['Allrum', 41.1], ['Sovrum', 10.6], ['Sovrum', 7.8], ['Sovrum', 7.1], ['WC/bad', 5.1]],
     farg: { fasad: 'falu', tak: 'rod', detalj: 'falu' },
     oppningar: [
@@ -76,14 +76,14 @@ const HUS = {
 export const FARGER = {
   fasad: {
     svart: ['Svart', '#232220'], falu: ['Falu rödfärg', '#7b2c22'], mossgron: ['Mossgrön', '#3d4a31'],
-    grabla: ['Gråblå', '#6c7a88'], gran: ['Grånad gran', '#9b8f80'], ljusgra: ['Ljusgrå', '#c3c0b7'], vit: ['Vit', '#e9e6de'],
+    grabla: ['Gråblå', '#6c7a88'], gra: ['Grå', '#6e767c'], gran: ['Grånad gran', '#9b8f80'], ljusgra: ['Ljusgrå', '#c3c0b7'], vit: ['Vit', '#e9e6de'],
   },
   tak: {
     svart: ['Svart', '#252628'], antracit: ['Antracit', '#3c3f43'], gra: ['Grå', '#7f8388'], rod: ['Röd', '#842620'], tegel: ['Tegelröd', '#9a4529'],
   },
   detalj: {
     svart: ['Svart', '#1e1e1d'], vit: ['Vit', '#ecebe6'], gragron: ['Grågrön', '#8d968a'], salvia: ['Salvia', '#a8b399'],
-    beige: ['Beige', '#d9cdb5'], falu: ['Röd', '#7b2c22'],
+    beige: ['Beige', '#d9cdb5'], falu: ['Röd', '#7b2c22'], gra: ['Grå', '#5c646b'],
   },
 };
 
@@ -2193,9 +2193,9 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
     // Stuprörens plats vid varje hörn: på långväggen strax innanför hörnbrädan, annars runt
     // hörnet på gaveln, annars längre in på långväggen. Aldrig framför fönster, dörrar,
     // dörrlampan, trappsteg eller altanen (röret och utkastaren går hela vägen till marken).
-    const RP = 0.04, KANT = KB + KT + RP + 0.025, alS = altanMatt(H, omb, { L, W });
+    const RP = 0.04, KANT = KB + KT + RP + 0.005, alS = altanMatt(H, omb, { L, W });
     const fritt = (s, u) => !omb[s].some(o => {
-      const m = o[5] === 'f' ? 0.14 : 0.45;
+      const m = o[5] === 'f' ? 0.02 : 0.12;   // tätt intill hörnet som på bilderna
       return u + RP > o.u0 - m && u - RP < o.u0 + o[2] + m;
     }) && !(alS && alS.sida === s && u + RP > alS.u0 - 0.15 && u - RP < alS.u1 + 0.15);
     const stup = (sida, sx, xmin = xw, xmax = xe) => {
@@ -6060,7 +6060,7 @@ float snoBrus(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
       const ax = { S: [[-L / 2, 0, W / 2], [1, 0, 0], [0, 0, 1]], N: [[L / 2, 0, -W / 2], [-1, 0, 0], [0, 0, -1]], E: [[L / 2, 0, W / 2], [0, 0, -1], [1, 0, 0]], W: [[-L / 2, 0, -W / 2], [0, 0, 1], [-1, 0, 0]] }[s];
       const uA = new THREE.Vector3(...ax[1]), nA = new THREE.Vector3(...ax[2]);
       const mtx = new THREE.Matrix4().makeBasis(uA, UPP, nA).setPosition(new THREE.Vector3(...ax[0]));
-      // gångjärnen sitter som i oppning(): höger sett utifrån på norr, väst och öst (Pulpet 70:s
+      // gångjärnen sitter som i oppning(): höger sett utifrån på norr, väst och öst (Lilly:s
       // entré, efter planritningen: gångjärn mot norr), annars vänster
       const gs = s === 'N' || s === 'W' || s === 'E' ? 1 : -1, cu = u0 + w / 2, gx = cu + gs * (w / 2 - KARM - 0.002), PZ = -0.045;
       const vaggar = d.delar.vaggar, fast = new THREE.Group(), piv = new THREE.Group();

@@ -6,7 +6,7 @@
 // "Din vy" visar vinkeln kunden hade i ritaren.
 // Skicka: förfrågan skickas i bakgrunden till skicka.php, som mejlar den från servern.
 // (Utan FORM_ENDPOINT öppnas besökarens e-postprogram med förfrågan ifylld, mailto.)
-import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261209q';
+import { PAKET, prisText, giltigt, STANDARD_PAKET } from './husritare-pris.js?v=20261213a';
 import { visaGuide3d, guideSteg, PEK } from './guide3d.js?v=20261203s';
 
 const FORM_ENDPOINT = 'skicka.php';
@@ -21,8 +21,8 @@ const MODELLER = {
   'kupa-30': ['Yasmine', 'sadel-30', 'kupa-30', 30, '7,5 × 4 m'], 'sadel-30': ['Yasmine', 'sadel-30', 'kupa-30', 30, '7,5 × 4 m'],
   'kupa-40': ['Linnéa', 'sadel-40', 'kupa-40', 40, '10 × 4 m'], 'sadel-40': ['Linnéa', 'sadel-40', 'kupa-40', 40, '10 × 4 m'],
   'sadel-50': ['Isabelle', 'sadel-50', 'sadel-50', 50, '12,5 × 4 m'],
-  'pulpet-70': ['Pulpet 70', 'pulpet-70', 'pulpet-70', 70, '10 × 7 m'],
-  'sadel-90': ['Sadel 90', 'sadel-90', 'sadel-90', 90, '12 × 7 m'],
+  'pulpet-70': ['Lilly', 'pulpet-70', 'pulpet-70', 70, '10 × 7 m'],
+  'sadel-90': ['Victoria', 'sadel-90', 'sadel-90', 90, '12 × 7 m'],
 };
 // kulörerna med namn (husritare.js FARGER), för direkta länkar där bara namnet står i ritat
 const KULORER = {
@@ -459,7 +459,7 @@ async function startaLive() {
   ram.insertBefore(duk, ram.querySelector('.off-scen__ljus'));
   live.duk = duk;
   try {
-    const { skapaRitare } = await import('./husritare.js?v=20261209q');
+    const { skapaRitare } = await import('./husritare.js?v=20261213a');
     if (!live.duk) return;   // sidan lämnades under laddningen
     const R = await skapaRitare(duk, { modell: M[1], montera: false, miljo: 'studio', anpassa: true });
     if (!live.duk) { try { R.sprang.renderer.dispose(); R.sprang.renderer.forceContextLoss(); } catch (e) { /* redan borta */ } return; }

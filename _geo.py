@@ -49,9 +49,9 @@ HUS = [
     dict(fil='sadel-50', namn='Isabelle', typ='Fritidshus', yta=50, matt='12,5 × 4 m', tak='sadeltak',
          rum='allrum, sovrum, WC/bad, bastu och ett loft under taket', sovrum=1,
          priser=[535000, 850000, 1325000, 1695000], extra='bastu'),
-    dict(fil='pulpet-70', namn='Pulpet 70', typ='Fritidshus', yta=70, matt='10 × 7 m', tak='pulpettak',
+    dict(fil='pulpet-70', namn='Lilly', typ='Fritidshus', yta=70, matt='10 × 7 m', tak='pulpettak',
          rum='vardagsrum med kök, tre sovrum, WC/bad och hall', sovrum=3, priser=None, extra=''),
-    dict(fil='sadel-90', namn='Sadel 90', typ='Fritidshus', yta=90, matt='12 × 7 m', tak='sadeltak',
+    dict(fil='sadel-90', namn='Victoria', typ='Fritidshus', yta=90, matt='12 × 7 m', tak='sadeltak',
          rum='allrum, tre sovrum och WC/bad', sovrum=3, priser=None, extra=''),
 ]
 
@@ -114,7 +114,7 @@ FRAGOR_PRISER = [
      f'{kr(995000)} som nyckelfärdig modul och från {kr(1250000)} nyckelfärdigt med entreprenad.'),
     ('Vad kostar fritidshusen?',
      f'Linnéa på 40&nbsp;m² kostar från {kr(450000)} och Isabelle på 50&nbsp;m² från {kr(535000)}, båda som prefab stomme inkl. moms. '
-     'Pulpet 70 och Sadel 90 prissätts på förfrågan.'),
+     'Lilly och Victoria prissätts på förfrågan.'),
     ('Ingår moms i priserna?', 'Ja. Alla priser på sajten är inklusive moms.'),
     ('Vad kostar frakten till tomten?',
      'Frakten prissätts enligt zon, efter hur långt det är till tomten och hur framkomlig den är för lastbil och kranbil. '
@@ -252,7 +252,7 @@ def app_nod():
         'isAccessibleForFree': True,
         'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'SEK'},
         'description': ('Bygg online visar Legohus Stockholms fem hus i 3D: Yasmine (30 m²), Linnéa (40 m²), '
-                        'Isabelle (50 m²), Pulpet 70 och Sadel 90. Du väljer modell, paket, kulörer och tillval, '
+                        'Isabelle (50 m²), Lilly och Victoria. Du väljer modell, paket, kulörer och tillval, '
                         'ser priset direkt, går in i huset och ställer det i olika miljöer, och skickar huset som en förfrågan. '
                         'Måtten och planerna kommer från bygglovsritningarna.'),
         'featureList': ['Fem husmodeller i 3D', 'Fyra paket med pris direkt (inkl. moms)', 'Kulörer på fasad, tak och fönster',
@@ -394,7 +394,7 @@ skriv('sitemap.xml', sm); andrade.append('sitemap.xml')
 ll = las('llms.txt').lstrip('﻿')
 ll = re.sub(r'\n## Priser per paket.*?(?=\n## )', '', ll, flags=re.S)
 ll = re.sub(r'\n## Bygg online.*?(?=\n## )', '', ll, flags=re.S)
-ll = re.sub(r'\n### (Yasmine|Linnéa|Isabelle|Pulpet 70|Sadel 90|Priser)\n.*?(?=\n### |\n## )', '', ll, flags=re.S)
+ll = re.sub(r'\n### (Yasmine|Linnéa|Isabelle|Lilly|Victoria|Priser)\n.*?(?=\n### |\n## )', '', ll, flags=re.S)
 pris = ['', '## Priser per paket', 'Alla priser inkl. moms. Frakt till tomten tillkommer enligt zon. Nyckelfärdig modul + entreprenad: slutpriset fastställs efter platsbesök.', '']
 for h in HUS:
     if h['priser']:

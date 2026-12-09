@@ -5,7 +5,7 @@
 // Länkarna är kontrollerade (HTTP 200, rätt produkt) 2026-11-26.
 // plats: 'ute' = närbild utifrån, 'inne' = man går fram till saken inne i huset.
 // snitt: delen är dold, en genomskärning öppnas (husritare-sprang.js); modeller: bara i de husen
-// (mikron finns bara i Pulpet 70:s skafferi), loft: bara i hus med loft.
+// (mikron finns bara i Lilly:s skafferi), loft: bara i hus med loft.
 // paket: 'klimat' = ingår från Klimatskal (och i Nyckelfärdig), 'nyckel' = ingår i Nyckelfärdig.
 
 export const PRODUKTER = [

@@ -5,7 +5,7 @@
 
 ---
 
-# Attefallshus och fritidshus i Stockholm, 30–90 kvm | Legohus Stockholm
+# Legohus Stockholm – attefallshus och fritidshus, 30–90 kvm
 URL: https://legohusstockholm.se/
 
 Attefallshus · fritidshus · 30–90 m²
@@ -86,10 +86,10 @@ Sadeltak eller pulpettak – fem hus från 30 till 90 m². Välj en av våra fä
 Yasmine 30 m²
 Linnéa 40 m²
 Isabelle 50 m²
-Pulpet 70 70 m²
-Sadel 90 90 m²
+Lilly 70 m²
+Victoria 90 m²
 
-Attefallshus 01 / 05
+Sadeltak · 30–90 m² 01 / 05
 
 #### Yasmine
 
@@ -97,14 +97,14 @@ Allrum, sovrum och WC/bad, och loft under taket med takkupa.
 
 från 350 000 kr inkl. moms
 
-Byggyta 30 m²
+Visas i 30 m²
 Rum 1 sovrum + loft
 Mått 7,5 × 4 m
 Nockhöjd 4,0 m
 
 Se Yasmine Alla attefallshus
 
-Fritidshus 02 / 05
+Sadeltak · 30–90 m² 02 / 05
 
 #### Linnéa
 
@@ -112,14 +112,14 @@ Stort allrum, sovrum och WC/bad, och loft under taket med takkupa.
 
 från 450 000 kr inkl. moms
 
-Byggyta 40 m²
+Visas i 40 m²
 Rum 1 sovrum + loft
 Mått 10 × 4 m
 Nockhöjd 4,0 m
 
 Se Linnéa Alla fritidshus
 
-Fritidshus 03 / 05
+Sadeltak · 30–90 m² 03 / 05
 
 #### Isabelle
 
@@ -127,42 +127,42 @@ Allrum, sovrum, WC/bad och bastu, och loft under taket.
 
 från 535 000 kr inkl. moms
 
-Byggyta 50 m²
+Visas i 50 m²
 Rum 1 sovrum + loft
 Mått 12,5 × 4 m
 Nockhöjd 4,0 m
 
 Se Isabelle Alla fritidshus
 
-Fritidshus 04 / 05
+Pulpettak · 30–90 m² 04 / 05
 
-#### Pulpet 70
+#### Lilly
 
 Vardagsrum med kök, tre sovrum, WC/bad och hall på ett plan.
 
 På förfrågan
 
-Byggyta 70 m²
+Visas i 70 m²
 Rum 3 sovrum
 Mått 10 × 7 m
 Nockhöjd 4,0 m
 
-Se Pulpet 70 Alla fritidshus
+Se Lilly Alla fritidshus
 
-Fritidshus 05 / 05
+Sadeltak · 30–90 m² 05 / 05
 
-#### Sadel 90
+#### Victoria
 
 Stort allrum, tre sovrum och WC/bad på ett plan.
 
 På förfrågan
 
-Byggyta 90 m²
+Visas i 90 m²
 Rum 3 sovrum
 Mått 12 × 7 m
 Nockhöjd 4,0 m
 
-Se Sadel 90 Alla fritidshus
+Se Victoria Alla fritidshus
 
 Prova
 
@@ -276,13 +276,13 @@ Skicka förfrågan
 # Attefallshus – prefab, byggt i Sverige | Legohus Stockholm
 URL: https://legohusstockholm.se/attefallshus.html
 
-Yasmine · 30 m²
+Fem hus · 30 m²
 
 ## Mer hem med ett attefallshus.
 
-Yasmine har 30 kvadratmeter byggyta, med allrum, sovrum, WC/bad och loft under sadeltaket. Byggt under tak i Sverige och monterat på din tomt. Inom måtten behövs inget bygglov för själva huset.
+Alla fem husen går att bygga som attefallshus på 30 kvadratmeter: fyra med sadeltak och ett med pulpettak. Byggt under tak i Sverige och monterat på din tomt. Inom måtten behövs inget bygglov för själva huset.
 
-Se huset
+Se husen
 Prata med oss
 
 Attefallshus · fakta
@@ -291,7 +291,7 @@ Byggnadsarea 30 m²
 
 Planlösning 1 sovrum + loft
 
-Inom måtten Inget bygglov
+Tak Sadel eller pulpet
 
 Pris Från 350 000 kr
 
@@ -300,15 +300,15 @@ Fritidshus
 
 Proffs
 
-Modellen
+Modellerna
 
-### Ett attefallshus på 30 m². Yasmine.
+### Fem hus på 30 m². Välj taket.
 
-Sadeltak med takkupa och ett loft under taket. Behöver du mer plats finns fyra större hus under Fritidshus . Planlösning, fasad och kulörer bestämmer vi tillsammans i offerten.
+Yasmine, Linnéa, Isabelle och Victoria har sadeltak, Lilly har pulpettak. Som attefallshus är alla 30 m². Vill du ha mer plats finns samma hus på 40–90 m² under Fritidshus . Planlösning, fasad och kulörer bestämmer vi tillsammans i offerten.
 
 Reglerna i korthet Ryms huset på min tomt?
 
-1 modell
+5 modeller
 
 Attefallshus
 
@@ -321,38 +321,91 @@ Attefallshus
 Allrum, sovrum och WC/bad, och loft under taket med takkupa.
 
 Tak Sadeltak, kupa
-Rum 1 sovrum + loft
-Mått 7,5 × 4 m
+Storlek 30 m²
+Bygglov Behövs inte
 Nockhöjd 4,0 m
-
-- 1 Prefab stomme 350 000 kr
-
-- 2 Klimatskal 595 000 kr
-
-- 3 Nyckelfärdig modul 995 000 kr
-
-- 4 Nyckelfärdig + entreprenad från 1 250 000 kr
 
 Pris Från 350 000 kr
 
 Se huset Rita ditt hus
 
-Behöver du mer plats?
+Attefallshus
 
-#### Fyra större hus, 40–90 m².
+3D
 
-Samma byggsätt och material som Yasmine, med fler rum. Större än 30 m² kräver normalt bygglov inom detaljplan.
+#### Linnéa
 
-- 40 m² Linnéa 10 × 4 m · Loft
+30 m²
 
-- 50 m² Isabelle 12,5 × 4 m · Loft · bastu
+Stort allrum, sovrum och WC/bad, och loft under taket med takkupa.
 
-- 70 m² Pulpet 70 10 × 7 m · 3 sovrum
+Tak Sadeltak, kupa
+Storlek 30 m²
+Bygglov Behövs inte
+Nockhöjd 4,0 m
 
-- 90 m² Sadel 90 12 × 7 m · 3 sovrum
+Pris På förfrågan
 
-Se alla fritidshus
-Vad får jag bygga?
+Se huset Rita ditt hus
+
+Attefallshus
+
+3D
+
+#### Isabelle
+
+30 m²
+
+Allrum, sovrum, WC/bad och bastu, och loft under taket.
+
+Tak Sadeltak
+Storlek 30 m²
+Bygglov Behövs inte
+Nockhöjd 4,0 m
+
+Pris På förfrågan
+
+Se huset Rita ditt hus
+
+Attefallshus
+
+3D
+
+#### Victoria
+
+30 m²
+
+Stort allrum, sovrum och WC/bad på ett plan under ett långt sadeltak.
+
+Tak Sadeltak
+Storlek 30 m²
+Bygglov Behövs inte
+Nockhöjd 4,0 m
+
+Pris På förfrågan
+
+Se huset Rita ditt hus
+
+Attefallshus
+
+3D
+
+#### Lilly
+
+30 m²
+
+Vardagsrum med kök, sovrum och WC/bad på ett plan under pulpettak.
+
+Tak Pulpettak
+Storlek 30 m²
+Bygglov Behövs inte
+Nockhöjd 4,0 m
+
+Pris På förfrågan
+
+Se huset Rita ditt hus
+
+Behöver du mer plats? Samma fem hus finns som fritidshus på 40–90 m². Visa husen
 
 Priset sätts i offerten, efter din tomt. Så räknar vi
 
@@ -380,9 +433,15 @@ Eget kök och eget badrum, ett stenkast från stora huset. Nära varandra, men v
 
 3D
 
-### Se huset i 3D.
+### Se husen i 3D.
 
 Vrid och zooma i modellen. Vill du ändra huset öppnar du det i Rita ditt hus.
+
+Yasmine Sadeltak
+Linnéa Sadeltak
+Isabelle Sadeltak
+Victoria Sadeltak
+Lilly Pulpettak
 
 Rita ditt hus
 
@@ -431,7 +490,7 @@ Nej, inte för själva huset så länge det håller sig inom måtten. Sedan dece
 
 **Hur stort får huset vara?**
 
-30 m² per byggnad och 45 m² sammanlagt inom detaljplan, 50 m² och 65 m² sammanlagt utanför. Nockhöjden får vara 4,0 m inom detaljplan och 4,5 m utanför. Vårt attefallshus Yasmine är 30 m² med en nockhöjd på 4,0 m.
+30 m² per byggnad och 45 m² sammanlagt inom detaljplan, 50 m² och 65 m² sammanlagt utanför. Nockhöjden får vara 4,0 m inom detaljplan och 4,5 m utanför. Våra attefallshus har nockhöjden 4,0 m: Yasmine är 30 m², Linnéa 40 m² och Isabelle 50 m².
 
 **Hur nära tomtgränsen får det stå?**
 
@@ -533,14 +592,14 @@ Skicka förfrågan
 
 ---
 
-# Bygga fritidshus: fyra hus på 40–90 kvm | Legohus Stockholm
+# Bygga fritidshus: fem hus på 40–90 kvm | Legohus Stockholm
 URL: https://legohusstockholm.se/fritidshus.html
 
-Fyra modeller · 40–90 m²
+Fem hus · 40–90 m²
 
 ## Fritidshus för långa somrar.
 
-Fyra hus på 40 till 90 kvadratmeter byggyta, med sadeltak eller pulpettak. Byggda under tak i Sverige och monterade på din tomt. Inom detaljplan krävs normalt bygglov, och underlaget tar vi fram.
+Alla fem husen går att bygga större, från 40 upp till 90 kvadratmeter: fyra med sadeltak och ett med pulpettak. Byggda under tak i Sverige och monterade på din tomt. Inom detaljplan krävs normalt bygglov, och underlaget tar vi fram.
 
 Se husen
 Prata med oss
@@ -549,7 +608,7 @@ Fritidshus · fakta
 
 Yta 40–90 m²
 
-Planlösning 1–3 sovrum
+Planlösning Efter storlek
 
 Tak Sadel eller pulpet
 
@@ -562,13 +621,32 @@ Proffs
 
 Modellerna
 
-### Fyra hus. Samma hantverk.
+### Fem hus på 40–90 m². Välj taket.
 
-Linnéa, Isabelle, Pulpet 70 och Sadel 90 har samma material – det som skiljer mest är storleken. Planlösning, fasad och kulörer bestämmer vi tillsammans i offerten.
+Yasmine, Linnéa, Isabelle och Victoria har sadeltak, Lilly har pulpettak. Välj storlek mellan 40 och 90 m². Vill du bygga utan bygglov finns samma hus på 30 m² under Attefallshus . Planlösning, fasad och kulörer bestämmer vi tillsammans i offerten.
 
 Äga och hyra ut Vad får jag bygga?
 
-4 modeller
+5 modeller
+
+Fritidshus
+
+3D
+
+#### Yasmine
+
+40–90 m²
+
+Allrum, sovrum och WC/bad, och loft under taket med takkupa.
+
+Tak Sadeltak, kupa
+Storlek 40–90 m²
+Bygglov Beror på tomten
+Nockhöjd 4,0 m
+
+Pris På förfrågan
+
+Se huset Rita ditt hus
 
 Fritidshus
 
@@ -576,16 +654,16 @@ Fritidshus
 
 #### Linnéa
 
-40 m²
+40–90 m²
 
 Stort allrum, sovrum och WC/bad, och loft under taket med takkupa.
 
 Tak Sadeltak, kupa
-Rum 1 sovrum + loft
-Mått 10 × 4 m
+Storlek 40–90 m²
+Bygglov Beror på tomten
 Nockhöjd 4,0 m
 
-Pris Från 450 000 kr
+Pris Från 450 000 kr (40 m²)
 
 Se huset Rita ditt hus
 
@@ -595,16 +673,16 @@ Fritidshus
 
 #### Isabelle
 
-50 m²
+40–90 m²
 
 Allrum, sovrum, WC/bad och bastu, och loft under taket.
 
 Tak Sadeltak
-Rum 1 sovrum + loft
-Mått 12,5 × 4 m
+Storlek 40–90 m²
+Bygglov Beror på tomten
 Nockhöjd 4,0 m
 
-Pris Från 535 000 kr
+Pris Från 535 000 kr (50 m²)
 
 Se huset Rita ditt hus
 
@@ -612,39 +690,41 @@ Fritidshus
 
 3D
 
-#### Pulpet 70
+#### Victoria
 
-70 m²
+40–90 m²
 
-Vardagsrum med kök, tre sovrum, WC/bad och hall på ett plan.
-
-Tak Pulpettak
-Rum 3 sovrum
-Mått 10 × 7 m
-Nockhöjd 4,0 m
-
-Pris På förfrågan
-
-Se huset Rita ditt hus
-
-Fritidshus
-
-3D
-
-#### Sadel 90
-
-90 m²
-
-Stort allrum, tre sovrum och WC/bad på ett plan.
+Stort allrum, sovrum och WC/bad på ett plan under ett långt sadeltak.
 
 Tak Sadeltak
-Rum 3 sovrum
-Mått 12 × 7 m
+Storlek 40–90 m²
+Bygglov Beror på tomten
 Nockhöjd 4,0 m
 
 Pris På förfrågan
 
 Se huset Rita ditt hus
+
+Fritidshus
+
+3D
+
+#### Lilly
+
+40–90 m²
+
+Vardagsrum med kök, sovrum och WC/bad på ett plan under pulpettak.
+
+Tak Pulpettak
+Storlek 40–90 m²
+Bygglov Beror på tomten
+Nockhöjd 4,0 m
+
+Pris På förfrågan
+
+Se huset Rita ditt hus
+
+Vill du bygga utan bygglov? Samma fem hus finns som attefallshus på 30 m². Visa husen
 
 Priset sätts i offerten, efter din tomt. Så räknar vi
 
@@ -660,7 +740,7 @@ Ett eget ställe att åka till på fredagen, med plats att stanna hela sommaren.
 
 #### Plats för fler
 
-Barnbarn, vänner eller släkten en vecka i juli. Pulpet 70 och Sadel 90 har tre sovrum.
+Barnbarn, vänner eller släkten en vecka i juli. I de större storlekarna ryms tre sovrum.
 
 #### Äga tillsammans
 
@@ -676,10 +756,11 @@ Hyr ut veckorna ni inte är där. Uthyrningskalkylen visar hur mycket av kostnad
 
 Vrid och zooma i modellen. Vill du ändra huset öppnar du det i Rita ditt hus.
 
-Linnéa 40 m²
-Isabelle 50 m²
-Pulpet 70 70 m²
-Sadel 90 90 m²
+Yasmine Sadeltak
+Linnéa Sadeltak
+Isabelle Sadeltak
+Victoria Sadeltak
+Lilly Pulpettak
 
 Rita ditt hus
 
@@ -724,7 +805,7 @@ Vad får jag bygga?
 
 **Behöver ett fritidshus bygglov?**
 
-Ja. Våra fritidshus är större än 30 m², så inom detaljplan krävs normalt bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen.
+Ja, normalt. Som fritidshus är husen 40–90 m², större än ett attefallshus inom detaljplan, så där krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen.
 
 **Hur lång tid tar det?**
 
@@ -830,11 +911,11 @@ Skicka förfrågan
 URL: https://legohusstockholm.se/kupa-30.html
 
 Alla attefallshus
-Attefallshus
+Sadeltak · 30–90 m²
 
 ## Yasmine
 
-Yasmine har 30 m² byggyta – lika mycket som ett attefallshus får ha inom detaljplan. Allrum, sovrum och WC/bad i markplan, och ett loft under sadeltaket med takkupa.
+Yasmine har 30 m² byggyta – lika mycket som ett attefallshus får ha inom detaljplan. Allrum, sovrum och WC/bad i markplan, och ett loft under sadeltaket med takkupa. Här visas Yasmine i 30 m². Samma hus går att bygga från 30 m² som attefallshus upp till 90 m² som fritidshus .
 
 Yasmine
 
@@ -1164,13 +1245,13 @@ Fler hus
 
 ### Jämför med våra andra hus.
 
-Linnéa Fritidshus · 40 m² · 10 × 4 m
+Linnéa Sadeltak · 30–90 m²
 
-Isabelle Fritidshus · 50 m² · 12,5 × 4 m
+Isabelle Sadeltak · 30–90 m²
 
-Pulpet 70 Fritidshus · 70 m² · 10 × 7 m
+Lilly Pulpettak · 30–90 m²
 
-Sadel 90 Fritidshus · 90 m² · 12 × 7 m
+Victoria Sadeltak · 30–90 m²
 
 Frågor och svar
 
@@ -1286,15 +1367,15 @@ Skicka förfrågan
 
 ---
 
-# Linnéa – fritidshus 40 kvm med loft | Legohus Stockholm
+# Linnéa – attefallshus 40 kvm med loft | Legohus Stockholm
 URL: https://legohusstockholm.se/kupa-40.html
 
-Alla fritidshus
-Fritidshus
+Alla attefallshus
+Sadeltak · 30–90 m²
 
 ## Linnéa
 
-Linnéa har 40 m² byggyta på 10 × 4 m. Allrum, sovrum och WC/bad i markplan, och ett loft under sadeltaket med takkupa.
+Linnéa har 40 m² byggyta på 10 × 4 m. Allrum, sovrum och WC/bad i markplan, och ett loft under sadeltaket med takkupa. Här visas Linnéa i 40 m². Samma hus går att bygga från 30 m² som attefallshus upp till 90 m² som fritidshus .
 
 Linnéa
 
@@ -1604,7 +1685,7 @@ Loft
 
 Ytorna är rummens golvytor enligt ritningen.
 
-Byggytan är större än de 30 m² som ett attefallshus får ha inom detaljplan, så där krävs normalt bygglov. Utanför detaljplan får en komplementbyggnad vid ett befintligt småhus vara upp till 50 m² utan bygglov. Reglerna i korthet
+Utanför detaljplan är huset ett attefallshus: en komplementbyggnad vid ett befintligt småhus får vara upp till 50 m² utan bygglov. Inom detaljplan är gränsen 30 m², så där krävs normalt bygglov. Reglerna i korthet
 
 Material
 
@@ -1624,13 +1705,13 @@ Fler hus
 
 ### Jämför med våra andra hus.
 
-Yasmine Attefallshus · 30 m² · 7,5 × 4 m
+Yasmine Sadeltak · 30–90 m²
 
-Isabelle Fritidshus · 50 m² · 12,5 × 4 m
+Isabelle Sadeltak · 30–90 m²
 
-Pulpet 70 Fritidshus · 70 m² · 10 × 7 m
+Lilly Pulpettak · 30–90 m²
 
-Sadel 90 Fritidshus · 90 m² · 12 × 7 m
+Victoria Sadeltak · 30–90 m²
 
 Frågor och svar
 
@@ -1644,7 +1725,7 @@ Linnéa kostar från 450 000 kr inkl. moms som prefab stomme. Klimatskal kostar 
 
 **Behöver Linnéa bygglov?**
 
-Ja, normalt. Linnéa är 40 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
+Det beror på tomten. Utanför detaljplan är Linnéa ett attefallshus: vid ett befintligt småhus får det vara upp till 50 m², och då räcker en anmälan till kommunen utan bygglov. Inom detaljplan får ett attefallshus vara högst 30 m², så där krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in anmälan eller ansökan till kommunen.
 
 **Hur stort är Linnéa och vilka rum finns?**
 
@@ -1746,15 +1827,15 @@ Skicka förfrågan
 
 ---
 
-# Isabelle – fritidshus 50 kvm med loft och bastu | Legohus Stockholm
+# Isabelle – attefallshus 50 kvm med loft och bastu | Legohus Stockholm
 URL: https://legohusstockholm.se/sadel-50.html
 
-Alla fritidshus
-Fritidshus
+Alla attefallshus
+Sadeltak · 30–90 m²
 
 ## Isabelle
 
-Isabelle har 50 m² byggyta på 12,5 × 4 m. Allrum, sovrum, WC/bad och bastu i markplan, och ett loft under sadeltaket.
+Isabelle har 50 m² byggyta på 12,5 × 4 m. Allrum, sovrum, WC/bad och bastu i markplan, och ett loft under sadeltaket. Här visas Isabelle i 50 m². Samma hus går att bygga från 30 m² som attefallshus upp till 90 m² som fritidshus .
 
 Isabelle
 
@@ -2066,7 +2147,7 @@ Loft
 
 Ytorna är rummens golvytor enligt ritningen.
 
-Byggytan är större än de 30 m² som ett attefallshus får ha inom detaljplan, så där krävs normalt bygglov. Utanför detaljplan får en komplementbyggnad vid ett befintligt småhus vara upp till 50 m² utan bygglov. Reglerna i korthet
+Utanför detaljplan är huset ett attefallshus: en komplementbyggnad vid ett befintligt småhus får vara upp till 50 m² utan bygglov. Inom detaljplan är gränsen 30 m², så där krävs normalt bygglov. Reglerna i korthet
 
 Material
 
@@ -2086,13 +2167,13 @@ Fler hus
 
 ### Jämför med våra andra hus.
 
-Yasmine Attefallshus · 30 m² · 7,5 × 4 m
+Yasmine Sadeltak · 30–90 m²
 
-Linnéa Fritidshus · 40 m² · 10 × 4 m
+Linnéa Sadeltak · 30–90 m²
 
-Pulpet 70 Fritidshus · 70 m² · 10 × 7 m
+Lilly Pulpettak · 30–90 m²
 
-Sadel 90 Fritidshus · 90 m² · 12 × 7 m
+Victoria Sadeltak · 30–90 m²
 
 Frågor och svar
 
@@ -2106,7 +2187,7 @@ Isabelle kostar från 535 000 kr inkl. moms som prefab stomme. Klimatskal kostar
 
 **Behöver Isabelle bygglov?**
 
-Ja, normalt. Isabelle är 50 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
+Det beror på tomten. Utanför detaljplan är Isabelle ett attefallshus: vid ett befintligt småhus får det vara upp till 50 m², och då räcker en anmälan till kommunen utan bygglov. Inom detaljplan får ett attefallshus vara högst 30 m², så där krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in anmälan eller ansökan till kommunen.
 
 **Hur stort är Isabelle och vilka rum finns?**
 
@@ -2208,17 +2289,17 @@ Skicka förfrågan
 
 ---
 
-# Pulpet 70 – fritidshus 70 kvm med tre sovrum | Legohus Stockholm
+# Lilly – fritidshus 70 kvm med tre sovrum | Legohus Stockholm
 URL: https://legohusstockholm.se/pulpet-70.html
 
 Alla fritidshus
-Fritidshus
+Pulpettak · 30–90 m²
 
-## Pulpet 70
+## Lilly
 
-Pulpet 70 har 70 m² byggyta på 10 × 7 m under ett pulpettak. Vardagsrum med kök, tre sovrum, WC/bad och hall på ett plan.
+Lilly har 70 m² byggyta på 10 × 7 m under ett pulpettak. Vardagsrum med kök, tre sovrum, WC/bad och hall på ett plan. Här visas Lilly i 70 m². Samma hus går att bygga från 30 m² som attefallshus upp till 90 m² som fritidshus .
 
-Pulpet 70
+Lilly
 
 Byggyta 70 m²
 
@@ -2236,7 +2317,7 @@ Paket och pris
 
 Samma fyra steg som våra andra hus. Priset räknar vi fram i en offert. Välj ett paket så följer det med i förfrågan.
 
-Välj paket för Pulpet 70
+Välj paket för Lilly
 
 Steg 1 av 4
 
@@ -2324,7 +2405,7 @@ Allt i Nyckelfärdig modul, plus:
 
 Slutpriset fastställs efter platsbesök och offert.
 
-Paketen för Pulpet 70
+Paketen för Lilly
 Prefab stomme Pris på förfrågan
 Klimatskal Pris på förfrågan
 Nyckelfärdig modul Pris på förfrågan
@@ -2480,7 +2561,7 @@ Vi räknar fram priset för ditt paket i en offert. Priserna anges inkl. moms. L
 
 3D
 
-### Pulpet 70 i 3D.
+### Lilly i 3D.
 
 Vrid och zooma i modellen. Vill du ändra huset öppnar du det i Rita ditt hus.
 
@@ -2528,43 +2609,43 @@ Fler hus
 
 ### Jämför med våra andra hus.
 
-Yasmine Attefallshus · 30 m² · 7,5 × 4 m
+Yasmine Sadeltak · 30–90 m²
 
-Linnéa Fritidshus · 40 m² · 10 × 4 m
+Linnéa Sadeltak · 30–90 m²
 
-Isabelle Fritidshus · 50 m² · 12,5 × 4 m
+Isabelle Sadeltak · 30–90 m²
 
-Sadel 90 Fritidshus · 90 m² · 12 × 7 m
+Victoria Sadeltak · 30–90 m²
 
 Frågor och svar
 
-### Vanliga frågor om Pulpet 70.
+### Vanliga frågor om Lilly.
 
 Se alla priser
 
-**Vad kostar Pulpet 70?**
+**Vad kostar Lilly?**
 
-Pulpet 70 prissätts på förfrågan, eftersom huset anpassas mer efter tomt och önskemål än de mindre husen. Du får ett fast pris per paket i offerten, med frakten till tomten enligt zon. Begär en offert .
+Lilly prissätts på förfrågan, eftersom huset anpassas mer efter tomt och önskemål än de mindre husen. Du får ett fast pris per paket i offerten, med frakten till tomten enligt zon. Begär en offert .
 
-**Behöver Pulpet 70 bygglov?**
+**Behöver Lilly bygglov?**
 
-Ja, normalt. Pulpet 70 är 70 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
+Ja, normalt. Lilly är 70 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
 
-**Hur stort är Pulpet 70 och vilka rum finns?**
+**Hur stort är Lilly och vilka rum finns?**
 
-Pulpet 70 har 70 m² byggyta, mäter 10 × 7 m och har pulpettak med nockhöjd 4,0 m. Planlösningen har vardagsrum med kök, tre sovrum, WC/bad och hall. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.
+Lilly har 70 m² byggyta, mäter 10 × 7 m och har pulpettak med nockhöjd 4,0 m. Planlösningen har vardagsrum med kök, tre sovrum, WC/bad och hall. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.
 
-**Vad ingår i paketen för Pulpet 70?**
+**Vad ingår i paketen för Lilly?**
 
 Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.
 
-**Kan jag se Pulpet 70 i 3D och ändra det?**
+**Kan jag se Lilly i 3D och ändra det?**
 
-Ja. I Bygg online ser du Pulpet 70 i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.
+Ja. I Bygg online ser du Lilly i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.
 
-**Hur byggs och levereras Pulpet 70?**
+**Hur byggs och levereras Lilly?**
 
-Pulpet 70 byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.
+Lilly byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.
 
 Första steget
 
@@ -2650,17 +2731,17 @@ Skicka förfrågan
 
 ---
 
-# Sadel 90 – fritidshus 90 kvm med tre sovrum | Legohus Stockholm
+# Victoria – fritidshus 90 kvm med tre sovrum | Legohus Stockholm
 URL: https://legohusstockholm.se/sadel-90.html
 
 Alla fritidshus
-Fritidshus
+Sadeltak · 30–90 m²
 
-## Sadel 90
+## Victoria
 
-Sadel 90 har 90 m² byggyta på 12 × 7 m under ett sadeltak. Allrum, tre sovrum och WC/bad på ett plan.
+Victoria har 90 m² byggyta på 12 × 7 m under ett sadeltak. Allrum, tre sovrum och WC/bad på ett plan. Här visas Victoria i 90 m². Samma hus går att bygga från 30 m² som attefallshus upp till 90 m² som fritidshus .
 
-Sadel 90
+Victoria
 
 Byggyta 90 m²
 
@@ -2678,7 +2759,7 @@ Paket och pris
 
 Samma fyra steg som våra andra hus. Priset räknar vi fram i en offert. Välj ett paket så följer det med i förfrågan.
 
-Välj paket för Sadel 90
+Välj paket för Victoria
 
 Steg 1 av 4
 
@@ -2766,7 +2847,7 @@ Allt i Nyckelfärdig modul, plus:
 
 Slutpriset fastställs efter platsbesök och offert.
 
-Paketen för Sadel 90
+Paketen för Victoria
 Prefab stomme Pris på förfrågan
 Klimatskal Pris på förfrågan
 Nyckelfärdig modul Pris på förfrågan
@@ -2922,7 +3003,7 @@ Vi räknar fram priset för ditt paket i en offert. Priserna anges inkl. moms. L
 
 3D
 
-### Sadel 90 i 3D.
+### Victoria i 3D.
 
 Vrid och zooma i modellen. Vill du ändra huset öppnar du det i Rita ditt hus.
 
@@ -2968,43 +3049,43 @@ Fler hus
 
 ### Jämför med våra andra hus.
 
-Yasmine Attefallshus · 30 m² · 7,5 × 4 m
+Yasmine Sadeltak · 30–90 m²
 
-Linnéa Fritidshus · 40 m² · 10 × 4 m
+Linnéa Sadeltak · 30–90 m²
 
-Isabelle Fritidshus · 50 m² · 12,5 × 4 m
+Isabelle Sadeltak · 30–90 m²
 
-Pulpet 70 Fritidshus · 70 m² · 10 × 7 m
+Lilly Pulpettak · 30–90 m²
 
 Frågor och svar
 
-### Vanliga frågor om Sadel 90.
+### Vanliga frågor om Victoria.
 
 Se alla priser
 
-**Vad kostar Sadel 90?**
+**Vad kostar Victoria?**
 
-Sadel 90 prissätts på förfrågan, eftersom huset anpassas mer efter tomt och önskemål än de mindre husen. Du får ett fast pris per paket i offerten, med frakten till tomten enligt zon. Begär en offert .
+Victoria prissätts på förfrågan, eftersom huset anpassas mer efter tomt och önskemål än de mindre husen. Du får ett fast pris per paket i offerten, med frakten till tomten enligt zon. Begär en offert .
 
-**Behöver Sadel 90 bygglov?**
+**Behöver Victoria bygglov?**
 
-Ja, normalt. Sadel 90 är 90 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
+Ja, normalt. Victoria är 90 m² och större än ett attefallshus, så inom detaljplan krävs bygglov. Vi tar fram ritningar och underlag, och du som byggherre lämnar in ansökan till kommunen. Utanför detaljplan avgör kommunen vad som gäller för just din tomt.
 
-**Hur stort är Sadel 90 och vilka rum finns?**
+**Hur stort är Victoria och vilka rum finns?**
 
-Sadel 90 har 90 m² byggyta, mäter 12 × 7 m och har sadeltak med nockhöjd 4,0 m. Planlösningen har allrum, tre sovrum och WC/bad. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.
+Victoria har 90 m² byggyta, mäter 12 × 7 m och har sadeltak med nockhöjd 4,0 m. Planlösningen har allrum, tre sovrum och WC/bad. Fasaden är stående träpanel, taket bandplåt och fönstren trä/aluminium.
 
-**Vad ingår i paketen för Sadel 90?**
+**Vad ingår i paketen för Victoria?**
 
 Prefab stomme: prefabricerade väggelement (stomme 170 mm med ytterpanel), takkassetter, mellanbjälklag och innerväggsstomme, levererade emballerade vid tomtgränsen, för dig som bygger vidare själv eller med egen snickare. Klimatskal: allt i prefab stomme plus isolering, fönster, ytterdörr och partier, yttak i plåt med takavvattning samt montering, så att huset är färdigt på utsidan. Nyckelfärdig modul: allt i klimatskal plus el och VVS, invändig panel och gips, innerdörrar, golv, kök med vitvaror, badrum med kakel och klinker, transport och kranlyft till färdig grund, montage och slutkontroll. Med entreprenad: allt i nyckelfärdig modul plus kommunprocessen (bygglov eller bygganmälan), markarbete och grund, inkoppling av el och VA och slutbesiktning.
 
-**Kan jag se Sadel 90 i 3D och ändra det?**
+**Kan jag se Victoria i 3D och ändra det?**
 
-Ja. I Bygg online ser du Sadel 90 i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.
+Ja. I Bygg online ser du Victoria i 3D, väljer paket, kulörer och tillval och ser priset direkt. Därifrån skickar du huset som en förfrågan.
 
-**Hur byggs och levereras Sadel 90?**
+**Hur byggs och levereras Victoria?**
 
-Sadel 90 byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.
+Victoria byggs under tak i vår fabrik i Sverige och kommer i färdiga delar till tomten, där huset monteras. Montaget går därför fort. Leveranstiden beror på paket och står i offerten.
 
 Första steget
 
@@ -3090,7 +3171,7 @@ Skicka förfrågan
 
 ---
 
-# Pris på attefallshus och fritidshus, även nyckelfärdigt | Legohus Stockholm
+# Pris på attefallshus och fritidshus | Legohus Stockholm
 URL: https://legohusstockholm.se/priser.html
 
 Offert · utkast Post för post
@@ -3167,7 +3248,7 @@ Se vad som ingår
 
 Se vad som ingår
 
-#### Pulpet 70
+#### Lilly
 70 m² · Fritidshus
 
 - 1 Prefab stomme På förfrågan
@@ -3180,7 +3261,7 @@ Se vad som ingår
 
 Begär offert Se paketen
 
-#### Sadel 90
+#### Victoria
 90 m² · Fritidshus
 
 - 1 Prefab stomme På förfrågan
@@ -3219,8 +3300,8 @@ Bygglov
 Yasmine 30 m² · Attefallshus
 Linnéa 40 m² · Fritidshus
 Isabelle 50 m² · Fritidshus
-Pulpet 70 70 m² · Fritidshus
-Sadel 90 90 m² · Fritidshus
+Lilly 70 m² · Fritidshus
+Victoria 90 m² · Fritidshus
 
 Golvytan i skala
 
@@ -3242,8 +3323,8 @@ Närmast i storlek
 Yasmine 30 m²
 Linnéa 40 m²
 Isabelle 50 m²
-Pulpet 70 70 m²
-Sadel 90 90 m²
+Lilly 70 m²
+Victoria 90 m²
 
 Lov Inget bygglov inom måtten
 
@@ -3251,11 +3332,11 @@ Pris från 350 000 kr
 
 Passar storleken
 
-30 m² · 1 modell
+30 m² · alla 5 husen
 
 #### Attefallshus
 
-Yasmine
+Yasmine Linnéa Isabelle Victoria Lilly
 
 Lov Inget bygglov inom måtten
 
@@ -3265,11 +3346,11 @@ Se modellerna
 
 Passar storleken
 
-40–90 m² · 4 modeller
+40–90 m² · alla 5 husen
 
 #### Fritidshus
 
-Linnéa Isabelle Pulpet 70 Sadel 90
+Yasmine Linnéa Isabelle Victoria Lilly
 
 Lov Kräver bygglov
 
@@ -3413,11 +3494,11 @@ Se priset i Bygg online
 
 **Vad kostar ett attefallshus från Legohus Stockholm?**
 
-Attefallshuset Yasmine på 30 m² kostar från 350 000 kr inkl. moms som prefab stomme, 595 000 kr som klimatskal, 995 000 kr som nyckelfärdig modul och från 1 250 000 kr nyckelfärdigt med entreprenad.
+Attefallshuset Yasmine på 30 m² kostar från 350 000 kr inkl. moms som prefab stomme, 595 000 kr som klimatskal, 995 000 kr som nyckelfärdig modul och från 1 250 000 kr nyckelfärdigt med entreprenad. Attefallshusen Linnéa på 40 m² och Isabelle på 50 m² kostar från 450 000 kr och 535 000 kr som prefab stomme.
 
 **Vad kostar fritidshusen?**
 
-Linnéa på 40 m² kostar från 450 000 kr och Isabelle på 50 m² från 535 000 kr, båda som prefab stomme inkl. moms. Pulpet 70 och Sadel 90 prissätts på förfrågan.
+Fritidshusen Lilly och Victoria prissätts på förfrågan, efter tomten och de val du gör.
 
 **Ingår moms i priserna?**
 
@@ -4179,7 +4260,7 @@ Skicka förfrågan
 
 ---
 
-# Vad kostar ett attefallshus 2026? Pris till nyckelfärdigt | Legohus Stockholm
+# Vad kostar ett attefallshus 2026? | Legohus Stockholm
 URL: https://legohusstockholm.se/vad-kostar-ett-attefallshus.html
 
 Guide
@@ -4313,7 +4394,7 @@ Linnéa, 40 m² 450 000 kr 1 250 000 kr
 
 Isabelle, 50 m², med bastu 535 000 kr 1 325 000 kr
 
-Pulpet 70 och Sadel 90 På förfrågan På förfrågan
+Lilly och Victoria På förfrågan På förfrågan
 
 Ett hus större än attefallsmåtten kräver oftast bygglov. Läs mer i Bygglov för fritidshus .
 
@@ -5123,9 +5204,9 @@ Linnéa , 40 m² Bygglov Utan bygglov vid befintligt bostadshus
 
 Isabelle , 50 m² Bygglov Utan bygglov vid befintligt bostadshus
 
-Pulpet 70 , 70 m² Bygglov Bygglov
+Lilly , 70 m² Bygglov Bygglov
 
-Sadel 90 , 90 m² Bygglov Bygglov
+Victoria , 90 m² Bygglov Bygglov
 
 Alla våra hus har nockhöjden 4,0 m. Utan bygglov gäller bara som komplementbostadshus vid ett en- eller tvåbostadshus som redan finns, och med minst 4,5 m till tomtgränsen.
 
@@ -5182,7 +5263,7 @@ Reglerna är desamma som i vår guide Attefallshus: reglerna , kontrollerade mot
 Vidare härifrån
 
 Se våra fritidshus
-Fyra hus på 40–90 m².
+Fem hus på 40–90 m².
 
 Attefallshus 50 kvm
 Var det får byggas och vilka hus som passar.
@@ -5654,7 +5735,7 @@ Vedeldat aggregat, dusch, avlopp Anmälan
 
 ### Kan bastun sitta i ett hus man bor i?
 
-Ja. Isabelle, vårt fritidshus på 50 m², har en bastu bredvid WC/bad, med allrum, sovrum och loft.
+Ja. Isabelle, vårt attefallshus på 50 m², har en bastu bredvid WC/bad, med allrum, sovrum och loft.
 
 Isabelle
 
@@ -6175,7 +6256,7 @@ Linnéa, 40 m² 450 000 kr 1 250 000 kr
 
 Isabelle, 50 m², med bastu 535 000 kr 1 325 000 kr
 
-Pulpet 70 och Sadel 90 På förfrågan På förfrågan
+Lilly och Victoria På förfrågan På förfrågan
 
 Priserna är inkl. moms. Frakten tillkommer enligt zon, och grunden ingår bara i paketet med entreprenad. Vad som tillkommer står i Vad kostar ett attefallshus?
 
@@ -6589,7 +6670,7 @@ Skicka förfrågan
 
 ---
 
-# Attefallshus i Stockholm: regler, pris och leverans | Legohus Stockholm
+# Attefallshus i Stockholm: regler, pris, leverans | Legohus Stockholm
 URL: https://legohusstockholm.se/attefallshus-stockholm.html
 
 Guide
@@ -6974,7 +7055,7 @@ Hus som ryms
 
 ### 1 modell upp till 30 m²
 
-Ryms Attefallshus Yasmine 30 m² 2 rum Kräver bygglov Fritidshus Linnéa 40 m² 2 rum Kräver bygglov Fritidshus Isabelle 50 m² 2 rum Kräver bygglov Fritidshus Pulpet 70 70 m² 4 rum Kräver bygglov Fritidshus Sadel 90 90 m² 4 rum
+Ryms Sadeltak · 30–90 m² Yasmine 30 m² 2 rum Kräver bygglov Sadeltak · 30–90 m² Linnéa 40 m² 2 rum Kräver bygglov Sadeltak · 30–90 m² Isabelle 50 m² 2 rum Kräver bygglov Pulpettak · 30–90 m² Lilly 70 m² 4 rum Kräver bygglov Sadeltak · 30–90 m² Victoria 90 m² 4 rum
 
 Inget av våra hus ryms utan bygglov med de här svaren. Med
 bygglov kan det bli större –
@@ -7605,7 +7686,7 @@ URL: https://legohusstockholm.se/om-oss.html
 
 I korthet Platsen först
 
-- 5 husmodeller ett attefallshus och fyra fritidshus
+- 5 husmodeller alla som attefallshus eller fritidshus
 
 - 30–90 m² per hus med ett till tre sovrum
 
@@ -7634,7 +7715,7 @@ och låter varje detalj ha en tydlig funktion.
 
 5
 
-husmodeller, ett attefallshus och fyra fritidshus.
+husmodeller, alla som attefallshus på 30 m² eller fritidshus på 40–90 m².
 
 30–90 m²
 
@@ -7771,7 +7852,7 @@ Skicka förfrågan
 
 ---
 
-# Begär offert på attefallshus och fritidshus i Stockholm | Legohus Stockholm
+# Begär offert på attefallshus och fritidshus | Legohus Stockholm
 URL: https://legohusstockholm.se/kontakt.html
 
 Så går det till Raka besked
@@ -7897,16 +7978,234 @@ Skicka förfrågan
 
 ---
 
-# Bygg online – rita ditt hus i 3D
+# Bygg online: rita ditt hus i 3D med pris direkt | Legohus Stockholm
 URL: https://legohusstockholm.se/rita-hus.html
 
-Bygg online visar Legohus Stockholms fem hus i 3D: Yasmine (30 m²), Linnéa (40 m²), Isabelle (50 m²), Pulpet 70 och Sadel 90. Du väljer modell, paket, kulörer och tillval, ser priset direkt, går in i huset och ställer det i olika miljöer, och skickar huset som en förfrågan. Måtten och planerna kommer från bygglovsritningarna.
+Bygg online
+Linnéa
 
-- Fem husmodeller i 3D
-- Fyra paket med pris direkt (inkl. moms)
-- Kulörer på fasad, tak och fönster
-- Gå in i huset och se rummen
-- Miljöer: villatomt, skog, sjö, kust, vinter och trädgård
-- Planritning med mått
-- Helskärm på dator och mobil
-- Skicka huset som offertförfrågan
+Begär offert
+
+Byt hus
+Spara
+
+Mina hus
+
+Inga sparade hus än. Tryck på Spara så hamnar huset här.
+
+Jämför markerade
+
+Kopiera länk
+Börja om
+
+Linnéa 40 m²
+
+Sammanfattning
+Skicka förfrågan
+
+Hämtar ritningen
+
+Öppna i husritaren
+Dra för att vrida · scrolla för att zooma
+
+Klicka för att gå W A S D W A S D: Gå Dra – titta runt E – öppna Spaken eller tryck för att gå Dra för att se dig om Tryck på dörrar och stolar
+E
+Res dig W
+
+Du står i
+
+Vy
+
+Runt om
+Söder
+Öster
+Norr
+Väster
+Ovanifrån
+
+Ljus
+
+Morgon 07:30
+Dag 13:00
+Gyllene timmen 19:12
+Kväll 21:30
+
+14:00
+
+Miljö
+
+Studio
+Trädgård
+Vinter
+
+Se inne
+Spelläge
+Alla lampor
+Hjälp
+Öppna tak
+Planlösning
+Tomt hus
+Kör iväg
+Vad ingår?
+Hela huset Bottenvåning Loft
+
+Mått
+360°
+Liv
+
+Ladda ned bild
+Helskärm
+Kortkommandon
+
+Runt om
+Söder
+Öster
+Norr
+Väster
+Ovanifrån
+Gå in
+
+Ditt hus
+Planritning
+
+## Linnéa
+
+Byggyta 40 m²
+
+Mått 10 × 4 m
+
+Rum 3
+
+** Hus **
+
+Yasmine Kupa · loft 30 m² 7,5 × 4 m
+
+Linnéa Kupa · loft 40 m² 10 × 4 m
+
+Isabelle Loft · bastu 50 m² 12,5 × 4 m
+
+Lilly Tre sovrum 70 m² 10 × 7 m
+
+Victoria Tre sovrum 90 m² 12 × 7 m
+
+** Fasad **
+
+Stående träpanel.
+
+Ritningens kulör
+
+Fler kulörer
+
+** Tak **
+
+Bandplåt med falsar. Kameran åker upp så att taket syns.
+
+Ritningens kulör
+
+Fler kulörer
+
+** Fönster och plåt **
+
+Fönster och dörrar i trä/aluminium, med foder, vindskivor och plåt i samma kulör.
+
+Ritningens kulör
+
+Fler kulörer
+
+** Produkter i huset Tillverkare **
+
+Välj en del så åker kameran dit och visar vem som gör den. Leverantörer enligt kalkylen, eller likvärdigt.
+
+Klart?
+
+### Sammanfattning
+
+Skicka förfrågan
+Vi hör av oss med pris och tider. Det du valt följer med i meddelandet, och länken sparar allt.
+
+### Linnéa
+
+#### Dina val
+
+#### Paket och pris
+
+#### Planritning
+
+Ur bygglovsritningen
+
+Vi hör av oss med pris och tider. Ytorna kommer från ritningen; exakta mått bekräftas i offerten.
+
+Begär offert
+
+Ladda ned bild
+Spara huset
+
+Mina hus
+
+### Jämför
+
+Husritaren
+
+### Kortkommandon
+
+#### Utsidan
+
+1 – 6 Runt om, Söder, Öster, Norr, Väster, Ovanifrån
+
+← → Nästa väderstreck (med fokus på bilden)
+
+I Se inne eller Se ute
+
+T Öppna taket eller lägg på det
+
+P Planlösning ovanifrån
+
+B Tomt hus: möblerna av och på
+
+M Mått av och på
+
+L Ljusvalen: morgon, dag, gyllene timmen, kväll
+
+#### Inne i huset
+
+W A S D Gå (eller piltangenterna)
+
+Shift Gå fortare medan du håller in den
+
+E Öppna dörrar, sätt dig, tänd lampor
+
+G Spelläge: musen tittar runt
+
+Esc Lämna Spelläget, eller gå ut
+
+Tryck ? när som helst för att visa rutan igen.
+
+Planritning
+
+### Linnéa
+
+Förstora
+
+Ur bygglovsritningen, skala ungefärlig. Norr är uppåt.
+
+Rummen
+
+Ytorna är rummens golvytor enligt ritningen. Exakta mått och utförande bekräftas i offerten.
+
+**3D-modeller från andra skapare**
+
+Några föremål i 3D-vyn bygger på fria modeller från Fab under licensen CC BY 4.0 , förenklade och ändrade av oss:
+
+- Five Birch trees pack (lowpoly, LODs) av LOLIPOP
+
+- Grass Strip along road with rolled curb av marc sawyer
+
+- Wooden Boat 1 JFG av JamyzGenius
+
+- Garden Bed Scan LOWPOLY av sixonetwo
+
+- Garden Seating av Hellz
+
+- The Sound Guy – Animated av Tony Flanagan
+
+Personerna i omgivningen bygger också på City People Free Samples av Denys Almaral (Fab Standard License).

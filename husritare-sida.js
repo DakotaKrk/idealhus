@@ -6,18 +6,18 @@
 // ritare.inneVyer, ritare.miljoLista); annars syns sidan som förut.
 // Inbäddat läge (?inbaddad=1, för husens egna sidor i en iframe): bara scenen och en
 // kort verktygsrad, länk till hela husritaren, och 3D:n startar först när den syns.
-import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261209q';
-import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261209q';
-import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261209q';
+import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261213a';
+import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261213a';
+import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261213a';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { visaGuide3d, guideSteg } from './guide3d.js?v=20261203s';
 
 const MOTOR_V = '20261204d';
 // Standardutseendet: utan val i adressen (och när man kommer tillbaka till sidan med bakåtknappen
-// eller laddar om den) möts man av samma bild varje gång: Linnéa i falurött med svart tak och
-// vita detaljer, vinter, gyllene timmen, kameran i startvyn. Adressen som sidan själv skriver
+// eller laddar om den) möts man av samma bild varje gång: Linnéa i husets egna färger (som på
+// bilderna: falurött, rött plåttak och röda detaljer), vinter, gyllene timmen, kameran i startvyn. Adressen som sidan själv skriver
 // medan man väljer (spara) minns i sessionStorage, så att en delad länk med val fortfarande gäller.
-const STANDARD = 'modell=kupa-40&fasad=falu&tak=svart&detalj=vit&tid=19.2&miljo=vinter';
+const STANDARD = 'modell=kupa-40&tid=19.2&miljo=vinter';
 // Yasmine och Linnéa hette Sadel 30 och Sadel 40, sedan Kupa 30 och Kupa 40 (namnbyten 2026-11-18 och 2026-12-02). Koden, bilderna och
 // planerna har kvar id:na sadel-30/sadel-40; adressen visar kupa-30/kupa-40 och båda läses.
 const MODELL_IN = { 'kupa-30': 'sadel-30', 'kupa-40': 'sadel-40' };
@@ -3098,7 +3098,7 @@ if (kan('spak') && !FOTO) {
 // ---- Vad ingår?: sprängvyn med paketen (husritare-sprang.js) ----
 // Modulen tar knappen, panelen och etiketterna; Se inne, Öppna tak och Planlösning stänger den.
 if (ritare && ritare.sprang && !FOTO && !INB) {
-  import('./husritare-sprang.js?v=20261209q')
+  import('./husritare-sprang.js?v=20261213a')
     .then(m => m.kopplaSprang({ ritare, scen, knapp: document.querySelector('[data-vadingar]'), tillUte: () => bytLage('ute'), lage: vyLage }))
     .catch(e => console.warn('sprängvyn', e));
 }
