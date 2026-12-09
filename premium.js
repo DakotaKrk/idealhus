@@ -500,7 +500,7 @@
       $('.jamforruta__kolumner', ruta).innerHTML = valda.map(function (k) {
         var lank = $('.model-card__media', k).getAttribute('href');
         return '<article class="jamforruta__hus">' +
-          '<img src="images/' + k.getAttribute('data-bild') + '" srcset="images/' + k.getAttribute('data-bild').replace('.webp', '-800.webp') + ' 800w, images/' + k.getAttribute('data-bild') + ' 1600w" sizes="(max-width: 700px) 92vw, 460px" alt="">' +
+          '<img src="images/' + k.getAttribute('data-bild') + '" srcset="images/' + k.getAttribute('data-bild').replace('.webp', '-800.webp') + ' 800w, images/' + k.getAttribute('data-bild') + ' 1600w" sizes="(max-width: 700px) 92vw, 460px" alt="Huset ' + k.getAttribute('data-namn') + '">' +
           '<h3>' + k.getAttribute('data-namn') + '</h3>' +
           '<dl>' +
           '<div><dt>Yta</dt><dd>' + stapel(tal(k, 'yta'), storstYta, 'm²') + '</dd></div>' +
@@ -2262,7 +2262,7 @@
       var bild = document.createElement('img');
       bild.className = 'hus3dvy__felbild';
       bild.src = 'images/hus-' + id + '.webp';
-      bild.alt = '';
+      bild.alt = 'Huset';
       var ruta = document.createElement('div');
       ruta.className = 'hus3dvy__fel';
       ruta.innerHTML = '<p>3D-modellen kunde inte laddas.</p><button type="button">Försök igen</button>';
@@ -2524,7 +2524,7 @@
     if (!bak) {
       bak = document.createElement('img');
       bak.className = 'helbild__bak';
-      bak.alt = '';
+      bak.alt = img.alt || '';
       bak.setAttribute('aria-hidden', 'true');
       bak.decoding = 'async';
       if (img.getAttribute('loading') === 'lazy') bak.loading = 'lazy';
