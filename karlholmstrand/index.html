@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karlholm Strand – Havsnära boende vid Nordupplands kust</title>
+<meta name="description" content="Karlholm Strand – ett framtidsprojekt vid Nordupplands kust. Havsnära bostäder med egen brygga, marina med upp till 500 båtplatser, lokaler, hotell och restaurang.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e2230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..500,100;1,9..144,300..500,100&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="foto/hero.jpg">
+<link rel="stylesheet" href="stil.css?v=90">
+<script>if (/[?&]static/.test(location.search)) document.documentElement.classList.add('stilla');
+try { if (window.self !== window.top) document.documentElement.classList.add('inbaddad'); } catch (e) { document.documentElement.classList.add('inbaddad'); }</script>
+</head>
+<body>
+<div class="korn" aria-hidden="true"></div>
+<div class="matare" aria-hidden="true"></div>
+<div class="markor" aria-hidden="true"></div>
+
+<div class="intro" aria-hidden="true">
+  <div class="intro__inne">
+    <img class="intro__krona" src="foto/Karlholmstrand-Webb-WHI.png" alt="">
+    <div class="intro__namn" data-bokstaver>Karlholm Strand</div>
+    <div class="intro__linje"><i></i></div>
+  </div>
+</div>
+
+<!-- Symmetrisk meny: tre länkar, loggan i mitten, tre länkar -->
+<a class="ios-cta" href="#kontakt" aria-label="Gör en intresseanmälan">Bo vid havet <b>Intresseanmälan</b></a>
+<header class="meny">
+  <nav class="meny__sida" aria-label="Meny vänster">
+    <a href="#bostader">Bostäder</a><a href="#karta">Området</a><a href="#hamnen">Hamnen</a>
+  </nav>
+  <a class="logga" href="#top" aria-label="Karlholm Strand, till toppen"><img src="foto/Karlholmstrand-Webb-WHI.png" alt="Karlholm Strand"></a>
+  <nav class="meny__sida meny__sida--h" aria-label="Meny höger">
+    <a href="#lokaler">Lokaler</a><a href="#historik">Historik</a><a class="meny__cta" href="#kontakt">Intresseanmälan</a>
+  </nav>
+  <button class="hamburgare" aria-label="Öppna menyn" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<div class="mmeny" aria-hidden="true">
+  <img src="foto/Karlholmstrand-Webb-WHI.png" alt="" class="mmeny__krona">
+  <a href="#bostader">Bostäder</a>
+  <a href="#karta">Området</a>
+  <a href="#hamnen">Hamnen</a>
+  <a href="#lokaler">Lokaler</a>
+  <a href="#historik">Historik</a>
+  <a href="#aktuellt">Aktuellt</a>
+  <a class="knapp" href="#kontakt">Gör intresseanmälan</a>
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" aria-label="Välkommen">
+    <div class="hero__bild" data-parallax>
+      <picture><source media="(max-width: 700px)" srcset="foto/hero-mobil.jpg"><img src="foto/hero.jpg" alt="Röda radhus vid kajen i kvällsljus, segelbåt och svensk flagga vid Karlholmsfjärden" id="heroBild"></picture>
+      <canvas id="vatten" aria-hidden="true" data-grans="0.77"></canvas>
+    </div>
+    <div class="hero__sol" aria-hidden="true"></div>
+    <div class="hero__inne">
+      <h1><span class="rad"><span>Ett nytt ansikte</span></span><span class="rad"><span><em>mot havet</em></span></span></h1>
+      <p class="hero__under tona t2">Havsnära bostäder med egen brygga, en ny marina och liv året runt i det gamla bruket i Karlholm.</p>
+      <div class="hero__knappar tona t3">
+        <a class="knapp" href="#bostader" data-magnet>Se bostäderna <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <button class="knapp knapp--glas" data-film data-magnet>Se filmen <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+      </div>
+    </div>
+    <div class="hero__fot tona t3">
+      <div class="hero__fakta">
+        <span class="piller"><b>3 km</b> strandtomt</span>
+        <span class="piller"><b>500</b> båtplatser</span>
+        <span class="piller"><b>1 000</b> nya hem</span>
+      </div>
+      <span class="rulla" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <div class="band" aria-hidden="true">
+    <div class="band__spar">
+      <span>Bostäder vid havet</span><span>Egen brygga</span><span>Marina</span><span>Eventhall</span><span>Hotell Havsporten</span><span>Bacchus Restaurang &amp; Bar</span><span>Vinterförvaring</span>
+      <span>Bostäder vid havet</span><span>Egen brygga</span><span>Marina</span><span>Eventhall</span><span>Hotell Havsporten</span><span>Bacchus Restaurang &amp; Bar</span><span>Vinterförvaring</span>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <section class="avsnitt avsnitt--ljus" id="om">
+    <div class="wrap centrerad">
+      <span class="etikett upp">Karlholm Strand</span>
+      <div class="ornament upp"><i></i><b></b><i></i></div>
+      <p class="citat" data-ord>Längs en drygt tre kilometer lång strandtomt får det gamla bruket ett <em>helt nytt ansikte</em> mot havet och skärgården.</p>
+      <div class="siffror">
+        <div class="siffra upp" style="--d:.0s"><b><span data-tal="3.5" data-dec="1">0</span><small>mdkr</small></b><span>totalt projektvärde</span></div>
+        <div class="siffra upp" style="--d:.08s"><b><span data-tal="1000">0</span></b><span>nybyggda bostäder totalt</span></div>
+        <div class="siffra upp" style="--d:.16s"><b><span data-tal="130">0</span></b><span>strandnära bostäder</span></div>
+        <div class="siffra upp" style="--d:.24s"><b><span data-tal="38000">0</span><small>m²</small></b><span>hamnområde</span></div>
+        <div class="siffra upp" style="--d:.32s"><b><span data-tal="500">0</span></b><span>båtplatser när hamnen är klar</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRE VÄGAR -->
+  <section class="avsnitt avsnitt--ljus" style="padding-top:0">
+    <div class="wrap">
+      <div class="huvud">
+        <span class="etikett upp">Vad söker du?</span>
+        <h2 class="upp">Tre vägar till <em>havet</em></h2>
+        <div class="ornament upp"><i></i><b></b><i></i></div>
+        <p class="ingress upp">Ett hem med egen brygga, en lokal med bruksmiljöns charm eller en båtplats i den nya marinan.</p>
+      </div>
+      <div class="vagar">
+        <a class="kort3d upp" href="#bostader" data-tilt style="--d:0s"><img src="foto/image3.jpg" alt="Rött hus med gräsmatta och egen brygga"><span class="glans"></span>
+          <div class="kort3d__inne"><span class="kort3d__nr">01</span><h3>Bostad</h3><p>Inget strandskydd – husen byggs direkt vid havet.</p><span class="las">Se bostäderna <i>→</i></span></div></a>
+        <a class="kort3d upp" href="#lokaler" data-tilt style="--d:.1s"><img src="foto/eventhall-0.jpg" alt="Flygbild över bruksområdets lokaler vid havet"><span class="glans"></span>
+          <div class="kort3d__inne"><span class="kort3d__nr">02</span><h3>Lokal</h3><p>Moderna lokaler med bevarad historisk charm.</p><span class="las">Se lokalerna <i>→</i></span></div></a>
+        <a class="kort3d upp" href="#hamnen" data-tilt style="--d:.2s"><img src="foto/Hamnen-1.jpg" alt="Båtar vid de nya betongbryggorna"><span class="glans"></span>
+          <div class="kort3d__inne"><span class="kort3d__nr">03</span><h3>Båtplats</h3><p>38 000 m² hamn med plats för upp till 500 båtar.</p><span class="las">Se hamnen <i>→</i></span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D-KARTA -->
+  <section class="karta" id="karta" aria-label="Området i 3D">
+    <div class="karta__fast">
+      <div class="karta__text">
+        <span class="etikett">Området i 3D</span>
+        <h2>Utforska <em>Karlholm Strand</em></h2>
+        <p class="ingress">Rulla för att vrida modellen. Dra för att snurra. Tryck på en punkt.</p>
+      </div>
+      <canvas id="karta3d" aria-label="3D-modell av Karlholm Strand"></canvas>
+      <div class="karta__scen" id="kartscen">
+        <div class="karta__plan" id="kartplan">
+          <img src="foto/Oversikt-illustration-20-08.jpg" alt="Översiktsillustration av Karlholm Strand med bruksområdet, marinan och bostäderna längs stranden">
+        </div>
+      </div>
+      <div class="karta__nalar" id="kartnalar">
+        <div class="nal" data-u=".50" data-v=".57"><button class="nal__knapp"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M5 13a7 7 0 0 0 14 0M8 10h8"/></svg></i>Marinan</button><div class="nal__ruta"><b>Marinan</b>Upp till 500 båtplatser, 260 m betongbryggor och båtmack med kiosk.</div></div>
+        <div class="nal" data-u=".427" data-v=".674"><button class="nal__knapp"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5"/></svg></i>BRF Karlholm Strand 1</button><div class="nal__ruta"><b>Radhus vid kajen</b>Bostäder i första raden mot fjärden, nära marinan.<button type="button" class="nal__3d" data-hus3d="1">Gå till Terasshusen i 3D</button></div></div>
+        <div class="nal" data-u=".19" data-v=".38"><button class="nal__knapp"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l5 3V10l5 3V6h4l1 14zM3 20h18"/></svg></i>Bruket</button><div class="nal__ruta"><b>Bruksområdet</b>Eventhall på 2 500 m², garage, verkstäder, hotell och restaurang.</div></div>
+        <div class="nal" data-u=".58" data-v=".27"><button class="nal__knapp"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></i>Kanalerna</button><div class="nal__ruta"><b>Bostäder vid kanalerna</b>Radhus och parhus med egen brygga och takterrass.</div></div>
+        <div class="nal" data-u=".80" data-v=".36"><button class="nal__knapp"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="4"/><path d="M12 4v2M5 13H3M21 13h-2M6.5 7.5l1.4 1.4M17.5 7.5l-1.4 1.4M3 19h18"/></svg></i>Strandvillor</button><div class="nal__ruta"><b>Villor vid vattnet</b>Hus och tomter i norra delen, alla med vatten intill.</div></div>
+      </div>
+      <p class="karta__not">Illustration. Placeringarna är ungefärliga.</p>
+    </div>
+  </section>
+
+  <!-- BOSTÄDER -->
+  <section class="avsnitt avsnitt--sand" id="bostader">
+    <div class="wrap">
+      <div class="huvud">
+        <span class="etikett upp">Bostäder</span>
+        <h2 class="upp">Hitta ditt hem <em>vid vattnet</em></h2>
+        <div class="ornament upp"><i></i><b></b><i></i></div>
+        <p class="ingress upp">Området omfattas inte av strandskydd, så husen kan byggas direkt vid havet – de flesta med egen brygga.</p>
+      </div>
+      <div class="filter upp" role="group" aria-label="Filtrera bostäder">
+        <span class="filter__kula" aria-hidden="true"></span>
+        <button class="vald" data-f="alla">Alla <sup>8</sup></button>
+        <button data-f="radhus">Radhus <sup>4</sup></button>
+        <button data-f="lgh">Lägenheter <sup>2</sup></button>
+        <button data-f="parhus">Parhus <sup>2</sup></button>
+        <button data-f="villa">Villor &amp; tomter <sup>2</sup></button>
+      </div>
+      <div class="projekt">
+        <article class="proj upp" data-typ="radhus lgh"><div class="proj__bild"><img src="foto/image1.jpg" alt="Röda radhus längs kajen och marinan" loading="lazy"><span class="proj__typ">Radhus &amp; lägenheter</span></div>
+          <div class="proj__inne"><h3>BRF Karlholmsfjärden</h3><p>Intill torget och nära den nya marinan.</p><div class="proj__antal"><span><b>40</b> bostäder</span></div></div></article>
+        <article class="proj upp" data-typ="lgh" style="--d:.06s"><div class="proj__bild"><img src="foto/boende-3.jpg" alt="Utsikt över fjärden" loading="lazy"><span class="proj__typ">Lägenheter</span></div>
+          <div class="proj__inne"><h3>Kv Själön</h3><p>Havsutsikt och egen balkong eller uteplats.</p><div class="proj__antal"><span><b>ca 250</b> lägenheter</span></div></div></article>
+        <article class="proj upp" data-typ="radhus" style="--d:.12s"><div class="proj__bild"><img src="foto/boende-2.jpg" alt="Vita radhus i tre plan vid vattnet" loading="lazy"><span class="proj__typ">Radhus</span></div>
+          <div class="proj__inne"><h3>Terasshusen</h3><p>Radhus i tre plan, centralt och direkt vid vattnet.</p><div class="proj__antal"><span><b>9</b> radhus</span><span class="proj__brygga">Egen brygga</span></div><div class="proj__hus3d" aria-label="Terasshusen i 3D"><button type="button" class="proj__hus3d-alla" data-hus3d="1">Utforska i 3D</button><button type="button" class="ks-sc-knapp" data-showcase="rad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 18.5 7v8L12 18.5 5.5 15V7z"/><path d="M5.5 7 12 10.5 18.5 7M12 10.5v8"/><path d="M2.5 8.5v7M21.5 8.5v7"/></svg><span>Showcase</span><small>3D i fokus</small></button><button type="button" class="proj__hus3d-nr" data-hus3d="1" aria-label="Hus 1 i 3D">1</button><button type="button" class="proj__hus3d-nr" data-hus3d="2" aria-label="Hus 2 i 3D">2</button><button type="button" class="proj__hus3d-nr" data-hus3d="3" aria-label="Hus 3 i 3D">3</button><button type="button" class="proj__hus3d-nr" data-hus3d="4" aria-label="Hus 4 i 3D">4</button><button type="button" class="proj__hus3d-nr" data-hus3d="5" aria-label="Hus 5 i 3D">5</button><button type="button" class="proj__hus3d-nr" data-hus3d="6" aria-label="Hus 6 i 3D">6</button><button type="button" class="proj__hus3d-nr" data-hus3d="7" aria-label="Hus 7 i 3D">7</button><button type="button" class="proj__hus3d-nr" data-hus3d="8" aria-label="Hus 8 i 3D">8</button><button type="button" class="proj__hus3d-nr" data-hus3d="9" aria-label="Hus 9 i 3D">9</button></div></div></article>
+        <article class="proj upp" data-typ="radhus parhus" style="--d:.18s"><div class="proj__bild proj__bild--kanal"><img src="foto/Oversikt-illustration-20-08.jpg" alt="Illustration av kanalerna med bostäder" loading="lazy"><span class="proj__typ">Radhus &amp; parhus</span></div>
+          <div class="proj__inne"><h3>Kanalhusen</h3><p>Runt den centrala kanalen, alla med takterrass.</p><div class="proj__antal"><span><b>55</b> hus</span><span class="proj__brygga">Egen brygga</span></div></div></article>
+        <article class="proj upp" data-typ="villa"><div class="proj__bild"><img src="foto/topImgDemo-3-Overlay-BLK.jpg" alt="Skärgården utanför Karlholm" loading="lazy"><span class="proj__typ">Villatomter</span></div>
+          <div class="proj__inne"><h3>Havstomterna</h3><p>Villatomter i den norra delen av området.</p><div class="proj__antal"><span><b>9</b> tomter</span></div></div></article>
+        <article class="proj upp" data-typ="parhus" style="--d:.06s"><div class="proj__bild"><img src="foto/image3.jpg" alt="Rött parhus med gräsmatta och brygga" loading="lazy"><span class="proj__typ">Parhus · 108 m²</span></div>
+          <div class="proj__inne"><h3>Havsblicken</h3><p>Ca 30 bostäder. Etapp 1: tre parhus i ett plan.</p><div class="proj__antal"><span><b>3</b> parhus</span><span class="proj__brygga">Egen brygga</span></div></div></article>
+        <article class="proj upp" data-typ="radhus" style="--d:.12s"><div class="proj__bild"><img src="foto/boende-1.jpg" alt="Röda radhus med trädäck vid vattnet" loading="lazy"><span class="proj__typ">Radhus</span></div>
+          <div class="proj__inne"><h3>Skurviken</h3><p>Radhus på egna fastigheter i norra delen.</p><div class="proj__antal"><span><b>10</b> radhus</span><span class="proj__brygga">Egen brygga</span></div></div></article>
+        <article class="proj upp" data-typ="villa" style="--d:.18s"><div class="proj__bild"><img src="foto/topImg1.jpg" alt="Flygbild över området och skärgården" loading="lazy"><span class="proj__typ">Villor</span></div>
+          <div class="proj__inne"><h3>Älvsbyhus</h3><p>Villor i samarbete med Älvsbyhus.</p><div class="proj__antal"><span><b>6</b> villor</span></div></div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HAMNEN -->
+  <section class="avsnitt avsnitt--ljus" id="hamnen">
+    <div class="wrap">
+      <div class="huvud">
+        <span class="etikett upp">Hamn &amp; marina</span>
+        <h2 class="upp">Ett levande <em>maritimt centrum</em></h2>
+        <div class="ornament upp"><i></i><b></b><i></i></div>
+        <p class="ingress upp">Byggd för de största motor- och segelbåtarna i våra vatten. Djupet i farled och hamn planeras att ökas från dagens 1,8 meter.</p>
+      </div>
+      <div class="triptyk" id="triptyk">
+        <figure class="triptyk__sida upp"><img src="foto/SoMe-FB-250625-1-CLEAN.jpg" alt="De nya bryggorna sedda från land" loading="lazy"><figcaption>Nya betongbryggor</figcaption></figure>
+        <figure class="triptyk__mitt upp" style="--d:.1s"><img src="foto/SoMe-FB-250625-2-CLEAN.jpg" alt="Hamnen och bryggorna från ovan" loading="lazy"><span class="stampel"><b>500</b>båtplatser</span></figure>
+        <figure class="triptyk__sida upp" style="--d:.2s"><img src="foto/Hamnen-1.jpg" alt="Båtar förtöjda vid betongbryggan" loading="lazy"><figcaption>Lugnt vatten, egen plats</figcaption></figure>
+      </div>
+      <div class="fakta">
+        <div class="upp"><b>38 000 m²</b><span>hamnområde</span></div>
+        <div class="upp" style="--d:.06s"><b>500</b><span>båtplatser</span></div>
+        <div class="upp" style="--d:.12s"><b>260 m</b><span>betongbryggor</span></div>
+        <div class="upp" style="--d:.18s"><b>1 500 m²</b><span>restaurang, café &amp; bar</span></div>
+        <div class="upp" style="--d:.24s"><b>Båtmack</b><span>med kiosk och drivmedel</span></div>
+      </div>
+      <div class="tidslinje" id="tidslinje">
+        <div class="upp"><small>Hösten 2023</small><p>260 meter betongbryggor köps in.</p></div>
+        <div class="upp" style="--d:.08s"><small>Slutet av 2024</small><p>Bryggorna fraktas till Karlholm.</p></div>
+        <div class="upp" style="--d:.16s"><small>Juni 2025</small><p>Första bryggan sjösätts.</p></div>
+        <div class="upp" style="--d:.24s"><small>Nu</small><p>Fler bryggor byggs. Anmälan är öppen.</p></div>
+      </div>
+      <div class="centrerad upp"><a class="knapp knapp--mork" href="#kontakt" data-amne="batplats" data-magnet>Anmäl intresse för båtplats <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </div>
+  </section>
+
+  <!-- FILM -->
+  <section class="film">
+    <div class="wrap">
+      <button class="film__ram upp" data-film id="filmram" aria-label="Spela filmen om Karlholm Strand">
+        <img src="foto/film-omslag.jpg" alt="" loading="lazy">
+        <span class="film__spela"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="film__tid">Spela filmen</span>
+        <span class="film__text"><span class="etikett">Film</span><span class="film__rubrik">Karlholm Strand från ovan</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- LOKALER -->
+  <section class="avsnitt lokaler" id="lokaler">
+    <div class="wrap">
+      <div class="huvud">
+        <span class="etikett upp">Lokaler</span>
+        <h2 class="upp">Bruksmiljö med <em>nya möjligheter</em></h2>
+        <div class="ornament upp"><i></i><b></b><i></i></div>
+        <p class="ingress upp">Unika lokaler ett stenkast från havet – för event, verksamhet, garage och förvaring. Både köp och hyra.</p>
+      </div>
+      <div class="lok__stor upp"><img src="foto/eventhall-1.jpg" alt="Den nybyggda eventhallen invändigt" loading="lazy">
+        <div><span class="etikett">Eventhallen</span><h3>2 500 m² ett stenkast från havet</h3><p>6 meters takhöjd. Restaurang vägg i vägg och hotell tvärs över gatan.</p>
+          <div class="chips"><span>Mässor</span><span>Konserter</span><span>Marknader</span><span>Företagsevent</span><span>7 toaletter</span></div></div></div>
+      <div class="lok">
+        <div class="lok__ruta upp"><img src="foto/PageGalleryImg-lokaler-4.jpg" alt="Garageportar i rad" loading="lazy"><div><h3>Garage bil &amp; båt</h3><p>Friköpta garage eller flexibel hyra.</p></div></div>
+        <div class="lok__ruta upp" style="--d:.08s"><img src="foto/PageGalleryImg-lokaler-1.jpg" alt="Verksamhetslokal med stora fönster" loading="lazy"><div><h3>Verksamhet</h3><p>Lokaler och verkstad i bruksmiljö.</p></div></div>
+        <div class="lok__ruta upp" style="--d:.16s"><img src="foto/Vinterforvaring-2.jpg" alt="Båtar i vinterförvaring" loading="lazy"><div><h3>Vinterförvaring</h3><p>Tempererat och övervakat dygnet runt.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORIK -->
+  <section class="historik" id="historik" aria-label="Historik">
+    <div class="historik__fast">
+      <div class="wrap huvud historik__huvud">
+        <span class="etikett">Historik</span>
+        <h2>Från smedja till <em>framtidsprojekt</em></h2>
+      </div>
+      <div class="historik__spar" id="historikspar">
+        <div class="ar"><figure><img src="foto/11_sagen_fran_sjosidan.jpg" alt="Sågen sedd från sjösidan, gammalt vykort" loading="lazy"></figure><b>1729</b><p>Charles de Geer flyttar en masugn från Lövstabruk. Bruket får namnet Karlholm.</p></div>
+        <div class="ar"><figure><img src="foto/Karlholm-2407-2.jpg" alt="Lancashiresmedjan med de höga skorstenarna" loading="lazy"></figure><b>1880</b><p>Lancashiresmedjan anläggs – det verkliga genombrottet för bruket.</p></div>
+        <div class="ar"><figure><img src="foto/12_karlitfabriken.jpg" alt="Karlitfabriken, gammalt fotografi" loading="lazy"></figure><b>1940</b><p>Karlit bygger ett modernt centrum med Konsum, post och järnhandel.</p></div>
+        <div class="ar"><figure><img src="foto/20_porosa_manufakturavdelningen.jpg" alt="Arbetare i fabrikens manufakturavdelning" loading="lazy"></figure><b>1990-tal</b><p>IKEA blir ägare och läget för bruket blir bättre.</p></div>
+        <div class="ar"><figure><img src="foto/50_hardning_och_sagningssal.jpg" alt="Fabrikens härdnings- och sågningssal" loading="lazy"></figure><b>2012</b><p>Fabriken stängs och en industriell epok tar slut.</p></div>
+        <div class="ar"><figure><img src="foto/Karlholm-2407-1.jpg" alt="Klocktornet i Karlholm" loading="lazy"></figure><b>2013</b><p>Bruket säljs på auktion. Invånarna lägger 800 m² gatsten på Kvarntorget.</p></div>
+        <div class="ar"><figure><img src="foto/image2.jpg" alt="Illustration av nya bostäder vid kajen" loading="lazy"></figure><b class="guld">I dag</b><p>Karlholm Strand blandar byggnadsminnen och nya hem vid havet.</p></div>
+      </div>
+      <div class="historik__matare"><i></i></div>
+    </div>
+  </section>
+
+  <!-- UPPLEV -->
+  <section class="avsnitt avsnitt--ljus">
+    <div class="wrap">
+      <div class="huvud">
+        <span class="etikett upp">Bo, ät &amp; stanna</span>
+        <h2 class="upp">Liv året <em>runt</em></h2>
+        <div class="ornament upp"><i></i><b></b><i></i></div>
+      </div>
+      <div class="upplev">
+        <a class="upp" href="http://bacchusrestaurangbar.se/" target="_blank" rel="noopener"><img src="foto/Webbanner-Bacchus-250410.jpg" alt="Gäster i Bacchus restaurang" loading="lazy"><div><span class="etikett">Restaurang</span><h3>Bacchus Restaurang &amp; Bar</h3><p>Dagens lunch på vardagar och helgmeny.</p><span class="las">Se menyerna <i>→</i></span></div></a>
+        <a class="upp" href="https://www.havsporten.se" target="_blank" rel="noopener" style="--d:.1s"><img src="foto/Karlholm-1.jpg" alt="Bruksmiljön vid vattnet i Karlholm" loading="lazy"><div><span class="etikett">Hotell</span><h3>Hotell Havsporten</h3><p>Boende i en av de gamla bruksbyggnaderna.</p><span class="las">Boka rum <i>→</i></span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- AKTUELLT -->
+  <section class="avsnitt avsnitt--sand" id="aktuellt">
+    <div class="wrap">
+      <div class="huvud">
+        <span class="etikett upp">Nyhetsbloggen</span>
+        <h2 class="upp">Aktuellt</h2>
+        <div class="ornament upp"><i></i><b></b><i></i></div>
+      </div>
+      <div class="nyheter">
+        <a class="nyhet upp" href="https://www.karlholmstrand.se/2026/11/03/karlholms-motorcenter-oppnar-ny-verkstad-for-bil-och-bat-i-karlholm-strand/"><figure><img src="foto/Blogg-261103.jpg" alt="Två mekaniker framför nya verkstaden" loading="lazy"></figure><small>3 november 2026</small><h3>Karlholms Motorcenter öppnar – ny verkstad för bil och båt</h3></a>
+        <a class="nyhet upp" style="--d:.08s" href="https://www.karlholmstrand.se/2026/08/14/bo-osterberg-har-lamnat-oss/"><figure><img src="foto/Blogg-260814.jpg" alt="Bo Österberg vid sin båt" loading="lazy"></figure><small>14 augusti 2026</small><h3>Bo Österberg har lämnat oss</h3></a>
+        <a class="nyhet upp" style="--d:.16s" href="https://www.karlholmstrand.se/2026/08/11/sakra-inomhusforvaring-och-din-nya-batplats-for-2027/"><figure><img src="foto/Blogg-260811.jpg" alt="Båtar under snö" loading="lazy"></figure><small>11 augusti 2026</small><h3>Säkra inomhusförvaring och din båtplats för 2027</h3></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTAKT -->
+  <section class="avsnitt kontakt" id="kontakt">
+    <div class="wrap">
+      <div class="huvud">
+        <span class="etikett upp">Kontakt &amp; intresseanmälan</span>
+        <h2 class="upp">Bli en del av <em>Karlholm Strand</em></h2>
+        <div class="ornament upp"><i></i><b></b><i></i></div>
+        <p class="ingress upp">Tre snabba steg. Vi hör av oss med information om just det du är intresserad av.</p>
+      </div>
+      <form class="guide upp" id="guide" novalidate>
+        <div class="guide__steg"><i class="pa"></i><i></i><i></i></div>
+        <div class="guide__vy aktiv" data-steg="1">
+          <h3>Vad är du intresserad av?</h3>
+          <div class="val" data-grupp="amne">
+            <button type="button" data-v="Bostad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><b>Bostad</b><span>Radhus, lägenhet, villa</span></button>
+            <button type="button" data-v="Båtplats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M12 4l6 9h-6"/><path d="M3 16h18l-2.5 4h-13z"/></svg><b>Båtplats</b><span>Säsong 2026/2027</span></button>
+            <button type="button" data-v="Lokal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-7h10v7M7 17h10"/></svg><b>Lokal</b><span>Event, verksamhet, garage</span></button>
+            <button type="button" data-v="Vinterförvaring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/></svg><b>Vinterförvaring</b><span>Båt, husvagn, bil, MC</span></button>
+          </div>
+        </div>
+        <div class="guide__vy" data-steg="2">
+          <h3>När är det aktuellt?</h3>
+          <div class="val" data-grupp="tid">
+            <button type="button" data-v="Så snart som möjligt"><b>Så snart som möjligt</b><span>Inom ett halvår</span></button>
+            <button type="button" data-v="Inom 1–2 år"><b>Inom 1–2 år</b><span>Planerar framåt</span></button>
+            <button type="button" data-v="Vill bara ha information"><b>Bara information</b><span>Håll mig uppdaterad</span></button>
+            <button type="button" data-v="Som investerare"><b>Som investerare</b><span>Kontakta mig</span></button>
+          </div>
+        </div>
+        <div class="guide__vy" data-steg="3">
+          <h3>Dina uppgifter</h3>
+          <div class="falt">
+            <label>Namn<input name="namn" autocomplete="name" required></label>
+            <label>E-post<input name="epost" type="email" autocomplete="email" required></label>
+            <label>Telefon<input name="tel" type="tel" autocomplete="tel"></label>
+            <label>Meddelande<textarea name="medd" rows="3" placeholder="Valfritt"></textarea></label>
+          </div>
+        </div>
+        <div class="guide__vy" data-steg="4">
+          <div class="klart"><div class="bock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>
+            <h3>Tack!</h3><p>Ditt mejlprogram öppnas med anmälan ifylld. Skicka den, så hör vi av oss.</p></div>
+        </div>
+        <div class="guide__nav">
+          <button type="button" class="tillbaka" hidden>← Tillbaka</button>
+          <button type="button" class="knapp nasta" disabled>Nästa <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      <div class="kontakt__info upp">
+        <a href="mailto:kontakt@karlholmstrand.se"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></i><small>Projektet</small><span>kontakt@karlholmstrand.se</span></a>
+        <a href="mailto:hamn@karlholmstrand.se"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8 10h8"/></svg></i><small>Hamn &amp; båtplats</small><span>hamn@karlholmstrand.se</span></a>
+        <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><small>Besöksadress</small><span>Kanalvägen 12, Karlholmsbruk</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="sidfot">
+  <div class="sidfot__namn" aria-hidden="true" data-glid>Karlholm Strand</div>
+  <div class="wrap sidfot__inne">
+    <img src="foto/Karlholmstrand-Webb-WHI.png" alt="Karlholm Strand" class="sidfot__logga">
+    <p>Framtidsprojekt vid Nordupplands kust. Havsnära boende, lokaler och service med småbåtshamn intill.</p>
+    <nav class="sidfot__lankar" aria-label="Sidfot">
+      <a href="#bostader">Bostäder</a><a href="#hamnen">Hamnen</a><a href="#lokaler">Lokaler</a><a href="#historik">Historik</a><a href="#aktuellt">Aktuellt</a><a href="https://www.facebook.com/karlholmstrand" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/karlholmstrand/" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <form class="brev" id="brev"><input type="email" placeholder="Din e-post för nyhetsbrevet" aria-label="Din e-post" required><button class="knapp">Prenumerera</button></form>
+  </div>
+  <div class="wrap sidfot__botten"><span>© Karlholm Strand · Kanalvägen 12, 819 40 Karlholmsbruk</span><span>·</span><a href="https://www.karlholmstrand.se/integritetspolicy/">Integritetspolicy</a></div>
+</footer>
+
+<div class="modal" id="filmmodal" aria-hidden="true"><button class="modal__stang" aria-label="Stäng">×</button><div class="modal__ram"></div></div>
+
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="rorelse.js?v=47"></script>
+<script type="module" src="hus3d.js?v=62"></script>
+<script src="showcase.js?v=3" defer></script>
+  <script type="module" src="karta3d.js?v=115"></script>
+</body>
+</html>
