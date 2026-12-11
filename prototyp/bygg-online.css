@@ -502,6 +502,18 @@ html.byggapp .kprod.kprod--panel { background: rgba(22, 20, 17, 0.97); -webkit-b
   html.byggapp:not(.inbaddad) .kf__verktyg > .kf__vgrupp:has(.kf__sol) > * { order: 3; }
   html.byggapp:not(.inbaddad) .kf__verktyg > .kf__vgrupp:not(:has(.kf__vk--inne)):not(:has(.kf__sol)) > * { order: 4; }
 }
+/* Verktygsraden dras ut: när det finns plats kommer vinklar, bildnedladdning och snurra fram i raden
+   i stället för att bara finnas på dator (förut stod raden halvtom med reglaget utdraget) */
+@media (min-width: 560px) and (max-width: 900px) {
+  html.byggapp:not(.inbaddad) .kf__verktyg .kf__meny:has(> .kf__vk[data-vy-knapp]) { display: contents; }
+  html.byggapp:not(.inbaddad) .kf__verktyg .kf__vk[data-vy-knapp] { display: inline-flex; }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+  html.byggapp:not(.inbaddad) .kf__verktyg .kf__vk[data-ladda] { display: inline-flex; }
+}
+@media (min-width: 680px) and (max-width: 900px) {
+  html.byggapp:not(.inbaddad) .kf__scen:not(.kf__scen--inne) .kf__verktyg .kf__vk[data-snurra] { display: inline-flex; }
+}
 /* Mobil: hela priset syns bredvid offertknappen (det klipptes "från 1 250 000 k") */
 @media (max-width: 420px) {
   html.byggapp .btopp__offert { padding-left: 18px !important; padding-right: 16px !important; }
