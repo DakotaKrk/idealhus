@@ -484,17 +484,23 @@ html.byggapp .kprod.kprod--panel { background: rgba(22, 20, 17, 0.97); -webkit-b
   .bpanel__huvud .bflik span { display: none !important; }
   .bpanel__huvud .bflikar__markor { display: none !important; }
 }
-/* Mobil: verktygsradens ikoner med lika avstånd – grupperna och skiljestrecken räknas inte för sig */
-@media (max-width: 760px) {
-  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__vgrupp:not(.kf__vgrupp--tom) { display: contents; }
-  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__streck { display: none; }
-  html.byggapp:not(.inbaddad) .kf__verktyg--ikon .kf__sol { min-width: 44px; justify-content: center; }
+/* Mobil och platta: verktygsradens ikoner (och solreglaget) med lika avstånd i alla lägen, ute som inne –
+   grupperna och skiljestrecken räknas inte för sig (ute-läget, --trang, fick förut ett glapp före solen) */
+@media (max-width: 900px) {
+  html.byggapp:not(.inbaddad) .kf__verktyg > .kf__vgrupp:not(.kf__vgrupp--tom) { display: contents; }
+  html.byggapp:not(.inbaddad) .kf__verktyg > .kf__streck { display: none; }
+  html.byggapp:not(.inbaddad) .kf__verktyg .kf__sol { min-width: 44px; justify-content: center; }
+  /* solgruppen växte (flex 1) och åt upp allt ledigt utrymme: lika bred som sitt innehåll, reglaget fast bredd */
+  html.byggapp:not(.inbaddad) .kf__verktyg .kf__sol { flex: 0 0 auto; padding: 0; gap: 8px; }
+  html.byggapp:not(.inbaddad) .kf__verktyg .kf__sol .kf__ljusknapp { margin: 0; }
+  html.byggapp:not(.inbaddad) .kf__verktyg .kf__sol .kf__meny--ljus { flex: 0 0 44px; width: 44px; justify-content: center; }
+  html.byggapp:not(.inbaddad) .kf__verktyg .kf__sol .ritare__reglage { flex: 0 0 auto; width: clamp(110px, 22vw, 170px); }
   /* vinkelknappen är gömd på mobil – dess tomma ram ska inte ta ett mellanrum */
-  html.byggapp:not(.inbaddad) .kf__verktyg--ikon .kf__meny:has(> .kf__vk[data-vy-knapp]) { display: none; }
+  html.byggapp:not(.inbaddad) .kf__verktyg .kf__meny:has(> .kf__vk[data-vy-knapp]) { display: none; }
   /* samma ordning som grupperna hade: vyerna, ljuset, resten */
-  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__vgrupp:has(.kf__vk--inne) > * { order: 1; }
-  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__vgrupp:has(.kf__sol) > * { order: 3; }
-  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__vgrupp:not(:has(.kf__vk--inne)):not(:has(.kf__sol)) > * { order: 4; }
+  html.byggapp:not(.inbaddad) .kf__verktyg > .kf__vgrupp:has(.kf__vk--inne) > * { order: 1; }
+  html.byggapp:not(.inbaddad) .kf__verktyg > .kf__vgrupp:has(.kf__sol) > * { order: 3; }
+  html.byggapp:not(.inbaddad) .kf__verktyg > .kf__vgrupp:not(:has(.kf__vk--inne)):not(:has(.kf__sol)) > * { order: 4; }
 }
 /* Mobil: hela priset syns bredvid offertknappen (det klipptes "från 1 250 000 k") */
 @media (max-width: 420px) {
