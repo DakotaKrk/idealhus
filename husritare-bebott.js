@@ -312,7 +312,10 @@ export function skapaBebott(THREE, rot, VU) {
       const o = nat(jg, mat('#3d2d20', 1), g, 0.04, 0.56, 0); o.scale.set(1.0, 0.78, 0.7);
     }
     if (last === 'ved') for (let i = 0; i < 6; i++) {
-      const o = cyl(0.05, 0.05, 0.4, 7, mat(i % 2 ? '#c7a77c' : '#6a5544', 0.9), g, -0.05 + (r() - 0.5) * 0.3, 0.6 + (i > 3 ? 0.08 : 0), (i % 4 - 1.5) * 0.11, Math.PI / 2, (r() - 0.5) * 0.4, 0);
+      // på längden i tråget (förut på tvären: 0,4 m långa i ett 0,5 m brett tråg, spridda längs sin egen axel,
+      // så att de stack ut genom sidorna), fyra i botten och två ovanpå i skårorna. 2026-12-11
+      const upp = i > 3, z = upp ? (i - 4.5) * 0.11 : (i - 1.5) * 0.105;
+      const o = cyl(0.05, 0.05, 0.4, 7, mat(i % 2 ? '#c7a77c' : '#6a5544', 0.9), g, -0.04 + (r() - 0.5) * 0.12, upp ? 0.555 : 0.47, z, 0, (r() - 0.5) * 0.16, Math.PI / 2);
       o.rotation.order = 'YXZ';
     }
     if (sno) { const o = nat(new THREE.SphereGeometry(0.3, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), snoMat(), g, 0.04, 0.62, 0); o.scale.set(1.05, 0.4, 0.72); }
