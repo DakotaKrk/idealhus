@@ -244,7 +244,7 @@ html.byggapp.bpanel-ut .bpanel__fall--kant, html.byggapp.bpanel-dold .bpanel__fa
 html.byggapp.bpanel-dold .bpanel__fall--kant svg, html.byggapp.bpanel-ut .bpanel__fall--kant svg { transform: rotate(180deg); }
 html.byggapp .bpanel__fall--mobil { display: none; }
 /* verktygsraden står i scenen; med panelen ute får den aldrig gå in under handtaget */
-html.byggapp:not(.bpanel-dold) .kf__scen .kf__verktyg { max-width: calc(100% - 48px); }
+@media (min-width: 861px) { html.byggapp:not(.bpanel-dold) .kf__scen .kf__verktyg { max-width: calc(100% - 48px); } }   /* (smal skärm: inget handtag, raden går lika långt ut på båda sidor) */
 
 /* entrén när slöjan öppnas: raden uppifrån, panelen från höger, scenen landar */
 html.bapp-in .btopp { animation: bapp-topp 0.6s var(--b-ut) 0.25s both; }
