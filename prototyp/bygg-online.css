@@ -1,0 +1,508 @@
+/* Bygg online i prototypens septemberlayout: samma husritare, nya sajtens
+   typsnitt (Instrument Serif + Inter), färger (vitt, sand, skogsgrönt) och
+   den minimala rundningen. Laddas sist på prototyp/bygg-online.html. */
+
+html body.ritsidan, html[data-tema] body.ritsidan {
+  --serif: "Instrument Serif", Baskerville, "Times New Roman", serif !important;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  --knappfont: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  --k-yta: #f3f1ed !important; --k-kort: #ffffff !important;
+  --k-linje: rgba(31, 36, 32, 0.1) !important; --k-linje-2: #dedbd3 !important;
+  --k-svag: #f3f1ed !important; --k-svag-2: #e8e5de !important;
+  --k-text: #1f2420 !important; --k-text-2: #545b55 !important; --k-text-3: #6a706b !important;
+  --k-scen: #eeece7 !important; --k-knapp-hover: #3a423b !important;
+  --k-accent: #c9b38f !important; --k-accent-djup: #262c27 !important;
+  --k-fokus: #262c27 !important;
+  --k-r-s: 4px !important; --k-r-m: 6px !important; --k-r-l: 8px !important; --k-r-xl: 10px !important;
+  --i-r-kort: 6px !important; --i-r-panel: 8px !important;
+  --i-prim: #262c27 !important; --i-prim-hover: #3a423b !important; --i-prim-text: #fff !important;
+  --virke: #c9b38f; --virke-djup: #262c27; --skog: #262c27;
+  font-family: var(--sans);
+}
+
+/* Topraden som nya sajtens meny: vit, tunn linje, svart logga */
+html.byggapp .btopp { background: #fff !important; box-shadow: inset 0 -1px 0 #dedbd3 !important; padding: 0 20px 0 28px; }
+.btopp__logga { height: 26px !important; filter: brightness(0); }
+.btopp__etikett { font: 500 10px/1 var(--sans) !important; letter-spacing: 0.18em !important; color: #545b55 !important; }
+.btopp__namn { font: 400 24px/1 var(--serif) !important; letter-spacing: 0 !important; }
+.btopp__offert, .kf__knapp--skicka {
+  border-radius: 999px !important; background: #262c27 !important; color: #fff !important;
+  font: 600 11px/1 var(--sans) !important; letter-spacing: 0.16em !important; text-transform: uppercase;
+  padding: 0 22px 0 24px !important; height: 42px !important;
+}
+.btopp__offert:hover, .kf__knapp--skicka:hover { background: #3a423b !important; }
+
+/* Rubriker i panelen i serif, som på sajten */
+:is(.bsteg, .bpanel) :is(h2, h3, .bsteg__titel, .bpanel__titel) { font-family: var(--serif) !important; font-weight: 400 !important; letter-spacing: 0 !important; }
+
+/* Rakare: rundningarna i variablerna ner till sajtens 4–6px */
+html body.ritsidan { --rm-kort: 6px !important; --rm-inre: 4px !important; }
+
+/* ================= Utan iOS-känsla =================
+   Husritarens iOS-lager (husritare-ios.css, husritare-glas.css) laddas inte här.
+   Kvar blev några mörka glasytor över scenen; de blir vita och platta som resten av sajten. */
+html body.ritsidan * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.byggapp .btopp { background: #fff !important; }
+.kf__verktyg, .kf__gang, .ritare__tips {
+  background: #fff !important; color: #1f2420 !important;
+  box-shadow: 0 0 0 1px #dedbd3, 0 1px 2px rgba(31, 36, 32, 0.06) !important;
+  border-radius: 6px !important; text-shadow: none !important;
+}
+.kf__verktyg :is(button, a, span, label, output, b, small), .kf__gang *, .ritare__tips * { color: #1f2420 !important; text-shadow: none !important; }
+.kf__verktyg :is(button, a) { background: transparent !important; box-shadow: none !important; border-radius: 4px !important; }
+.kf__verktyg :is(button, a):hover { background: #f3f1ed !important; }
+.kf__verktyg :is([aria-pressed="true"], [aria-checked="true"], .is-aktiv, .is-pa, .aktiv) { background: #262c27 !important; color: #fff !important; }
+.kf__verktyg :is([aria-pressed="true"], [aria-checked="true"], .is-aktiv, .is-pa, .aktiv) * { color: #fff !important; }
+.kf__verktyg input[type="range"] { accent-color: #262c27; }
+/* Tipsrutan över scenen (guide3d) vit och platt */
+.g3d, .g3d--mork { background: #fff !important; color: #1f2420 !important; box-shadow: 0 0 0 1px #dedbd3, 0 1px 2px rgba(31, 36, 32, 0.06) !important; border-radius: 6px !important; }
+.g3d * { color: #1f2420 !important; }
+.g3d__ikon { background: #f3f1ed !important; border-radius: 4px !important; }
+.g3d__stang { background: transparent !important; }
+/* Nyckeltalen (byggyta, mått, rum) får plats i sina rutor */
+.kf__nyckel dd b { font-size: 22px !important; white-space: nowrap; }
+.kf__nyckel > div { min-width: 0; padding-left: 8px !important; padding-right: 8px !important; }
+.kf__nyckel > div:nth-child(3) dd b { font-size: 16px !important; white-space: normal; line-height: 1.25; display: block; }
+
+/* Ljusreglaget (tid på dagen) enkelt: tunt grått streck, liten mörk rund knapp, ingen glöd */
+html body.ritsidan .ritare__reglage {
+  -webkit-appearance: none !important; appearance: none !important;
+  width: 96px; height: 20px; margin: 0; padding: 0;
+  background: transparent !important; box-shadow: none !important; filter: none !important; border: 0 !important;
+}
+html body.ritsidan .ritare__reglage::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: #dedbd3 !important; box-shadow: none !important; border: 0; }
+html body.ritsidan .ritare__reglage::-moz-range-track { height: 2px; border-radius: 1px; background: #dedbd3; border: 0; }
+html body.ritsidan .ritare__reglage::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%;
+  background: #262c27 !important; border: 0 !important; box-shadow: none !important; filter: none !important;
+}
+html body.ritsidan .ritare__reglage::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #262c27; border: 0; box-shadow: none; }
+html body.ritsidan .ritare__reglage::before, html body.ritsidan .ritare__reglage::after { display: none !important; }
+
+/* ================= Verktygsraden helt ren =================
+   Inga animeringar, glöd, glitter, glans eller rörelser: knapparna byter bara färg. */
+.kf__verktyg, .kf__verktyg *, .kf__verktyg *::before, .kf__verktyg *::after,
+.kf__verktyg .kf__popup, .kf__tidbubbla { transition: none !important; animation: none !important; }
+.kf__verktyg .kf__vglod, .kf__vyta::before, .kf__glitter,
+.kf__verktyg .kf__vk::before, .kf__verktyg .kf__ljusknapp::before { display: none !important; }
+.kf__verktyg .kf__vk, .kf__verktyg .kf__vk:active, .kf__verktyg .kf__vk:hover,
+.kf__verktyg .kf__vk svg, .kf__verktyg .kf__vk:hover svg { transform: none !important; scale: none !important; translate: none !important; filter: none !important; }
+.kf__verktyg .kf__vk[data-helskarm].kf__vk--lockar { background: transparent !important; color: #1f2420 !important; box-shadow: none !important; }
+.kf__verktyg .kf__vk[data-helskarm].kf__vk--lockar::after { display: none !important; }
+/* Aktiv knapp: mörk ruta, ingen prick eller glöd */
+.kf__verktyg .kf__vk[aria-expanded="true"] { background: #f3f1ed !important; }
+
+/* ================= Storleksval =================
+   Samma kant som husraderna ovanför (8 px in), fem lika breda knappar,
+   ritningens storlek märkt "i 3D" och en tydlig förklaring under. */
+.kstorlek { margin: 16px 8px 0; padding-top: 16px; border-top: 1px solid #e6e2d9; }
+.kstorlek__rubrik { margin: 0; font: 400 22px/1.15 'Instrument Serif', Georgia, serif; color: #1f2420; letter-spacing: 0; text-transform: none; }
+.kstorlek__under { margin: 4px 0 12px; font-size: 13px; color: #6b6a63; }
+.kstorlek__val { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.kstorlek__val button { position: relative; height: 58px; padding: 0; display: grid; place-content: center; justify-items: center; gap: 1px; border: 1px solid #dedbd3; border-radius: 6px; background: #fff; color: #1f2420; font: 500 17px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.kstorlek__val button b { font-weight: 500; }
+.kstorlek__val button small { font-size: 11px; opacity: .7; }
+.kstorlek__3d { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); padding: 1px 6px; border-radius: 999px; background: #e9e5dc; color: #4a4b45; font: 600 9px/1.4 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; font-style: normal; white-space: nowrap; visibility: hidden; }
+.kstorlek__val button.is-3d .kstorlek__3d { visibility: visible; }
+.kstorlek__val button:hover { background: #f3f1ed; }
+.kstorlek__val button[aria-checked="true"] { background: #262c27; border-color: #262c27; color: #fff; }
+.kstorlek__val button[aria-checked="true"] .kstorlek__3d { background: #fff; color: #262c27; }
+.kstorlek__val button:focus-visible { outline: 2px solid #262c27; outline-offset: 2px; }
+.kstorlek__not { margin: 20px 0 0; padding: 12px 14px; border-radius: 6px; background: #f3f1ed; font-size: 13px; line-height: 1.45; color: #4a4b45; }
+.kstorlek__not b { display: block; margin-bottom: 2px; font-weight: 600; color: #1f2420; }
+.kstorlek__not span { display: block; text-wrap: pretty; }
+body.storlek-annan .kstorlek__not { background: #262c27; color: rgba(255,255,255,.85); }
+body.storlek-annan .kstorlek__not b { color: #fff; }
+/* Annan storlek: faktarutan säger att den gäller ritningen i 3D */
+body.storlek-annan .kf__nyckel { position: relative; padding-top: 22px !important; }
+body.storlek-annan .kf__nyckel::before { content: attr(data-ritning); position: absolute; left: 12px; top: 6px; font: 600 10px/1.4 Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #6b6a63; }
+/* Annan storlek än husets ritade: inga priser, de finns bara för standardstorlekarna */
+body.storlek-annan .kpris__pris, body.storlek-annan [data-kpris-belopp], body.storlek-annan .kpris__spara { font-size: 0 !important; }
+body.storlek-annan .kpris__pris::after, body.storlek-annan [data-kpris-belopp]::after { content: "Pris i offerten"; font-size: 15px; }
+/* Mobil: prisraden längst ner visar namn och pris under varandra, så inget klipps av */
+@media (max-width: 760px) {
+  .kpris__knapp .kpris__text { flex-direction: column !important; align-items: flex-start !important; justify-content: center; gap: 1px !important; min-width: 0; }
+  .kpris__knapp .kpris__namn { font-size: 11px !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .kpris__knapp .kpris__pris { overflow: visible !important; text-overflow: clip !important; }
+}
+/* "i 3D" ligger inne i knappen (inte över kanten), alla knappar har samma tre rader,
+   och rutan under får luft nertill så den inte slutar tvärt mot panelens kant. */
+.kstorlek__val button { height: 66px; gap: 2px; }
+.kstorlek__3d { position: static; transform: none; margin-top: 2px; padding: 0; background: none !important; color: inherit !important; font-size: 9px; opacity: .75; }
+.kstorlek__not { margin-bottom: 16px; }
+/* Mobil: rubriken, faktarutan, husraderna och storleksvalet på samma kant, 16 px från skärmens kant */
+@media (max-width: 760px) {
+  .kmodeller { padding-left: 4px !important; padding-right: 4px !important; }
+  .kmodeller__falt { left: 4px !important; right: 4px !important; }
+  .kstorlek { margin-left: 4px; margin-right: 4px; }
+}
+/* Bygg online i tre steg: 1 Typ, 2 Hus, 3 Storlek */
+.ksteg { margin: 0 8px 16px; }
+.ksteg--storlek { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e6e2d9; }
+.ksteg__rubrik { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font: 400 22px/1.15 'Instrument Serif', Georgia, serif; color: #1f2420; }
+.ksteg__rubrik small { margin-left: auto; font: 400 12px/1 Inter, system-ui, sans-serif; color: #6b6a63; }
+.ksteg__rubrik--hus { margin: 0 8px 12px; padding-top: 16px; border-top: 1px solid #e6e2d9; }
+.ksteg__nr { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #262c27; color: #fff; font: 600 11px/1 Inter, system-ui, sans-serif; transform: translateY(-3px); }
+.ktyp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ktyp button { display: grid; gap: 3px; align-content: start; text-align: left; padding: 12px 14px; border: 1px solid #dedbd3; border-radius: 6px; background: #fff; color: #1f2420; font: 400 13px/1.35 Inter, system-ui, sans-serif; cursor: pointer; }
+.ktyp button b { font-size: 15px; font-weight: 600; }
+.ktyp button span { font-weight: 500; }
+.ktyp button small { font-size: 12px; opacity: .7; }
+.ktyp button:hover { background: #f3f1ed; }
+.ktyp button[aria-checked="true"] { background: #262c27; border-color: #262c27; color: #fff; }
+.ktyp button:focus-visible, .kstorlek__ritad:focus-visible, .kstorlek__reglage:focus-visible { outline: 2px solid #262c27; outline-offset: 2px; }
+.kstorlek__last { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 12px 14px; border: 1px solid #262c27; border-radius: 6px; }
+.kstorlek__last b { font: 400 30px/1 'Instrument Serif', Georgia, serif; }
+.kstorlek__last span { font-size: 13px; line-height: 1.4; color: #4a4b45; text-wrap: pretty; }
+.kstorlek__last[hidden], .kstorlek__fri[hidden], .kstorlek__ritad[hidden] { display: none; }
+.kstorlek__varde { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+.kstorlek__varde b { font: 400 38px/1 'Instrument Serif', Georgia, serif; color: #1f2420; }
+.kstorlek__varde small { font-size: 14px; color: #6b6a63; }
+.kstorlek__reglage { --fyllt: 0%; width: 100%; height: 28px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+.kstorlek__reglage::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #262c27 var(--fyllt), #dedbd3 var(--fyllt)); }
+.kstorlek__reglage::-moz-range-track { height: 4px; border-radius: 2px; background: #dedbd3; }
+.kstorlek__reglage::-moz-range-progress { height: 4px; border-radius: 2px; background: #262c27; }
+.kstorlek__reglage::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 50%; background: #fff; border: 2px solid #262c27; }
+.kstorlek__reglage::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid #262c27; }
+.kstorlek__skala { display: flex; justify-content: space-between; margin: 2px 2px 0; font-size: 11px; color: #6b6a63; }
+.kstorlek__ritad { margin-top: 10px; padding: 0; border: 0; background: none; color: #1f2420; font: 500 13px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ksteg--storlek .kstorlek__not { margin: 14px 0 0; }
+@media (max-width: 760px) {
+  .ksteg, .ksteg__rubrik--hus { margin-left: 4px; margin-right: 4px; }
+}
+.bsteg__inne > .ksteg--typ, .bsteg__inne > .ksteg__rubrik--hus { margin-left: 4px; margin-right: 4px; }
+/* Samma kant på dator också: faktaruta, steg, husrader och storlek */
+.kmodeller { padding-left: 4px !important; padding-right: 4px !important; }
+.kmodeller__falt { left: 4px !important; right: 4px !important; }
+.ksteg--storlek { margin-left: 4px; margin-right: 4px; }
+/* ---- Stilrenare: kompakt typväxel och storlekar i ett fällt under valt hus ---- */
+.ksteg--typ { margin-bottom: 14px; }
+.ksteg__rubrik { margin-bottom: 10px; font-size: 20px; }
+.ksteg__rubrik--hus { margin-bottom: 10px; padding-top: 0; border-top: 0; }
+.ktyp { gap: 0; padding: 3px; border-radius: 8px; background: #efece6; }
+.ktyp button { gap: 1px; padding: 9px 12px; border: 0; border-radius: 6px; background: transparent; text-align: center; justify-items: center; }
+.ktyp button b { font-size: 14px; }
+.ktyp button small { font-size: 11.5px; }
+.ktyp button:hover { background: rgba(255,255,255,.55); }
+.ktyp button[aria-checked="true"] { background: #fff; color: #1f2420; box-shadow: 0 1px 2px rgba(27,25,21,.12), 0 0 0 1px rgba(27,25,21,.06); }
+.ktyp button[aria-checked="true"] small { opacity: .7; }
+/* Valt hus markeras på raden själv (ritarens glidande ram följer inte med när fälltet flyttar raderna) */
+.kmodeller--fallt .kmodeller__falt { display: none !important; }
+.kmodeller--fallt .kmodell--vald { background: #f3f1ed; border-radius: 6px 6px 0 0; box-shadow: inset 1px 0 #1f2420, inset -1px 0 #1f2420, inset 0 1px #1f2420; }
+.kfallt { display: grid; grid-template-rows: 1fr; margin-top: -2px; background: #f3f1ed; border-radius: 0 0 6px 6px; box-shadow: inset 1px 0 #1f2420, inset -1px 0 #1f2420, inset 0 -1px #1f2420; }
+.kfallt--in { animation: kfallt-in .32s cubic-bezier(.23,1,.32,1); }
+@keyframes kfallt-in { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+.kfallt__inre { min-height: 0; overflow: hidden; padding: 2px 12px 12px; }
+.kfallt--in .kfallt__inre { animation: kfallt-text .32s cubic-bezier(.23,1,.32,1); }
+@keyframes kfallt-text { from { opacity: 0; } to { opacity: 1; } }
+.kfallt__val { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.kfallt__val--en { grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+.kfallt__val button { position: relative; height: 44px; padding: 0; display: flex; align-items: baseline; justify-content: center; gap: 2px; padding-top: 13px; border: 1px solid #dedbd3; border-radius: 6px; background: #fff; color: #1f2420; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.kfallt__val--en button { width: 76px; }
+.kfallt__val button small { font-size: 10px; font-weight: 500; opacity: .7; }
+.kfallt__val button i { position: absolute; top: 3px; left: 0; right: 0; font: 600 8.5px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; font-style: normal; opacity: .6; }
+.kfallt__val button:hover { border-color: #b9b5ab; }
+.kfallt__val button[aria-checked="true"] { background: #262c27; border-color: #262c27; color: #fff; }
+.kfallt__val button:focus-visible, .ktyp button:focus-visible { outline: 2px solid #262c27; outline-offset: 2px; }
+.kfallt__regel { font-size: 12.5px; line-height: 1.4; color: #4a4b45; }
+.kfallt__not { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: #4a4b45; text-wrap: pretty; }
+.kfallt__not b { font-weight: 600; color: #1f2420; }
+@media (prefers-reduced-motion: reduce) { .kfallt--in, .kfallt--in .kfallt__inre { animation: none; } }
+/* ---- Enkelt läge: växel, husrader, fällt. Inget annat i steget. ---- */
+.bsteg--enkel .kf__huvud { display: none !important; }
+.ktyp { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0 4px 12px; padding: 3px; border-radius: 8px; background: #efece6; }
+.ktyp button { display: block; padding: 10px 8px; border: 0; border-radius: 6px; background: transparent; color: #4a4b45; font: 600 14px/1.2 Inter, system-ui, sans-serif; text-align: center; cursor: pointer; }
+.ktyp button small { margin-left: 4px; font-size: 12px; font-weight: 500; opacity: .7; }
+.ktyp button[aria-checked="true"] { background: #fff; color: #1f2420; box-shadow: 0 1px 2px rgba(27,25,21,.12), 0 0 0 1px rgba(27,25,21,.06); }
+.kfallt__inre { padding: 4px 12px 12px; }
+.kfallt__val button { height: 40px; padding: 0; align-items: center; font-size: 15px; }
+.kfallt__val button i { top: 2px; }
+.kfallt__val--en { display: block; }
+.kfallt__val--en button { width: calc((100% - 20px) / 6); }
+.kfallt__not { margin-top: 8px; font-size: 12.5px; }
+.kfallt__val button { font-size: 15px; font-weight: 600; }
+.kfallt__val button::after { content: " m²"; margin-left: 2px; font-size: 10px; font-weight: 500; opacity: .7; }
+.kfallt { scroll-margin-bottom: 12px; }
+/* Storlek och mått står i fälltet under valt hus, inte på raderna */
+.kmodeller--fallt .kmodell__fakta { display: none !important; }
+/* Utan m²-kolumnen: bild, namn och plats för planritningsknappen. Bocken behövs inte – raden är markerad. */
+.kmodeller--fallt .kmodell__kort { grid-template-columns: 64px minmax(0, 1fr) 52px !important; }
+.kmodeller--fallt .kmodell__bock { display: none !important; }
+/* Stegets namn till höger om "Steg X av 9", på samma rad – mer plats åt valen under */
+.bsteg__topp { display: flex !important; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bsteg__topp .bsteg__nr { margin: 0 !important; flex: none; }
+.bsteg__topp .bsteg__rubrik { margin: 0 !important; min-width: 0; text-align: right; font-size: 22px !important; line-height: 1.1 !important; }
+/* Produkter i huset: ingresstexten bort, listan börjar direkt */
+.kgrupp--produkter .kgrupp__inre > .kgrupp__text { display: none !important; }
+/* Dator: stegmenyn i toppraden, ingen "Begär offert" där */
+@media (min-width: 761px) {
+  .btopp__offert { display: none !important; }
+  body.flikar-uppe .btopp .bflikar-ram { flex: 0 1 auto; margin: 0 auto; min-width: 0; }
+  body.flikar-uppe .bpanel__huvud { min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+}
+@media (min-width: 761px) {
+  body.flikar-uppe .btopp .bflikar-ram { flex: 1 1 auto; max-width: 620px; margin: 0 16px; }
+}
+@media (min-width: 761px) {
+  body.flikar-uppe .btopp > .btopp__plats--pris { flex: none; margin-left: auto; }
+  body.flikar-uppe .btopp .bflikar-ram { margin: 0 16px 0 12px; }
+}
+/* Stegets nummer och namn står redan i stegmenyn ("8 Produkter"): raden i panelen tas bort så valen flyttar upp */
+.bsteg__topp { display: none !important; }
+/* Mindre luft överst i varje steg */
+.bpanel__steg { padding-top: 8px !important; }
+.bsteg__inne > .kgrupp:first-child > .kgrupp__inre { padding-top: 8px !important; }
+/* Toppraden på dator: samma kant (28 px) på båda sidor, högerdelen samlad och lika hög */
+@media (min-width: 761px) {
+  body.flikar-uppe .btopp { padding-right: 28px !important; }
+  body.flikar-uppe .btopp__hoger { display: none !important; }
+  body.flikar-uppe .btopp > .btopp__plats--pris { flex: none; margin-left: auto !important; height: 44px; align-self: center; }
+  body.flikar-uppe .btopp__nav { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; height: 44px; margin-left: 12px; padding: 0 4px 0 0; border-radius: 6px; background: #f3f1ed; }
+  body.flikar-uppe .btopp__nav .bflikar-ram { flex: 0 1 auto; min-width: 0; max-width: none; height: 44px; margin: 0 !important; }
+  body.flikar-uppe .btopp__nav .bflikar { background: transparent !important; }
+  body.flikar-uppe .btopp__navstreck { flex: none; width: 1px; height: 20px; margin: 0 6px; background: #dedbd3; }
+  body.flikar-uppe .btopp__nav .btopp__hel, body.flikar-uppe .btopp__nav .btopp__stang { flex: none; width: 36px; height: 36px; }
+}
+/* Alla nio steg ska rymmas i toppraden utan att skrollas: på smalare datorer blir priset och stegen kompaktare */
+@media (min-width: 761px) and (max-width: 1299px) {
+  body.flikar-uppe .btopp > .btopp__plats--pris .kpris__namn { display: none !important; }
+}
+@media (min-width: 761px) and (max-width: 1179px) {
+  body.flikar-uppe .btopp__nav .bflik span { display: none !important; }
+  body.flikar-uppe .btopp__nav .bflik[aria-selected="true"] { padding-right: 3px !important; }
+}
+@media (min-width: 761px) {
+  body.flikar-uppe .btopp__nav .bflikar { -webkit-mask-image: none !important; mask-image: none !important; }
+}
+/* Stegrutan slutar i linje med panelens innehåll under (16 px från kanten) */
+@media (min-width: 761px) {
+  body.flikar-uppe .btopp { padding-right: 16px !important; }
+  body.flikar-uppe .btopp__nav .bflikar { gap: 1px !important; }
+  body.flikar-uppe .btopp__nav .btopp__hel, body.flikar-uppe .btopp__nav .btopp__stang { width: 34px; height: 34px; }
+}
+/* Smalare datorer: utan stegnamn markeras valt steg på knappen själv (den glidande markören har kvar namnets bredd) */
+@media (min-width: 761px) and (max-width: 1179px) {
+  body.flikar-uppe .btopp__nav .bflikar__markor { display: none !important; }
+  body.flikar-uppe .btopp__nav .bflik[aria-selected="true"] { background: #fff !important; border-radius: 6px; box-shadow: 0 1px 2px rgba(27,25,21,.12); padding-right: 0 !important; }
+}
+/* Valt hus markeras efter den ikryssade raden (inte ritarens fördröjda klass), och bara en markering åt gången */
+.kmodeller--fallt .kmodell--vald:not(:has(input:checked)) { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+.kmodeller--fallt .kmodell:has(input:checked) { background: #f3f1ed !important; border-radius: 6px 6px 0 0 !important; box-shadow: inset 1px 0 #1f2420, inset -1px 0 #1f2420, inset 0 1px #1f2420 !important; }
+.kmodeller--fallt .kmodell input:checked + .kmodell__kort { background: transparent !important; box-shadow: none !important; }
+.kmodeller--fallt .kmodell:not(:has(input:checked)):hover .kmodell__kort { background: rgba(31,36,32,.04) !important; box-shadow: none !important; }
+/* ---- Symmetri i stegen: en kortare sista rad centreras, rutorna har samma storlek överallt ---- */
+/* Kulörer: fyra per rad (åtta halvkolumner, varje ruta tar två) */
+.kfarger { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; }
+.kfarger > * { grid-column: span 2; }
+.kfarger > :nth-child(4n+5):nth-last-child(3) { grid-column: 2 / span 2; }
+.kfarger > :nth-child(4n+5):nth-last-child(2) { grid-column: 3 / span 2; }
+.kfarger > :nth-child(4n+5):last-child { grid-column: 4 / span 2; }
+/* Miljö och ljus: tre bilder per rad */
+.kf__tummar { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+.kf__tummar > .ktumme { grid-column: span 2; }
+.kf__tummar > .ktumme:nth-of-type(3n+4):nth-last-of-type(2) { grid-column: 2 / span 2; }
+.kf__tummar > .ktumme:nth-of-type(3n+4):last-of-type { grid-column: 3 / span 2; }
+/* Prisrutan: inget "Begär offert" (offerten kommer i sista steget), namnen krockar inte med priset */
+.kpris__offert { display: none !important; }
+.kpris__lankar > .kpris__vad { flex: 1 1 100% !important; width: 100% !important; }
+.kpris__lista { grid-template-columns: minmax(0, 1fr) !important; }
+.kpris__paket { grid-template-columns: 22px minmax(0, 1fr) auto !important; column-gap: 10px !important; }
+.kpris__pnamn { min-width: 0; white-space: normal !important; overflow-wrap: anywhere; text-align: left; line-height: 1.25; }
+.kpris__belopp { justify-content: flex-end; white-space: nowrap; }
+.kpris__belopp em { font-size: 13px !important; }
+.kpris__belopp--fraga .kpris__fran { display: none !important; }
+/* Stegrutan: bredden sätts av skriptet till panelens innehållsbredd */
+@media (min-width: 761px) {
+  body.flikar-uppe .btopp__nav { flex: none !important; margin-left: 12px; }
+  body.flikar-uppe .btopp__nav .bflikar-ram { flex: 1 1 auto !important; }
+  body.flikar-uppe .btopp__nav .bflikar { justify-content: space-between; }
+  body.flikar-uppe .btopp__nav--kompakt .bflik span { display: none !important; }
+  body.flikar-uppe .btopp__nav--kompakt .bflikar__markor { display: none !important; }
+  body.flikar-uppe .btopp__nav--kompakt .bflik[aria-selected="true"] { background: #fff !important; border-radius: 6px; box-shadow: 0 1px 2px rgba(27,25,21,.12); padding-right: 0 !important; }
+}
+@media (min-width: 761px) {
+  body.flikar-uppe .btopp__nav { padding-right: 2px; }
+  body.flikar-uppe .btopp__navstreck { margin: 0 3px; }
+  body.flikar-uppe .btopp__nav .btopp__hel, body.flikar-uppe .btopp__nav .btopp__stang { width: 32px; height: 32px; }
+  body.flikar-uppe .btopp__nav--kompakt .bflikar { gap: 0 !important; }
+  body.flikar-uppe .btopp__nav--kompakt .bflik { flex: 1 1 0 !important; min-width: 0 !important; justify-content: center; padding-left: 0 !important; padding-right: 0 !important; }
+}
+/* ---- Samma layout i alla nio steg ----
+   Innehållet ligger direkt på panelen (som i Paket, Inne och Miljö): vita val, inga extra vita lådor runt,
+   rubriker och texter 4px in, samma luft överst. */
+.bsteg .kgrupp.kljus, .bsteg .kpaletter { background: transparent !important; box-shadow: none !important; border: 0 !important; padding-top: 0 !important; }
+.bsteg .kgrupp > .kgrupp__inre { padding: 8px 0 0 !important; }
+.bsteg .kgrupp__inre > .kgrupp__etikett, .bsteg .kgrupp__inre > .kgrupp__text, .bsteg .kpaletter > .kgrupp__etikett { padding-left: 4px !important; padding-right: 4px !important; margin-left: 0 !important; margin-right: 0 !important; }
+.bsteg .kgrupp__etikett { margin-bottom: 10px !important; }
+.bsteg .kgrupp__inre > .kgrupp__etikett:not(:first-child) { margin-top: 22px !important; }
+.bsteg .kfarger { padding-left: 0 !important; padding-right: 0 !important; }
+/* Alla steg börjar på samma höjd och har samma vänster- och högerkant */
+.bsteg .bsteg__inne > .kgrupp:first-child > .kgrupp__inre { padding-top: 0 !important; }
+.bsteg .kprodval__filtren { margin-left: 0 !important; margin-right: 0 !important; }
+.bsteg .ktyp { margin-left: 0 !important; margin-right: 0 !important; }
+.bsteg .kmodeller { padding-left: 0 !important; padding-right: 0 !important; }
+.bsteg .kgrupp__inre > .kgrupp__text:first-child { margin-top: 0 !important; }
+/* Vald kulör: guldringen ligger 4px utanför rutan – ge den plats så den inte klipps */
+.bsteg .kfarger { padding: 4px !important; }
+.bsteg .kfarger + .kgrupp__etikett, .bsteg .kfarger ~ .kgrupp__etikett { margin-top: 18px !important; }
+/* Mobil: lika luft till vänster om loggan som till höger om krysset, och stegen får plats utan att rulla */
+@media (max-width: 760px) {
+  .btopp { padding-right: 18px !important; }
+  .bpanel__huvud .bflikar { gap: 0 !important; -webkit-mask-image: none !important; mask-image: none !important; overflow: visible !important; }
+  .bpanel__huvud .bflik:not([aria-selected="true"]) { flex: 1 1 0 !important; min-width: 0 !important; padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
+}
+
+/* ---- "Vad ingår?" (sprängvyn): ljus, samma stil som stegpanelen och stegmenyn ---- */
+html.byggapp .kspr, html.byggapp .kspr.kspr--under { background: rgba(255, 255, 255, 0.96); color: #1f2420; box-shadow: 0 1px 2px rgba(27, 25, 21, 0.08), 0 12px 32px -12px rgba(27, 25, 21, 0.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-radius: 12px; padding: 12px; }
+html.byggapp .kspr.kspr--under { box-shadow: none; background: transparent; padding-left: 0; padding-right: 0; }
+html.byggapp .kspr__etikett { color: #1f2420; font: 600 1rem/1.2 var(--sans); }
+html.byggapp .kspr__stang { background: #f3f1ed; color: #1f2420; border-radius: 6px; }
+html.byggapp .kspr__stang:hover { background: #e9e5de; }
+/* paketflikarna som stegmenyn: beige ränna, vald flik vit */
+html.byggapp .kspr__flikar { background: #f3f1ed; border-radius: 8px; padding: 3px; }
+html.byggapp .kspr__markor { background: #fff; border-radius: 6px; box-shadow: 0 1px 2px rgba(27, 25, 21, 0.12); }
+html.byggapp .kspr__flik { color: rgba(31, 36, 32, 0.6); border-radius: 6px; }
+html.byggapp .kspr__flik:hover, html.byggapp .kspr__flik[aria-selected="true"] { color: #1f2420; }
+html.byggapp .kspr__flik b { background: rgba(31, 36, 32, 0.08); color: #1f2420; }
+html.byggapp .kspr__flik[aria-selected="true"] b { background: #1f2420; color: #fff; }
+/* rubrik och texter i sajtens typsnitt */
+html.byggapp .kspr__namn { font: 600 1.125rem/1.2 var(--sans); letter-spacing: -0.01em; color: #1f2420; }
+html.byggapp .kspr__intro, html.byggapp .kspr__lista small { color: rgba(31, 36, 32, 0.62); }
+html.byggapp .kspr__lista b { color: #1f2420; }
+html.byggapp .kspr__not { background: #f3f1ed; color: rgba(31, 36, 32, 0.8); }
+/* listan: samma rader som i stegen */
+html.byggapp .kspr .kspr__lista li { padding: 8px 10px; border-radius: 8px; }
+html.byggapp .kspr .kspr__lista li[data-kspr-nr]:hover { background: rgba(31, 36, 32, 0.04); }
+html.byggapp .kspr .kspr__lista li[data-kspr-nr]:active { background: rgba(31, 36, 32, 0.07); }
+html.byggapp .kspr .kspr__lista li.kspr__rad--aktiv { background: #f3f1ed; box-shadow: inset 0 0 0 1px rgba(31, 36, 32, 0.14); }
+html.byggapp .kspr .kspr__lista li.kspr__rad--aktiv i { box-shadow: 0 0 0 3px rgba(201, 179, 143, 0.45); }
+html.byggapp .kspr .kspr__lista li[data-kspr-nr]:focus-visible { box-shadow: inset 0 0 0 1.5px #1f2420; }
+html.byggapp .kspr__lista i { background: #c9b38f; color: #1f2420; }
+html.byggapp .kspr__lista .kspr__utan i { background: rgba(79, 122, 92, 0.12); color: #4f7a5c; }
+html.byggapp .kspr__text::-webkit-scrollbar-thumb { background: rgba(31, 36, 32, 0.2); }
+html.byggapp .kspr__text { scrollbar-color: rgba(31, 36, 32, 0.2) transparent; }
+/* reglaget */
+html.byggapp .kspr__mangd { background: #f3f1ed; box-shadow: none; border-radius: 8px; }
+html.byggapp .kspr__mangd-topp { color: rgba(31, 36, 32, 0.7); }
+html.byggapp .kspr__mangd-varde { color: #1f2420; }
+html.byggapp .kspr__spar { background: rgba(31, 36, 32, 0.12); }
+html.byggapp .kspr__fyll { background: #1f2420; }
+html.byggapp .kspr__mark { background: rgba(31, 36, 32, 0.35); }
+html.byggapp .kspr__knopp { box-shadow: 0 1px 2px rgba(27, 25, 21, 0.2), 0 3px 8px -2px rgba(27, 25, 21, 0.3), inset 0 0 0 0.5px rgba(27, 25, 21, 0.12); }
+html.byggapp .kspr__reglage:focus-visible .kspr__knopp { box-shadow: 0 0 0 3px rgba(201, 179, 143, 0.7); }
+html.byggapp .kspr__mangd-lagen button { color: rgba(31, 36, 32, 0.55); }
+html.byggapp .kspr__mangd-lagen button:hover { color: #1f2420; background: rgba(31, 36, 32, 0.06); }
+html.byggapp .kspr__mangd-lagen button.kspr__lage--pa { color: #1f2420; font-weight: 600; }
+/* knapparna: Föregående / Nästa lika breda; ingen Begär offert här (offerten kommer i sista steget) */
+html.byggapp .kspr__pil--offert { display: none !important; }
+html.byggapp .kspr__pil { flex: 1 1 0; border-radius: 8px; background: #efece6; color: #1f2420; }
+html.byggapp .kspr__pil:hover:not(:disabled) { background: #e6e1d8; }
+html.byggapp .kspr__pil--nasta { background: #1f2420; color: #fff; }
+html.byggapp .kspr__pil--nasta:hover:not(:disabled) { background: #2d332e; }
+html.byggapp .kspr__pil:disabled { opacity: 0.4; }
+/* etiketterna i bilden */
+html.byggapp .kspr__kort { background: rgba(255, 255, 255, 0.95); color: #1f2420; box-shadow: 0 1px 2px rgba(27, 25, 21, 0.12), 0 6px 16px -6px rgba(27, 25, 21, 0.3); }
+html.byggapp .kspr__kort small { color: rgba(31, 36, 32, 0.62); }
+html.byggapp .kspr__prick { background: #1f2420; color: #fff; }
+html.byggapp .kspr__lapp--aktiv .kspr__streck { background: #c9b38f; }
+/* mobil: arket täcker stegen helt (samma ton som panelen) och har samma kanter som stegens innehåll */
+html.byggapp .kspr.kspr--under { background: #f3f1ed; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); border-radius: 0; }
+html.byggapp .kspr.kspr--under .kspr__flikar, html.byggapp .kspr.kspr--under .kspr__mangd { background: #e9e5de; }
+html.byggapp .kspr.kspr--under .kspr__pil:not(.kspr__pil--nasta) { background: #e6e1d8; }
+/* listan rullar utan synlig rullist (toningen i kanten visar att det finns mer), så kanterna blir lika */
+html.byggapp .kspr__text { scrollbar-width: none; }
+html.byggapp .kspr__text::-webkit-scrollbar { display: none; }
+
+/* ---- 2026-12-11: symmetri i toppen, produktlistan och produktkortet ---- */
+/* Toppen: husikonen lika hög som bokstäverna (taket en aning över versalerna, golvet på
+   baslinjen) och ett luftigare mellanrum till namnet. Förut stack ikonen ut 2 px över och under. */
+html.byggapp .btopp__mark { width: 24px; height: 24px; }
+html.byggapp .btopp__hus { margin-left: 5px; }
+
+/* Produktlistan på mobil: samma utseende som på datorn (en lista med rader: ikon, namn och märke,
+   paketetikett och pil; grupprubrik med antal och tunn linje emellan) i stället för kort i två
+   kolumner. Alla grupper står öppna (rubriken går inte att klicka på smal skärm). 2026-12-11 */
+@media (max-width: 860px) {
+  html.byggapp .bsteg .kprodgrupp { margin: 0 4px; border-top: 1px solid var(--k-linje); }
+  html.byggapp .bsteg .kprodgrupp:first-of-type { border-top: 0; }
+  html.byggapp .bsteg .kprodgrupp__rubrik { min-height: 46px; padding: 0 8px !important; }
+  html.byggapp .bsteg .kprodgrupp__namn { font: 600 0.8125rem/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: var(--k-text); }
+  html.byggapp .bsteg .kprodgrupp__marken, html.byggapp .bsteg .kprodgrupp__antal { display: block; }
+  html.byggapp .bsteg .kprodgrupp--oppen .kprodgrupp__marken { opacity: 0; }
+  html.byggapp .bsteg .kprodgrupp__tagg { display: inline-block; }
+  html.byggapp .bsteg .kprodval__rad { display: grid !important; gap: 2px; overflow: visible; padding: 0 0 10px !important; scroll-snap-type: none; }
+  html.byggapp .bsteg .kprodval { grid-template-columns: 36px minmax(0, 1fr) auto 16px; gap: 12px; min-height: 52px; padding: 6px 8px; border-radius: 12px; box-shadow: none; }
+  html.byggapp .bsteg .kprodgrupp--entagg .kprodval { grid-template-columns: 36px minmax(0, 1fr) 16px; }
+  html.byggapp .bsteg .kprodgrupp--entagg .kprodval__tagg:not(.kprodgrupp__tagg) { display: none; }
+  html.byggapp .bsteg .kprodval[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--k-accent-djup); }
+  html.byggapp .bsteg .kprodval__ikon { width: 36px; height: 36px; border-radius: 10px; }
+  html.byggapp .bsteg .kprodval__ikon svg { width: 20px; height: 20px; }
+  html.byggapp .bsteg .kprodval b { font-size: 0.875rem; }
+  html.byggapp .bsteg .kprodval__pil { display: block; }
+  html.byggapp .bsteg .kprodval__tagg { display: inline-block; }
+}
+/* logotyperna lika behandlade: jpg-märkena (vit botten i bilden) utan egen vit platta, den vita
+   smälter in i kortet i stället */
+.kprodval small.kprodval__marke:has(img[src$=".jpg"]) { margin: 0; padding: 0; background: none; height: 16px; }
+.kprodval small.kprodval__marke img[src$=".jpg"] { mix-blend-mode: multiply; }
+
+/* Produktkortet i bilden: storleken följer bilden (34 % av bredden, 236–330 px), och text,
+   logga, knappar och luft skalar med (cqi = bildens bredd). Förut 360 px och lika stort överallt. */
+.kf__scen .kprod:not(.kprod--panel) { width: clamp(236px, 34cqi, 330px); left: clamp(10px, 1.6cqi, 16px); padding: clamp(10px, 1.7cqi, 14px) clamp(12px, 1.9cqi, 16px) clamp(12px, 1.9cqi, 16px); border-radius: clamp(14px, 2cqi, 18px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__topp { margin-bottom: clamp(4px, 0.8cqi, 6px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__knapp { width: clamp(28px, 4.4cqi, 32px); height: clamp(28px, 4.4cqi, 32px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__knapp svg { width: clamp(15px, 2.4cqi, 17px); height: clamp(15px, 2.4cqi, 17px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__del { font-size: clamp(10px, 1.45cqi, 11px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__marke { margin-bottom: clamp(7px, 1.2cqi, 10px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__platta { padding: clamp(6px, 1cqi, 8px) clamp(10px, 1.6cqi, 13px); border-radius: clamp(8px, 1.2cqi, 10px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__logga { height: clamp(17px, 2.8cqi, 23px); max-width: 100%; }
+.kf__scen .kprod:not(.kprod--panel) .kprod__logga--kvadrat { height: clamp(28px, 4.6cqi, 36px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__logga--lang { height: clamp(11px, 1.8cqi, 15px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__logga--ord { height: clamp(14px, 2.3cqi, 19px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__ord { font-size: clamp(1.25rem, 3.4cqi, 1.5rem); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__info { gap: clamp(3px, 0.6cqi, 5px); margin-bottom: clamp(8px, 1.4cqi, 11px); font-size: clamp(0.75rem, 1.85cqi, 0.8125rem); line-height: 1.42; }
+.kf__scen .kprod:not(.kprod--panel) .kprod__fot { margin-bottom: clamp(8px, 1.4cqi, 11px); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__paket { padding: clamp(4px, 0.6cqi, 5px) clamp(8px, 1.2cqi, 10px); font-size: clamp(0.65625rem, 1.5cqi, 0.6875rem); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__likv { font-size: clamp(0.6875rem, 1.6cqi, 0.75rem); }
+.kf__scen .kprod:not(.kprod--panel) .kprod__lank { min-height: clamp(34px, 5.4cqi, 40px); padding: 0 clamp(10px, 1.6cqi, 12px) 0 clamp(12px, 2cqi, 15px); border-radius: clamp(10px, 1.5cqi, 12px); font-size: clamp(0.75rem, 1.8cqi, 0.8125rem); }
+
+/* Produktkortet på mobil: täckande mörk botten med oskärpa, så att produktlistan under inte syns
+   igenom texten. 2026-12-11 */
+html.byggapp .kprod.kprod--panel { background: rgba(22, 20, 17, 0.97); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.28); }
+/* Ihopfälld Galaxy Fold och andra skärmar under 345 px: knapparna i toppen får plats utan att
+   överlappa – helskärmsknappen göms (skärmen är redan hela vyn), de andra blir 30 px. */
+@media (max-width: 344px) {
+  html.byggapp .btopp { padding-right: 12px !important; }
+  html.byggapp .btopp__hel { display: none !important; }
+  html.byggapp .btopp .kf__lank, html.byggapp .btopp__stang { width: 30px !important; min-width: 30px !important; }
+  /* filterknapparna: texten får plats i sin knapp */
+  .kprodval__filter { padding: 0 4px !important; font-size: 0.6875rem !important; letter-spacing: -0.01em; }
+}
+/* Ihopfälld Fold (under 345 px): stegraden 1–9 blir lika stora runda siffror i stället för hoptryckta – vald siffra är mörk */
+@media (max-width: 344px) {
+  .bpanel__huvud .bflik { flex: 1 1 0 !important; min-width: 26px !important; padding: 0 !important; justify-content: center; }
+  .bpanel__huvud .bflik span { display: none !important; }
+  .bpanel__huvud .bflikar__markor { display: none !important; }
+}
+/* Mobil: verktygsradens ikoner med lika avstånd – grupperna och skiljestrecken räknas inte för sig */
+@media (max-width: 760px) {
+  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__vgrupp:not(.kf__vgrupp--tom) { display: contents; }
+  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__streck { display: none; }
+  html.byggapp:not(.inbaddad) .kf__verktyg--ikon .kf__sol { min-width: 44px; justify-content: center; }
+  /* vinkelknappen är gömd på mobil – dess tomma ram ska inte ta ett mellanrum */
+  html.byggapp:not(.inbaddad) .kf__verktyg--ikon .kf__meny:has(> .kf__vk[data-vy-knapp]) { display: none; }
+  /* samma ordning som grupperna hade: vyerna, ljuset, resten */
+  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__vgrupp:has(.kf__vk--inne) > * { order: 1; }
+  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__vgrupp:has(.kf__sol) > * { order: 3; }
+  html.byggapp:not(.inbaddad) .kf__verktyg--ikon > .kf__vgrupp:not(:has(.kf__vk--inne)):not(:has(.kf__sol)) > * { order: 4; }
+}
+/* Mobil: hela priset syns bredvid offertknappen (det klipptes "från 1 250 000 k") */
+@media (max-width: 420px) {
+  html.byggapp .btopp__offert { padding-left: 18px !important; padding-right: 16px !important; }
+}
+@media (max-width: 344px) {
+  html.byggapp .btopp__offert { padding-left: 12px !important; padding-right: 10px !important; letter-spacing: 0.08em !important; }
+  html.byggapp .kpris__pris { font-size: 13px !important; }
+  html.byggapp .kpris__knapp > .kpris__nr, html.byggapp .kpris__knapp > svg { display: none !important; }
+  html.byggapp .kpris--topp { gap: 0 !important; }
+}

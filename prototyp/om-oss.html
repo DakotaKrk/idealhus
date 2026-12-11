@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Om oss – Legohus Stockholm (prototyp)</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#262c27">
+    <link rel="icon" href="../images/legohus_logo.svg" type="image/svg+xml">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+    
+    <link rel="stylesheet" href="styles.css?v=76">
+    <!-- sidbytets övergång som hoppas över avvisar sina löften: tysta dem (måste stå i head, före första bilden) -->
+    <script>(function(){function t(e){var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(l){if(l)l.catch(function(){})})}addEventListener("pageswap",t);addEventListener("pagereveal",t)})()</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="logo" href="index.html" aria-label="Legohus Stockholm – till startsidan">
+          <img class="logo__img" src="../images/legohus_logo.svg" width="1024" height="279" alt="Legohus Stockholm">
+        </a>
+
+        <nav class="main-nav" aria-label="Huvudmeny">
+          <button class="main-nav__link mm-trigger" type="button" data-panel="hus" aria-expanded="false" aria-controls="mm-hus">Våra hus</button>
+          <button class="main-nav__link mm-trigger" type="button" data-panel="sa" aria-expanded="false" aria-controls="mm-sa">Så fungerar det</button>
+          <a class="main-nav__link" href="priser.html">Priser</a>
+          <button class="main-nav__link mm-trigger main-nav__link--sida" type="button" data-panel="om" aria-expanded="false" aria-controls="mm-om">Om oss</button>
+          <a class="main-nav__link" href="#kontakt">Kontakt</a>
+        </nav>
+
+        <div class="site-header__actions">
+          <a class="header-button" href="#kontakt">Begär offert</a>
+
+          <button class="menu-button" type="button" aria-label="Öppna meny" aria-expanded="false" aria-controls="mobile-nav">
+            <span class="menu-button__line"></span>
+            <span class="menu-button__line"></span>
+            <span class="menu-button__line"></span>
+          </button>
+        </div>
+      </div>
+      <div class="mm-viewport" aria-hidden="true">
+        <div class="mm-panel" id="mm-hus" data-panel="hus" role="region" aria-label="Se alla hus">
+          <div class="mm-panel__lankar">
+            <a class="mm-panel__alla" href="attefallshus.html">Se alla hus<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 3 3 3-3 3"/></svg></a>
+            <ul>
+              <li><a href="attefallshus.html" data-bild="../images/hus/yasmine.webp" data-text="Fem hus på 30 m², inget bygglov för själva huset"><span>Attefallshus</span><small>30 m²</small></a></li>
+              <li><a href="fritidshus.html" data-bild="../images/hus/victoria.webp" data-text="Samma fem hus på 40–90 m²"><span>Fritidshus</span><small>40–90 m²</small></a></li>
+              <li><a href="kontakt.html" data-bild="../images/hus/lilly.webp" data-text="Berätta om ditt projekt så återkommer vi"><span>Villor</span><small>Hör av dig</small></a></li>
+              <li><a href="prefab-hus-modulhus.html" data-bild="../images/fabrik/vaggelement-montage-1200.webp" data-text="Byggt under tak i Sverige, monterat på din tomt"><span>Prefabricerade hus</span><small>Prefab och modulhus</small></a></li>
+            </ul>
+          </div>
+          <figure class="mm-panel__bild">
+            <span class="mm-panel__ram"><img src="../images/hus/isabelle.webp" alt="Huset Isabelle" loading="lazy"></span>
+            <figcaption>Alla hus finns i 30–90 m²</figcaption>
+          </figure>
+        </div>
+        <div class="mm-panel" id="mm-sa" data-panel="sa" role="region" aria-label="Så fungerar det">
+          <div class="mm-panel__lankar">
+            <a class="mm-panel__alla" href="sa-fungerar-det.html">Så fungerar det<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 3 3 3-3 3"/></svg></a>
+            <ul>
+              <li><a href="priser.html" data-bild="../images/fabrik/vaggar-med-fonster-1200.webp" data-text="Prefab stomme, klimatskal, nyckelfärdig modul eller entreprenad"><span>Priser</span><small>Fyra sätt att köpa</small></a></li>
+              <li><a href="vad-far-jag-bygga.html" data-bild="../images/foto/dronare-platta.webp" data-text="Fem frågor om din tomt – svar direkt"><span>Vad får jag bygga?</span><small>Svar direkt för din tomt</small></a></li>
+              <li><a href="rita-hus.html" data-bild="../images/hus/isabelle.webp" data-text="Se huset i 3D innan något är byggt"><span>Rita ditt hus i 3D</span><small>Prova färger och fasad</small></a></li>
+              <li><a href="attefallshus-regler.html" data-bild="../images/hus/yasmine.webp" data-text="30 m² och 4,0 meter i nock inom detaljplan"><span>Reglerna för attefallshus</span></a></li>
+              <li><a href="aga-och-hyra-ut.html" data-bild="../images/hus/linnea.webp" data-text="Att hyra ut ett attefallshus eller fritidshus"><span>Äga och hyra ut</span></a></li>
+            </ul>
+          </div>
+          <figure class="mm-panel__bild">
+            <span class="mm-panel__ram"><img src="../images/fabrik/team-i-hallen-1200.webp" alt="Teamet i fabrikshallen" loading="lazy"></span>
+            <figcaption>Byggt under tak i Sverige, monterat på din tomt</figcaption>
+          </figure>
+        </div>
+        <div class="mm-panel" id="mm-om" data-panel="om" role="region" aria-label="Läs mer om oss">
+          <div class="mm-panel__lankar">
+            <a class="mm-panel__alla" href="om-oss.html">Läs mer om oss<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 3 3 3-3 3"/></svg></a>
+            <ul>
+              <li><a href="om-oss.html" data-bild="../images/fabrik/team-i-hallen-1200.webp" data-text="Teamet i fabrikshallen"><span>Om Legohus</span></a></li>
+              <li><a href="fabriken.html" data-bild="../images/fabrik/hero-fabrik-1200.webp" data-text="Väggarna sätts ihop inomhus, i torrt virke"><span>Vår fabrik</span><small>Så byggs ditt hus</small></a></li>
+              <li><a href="kontakt.html" data-bild="../images/foto/dronare-montage.webp" data-text="Hör av dig så tar vi nästa steg"><span>Kontakt</span><small>info@legohusstockholm.se</small></a></li>
+            </ul>
+          </div>
+          <figure class="mm-panel__bild">
+            <span class="mm-panel__ram"><img src="../images/fabrik/team-i-hallen-1200.webp" alt="Teamet i hallen" loading="lazy"></span>
+            <figcaption>Legohus Stockholm</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Meny">
+      <div class="mobile-nav__inner">
+        <p class="mobile-nav__rubrik">Våra hus</p>
+        <a href="attefallshus.html">Attefallshus<small>30 m²</small></a>
+        <a href="fritidshus.html">Fritidshus<small>40–90 m²</small></a>
+        <a href="kontakt.html">Villor<small>Hör av dig</small></a>
+        <a href="prefab-hus-modulhus.html">Prefabricerade hus<small>Prefab och modulhus</small></a>
+        <p class="mobile-nav__rubrik">Så fungerar det</p>
+        <a href="priser.html">Priser<small>Fyra sätt att köpa</small></a>
+        <a href="vad-far-jag-bygga.html">Vad får jag bygga?<small>Svar direkt för din tomt</small></a>
+        <a href="rita-hus.html">Rita ditt hus i 3D<small>Prova färger och fasad</small></a>
+        <a href="attefallshus-regler.html">Reglerna för attefallshus</a>
+        <a href="aga-och-hyra-ut.html">Äga och hyra ut</a>
+        <p class="mobile-nav__rubrik">Om oss</p>
+        <a href="om-oss.html">Om Legohus</a>
+        <a href="fabriken.html">Vår fabrik<small>Så byggs ditt hus</small></a>
+        <a href="kontakt.html">Kontakt<small>info@legohusstockholm.se</small></a>
+        <a class="mobile-nav__cta" href="#kontakt">Begär offert</a>
+      </div>
+      </nav>
+    </header>
+
+    <main>
+
+      <section class="hero hero--sida">
+        <img class="hero__image" src="../images/fabrik/hero-fabrik-2000.webp" fetchpriority="high" decoding="async" alt="Legohus fabrik: röd träfasad med Legohus-skylt under blå himmel">
+        <div class="hero__content-wrap">
+          <div class="hero__content">
+            <p class="hero__etikett">Om oss</p>
+            <h1 class="hero__title">Hus som ska<br>leva länge.</h1>
+            <p class="hero__text">Legohus Stockholm formger och bygger attefallshus och fritidshus och tillverkar byggelement för proffs, allt under tak i Sverige. Samma kontakt hela vägen.</p>
+            <div class="hero__actions">
+              <a class="hero__link hero__link--solid" href="attefallshus.html">Se våra hus</a>
+              <a class="hero__link" href="sa-fungerar-det.html">Så går det till</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="quiet-break">
+        <div class="quiet-break__inner">
+          <p class="section-label">Vår utgångspunkt</p>
+          <h2 class="quiet-break__title">Mindre yta. Mer att leva i.</h2>
+          <p class="quiet-break__text">Vi tror att ett litet hus ska kännas generöst i vardagen. Därför utgår vi från platsen, människorna och livet som ska rymmas där, och låter varje detalj ha en tydlig funktion.</p>
+        </div>
+      </section>
+
+      <section class="s-fakta">
+        <ul class="s-fakta__lista">
+          <li><strong>5</strong><span>husmodeller, alla som attefallshus på 30 m² eller fritidshus på 40–90 m².</span></li>
+          <li><strong>30–90 m²</strong><span>i våra fem modeller, med ett till tre sovrum.</span></li>
+          <li><strong>1</strong><span>kontakt, från första samtalet till besiktningen.</span></li>
+          <li><strong>Under tak</strong><span>varje hus byggs inomhus i Sverige, i jämn temperatur.</span></li>
+        </ul>
+      </section>
+
+      <section class="feature-cards s-tre">
+        <div class="feature-cards__header">
+          <div>
+            <p class="section-label">Det vi tror på</p>
+            <h2 class="feature-cards__title">Tre saker i varje hus.</h2>
+          </div>
+          <p class="feature-cards__intro">Platsen, planlösningen och materialen. Det är där ett litet hus blir bra eller inte.</p>
+        </div>
+        <div class="feature-cards__grid">
+          <article class="feature-card">
+            <img class="feature-card__image" src="../images/hus/yasmine.webp" decoding="async" alt="Vitt trähus med sadeltak i en snöig skog">
+            <div class="feature-card__content">
+              <h3 class="feature-card__title">Platsen först</h3>
+              <p class="feature-card__text">Samma modell blir olika hus beroende på var den hamnar.</p>
+            </div>
+          </article>
+          <article class="feature-card">
+            <img class="feature-card__image" src="../images/hus/victoria.webp" decoding="async" alt="Rött trähus med långt sadeltak i vinterskog">
+            <div class="feature-card__content">
+              <h3 class="feature-card__title">Varje kvadrat räknas</h3>
+              <p class="feature-card__text">Var väggarna står och var ljuset kommer in.</p>
+            </div>
+          </article>
+          <article class="feature-card">
+            <img class="feature-card__image" src="../images/fabrik/vaggelement-montage-1200.webp" decoding="async" alt="Väggelement monteras i Legohus fabrik">
+            <div class="feature-card__content">
+              <h3 class="feature-card__title">Material som får leva</h3>
+              <p class="feature-card__text">Trä som gråar jämnt och beslag som håller.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="s-split">
+        <div class="s-split__text">
+            <p class="section-label">Bakom varje hus</p>
+            <h2 class="s-split__rubrik">Från verkstad<br>till tomt.</h2>
+            <p>Varje hus börjar som reglar och skivor i vår produktion och slutar på en tomt. Eftersom husen byggs här i Sverige kan vi följa varje moment på nära håll – det ger kortare beslutsvägar, jämnare kvalitet och bättre kontroll över material och detaljer.</p>
+            <ul class="s-split__lista"><li>Tillverkning under tak</li><li>Leverans och montage</li><li>Besiktning tillsammans</li></ul>
+            <div class="s-split__lankar"><a class="production__link" href="sa-fungerar-det.html">Se hur vi bygger</a><a class="s-textlank" href="proffs.html">För proffs</a></div>
+        </div>
+        <figure class="s-split__bild"><img src="../images/fabrik/team-i-hallen-1200.webp" decoding="async" alt="Legohus personal i fabrikshallen"></figure>
+      </section>
+
+      <section class="about-text">
+        <div class="about-text__inner">
+          <p class="section-label">Vilka vi är</p>
+          <h2 class="about-text__title">Ett litet företag. Raka svar.</h2>
+          <p class="about-text__lead">Du når oss direkt – utan växel och utan säljorganisation emellan.</p>
+          <p>Det betyder att den du pratar med i första samtalet är samma person som följer ditt hus hela vägen. Du vet vem du pratar med, och vi vet vad vi har lovat.</p>
+          <a class="about-text__link" href="kontakt.html">Kontakta oss</a>
+        </div>
+      </section>
+
+      <section class="contact-section" id="kontakt">
+        <div class="contact-section__inner">
+          <div class="contact-section__intro">
+            <p class="section-label section-label--light">Kontakt</p>
+            <h2 class="contact-section__title">Låt oss börja<br>med din plats.</h2>
+            <p class="contact-section__text">
+              Berätta vad du funderar på, så återkommer vi med nästa tydliga
+              steg – utan krav och utan säljsnack.
+            </p>
+
+            <ol class="contact-steps">
+              <li>
+                <span class="contact-steps__nr">01</span>
+                <span class="contact-steps__text">
+                  <strong>Du berättar</strong>
+                  Om tomten, tankarna och ungefär när du vill vara i gång.
+                </span>
+              </li>
+              <li>
+                <span class="contact-steps__nr">02</span>
+                <span class="contact-steps__text">
+                  <strong>Vi återkommer</strong>
+                  Med vad som är möjligt på just din plats – och nästa steg.
+                </span>
+              </li>
+              <li>
+                <span class="contact-steps__nr">03</span>
+                <span class="contact-steps__text">
+                  <strong>Vi ritar vidare</strong>
+                  Modellval och anpassningar, med en samlad kontakt hela vägen.
+                </span>
+              </li>
+            </ol>
+
+            <div class="kontaktperson">
+              <img class="kontaktperson__bild" src="../images/team/ahmed-ragragui.webp" width="204" height="204" loading="lazy" decoding="async" alt="Ahmed Ragragui">
+              <div class="kontaktperson__text">
+                <span class="kontaktperson__etikett">Din kontakt</span>
+                <strong class="kontaktperson__namn">Ahmed Ragragui</strong>
+                <span class="kontaktperson__roll">Grundare<br>Över 15 år i byggbranschen</span>
+                <a class="kontaktperson__tel kontaktperson__mejl" href="mailto:ahmed@legohusstockholm.se">ahmed@legohusstockholm.se</a>
+              </div>
+            </div>
+
+            <dl class="contact-section__meta">
+              <div>
+                <dt>Allmänt</dt>
+                <dd><a href="mailto:info@legohusstockholm.se">info@legohusstockholm.se</a><small>Allmänna frågor till Legohus</small></dd>
+              </div>
+              <div>
+                <dt>Plats</dt>
+                <dd>Stockholm, Sverige</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="contact-panel">
+            <!-- Prototyp: formuläret skickar inget till servern. Utan e-postprogram visas adressen. -->
+            <form class="contact-form" id="kontaktformular" novalidate>
+            <fieldset class="k-fraga">
+              <legend>Vad funderar du på?</legend>
+              <div class="k-fraga__rad">
+                <label><input type="radio" name="hustyp" value="Attefallshus"><span class="k-fraga__val">Attefallshus</span></label>
+                <label><input type="radio" name="hustyp" value="Fritidshus"><span class="k-fraga__val">Fritidshus</span></label>
+                <label><input type="radio" name="hustyp" value="Vet inte än"><span class="k-fraga__val">Vet inte än</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="k-fraga">
+              <legend>Vad ska huset användas till?</legend>
+              <div class="k-fraga__rad">
+                <label><input type="radio" name="anvandning" value="Bo året runt"><span class="k-fraga__val">Bo året runt</span></label>
+                <label><input type="radio" name="anvandning" value="Gästhus"><span class="k-fraga__val">Gästhus</span></label>
+                <label><input type="radio" name="anvandning" value="Uthyrning"><span class="k-fraga__val">Uthyrning</span></label>
+                <label><input type="radio" name="anvandning" value="Kontor"><span class="k-fraga__val">Kontor</span></label>
+                <label><input type="radio" name="anvandning" value="Annat"><span class="k-fraga__val">Annat</span></label>
+              </div>
+            </fieldset>
+
+            <p class="field">
+              <label for="field-city">I vilken kommun?</label>
+              <input id="field-city" type="text" name="city" autocomplete="address-level2" placeholder="Kommun eller ort">
+            </p>
+
+            <p class="contact-form__hjalp">Inget här är obligatoriskt – vet du inte än, hoppa vidare.</p>
+
+            <div class="contact-form__row">
+              <p class="field">
+                <label for="field-name">Namn</label>
+                <input id="field-name" type="text" name="name" autocomplete="name" required placeholder="Vad heter du?">
+              </p>
+              <p class="field">
+                <label for="field-email">E-postadress</label>
+                <input id="field-email" type="email" name="email" autocomplete="email" required placeholder="namn@exempel.se">
+              </p>
+            </div>
+
+            <p class="field">
+              <label for="field-phone">Telefonnummer <em>(frivilligt)</em></label>
+              <input id="field-phone" type="tel" name="phone" autocomplete="tel" placeholder="070-000 00 00">
+            </p>
+
+            <p class="field">
+              <label for="field-message">Något mer vi bör veta? <em>(frivilligt)</em></label>
+              <textarea id="field-message" name="message" placeholder="Sluttande tomt, trång infart, ungefär när det ska stå klart..."></textarea>
+            </p>
+
+            <!-- Lockbete for spambottar: doljs for besokare, ska alltid vara tom. -->
+            <input class="contact-form__honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="contact-form__bottom">
+              <label class="contact-form__check">
+                <input type="checkbox" name="consent" required>
+                <span>Jag godkänner att Legohus Stockholm kontaktar mig om min förfrågan. Läs mer i vår <a href="integritetspolicy.html">integritetspolicy</a>.</span>
+              </label>
+
+              <button type="submit">Skicka förfrågan</button>
+            </div>
+
+            <p class="contact-form__status" role="status" aria-live="polite" hidden></p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div>
+          <img class="site-footer__logo" src="../images/legohus_logo.svg" width="1024" height="279" decoding="async" alt="Legohus Stockholm">
+          <p class="site-footer__text">
+            Attefallshus och fritidshus, byggda under tak i Sverige.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="site-footer__heading">Navigation</h3>
+          <nav class="site-footer__nav" aria-label="Sidfot navigation">
+            <a href="index.html">Hem</a>
+            <a href="attefallshus.html">Våra hus</a>
+            <a href="sa-fungerar-det.html">Så fungerar det</a>
+            <a href="priser.html">Priser</a>
+            <a href="om-oss.html">Om oss</a>
+            <a href="#kontakt">Kontakt</a>
+          </nav>
+        </div>
+
+        <div>
+          <h3 class="site-footer__heading">Information</h3>
+          <nav class="site-footer__nav" aria-label="Sidfot information">
+            <a href="attefallshus-regler.html">Reglerna för attefallshus</a>
+            <a href="aga-och-hyra-ut.html">Äga och hyra ut</a>
+            <a href="vad-far-jag-bygga.html">Vad får jag bygga?</a>
+            <a href="rita-hus.html">Rita ditt hus i 3D</a>
+          </nav>
+        </div>
+
+        <div>
+          <h3 class="site-footer__heading">Kontakta oss</h3>
+          <p class="site-footer__text">
+            <a href="mailto:info@legohusstockholm.se">info@legohusstockholm.se</a><br>
+            Stockholm, Sverige
+          </p>
+          <a class="site-footer__button" href="#kontakt">Börja här</a>
+        </div>
+      </div>
+
+      <div class="site-footer__bottom">
+        <span>© 2026 Legohus Stockholm.</span>
+      </div>
+    </footer>
+
+    <div class="cta-bar" id="cta-bar" aria-hidden="true">
+      <p class="cta-bar__text">Fundera vidare tillsammans med oss</p>
+      <a class="cta-bar__button" href="#kontakt">Begär offert</a>
+    </div>
+
+    <script>
+      // Fast CTA-rad pa smala skarmar. Visas nar heron ar utrullad och
+      // doljs igen nar kontaktsektionen syns - da finns knappen redan pa
+      // skarmen och raden vore bara i vagen.
+      (function () {
+        var bar = document.getElementById('cta-bar');
+        var hero = document.querySelector('.hero');
+        var kontakt = document.getElementById('kontakt');
+        if (!bar || !hero || !kontakt || !window.IntersectionObserver) return;
+
+        var heroUte = false;
+        var kontaktInne = false;
+
+        function uppdatera() {
+          var visa = heroUte && !kontaktInne;
+          bar.classList.toggle('cta-bar--synlig', visa);
+          bar.setAttribute('aria-hidden', visa ? 'false' : 'true');
+        }
+
+        new IntersectionObserver(function (poster) {
+          heroUte = !poster[0].isIntersecting;
+          uppdatera();
+        }).observe(hero);
+
+        new IntersectionObserver(function (poster) {
+          kontaktInne = poster[0].isIntersecting;
+          uppdatera();
+        }).observe(kontakt);
+      })();
+
+      // Kontaktformularet.
+      //
+      // Medvetet val: ingen extern formulartjanst. Formularet oppnar
+      // besokarens e-postprogram med forfragan ifylld, sa ingen
+      // persondata passerar en tredje part. Priset ar att besokare utan
+      // konfigurerat e-postprogram maste mejla manuellt - darfor visas
+      // adressen alltid som en klickbar lank i kvittensen.
+      //
+      // Om valet nagon gang andras: klistra in en endpoint (Formspree,
+      // FormSubmit eller liknande) i FORM_ENDPOINT nedan, sa skickas
+      // formularet i bakgrunden i stallet. Ingen annan andring behovs.
+      var FORM_ENDPOINT = '';
+      var FORM_MOTTAGARE = 'info@legohusstockholm.se';
+
+      (function () {
+        var form = document.getElementById('kontaktformular');
+        if (!form) return;
+
+        var button = form.querySelector('button[type="submit"]');
+        var status = form.querySelector('.contact-form__status');
+        var knappText = button.textContent;
+
+        function visaFel(falt, meddelande) {
+          var wrap = falt.closest('.field') || falt.closest('.contact-form__check');
+          if (!wrap) return;
+          wrap.classList.add('field--error');
+          if (wrap.querySelector('.field__error')) return;
+          var p = document.createElement('span');
+          p.className = 'field__error';
+          p.textContent = meddelande;
+          wrap.appendChild(p);
+        }
+
+        function rensaFel(falt) {
+          var wrap = falt.closest('.field') || falt.closest('.contact-form__check');
+          if (!wrap) return;
+          wrap.classList.remove('field--error');
+          var p = wrap.querySelector('.field__error');
+          if (p) p.remove();
+        }
+
+        function validera() {
+          var fel = [];
+          var namn = form.elements.name;
+          var epost = form.elements.email;
+          var samtycke = form.elements.consent;
+
+          [namn, epost, samtycke].forEach(rensaFel);
+
+          if (!namn.value.trim()) {
+            visaFel(namn, 'Fyll i ditt namn.');
+            fel.push(namn);
+          }
+          if (!epost.value.trim()) {
+            visaFel(epost, 'Fyll i din e-postadress.');
+            fel.push(epost);
+          } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(epost.value.trim())) {
+            visaFel(epost, 'Kontrollera e-postadressen.');
+            fel.push(epost);
+          }
+          if (!samtycke.checked) {
+            visaFel(samtycke, 'Du behöver godkänna att vi kontaktar dig.');
+            fel.push(samtycke);
+          }
+          return fel;
+        }
+
+        // medMejllank lagger till en klickbar adress sist i meddelandet,
+        // sa besokaren aldrig hamnar i en atervandsgrand.
+        function visaStatus(text, typ, medMejllank) {
+          status.textContent = text;
+          if (medMejllank) {
+            var lank = document.createElement('a');
+            lank.href = 'mailto:' + FORM_MOTTAGARE;
+            lank.textContent = FORM_MOTTAGARE;
+            status.appendChild(document.createTextNode(' '));
+            status.appendChild(lank);
+            status.appendChild(document.createTextNode('.'));
+          }
+          status.className = 'contact-form__status contact-form__status--' + typ;
+          status.hidden = false;
+        }
+
+        function byggMailto() {
+          var v = function (namn) {
+            var f = form.elements[namn];
+            return f && f.value ? f.value.trim() : '';
+          };
+          var valt = function (namn) {
+            var f = form.querySelector('input[name="' + namn + '"]:checked');
+            return f ? f.value : '-';
+          };
+          var rader = [
+            'Namn: ' + v('name'),
+            'E-post: ' + v('email'),
+            'Telefon: ' + (v('phone') || '-'),
+            'Kommun: ' + (v('city') || '-'),
+            'Funderar på: ' + valt('hustyp'),
+            'Användning: ' + valt('anvandning'),
+            '',
+            v('message') || '(inget meddelande)'
+          ];
+          return 'mailto:' + FORM_MOTTAGARE +
+            '?subject=' + encodeURIComponent('Förfrågan från legohusstockholm.se – ' + v('name')) +
+            '&body=' + encodeURIComponent(rader.join('\n'));
+        }
+
+        ['name', 'email', 'consent'].forEach(function (namn) {
+          var falt = form.elements[namn];
+          if (falt) {
+            falt.addEventListener('input', function () { rensaFel(falt); });
+            falt.addEventListener('change', function () { rensaFel(falt); });
+          }
+        });
+
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+
+          var fel = validera();
+          if (fel.length) {
+            visaStatus('Kontrollera de markerade fälten.', 'fail');
+            fel[0].focus();
+            return;
+          }
+
+          // Boten fyllde i lockbetet - las tyst som skickat.
+          if (form.elements._honey && form.elements._honey.value) {
+            visaStatus('Tack! Vi hör av oss inom kort.', 'ok');
+            return;
+          }
+
+          if (!FORM_ENDPOINT) {
+            window.location.href = byggMailto();
+            visaStatus(
+              'Ditt e-postprogram öppnas nu med förfrågan ifylld – tryck skicka där. ' +
+              'Händer ingenting kan du mejla oss direkt på',
+              'ok',
+              true
+            );
+            return;
+          }
+
+          button.disabled = true;
+          button.textContent = 'Skickar …';
+          status.hidden = true;
+
+          fetch(FORM_ENDPOINT, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: new FormData(form)
+          })
+            .then(function (svar) {
+              if (!svar.ok) throw new Error('HTTP ' + svar.status);
+              form.reset();
+              visaStatus('Tack! Din förfrågan är skickad – vi hör av oss inom kort.', 'ok');
+            })
+            .catch(function () {
+              visaStatus(
+                'Något gick fel när förfrågan skulle skickas. Mejla oss gärna direkt på',
+                'fail',
+                true
+              );
+            })
+            .then(function () {
+              button.disabled = false;
+              button.textContent = knappText;
+            });
+        });
+      })();
+
+    </script>
+    <script src="meny.js?v=9"></script>
+  </body>
+</html>

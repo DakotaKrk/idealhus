@@ -1,0 +1,30 @@
+/* Offertsidan i prototypens layout: samma offert.js, nya typsnitt, färger och rakare hörn. */
+html body.offsidan, html[data-tema] body.offsidan {
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  --knappfont: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  --serif: "Instrument Serif", Baskerville, "Times New Roman", serif !important;
+  --o-bg: #f3f1ed !important; --o-yta: #fff !important; --o-text: #1f2420 !important; --o-text-2: #545b55 !important; --o-text-3: #6a706b !important;
+  --o-linje: rgba(31, 36, 32, 0.1) !important; --o-linje-2: #dedbd3 !important; --o-falt: #f8f7f4 !important; --o-svag: #e8e5de !important;
+  --o-accent: #c9b38f !important; --o-djup: #262c27 !important; --o-ljus: #ebe6dc !important; --o-skog: #262c27 !important;
+  --o-studio: linear-gradient(#f3f1ed, #e8e5de) !important;
+  --o-skugga: 0 1px 0 rgba(31, 36, 32, 0.06) !important; --o-skugga-stor: 0 1px 0 rgba(31, 36, 32, 0.06) !important;
+  font-family: var(--sans);
+}
+/* Topraden som sajtens meny */
+.off-topp { background: #fff !important; box-shadow: inset 0 -1px 0 #dedbd3 !important; }
+.off-topp__hem img { filter: brightness(0); }
+.off-topp__titel { font: 400 24px/1 var(--serif) !important; letter-spacing: 0 !important; }
+.off-topp__tillbaka { border-radius: 999px !important; box-shadow: inset 0 0 0 1px #dedbd3 !important; font: 600 11px/1 var(--sans) !important; letter-spacing: .16em !important; text-transform: uppercase; }
+/* Rubriker i serif, brödtext i Inter */
+.off-sam__namn, .off-form__rubrik, .off-del__rubrik, .off-sen__rubrik, .off-tack__rubrik, .off-pris__belopp {
+  font-family: var(--serif) !important; font-weight: 400 !important; letter-spacing: 0 !important;
+}
+.off-pris__etikett, .off-grupp legend { font-family: var(--sans) !important; font-size: 11px !important; font-weight: 600 !important; letter-spacing: .16em !important; text-transform: uppercase; color: #545b55 !important; }
+/* Huvudknappen som sajtens pillerknapp */
+.off-skicka { border-radius: 999px !important; background: #262c27 !important; color: #fff !important; box-shadow: none !important;
+  font: 600 12px/1 var(--sans) !important; letter-spacing: .16em !important; text-transform: uppercase; }
+.off-skicka:hover { background: #3a423b !important; }
+.off-knapp--ljus { border-radius: 999px !important; }
+/* Utan iOS-känsla: ingen blur, platta ytor med hårlinje */
+html body.offsidan * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.off-kort, .off-pris, .off-tillit, .off-scen__ram { box-shadow: 0 0 0 1px #dedbd3 !important; }
