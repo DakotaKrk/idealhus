@@ -82,7 +82,7 @@
     }).join('');
     not.textContent = typ === 'attefall'
       ? (annan ? '3D visar ' + rit + ' m². Vi anpassar huset till 30 m², utan bygglov.' : '30 m², utan bygglov. Det du ser i 3D är huset du får.')
-      : (annan ? '3D visar ' + rit + ' m². Planlösning och pris för ' + s + ' m² får du i offerten.' : 'Det du ser i 3D är huset du får.');
+      : (annan ? '3D visar ' + rit + ' m². Planlösning och pris för ' + s + ' m² tar vi fram på begäran.' : 'Det du ser i 3D är huset du får.');
     var rad = lista.querySelector('input[name="modell"]:checked');
     rad = rad && rad.closest('.kmodell');
     if (rad && rad.nextElementSibling !== fallt) {
