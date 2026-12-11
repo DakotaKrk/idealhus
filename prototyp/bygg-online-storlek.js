@@ -76,13 +76,23 @@
     });
     var storlekar = typ === 'attefall' ? [30] : FRITID;
     valRad.className = 'kfallt__val' + (typ === 'attefall' ? ' kfallt__val--en' : '');
-    valRad.innerHTML = storlekar.map(function (v) {
-      return '<button type="button" role="radio" data-storlek="' + v + '" aria-checked="' + (v === s) + '" tabindex="' + (v === s ? 0 : -1) + '"' +
-        ' aria-label="' + v + ' m²' + (v === rit ? ', som i 3D' : '') + '">' + v + '</button>';
-    }).join('');
-    not.textContent = typ === 'attefall'
+    // Samma knappar uppdateras på plats (förut byggdes raden om vid varje klick: markeringen hoppade utan
+    // övergång och fokus tappades ett ögonblick). Bara när typen byts behövs nya knappar.
+    var nyckel = storlekar.join(',');
+    if (valRad.getAttribute('data-nyckel') !== nyckel) {
+      valRad.setAttribute('data-nyckel', nyckel);
+      valRad.innerHTML = storlekar.map(function (v) { return '<button type="button" role="radio" data-storlek="' + v + '">' + v + '</button>'; }).join('');
+    }
+    valRad.querySelectorAll('[data-storlek]').forEach(function (b) {
+      var v = +b.getAttribute('data-storlek'), p = v === s;
+      if (b.getAttribute('aria-checked') !== String(p)) b.setAttribute('aria-checked', String(p));
+      b.tabIndex = p ? 0 : -1;
+      b.setAttribute('aria-label', v + ' m²' + (v === rit ? ', som i 3D' : ''));
+    });
+    var text = typ === 'attefall'
       ? (annan ? '3D visar ' + rit + ' m². Vi anpassar huset till 30 m², utan bygglov.' : '30 m², utan bygglov. Det du ser i 3D är huset du får.')
       : (annan ? '3D visar ' + rit + ' m². Planlösning och pris för ' + s + ' m² tar vi fram på begäran.' : 'Det du ser i 3D är huset du får.');
+    if (not.textContent !== text) not.textContent = text;
     var rad = lista.querySelector('input[name="modell"]:checked');
     rad = rad && rad.closest('.kmodell');
     if (rad && rad.nextElementSibling !== fallt) {
@@ -112,10 +122,9 @@
   fallt.addEventListener('click', function (e) {
     var b = e.target.closest('[data-storlek]');
     if (!b) return;
+    if (b.getAttribute('aria-checked') === 'true') return;
     storlek = +b.getAttribute('data-storlek');
     visa();
-    var n = valRad.querySelector('[aria-checked="true"]');
-    if (n) n.focus();
   });
   [vaxel, fallt].forEach(function (grupp) {
     grupp.addEventListener('keydown', function (e) {

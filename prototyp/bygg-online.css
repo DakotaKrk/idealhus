@@ -206,6 +206,10 @@ body.storlek-annan .kpris__pris::after, body.storlek-annan [data-kpris-belopp]::
 .kfallt__val button:focus-visible, .ktyp button:focus-visible { outline: 2px solid #262c27; outline-offset: 2px; }
 .kfallt__regel { font-size: 12.5px; line-height: 1.4; color: #4a4b45; }
 .kfallt__not { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: #4a4b45; text-wrap: pretty; }
+/* texten under storlekarna är en eller två rader: höjden står still så att listan under inte hoppar vid bytet */
+.kfallt__not { min-height: 2.9em; }
+.kfallt__val button { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .12s ease; }
+.kfallt__val button:active { transform: scale(.97); }
 .kfallt__not b { font-weight: 600; color: #1f2420; }
 @media (prefers-reduced-motion: reduce) { .kfallt--in, .kfallt--in .kfallt__inre { animation: none; } }
 /* ---- Enkelt läge: växel, husrader, fällt. Inget annat i steget. ---- */
