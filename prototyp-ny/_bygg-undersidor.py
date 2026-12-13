@@ -24,6 +24,7 @@ def las(f):
     with open(f, encoding='utf-8') as h: return h.read()
 import runpy as _rp
 _nb = _rp.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '_verktyg', 'nya_bilder.py')); nya_bilder, unika_bilder = _nb['nya_bilder'], _nb['unika_bilder']
+GUIDER_HV = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_guider-husverket.html'), encoding='utf-8').read().strip()
 def rita_ditt_hus(t):
     """Husverket kallar Bygg online för Rita ditt hus i all synlig text (länkar och filnamn är kvar)."""
     delar = re.split(r'(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)', t, flags=re.S)
@@ -45,6 +46,8 @@ def skriv(f, t):
             t = re.sub(r'href="(?:\.\./|\.\./\./)?' + x + r'\.html', f'href="prototyp-ny/{sj}/{x}.html', t)
     t = re.sub(r'<use href="prototyp-ny/som-[a-z]+\.html#', '<use href="#', t)  # ikoner pekar på symbolerna i samma sida
     t = t.replace('if(!lugn)tid=setInterval(function(){visaBild', 'if(!lugn&&bilder.length)tid=setInterval(function(){visaBild')  # bildspelet finns bara på startsidan
+    if re.search(r'prototyp-ny[\\/]husverket[\\/]hus\.html$', f) and GUIDER_HV not in t:  # guiderna flyttade hit från startsidan
+        t = t.replace('</main>', GUIDER_HV + '\n</main>', 1)
     if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f): t = rita_ditt_hus(t)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def esc(s): return html.escape(s, quote=True)
@@ -2214,5 +2217,29 @@ def bygg():
         rapport.append(f'{sajt}: {len(sidor) + 1} sidor')
     print('\n'.join(rapport))
 
+def ahmed_svar():
+    """Ahmeds svar i chattbubblan: bara frågor och svar som redan står på Husverkets sidor."""
+    import glob, json
+    rot = os.path.dirname(os.path.abspath(__file__))
+    ut, sedda = [], set()
+    filer = [os.path.join(rot, 'som-husverket.html')] + sorted(glob.glob(os.path.join(rot, 'husverket', '*.html')))
+    for f in filer:
+        t = open(f, encoding='utf-8').read()
+        tm = re.search(r'<title>(.*?)</title>', t, re.S)
+        titel = html.unescape(re.sub(r'\s*[–|-].*$', '', tm.group(1)).strip()) if tm else ''
+        for q, a in re.findall(r'<details[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>', t, re.S):
+            q = html.unescape(re.sub(r'<[^>]+>', '', q))
+            q = re.sub(r'^\s*\d{1,2}\s+', '', q).strip()
+            if not q.endswith('?') or q.lower() in sedda: continue
+            a = re.sub(r'<(?!/?(?:a|strong|em|br)\b)[^>]+>', ' ', a)
+            a = re.sub(r'\s+', ' ', a).strip()
+            if len(re.sub(r'<[^>]+>', '', a)) < 20: continue
+            sedda.add(q.lower())
+            ut.append({'q': q, 'a': a, 's': 'prototyp-ny/' + os.path.relpath(f, rot).replace('\\', '/'), 't': titel})
+    with open(os.path.join(rot, 'husverket', 'ahmed.json'), 'w', encoding='utf-8') as h:
+        json.dump(ut, h, ensure_ascii=False, separators=(',', ':'))
+    return len(ut)
+
 if __name__ == '__main__':
     bygg()
+    print('ahmed:', ahmed_svar(), 'svar')
