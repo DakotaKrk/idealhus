@@ -230,7 +230,7 @@
  --u-kr:4px;--u-ks:17px;--u-kv:400;--u-kh:52px;--u-br:4px;--u-kbg:#ece2d7;--u-kkant:transparent}
 .u[data-sajt=sorselestugan]{--u-max:1152px;--u-pad:20px;--u-pad-m:20px;--u-h1s:clamp(28px,3vw,39px);--u-h1v:600;--u-h1l:0;--u-h2s:clamp(24px,2.6vw,33px);--u-h2v:600;--u-h2t:uppercase;--u-h2l:0;--u-ps:15px;
  --u-kr:28px;--u-kt:uppercase;--u-ks:13px;--u-kv:700;--u-kh:44px;--u-br:0px;--u-kbg:#f7f7f7;--u-kkant:transparent}
-.u[data-sajt=alvsbyhus] h2{color:#4d564e}
+.u[data-sajt=alvsbyhus] h2{color:#3d2c21}
 
 /* ---------- Modellens topp: tre upplägg ---------- */
 .u-topp--panel{grid-template-columns:1.5fr 1fr;align-items:start}
@@ -313,7 +313,7 @@
 @media (max-width:980px){.u-kontaktruta--kort{grid-template-columns:1fr}.u-kontaktruta--kort .u-kontaktruta__foto{grid-row:auto;aspect-ratio:16/9}}
 
 /* ---------- Älvsbyhus modellsida, upplägg som deras husmodellsida ---------- */
-.u[data-sajt=alvsbyhus]:has(.iv){background:#f6f7f9}
+.u[data-sajt=alvsbyhus]:has(.iv){background:#fcf9f6}
 .iv{--iv-gra:#f6f7f9;--iv-yta:#eef0f3;padding-bottom:24px}
 .iv .u-smula{padding:20px 0 16px}
 .iv-spel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(24px,calc((100vw - 1392px)/2));scrollbar-width:none;overscroll-behavior-x:contain}
@@ -418,7 +418,7 @@
 .u-form--bild .iv-knapp{grid-column:1/-1;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600;letter-spacing:.03em;justify-self:center;padding:0 40px}
 @media (max-width:980px){.u-form--bild .u-form__ram{grid-template-columns:1fr}.u-form__ruta{margin:-40px 16px 0}}
 /* Älvsbyhus: Våra hus och Kontakta oss */
-.u[data-sajt=alvsbyhus]:has(.iv--lista),.u[data-sajt=alvsbyhus]:has(.iv--kontakt){background:#f6f7f9}
+.u[data-sajt=alvsbyhus]:has(.iv--lista),.u[data-sajt=alvsbyhus]:has(.iv--kontakt){background:#fcf9f6}
 .iv-sidhuvud{max-width:1060px!important;padding:24px 0 8px!important}
 .iv-sidhuvud h1{font-size:clamp(32px,3vw,40px)!important;text-transform:none;margin:0 0 14px!important}
 .iv-sidhuvud>p{font-size:17px!important;max-width:72ch;color:#374151}
@@ -2478,3 +2478,19 @@ main[data-sajt="sommarnojen"] .off-tillit__lista a{color:#7d2304;text-decoration
 .u[data-sajt=sommarnojen] .of .off-sen__steg li::before{content:counter(s,decimal-leading-zero) ".";display:block;width:auto;height:auto;background:none;color:var(--a-ink);border-radius:0;font-size:13px;place-items:initial}
 .u[data-sajt=sommarnojen] .of .off-sen__steg b{font-weight:400;font-size:18px}
 .u[data-sajt=sommarnojen] .of .off-grupp legend{font-size:18px;font-weight:300;letter-spacing:0;text-transform:none;color:var(--a-ink);margin-bottom:10px;padding-top:6px}
+
+/* Älvsbyhus i Husverkets färger (2026-12-13): de kalla grå och den gula ytan blir varmt beige och brunt */
+.u[data-sajt=alvsbyhus] .iv{--iv-gra:#fcf9f6;--iv-yta:#f3e9dc}
+.u[data-sajt=alvsbyhus] .iv-filter{background:#efe2d1}
+.u[data-sajt=alvsbyhus] .iv-filter nav{border-bottom-color:#dcc8b0}
+.u[data-sajt=alvsbyhus] .iv-gul{background:#efe2d1}
+.u[data-sajt=alvsbyhus] .iv-hjalp{background:#e2cdb3}
+.u[data-sajt=alvsbyhus] .iv-hjalp>summary small{background:#f3e9dc}
+.u[data-sajt=alvsbyhus] .iv-knapp--gra{background:#e2cdb3}
+.u[data-sajt=alvsbyhus] .iv-knapp--ram{border-color:#3d2c21}
+.u[data-sajt=alvsbyhus] .iv-spel figure{background:#efe2d1}
+.u[data-sajt=alvsbyhus] :is(.iv-paket>li,.iv-planer img){border-color:#e4d6c4}
+.u[data-sajt=alvsbyhus] :is(.iv-pris,.iv-fakta dt,.iv-ingress,.iv-text>span,.iv-grupptext,.iv-direkt p,.iv-hk--ruta .iv-text>span:not(.iv-hk__knappar)){color:#6b5242}
+.u[data-sajt=alvsbyhus] :is(.iv-liten,.iv-planer figcaption,.iv-rad small,.iv-filter .u-antal){color:#8a7262}
+.u[data-sajt=alvsbyhus] .iv-sidhuvud>p{color:#4a3a2e}
+.u[data-sajt=alvsbyhus] .iv-person__namn{color:#3d2c21}
