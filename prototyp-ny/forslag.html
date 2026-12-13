@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="../">
+<title>Sex förslag på ny startsida – Legohus Stockholm</title>
+<link rel="preload" href="fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Poppins";src:url(fonts/poppins-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--bg:#f5f2ec;--ink:#22211f;--mjuk:#6b675f;--kort:#fff;--linje:rgba(34,33,31,.1);--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}
+body{margin:0;font:400 16px/1.55 "Manrope",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.inre{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.topp{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+.topp img{height:34px;width:auto}
+.topp span{font-size:13px;color:var(--mjuk);border:1px solid var(--linje);border-radius:999px;padding:6px 14px}
+.hjalte{padding:clamp(28px,6vw,72px) 0 clamp(28px,4vw,48px);display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}
+h1{font:600 clamp(36px,5.4vw,68px)/1.04 "Poppins",system-ui,sans-serif;letter-spacing:-.025em;margin:0}
+.hjalte p{margin:0;color:var(--mjuk);font-size:17px;max-width:46ch}
+.rad{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(18px,2.4vw,32px);padding-bottom:80px}
+a.kort{display:flex;flex-direction:column;background:var(--kort);border-radius:22px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.05);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+@media (hover:hover){a.kort:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(0,0,0,.05),0 22px 48px rgba(0,0,0,.1)}a.kort:hover .skarm img{transform:scale(1.025)}}
+a.kort:active{transform:scale(.99)}
+a.kort:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.fonster{margin:14px 14px 0;border-radius:12px;overflow:hidden;background:#e9e6df;border:1px solid var(--linje)}
+.fonster__list{display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;background:#efece6;border-bottom:1px solid var(--linje)}
+.fonster__list i{width:9px;height:9px;border-radius:50%;background:#d6d1c7}
+.fonster__list em{margin-left:10px;font:500 11px/1 "Manrope",sans-serif;color:var(--mjuk);font-style:normal}
+.skarm{aspect-ratio:16/10;overflow:hidden}
+.skarm img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .6s var(--ease)}
+.text{display:flex;align-items:center;gap:18px;padding:20px 24px 24px}
+.nr{flex:none;font:600 15px/1 "Poppins",sans-serif;color:var(--mjuk);width:42px;height:42px;border-radius:50%;border:1px solid var(--linje);display:grid;place-items:center}
+.namn{flex:1;min-width:0}
+.namn b{display:block;font:600 20px/1.2 "Poppins",sans-serif;letter-spacing:-.01em;margin-bottom:3px}
+.namn small{display:block;font-size:14px;color:var(--mjuk);line-height:1.45}
+.farger{flex:none;display:flex;padding-left:6px}
+.farger i{width:22px;height:22px;border-radius:50%;border:2px solid #fff;margin-left:-6px;box-shadow:0 0 0 1px var(--linje)}
+.fot{border-top:1px solid var(--linje);padding:22px 0 40px;font-size:13px;color:var(--mjuk)}
+@media (max-width:860px){.hjalte,.rad{grid-template-columns:1fr}.hjalte{gap:16px}.text{flex-wrap:wrap}.farger{order:-1;width:100%;padding-left:6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="inre">
+  <header class="topp"><img src="images/legohus_logo.svg" alt="Legohus Stockholm"><span>Prototyp · 6 förslag</span></header>
+  <section class="hjalte">
+    <h1>Sex förslag på ny startsida</h1>
+    <p>Var och en är byggd i samma designspråk som en av topp-sajterna Ahmed valde: meny, typsnitt, färger och ordning. Innehållet är Legohus egna bilder, logotyp och text.</p>
+  </section>
+  <div class="rad">
+    <a class="kort" href="prototyp-ny/som-husverket.html"><div class="fonster"><div class="fonster__list"><i></i><i></i><i></i><em>som husverket.se</em></div><div class="skarm"><img src="prototyp-ny/forslag-bilder/husverket.webp" alt="Startsidan i husverkets stil" loading="lazy"></div></div><div class="text"><span class="nr">01</span><span class="namn"><b>Som husverket.se</b><small>Attefallshus · varm brun ton, kollektionskort, film, frågor och formulär</small></span><span class="farger"><i style="background:#3d2c21"></i><i style="background:#a4552f"></i><i style="background:#f7efe4"></i></span></div></a>
+    <a class="kort" href="prototyp-ny/som-sommarnojen.html"><div class="fonster"><div class="fonster__list"><i></i><i></i><i></i><em>som sommarnojen.se</em></div><div class="skarm"><img src="prototyp-ny/forslag-bilder/sommarnojen.webp" alt="Startsidan i sommarnöjens stil" loading="lazy"></div></div><div class="text"><span class="nr">02</span><span class="namn"><b>Som sommarnojen.se</b><small>Attefallshus · lugn beige ton, stora bilder, ordspråket som rubrik</small></span><span class="farger"><i style="background:#7d2304"></i><i style="background:#ece2d7"></i><i style="background:#fffaf6"></i></span></div></a>
+    <a class="kort" href="prototyp-ny/som-sorselestugan.html"><div class="fonster"><div class="fonster__list"><i></i><i></i><i></i><em>som sorselestugan.se</em></div><div class="skarm"><img src="prototyp-ny/forslag-bilder/sorselestugan.webp" alt="Startsidan i sorselestugans stil" loading="lazy"></div></div><div class="text"><span class="nr">03</span><span class="namn"><b>Som sorselestugan.se</b><small>Attefallshus · butik med produktkort, pris och "Anpassa i 3D"</small></span><span class="farger"><i style="background:#008869"></i><i style="background:#7fb800"></i><i style="background:#f7f7f7"></i></span></div></a>
+    <a class="kort" href="prototyp-ny/som-alvsbyhus.html"><div class="fonster"><div class="fonster__list"><i></i><i></i><i></i><em>som alvsbyhus.se</em></div><div class="skarm"><img src="prototyp-ny/forslag-bilder/alvsbyhus.webp" alt="Startsidan i älvsbyhus stil" loading="lazy"></div></div><div class="text"><span class="nr">04</span><span class="namn"><b>Som alvsbyhus.se</b><small>Villa · delad startbild med husets namnlapp, växlande kort</small></span><span class="farger"><i style="background:#2f6a4c"></i><i style="background:#e8b85c"></i><i style="background:#f7f6f1"></i></span></div></a>
+    <a class="kort" href="prototyp-ny/som-myresjohus.html"><div class="fonster"><div class="fonster__list"><i></i><i></i><i></i><em>som myresjohus.se</em></div><div class="skarm"><img src="prototyp-ny/forslag-bilder/myresjohus.webp" alt="Startsidan i myresjöhus stil" loading="lazy"></div></div><div class="text"><span class="nr">05</span><span class="namn"><b>Som myresjohus.se</b><small>Villa · grön meny, bildrutnät, kursiv rubrik</small></span><span class="farger"><i style="background:#00524d"></i><i style="background:#b65b5a"></i><i style="background:#efe6d8"></i></span></div></a>
+    <a class="kort" href="prototyp-ny/som-fiskarheden.html"><div class="fonster"><div class="fonster__list"><i></i><i></i><i></i><em>som fiskarhedenvillan.se</em></div><div class="skarm"><img src="prototyp-ny/forslag-bilder/fiskarheden.webp" alt="Startsidan i fiskarhedens stil" loading="lazy"></div></div><div class="text"><span class="nr">06</span><span class="namn"><b>Som fiskarhedenvillan.se</b><small>Villa · flikmeny, husgrupper och tidslinje, ljust skogsgrönt tema</small></span><span class="farger"><i style="background:#3f6650"></i><i style="background:#b8664a"></i><i style="background:#f4efe6"></i></span></div></a>
+  </div>
+  <footer class="fot">Legohus Stockholm · Prototyper för ny startsida. Bilder märkta Illustration är AI-bilder.</footer>
+</div>
+</body>
+</html>

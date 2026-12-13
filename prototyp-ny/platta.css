@@ -1,0 +1,65 @@
+/* Bygg online-plattan: välj modell, se planlösningen, öppna Bygg online. Färger från sajtens --a-*. */
+.bo{padding:clamp(56px,7vw,96px) 0;background:var(--a-bg);color:var(--a-ink);text-align:center}
+.bo__inre{max-width:1240px;margin:0 auto;padding:0 24px}
+.bo__rub{font-family:var(--a-rub);font-weight:var(--a-rubv);text-transform:var(--a-tt,none);font-size:clamp(28px,3.2vw,42px);line-height:1.15;margin:0 0 12px;color:var(--a-ink);text-wrap:balance}
+.bo__ingress{max-width:52ch;margin:0 auto 18px;font-size:17px;line-height:1.6;opacity:.85}
+.bo__bockar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin:0 0 34px;font-size:15px}
+.bo__bockar span{display:inline-flex;align-items:center;gap:8px}
+.bo__bockar span::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--a-acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;flex:none}
+
+.platta-bo{max-width:960px;margin:0 auto;border:10px solid #1d2a36;border-radius:24px;background:#fff;box-shadow:0 30px 60px rgba(0,0,0,.16);overflow:hidden;text-align:left;font-size:14px;color:#2b2b2b}
+.platta-bo__topp,.platta-bo__kropp{display:grid;grid-template-columns:240px 1fr}
+.platta-bo__topp{border-bottom:1px solid #ececec;font-size:13px;font-weight:600}
+.platta-bo__topp span{padding:14px 16px}
+.platta-bo__topp span+span{border-left:1px solid #ececec}
+.platta-bo__kropp{min-height:440px}
+.platta-bo__lista{border-right:1px solid #ececec;padding:10px;display:flex;flex-direction:column;gap:2px}
+.platta-bo__lista button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:10px;cursor:pointer;line-height:1.3;font-size:15px;transition:background-color .2s ease,box-shadow .2s ease}
+.platta-bo__lista button:hover{background:#f5f5f5}
+.platta-bo__lista button:focus-visible{outline:2px solid var(--a-acc);outline-offset:2px}
+.platta-bo__lista button[aria-pressed="true"]{box-shadow:0 0 0 1px #cfcfcf;background:#fff}
+.platta-bo__lista i{width:14px;height:14px;border-radius:50%;border:1.5px solid #9a9a9a;flex:none;margin-top:3px;box-sizing:border-box;transition:border .2s ease}
+.platta-bo__lista button[aria-pressed="true"] i{border:4px solid var(--a-acc)}
+.platta-bo__lista small{display:block;color:#888;font-size:13px;margin-top:2px}
+.platta-bo__yta{position:relative;background:#d2d2d2;display:grid;place-items:center;padding:28px;overflow:hidden}
+.platta-bo__yta img{max-height:400px;max-width:100%;width:auto;height:auto;mix-blend-mode:multiply;opacity:.92;transition:opacity .25s ease}
+.platta-bo__yta img.byter{opacity:0}
+.platta-bo__knapp{position:absolute;left:50%;top:50%;translate:-50% -50%;display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f!important;text-decoration:none;border-radius:40px;padding:14px 26px;font-weight:600;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap;transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s ease}
+.platta-bo__knapp:hover{transform:scale(1.04);box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.platta-bo__knapp:active{transform:scale(.97)}
+.platta-bo__knapp svg{width:20px;height:20px}
+
+@media (max-width:760px){
+ .platta-bo{border-width:7px;border-radius:18px}
+ .platta-bo__topp{grid-template-columns:1fr}
+ .platta-bo__topp span:first-child{display:none}
+ .platta-bo__topp span+span{border-left:0}
+ .platta-bo__kropp{grid-template-columns:1fr;min-height:0}
+ .platta-bo__lista{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #ececec;scrollbar-width:none;gap:6px}
+ .platta-bo__lista::-webkit-scrollbar{display:none}
+ .platta-bo__lista button{flex:none;padding:9px 12px;font-size:14px}
+ .platta-bo__lista small{display:none}
+ .platta-bo__lista i{margin-top:2px}
+ .platta-bo__yta{padding:18px;min-height:260px}
+ .platta-bo__knapp{top:auto;bottom:16px;translate:-50% 0;font-size:16px;padding:12px 22px}
+}
+@media (prefers-reduced-motion:reduce){.platta-bo *{transition:none!important}}
+/* Live 3D: den riktiga Bygg online inbäddad i plattan */
+.platta-bo__yta iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s ease;background:#ecebe7}
+.platta-bo__yta.live iframe{opacity:1}
+.platta-bo__yta.live{padding:0}
+.platta-bo__yta.live img{opacity:0}
+.platta-bo__yta.laddar::after{content:"Laddar 3D …";position:absolute;left:50%;bottom:18px;translate:-50% 0;font-size:13px;background:rgba(255,255,255,.9);border-radius:20px;padding:6px 14px;color:#333}
+.platta-bo__yta.live .platta-bo__knapp,.platta-bo__yta.laddar .platta-bo__knapp{z-index:2;left:auto;right:16px;top:16px;translate:none;padding:10px 18px;font-size:14px}
+.platta-bo__kropp{min-height:500px}
+@media (max-width:760px){.platta-bo__yta{min-height:380px}.platta-bo__yta.live .platta-bo__knapp,.platta-bo__yta.laddar .platta-bo__knapp{bottom:auto}}
+/* Bara Bygg online i plattan: listan till vänster och rubrikraden tas bort, 3D:n fyller hela skärmen */
+.platta-bo__topp,.platta-bo__lista{display:none!important}
+.platta-bo__kropp{grid-template-columns:1fr!important;min-height:0}
+.platta-bo__yta{aspect-ratio:16/10;min-height:0!important}
+@media (max-width:760px){.platta-bo__yta{aspect-ratio:4/5}}
+@media (max-width:760px){.platta-bo__yta.live .platta-bo__knapp{display:none}}
+/* Ingen gammal planbild: bara en lugn yta tills 3D:n har laddat */
+.platta-bo__yta{background:#ecebe7}
+.platta-bo__yta img{display:none!important}
+.platta-bo__yta:not(.live) .platta-bo__knapp{top:50%;right:auto;left:50%;translate:-50% -50%}

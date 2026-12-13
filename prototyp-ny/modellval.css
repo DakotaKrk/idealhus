@@ -1,0 +1,67 @@
+/* Modellväljaren på startsidan (prototyp-ny) – riktiga knappar som går att trycka på, kort som leder in till varje hus */
+.modellval__verktyg { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin: 8px 0 18px; padding: 16px 18px; border: 1px solid var(--kant); border-radius: var(--radie); background: var(--vit); }
+.modellval__grupp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.modellval__etikett { margin-right: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3, #6b675e); }
+.modellval__grupp button { min-height: 40px; padding: 0 14px; border: 1px solid var(--kant); border-radius: 999px; background: transparent; color: var(--text); font: 500 14px/1 inherit; font-family: inherit; cursor: pointer; transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .12s ease; }
+.modellval__grupp button:hover { border-color: rgba(27, 25, 21, 0.35); }
+.modellval__grupp button:active { transform: scale(.97); }
+.modellval__grupp button[aria-pressed="true"] { background: var(--kol); border-color: var(--kol); color: var(--krita); }
+.modellval__grupp button:focus-visible, .modellval__sortera select:focus-visible { outline: 2px solid var(--kol); outline-offset: 2px; }
+.modellval__sortera { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.modellval__sortera select { min-height: 40px; padding: 0 34px 0 14px; border: 1px solid var(--kant); border-radius: 999px; background: var(--vit) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='%231b1915' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; -webkit-appearance: none; appearance: none; color: var(--text); font: 500 14px/1 inherit; font-family: inherit; cursor: pointer; }
+.modellval__antal { margin: 0 0 14px; font-size: 14px; color: var(--text-2, #4a4740); }
+.modellval__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
+.mhus[hidden] { display: none; }
+.mhus__lank { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; }
+.mhus__bild { display: block; overflow: hidden; border-radius: var(--radie); background: var(--dis); aspect-ratio: 2 / 1.15; margin-bottom: 8px; }
+.mhus__bild img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s var(--mjuk); }
+.mhus__lank:hover .mhus__bild img { transform: scale(1.04); }
+.mhus__rad { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.mhus__namn { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.mhus__kat { font-size: 13px; color: var(--text-2, #4a4740); }
+.mhus__fakta { font-size: 15px; color: var(--text-2, #4a4740); }
+.mhus__pris { font-size: 15px; font-weight: 600; }
+.mhus__pris small { font-weight: 400; color: var(--text-3, #6b675e); }
+.mhus__lank:focus-visible { outline: 2px solid var(--kol); outline-offset: 4px; border-radius: var(--radie); }
+.modellval__tom { margin: 8px 0 0; font-size: 15px; }
+.modellval__tom button { margin-left: 8px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.modellval__not { margin: 28px 0 0; font-size: 14px; color: var(--text-2, #4a4740); }
+.modellval__not a { color: inherit; }
+@media (max-width: 1100px) { .modellval__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .modellval__verktyg { gap: 12px; padding: 14px; }
+  .modellval__grupp { gap: 6px; }
+  .modellval__grupp .modellval__etikett { flex: 0 0 100%; margin: 0 0 2px; }
+  .modellval__grupp button { min-height: 38px; padding: 0 13px; font-size: 14px; }
+  .modellval__sortera { margin-left: 0; width: 100%; }
+  .modellval__sortera select { flex: 1; }
+  .modellval__grid { grid-template-columns: 1fr; }
+}
+html.mork .modellval__verktyg, html[data-tema="mork"] .modellval__verktyg { background: transparent; }
+
+/* Sista kortet: alltid med, fyller luckan och leder till Rita ditt hus */
+.mhus__bild--eget { position: relative; }
+.mhus__bild--eget img { filter: saturate(.85); }
+.mhus__bild--eget::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,25,21,.15), rgba(27,25,21,.72)); }
+.mhus__eget-text { position: absolute; left: 20px; right: 20px; bottom: 18px; z-index: 1; display: flex; flex-direction: column; gap: 4px; color: #fff; }
+.mhus__eget-text strong { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.mhus__eget-text small { font-size: 14px; opacity: .88; }
+.mhus__pil { color: var(--virke-djup); }
+
+/* Startsidan: tre stora kategorikort som leder vidare (som topp-sajterna) */
+.kategorier__huvud { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.kategorier__alla { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); text-decoration: none; }
+.kategorier__alla svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .2s var(--mjuk); }
+.kategorier__alla:hover svg { transform: translateX(3px); }
+.kategorier__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.kategori { display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; }
+.kategori__bild { display: block; overflow: hidden; border-radius: var(--radie); aspect-ratio: 4 / 3; background: var(--dis); margin-bottom: 12px; }
+.kategori__bild img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s var(--mjuk); }
+.kategori:hover .kategori__bild img { transform: scale(1.04); }
+.kategori__namn { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.kategori__fakta { font-size: 15px; color: var(--text-2, #4a4740); }
+.kategori__pris { font-size: 15px; font-weight: 600; color: var(--virke-djup); }
+.kategori:focus-visible { outline: 2px solid var(--kol); outline-offset: 4px; border-radius: var(--radie); }
+.modellval--sida { padding-top: calc(var(--sektion) + 40px); }
+@media (max-width: 900px) { .kategorier__lista { grid-template-columns: 1fr; gap: 28px; } .kategori__bild { aspect-ratio: 16 / 10; } }
+@media (max-width: 520px) { .kategorier__huvud { flex-direction: column; gap: 6px; } }

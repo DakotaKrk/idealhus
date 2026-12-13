@@ -1,0 +1,187 @@
+/* Fem förslag på startsida (prototyp-ny/exempel-1…5.html).
+   Varje förslag bygger på vad en av topp-sajterna gör bra. Allt som ser ut som en knapp går att trycka på. */
+
+.ex-byt { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; width: var(--inre); margin: 96px auto 0; padding: 10px 14px; border: 1px dashed rgba(27,25,21,.25); border-radius: 14px; font-size: 13px; color: var(--text-2, #4a4740); }
+.ex-byt strong { color: var(--text); font-weight: 600; margin-right: 4px; }
+.ex-byt a { padding: 6px 12px; border-radius: 999px; color: inherit; text-decoration: none; border: 1px solid var(--kant); }
+.ex-byt a[aria-current] { background: var(--kol); border-color: var(--kol); color: var(--krita); }
+.ex-byt a:hover:not([aria-current]) { border-color: rgba(27,25,21,.4); }
+
+.ex-inre { width: var(--inre); margin: 0 auto; }
+.ex-sekt { padding: clamp(56px, 8vw, 104px) 0; }
+.ex-sekt--tät { padding: clamp(40px, 5vw, 64px) 0; }
+.ex-sekt--mork { background: var(--kol); color: var(--krita); }
+.ex-sekt--ben { background: var(--ben-2, #efebe3); }
+.ex-etikett { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--virke-djup); }
+.ex-sekt--mork .ex-etikett { color: var(--virke); }
+.ex-h2 { margin: 0; font-family: var(--rubrik, inherit); font-size: clamp(30px, 4.2vw, 52px); line-height: 1.05; letter-spacing: -0.025em; font-weight: 600; text-wrap: balance; }
+.ex-h2 em { font-style: normal; color: var(--virke-djup); }
+.ex-sekt--mork .ex-h2 em { color: var(--virke); }
+.ex-ingress { margin: 16px 0 0; max-width: 58ch; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; color: var(--text-2, #4a4740); }
+.ex-sekt--mork .ex-ingress { color: rgba(247,245,240,.78); }
+.ex-huvud { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; margin-bottom: clamp(24px, 3vw, 40px); }
+
+/* Knappar och länkar */
+.ex-knapp { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 999px; background: var(--virke); color: var(--kol); font-weight: 600; font-size: 16px; text-decoration: none; transition: background-color .2s ease, transform .16s ease; }
+.ex-knapp:hover { background: var(--virke-hover); }
+.ex-knapp:active { transform: scale(.97); }
+.ex-knapp--kontur { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.ex-knapp--kontur:hover { background: rgba(255,255,255,.12); }
+.ex-knapp--mork { background: var(--kol); color: var(--krita); }
+.ex-knapp--mork:hover { background: #2d2a24; }
+.ex-knapp svg, .ex-pil svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; transition: transform .2s var(--mjuk); }
+.ex-knapp:hover svg, .ex-pil:hover svg { transform: translateX(3px); }
+.ex-knappar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.ex-pil { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: inherit; text-decoration: none; }
+.ex-pil:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ex-knapp:focus-visible, .ex-pil:focus-visible, .ex-kort:focus-visible, .ex-val:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Bildkort som leder vidare */
+.ex-kortrad { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ex-kort { display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; }
+.ex-kort__bild { display: block; overflow: hidden; border-radius: var(--radie); background: var(--dis); aspect-ratio: 2 / 1; margin-bottom: 12px; }
+.ex-kort__bild img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s var(--mjuk); }
+.ex-kort:hover .ex-kort__bild img { transform: scale(1.04); }
+.ex-kort__namn { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.ex-kort__fakta { font-size: 15px; color: var(--text-2, #4a4740); }
+.ex-kort__pris { font-size: 15px; font-weight: 600; color: var(--virke-djup); }
+
+/* Fakta som text – inte knappar */
+.ex-fakta { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.ex-fakta li { padding-top: 18px; border-top: 1px solid var(--kant); }
+.ex-sekt--mork .ex-fakta li { border-color: rgba(247,245,240,.18); }
+.ex-fakta strong { display: block; font-size: clamp(28px, 3.4vw, 44px); line-height: 1; font-weight: 600; letter-spacing: -0.02em; }
+.ex-fakta span { display: block; margin-top: 8px; font-size: 15px; color: var(--text-2, #4a4740); }
+.ex-sekt--mork .ex-fakta span { color: rgba(247,245,240,.72); }
+
+/* Bild + text bredvid varandra */
+.ex-delad { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: center; }
+.ex-delad--omvand > :first-child { order: 2; }
+.ex-delad__bild { overflow: hidden; border-radius: var(--radie-stor); aspect-ratio: 5 / 4; background: var(--dis); }
+.ex-delad__bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Paket */
+.ex-paket { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: p; }
+.ex-paket a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 22px; border-radius: var(--radie); background: var(--vit); color: inherit; text-decoration: none; box-shadow: var(--skugga); transition: transform .25s var(--mjuk), box-shadow .25s var(--mjuk); }
+.ex-paket a:hover { transform: translateY(-3px); box-shadow: 0 14px 32px -14px rgba(27,25,21,.3); }
+.ex-paket b { font-size: 13px; color: var(--virke-djup); }
+.ex-paket strong { font-size: 19px; font-weight: 600; }
+.ex-paket span { font-size: 14px; color: var(--text-2, #4a4740); flex: 1; }
+.ex-paket em { font-style: normal; font-weight: 600; font-size: 17px; margin-top: 8px; }
+
+/* Steg med bilder */
+.ex-steg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ex-steg img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radie); display: block; margin-bottom: 14px; }
+.ex-steg b { display: block; font-size: 13px; color: var(--virke-djup); margin-bottom: 4px; }
+.ex-steg strong { display: block; font-size: 20px; font-weight: 600; }
+.ex-steg p { margin: 6px 0 0; font-size: 15px; color: var(--text-2, #4a4740); line-height: 1.55; }
+
+/* ---------- 1. Kollektionen ---------- */
+.ex1-topp { position: relative; width: var(--inre); margin: 16px auto 0; min-height: min(78vh, 720px); border-radius: var(--radie-stor); overflow: hidden; display: flex; align-items: flex-end; color: #fff; }
+.ex1-topp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ex1-topp::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,18,15,.72) 0%, rgba(20,18,15,.35) 45%, rgba(20,18,15,0) 75%), linear-gradient(0deg, rgba(20,18,15,.45), rgba(20,18,15,0) 50%); }
+.ex1-topp__text { position: relative; z-index: 1; padding: clamp(28px, 5vw, 64px); max-width: 680px; }
+.ex1-topp h1 { margin: 0; font-size: clamp(40px, 6vw, 80px); line-height: 1; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
+.ex1-topp p { margin: 18px 0 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: rgba(255,255,255,.88); max-width: 46ch; }
+
+/* ---------- 2. Platsen först ---------- */
+.ex2-topp { position: relative; min-height: 100svh; display: flex; align-items: flex-end; color: #fff; margin-top: -96px; }
+.ex2-topp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ex2-topp::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20,18,15,.7) 0%, rgba(20,18,15,.15) 55%, rgba(20,18,15,.25) 100%); }
+.ex2-topp__text { position: relative; z-index: 1; width: var(--inre); margin: 0 auto; padding-bottom: clamp(48px, 9vh, 96px); }
+.ex2-topp__nyckel { margin: 0 0 14px; font-size: 15px; font-weight: 600; letter-spacing: .02em; color: rgba(255,255,255,.85); }
+.ex2-topp h1 { margin: 0; font-family: var(--serif, Georgia, "Times New Roman", serif); font-weight: 400; font-size: clamp(44px, 7.5vw, 108px); line-height: .98; letter-spacing: -0.02em; max-width: 12ch; }
+.ex2-topp p.ex2-topp__under { margin: 20px 0 0; max-width: 44ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: rgba(255,255,255,.9); }
+.ex2-intro { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(24px, 6vw, 96px); align-items: start; }
+.ex2-intro p { margin: 0; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.55; }
+.ex2-byt .ex-byt { margin-top: 24px; }
+
+/* ---------- 3. Mindre yta ---------- */
+.ex3-topp { width: var(--inre); margin: 16px auto 0; display: grid; grid-template-columns: 1fr 1.35fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+.ex3-topp h1 { margin: 0; font-size: clamp(42px, 5.6vw, 76px); line-height: 1; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
+.ex3-topp h1 em { font-style: normal; color: var(--virke-djup); }
+.ex3-topp__nyckel { margin: 0 0 14px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--virke-djup); }
+.ex3-topp__text p.ex3-ingress { margin: 18px 0 0; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.55; color: var(--text-2, #4a4740); max-width: 40ch; }
+.ex3-topp__bild { position: relative; border-radius: var(--radie-stor); overflow: hidden; aspect-ratio: 16 / 9; background: var(--dis); }
+.ex3-topp__bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ex3-lapp { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 16px; background: rgba(255,255,255,.94); color: var(--text); text-decoration: none; box-shadow: var(--skugga); transition: transform .25s var(--mjuk); }
+.ex3-lapp:hover { transform: translateY(-2px); }
+.ex3-lapp strong { font-size: 17px; }
+.ex3-lapp span { font-size: 14px; color: var(--text-2, #4a4740); }
+.ex3-lapp i { font-style: normal; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.ex3-block { display: grid; gap: clamp(20px, 3vw, 32px); }
+.ex3-block .ex-delad { padding: clamp(16px, 2vw, 24px); border-radius: var(--radie-stor); background: var(--vit); box-shadow: var(--skugga); }
+.ex3-block .ex-delad__bild { aspect-ratio: 16 / 11; }
+.ex3-block h3 { margin: 0; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; }
+.ex3-block p { margin: 12px 0 18px; font-size: 16px; line-height: 1.6; color: var(--text-2, #4a4740); max-width: 46ch; }
+.ex3-modeller { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.ex3-modeller .ex-kort__namn { font-size: 18px; }
+.ex3-modeller .ex-kort__fakta, .ex3-modeller .ex-kort__pris { font-size: 14px; }
+
+/* ---------- 4. Butiken ---------- */
+.ex4-topp { width: var(--inre); margin: 16px auto 0; display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(24px, 4vw, 48px); border-radius: var(--radie-stor); background: var(--kol); color: var(--krita); overflow: hidden; }
+.ex4-topp h1 { margin: 0; font-size: clamp(36px, 4.6vw, 62px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 600; text-wrap: balance; }
+.ex4-topp h1 em { font-style: normal; color: var(--virke); }
+.ex4-topp p { margin: 16px 0 0; font-size: 17px; line-height: 1.55; color: rgba(247,245,240,.8); max-width: 44ch; }
+.ex4-topp__bild { border-radius: var(--radie); overflow: hidden; aspect-ratio: 2 / 1; }
+.ex4-topp__bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ex4-trygg { list-style: none; width: var(--inre); margin: 20px auto 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.ex4-trygg li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: var(--text-2, #4a4740); }
+.ex4-trygg svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--skog); stroke-width: 2; margin-top: 1px; }
+.ex4-trygg strong { display: block; color: var(--text); font-size: 15px; }
+.ex4-sida .modellval { padding-top: clamp(48px, 6vw, 80px); }
+
+/* ---------- 5. Hitta ditt hus ---------- */
+.ex5-topp { width: var(--inre); margin: 16px auto 0; padding: clamp(28px, 5vw, 64px); border-radius: var(--radie-stor); background: var(--ben-2, #efebe3); text-align: center; }
+.ex5-topp__nyckel { margin: 0 0 12px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--virke-djup); }
+.ex5-topp h1 { margin: 0 auto; font-size: clamp(38px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; max-width: 16ch; text-wrap: balance; }
+.ex5-topp > p.ex5-under { margin: 16px auto 0; font-size: clamp(17px, 1.4vw, 19px); color: var(--text-2, #4a4740); max-width: 48ch; }
+.ex5-val { list-style: none; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; text-align: left; }
+.ex5-val a { display: grid; grid-template-rows: auto 1fr; height: 100%; border-radius: var(--radie); overflow: hidden; background: var(--vit); color: inherit; text-decoration: none; box-shadow: var(--skugga); transition: transform .25s var(--mjuk), box-shadow .25s var(--mjuk); }
+.ex5-val a:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -16px rgba(27,25,21,.35); }
+.ex5-val img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; display: block; }
+.ex5-val__text { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px 20px; }
+.ex5-val__fraga { font-size: 13px; font-weight: 600; color: var(--virke-djup); }
+.ex5-val strong { font-size: 21px; letter-spacing: -0.01em; }
+.ex5-val span.ex5-val__info { font-size: 15px; color: var(--text-2, #4a4740); }
+.ex5-val i { margin-top: 10px; font-style: normal; font-weight: 600; font-size: 15px; }
+.ex5-osaker { margin: 22px 0 0; font-size: 16px; color: var(--text-2, #4a4740); }
+.ex5-osaker a { color: var(--text); font-weight: 600; }
+
+/* Husbilderna är 2:1 och skyddas av en regel i nya-hus.css. I bildytor som fyller en ruta (topparna) beskärs de i stället. */
+html body :is(.ex1-topp, .ex2-topp, .ex3-topp__bild, .ex-delad__bild, .ex-kort__bild, .ex5-val, .ex4-topp__bild) img[src*="images/hus-ny/"] { height: 100% !important; aspect-ratio: auto !important; object-fit: cover; }
+html body .ex5-val img[src*="images/hus-ny/"] { aspect-ratio: 2 / 1 !important; height: auto !important; }
+.ex-delad__bild:has(img[src*="images/hus-ny/"]) { aspect-ratio: 2 / 1; }
+
+/* ---------- Mörkt läge ---------- */
+html.mork .ex-paket a, html.mork .ex5-val a, html.mork .ex3-block .ex-delad, html[data-tema="mork"] .ex-paket a { background: rgba(255,255,255,.06); }
+html.mork .ex5-topp, html.mork .ex-sekt--ben { background: rgba(255,255,255,.04); }
+
+/* ---------- Mobil och platta ---------- */
+@media (max-width: 1100px) {
+  .ex3-modeller { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ex-paket { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .ex-kortrad, .ex-steg, .ex5-val { grid-template-columns: 1fr; }
+  .ex-fakta, .ex4-trygg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ex-delad, .ex2-intro, .ex3-topp, .ex4-topp { grid-template-columns: 1fr; }
+  .ex-delad--omvand > :first-child { order: 0; }
+  .ex3-modeller { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .ex-byt { margin-top: 84px; }
+  .ex1-topp { min-height: 560px; border-radius: var(--radie); }
+  .ex1-topp::after { background: linear-gradient(0deg, rgba(20,18,15,.8) 0%, rgba(20,18,15,.35) 60%, rgba(20,18,15,.1) 100%); }
+  .ex2-topp { min-height: 88svh; margin-top: -84px; }
+  .ex-paket { grid-template-columns: 1fr; }
+  .ex-knappar .ex-knapp { flex: 1 1 100%; }
+  .ex3-topp__bild { aspect-ratio: auto; background: var(--vit); box-shadow: var(--skugga); }
+  html body .ex3-topp__bild img[src*="images/hus-ny/"] { aspect-ratio: 16 / 9 !important; height: auto !important; }
+  .ex3-lapp { position: static; flex-direction: column; align-items: flex-start; gap: 2px; border-radius: 0; box-shadow: none; background: var(--vit); }
+  .ex3-lapp:hover { transform: none; }
+  .ex4-trygg { gap: 14px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-kort__bild img, .ex-paket a, .ex5-val a, .ex3-lapp, .ex-knapp, .ex-knapp svg, .ex-pil svg { transition: none; }
+}
