@@ -560,7 +560,7 @@ def alvsby_hus(sajt, sidor):
     filt = (f'<div class="iv-filter" data-u-filter><p>Hitta huset för dig</p><nav aria-label="Filtrera på typ">{chip(rad1)}</nav>'
             f'<nav aria-label="Filtrera på storlek">{chip(rad2)}</nav><p class="u-antal" role="status">Visar {len(MOD_DATA)} hus</p></div>')
     att = [d for d in MOD_DATA if kategori(d) == 'Attefallshus']; fri = [d for d in MOD_DATA if kategori(d) != 'Attefallshus']
-    ruta = (f'<article class="iv-hk iv-hk--ruta"><span class="iv-bild"><img src="images/fabrik/laget-legohus-800.webp" alt="I fabrikshallen där husen byggs" loading="lazy"></span>'
+    ruta = (f'<article class="iv-hk iv-hk--ruta"><span class="iv-bild"><img src="images/inne/guide-tomt-900.webp" alt="En tomt utstakad med pinnar och snöre inför ett nytt hus, illustration" loading="lazy"><span class="u-illu">Illustration</span></span>'
             f'<span class="iv-text"><strong>Osäker på vilket hus som passar?</strong><span>Berätta om tomten, så hjälper vi dig att välja. Samma kontakt hela vägen.</span>'
             f'<span class="iv-hk__knappar"><a class="iv-knapp iv-knapp--mork" href="prototyp-ny/{sajt}/kontakt.html">Kontakta oss</a></span></span></article>')
     def grupp(fil, rub, txt, hus, extra=''):
