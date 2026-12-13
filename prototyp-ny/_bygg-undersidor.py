@@ -24,6 +24,12 @@ def las(f):
     with open(f, encoding='utf-8') as h: return h.read()
 import runpy as _rp
 _nb = _rp.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '_verktyg', 'nya_bilder.py')); nya_bilder, unika_bilder = _nb['nya_bilder'], _nb['unika_bilder']
+def rita_ditt_hus(t):
+    """Husverket kallar Bygg online för Rita ditt hus i all synlig text (länkar och filnamn är kvar)."""
+    delar = re.split(r'(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)', t, flags=re.S)
+    for i in range(0, len(delar), 2):
+        delar[i] = delar[i].replace('Bygg online', 'Rita ditt hus').replace('bygg online', 'rita ditt hus').replace('BYGG ONLINE', 'RITA DITT HUS')
+    return ''.join(delar)
 def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
     # nya fabriksfoton med Legohus-loggan (originalen i _verktyg/gemini-nya/fabrik)
@@ -39,6 +45,7 @@ def skriv(f, t):
             t = re.sub(r'href="(?:\.\./|\.\./\./)?' + x + r'\.html', f'href="prototyp-ny/{sj}/{x}.html', t)
     t = re.sub(r'<use href="prototyp-ny/som-[a-z]+\.html#', '<use href="#', t)  # ikoner pekar på symbolerna i samma sida
     t = t.replace('if(!lugn)tid=setInterval(function(){visaBild', 'if(!lugn&&bilder.length)tid=setInterval(function(){visaBild')  # bildspelet finns bara på startsidan
+    if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f): t = rita_ditt_hus(t)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def esc(s): return html.escape(s, quote=True)
 
