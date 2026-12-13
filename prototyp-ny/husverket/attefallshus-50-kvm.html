@@ -458,7 +458,7 @@ body{color:var(--brun);background:#fffdf9}
 </style>
 <link rel="stylesheet" href="prototyp-ny/platta.css?v=5">
 <link rel="stylesheet" href="prototyp-ny/helhus.css?v=5">
-<link rel="stylesheet" href="prototyp-ny/undersida.css?v=115">
+<style>/* Genomskinligt sidhuvud som hos Sommarnöjen: ingen list, ligger på bilden; blir beige när man skrollar */.huvud{background:transparent!important;box-shadow:none!important;transition:background-color .3s ease,color .3s ease,box-shadow .3s ease}.huvud.fast{background:var(--varm)!important;box-shadow:0 1px 0 rgba(61,44,33,.08)!important}body:has(main>.hero:first-child) .huvud{margin-bottom:-61px}body:has(main>.hero:first-child) .huvud:not(.fast) .ikonknapp{color:#fff}body:has(main>.hero:first-child) .huvud:not(.fast) .logga img{filter:brightness(0) invert(1)}@media (max-width:767px){body:has(main>.hero:first-child) .huvud{margin-bottom:-52px}}</style><link rel="stylesheet" href="prototyp-ny/undersida.css?v=115">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -513,7 +513,7 @@ body{color:var(--brun);background:#fffdf9}
     <a class="logga" href="prototyp-ny/som-husverket.html"><img src="images/legohus_logo.svg" alt="Legohus Stockholm" width="1250" height="316"></a>
     <div class="huvud__h"></div>
   </div>
-</header>
+<script>(function(){var h=document.currentScript.parentNode;function f(){h.classList.toggle('fast',scrollY>10)}addEventListener('scroll',f,{passive:true});f()})()</script></header>
 
 <div class="lada" id="lada" aria-hidden="true">
   <div class="lada__bak" data-lada-stang></div>
