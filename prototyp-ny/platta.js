@@ -26,6 +26,9 @@
     if (namn === 'rita-hus' || namn === 'bygg-online') return 'prototyp-ny/' + SAJT + '/bygg-online.html' + qs;
     if (namn === '' || namn === 'index') return 'prototyp-ny/som-' + SAJT + '.html';
     if (EGNA.test(namn)) return 'prototyp-ny/' + SAJT + '/' + namn + '.html' + qs + u.hash;
+    if (namn === 'hus' || namn === 'vara-hus') return 'prototyp-ny/' + SAJT + '/hus.html';
+    // sidor som förslaget inte har en egen version av (t.ex. inloggningen): stanna i förslaget, på startsidan
+    if (/\.html$/.test(u.pathname) || /\/$/.test(u.pathname)) return 'prototyp-ny/som-' + SAJT + '.html';
     return null;
   }
   function klaIRamen(ram) {
