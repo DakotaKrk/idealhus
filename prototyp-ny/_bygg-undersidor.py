@@ -70,6 +70,16 @@ def skriv(f, t):
         t = re.sub(r'<button type="button" class="hv-tumme"[^>]*isabelle-vinter[^>]*>.*?</button>', '', t, flags=re.S)
         t = re.sub(r'<figure><img[^>]*isabelle-vinter[^>]*><figcaption>[^<]*</figcaption></figure>', '', t)
         t = t.replace('i vinterskog, illustration', 'i skogen, illustration').replace('i en snöig skog, illustration', 'i skogen, illustration')
+        # Victorias kök: Husverket visar köket från ritverktyget i kvällsljus
+        t = t.replace('images/inne/victoria-kok-1600.webp 1600w', 'images/inne/kok-kvall-1248.webp 1248w').replace('images/inne/victoria-kok-1600.webp', 'images/inne/kok-kvall-1248.webp').replace('images/inne/victoria-kok-900.webp', 'images/inne/kok-kvall-900.webp')
+        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*kok-kvall)', r'\1\2', t)
+        # Isabelles allrum: Husverket visar det i sommarkväll, utan takbjälkar och utan eld i kaminen
+        t = t.replace('images/inne/isabelle-kok-1600.webp 1600w', 'images/inne/isabelle-allrum-sommar-1248.webp 1248w').replace('images/inne/isabelle-kok-1600.webp', 'images/inne/isabelle-allrum-sommar-1248.webp').replace('images/inne/isabelle-kok-900.webp', 'images/inne/isabelle-allrum-sommar-900.webp')
+        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*isabelle-allrum-sommar)', r'\1\2', t)
+        t = t.replace('alt="Vedkaminen värmer allrummet, illustration"', 'alt="Allrummet med vedkamin, illustration"')
+        # Linnéas baksida: Husverket har bilden i varmt kvällsljus, utan ljusslinga
+        t = t.replace('images/inne/linnea-baksida-1600.webp 1600w', 'images/inne/linnea-baksida-varm-1248.webp 1248w').replace('images/inne/linnea-baksida-1600.webp', 'images/inne/linnea-baksida-varm-1248.webp').replace('images/inne/linnea-baksida-900.webp', 'images/inne/linnea-baksida-varm-900.webp')
+        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*linnea-baksida-varm)', r'\1\2', t)
         t = re.sub(r'<img\b[^>]*>', bildmatt, t)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def esc(s): return html.escape(s, quote=True)
