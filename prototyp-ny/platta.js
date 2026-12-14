@@ -26,6 +26,8 @@
     var q = new URLSearchParams(u.search); q.delete('inbaddad'); var qs = q.toString() ? '?' + q.toString() : '';
     if (namn === 'rita-hus' || namn === 'bygg-online') return 'prototyp-ny/' + SAJT + '/bygg-online.html' + qs;
     if (namn === '' || namn === 'index') return 'prototyp-ny/som-' + SAJT + '.html';
+    // Begär offert i ritaren bär med sig det ritade huset: det ska till offertsidan, inte till kontaktsidan
+    if (namn === 'kontakt' && q.get('modell')) return 'prototyp-ny/' + SAJT + '/offert.html' + qs;
     if (EGNA.test(namn)) return 'prototyp-ny/' + SAJT + '/' + namn + '.html' + qs + u.hash;
     if (namn === 'hus' || namn === 'vara-hus') return 'prototyp-ny/' + SAJT + '/hus.html';
     // sidor som förslaget inte har en egen version av (t.ex. inloggningen): stanna i förslaget, på startsidan
@@ -42,7 +44,9 @@
         + '--serif:' + t.rub + '!important;--sans:' + t.f + '!important;--knappfont:' + t.f + '!important;--k-r-s:' + t.r + '!important;--i-r-kort:' + t.r + '!important}'
         + 'html:root body{font-family:' + t.f + '!important;color:' + t.text + '}'
         // infälld panel: stegraden uppe behåller sin bredd (verktyget mäter den annars mot den dolda panelen och får noll)
-        + 'html.byggapp.bpanel-dold body.flikar-uppe .btopp__nav,html.byggapp.bpanel-ut body.flikar-uppe .btopp__nav{width:auto!important}';
+        + 'html.byggapp.bpanel-dold body.flikar-uppe .btopp__nav,html.byggapp.bpanel-ut body.flikar-uppe .btopp__nav{width:auto!important}'
+        // sista steget: en Begär offert räcker, den fasta nere; den extra i sammanfattningen döljs
+        + '.ksumma>a.kf__knapp--bred{display:none!important}';
       d.head.appendChild(st);
     }
     if (!d.documentElement.dataset.egnaLankar) {

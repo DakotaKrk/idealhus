@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '123'  # cache-version för undersida.css
+V = '124'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -2240,7 +2240,7 @@ OFF_3D_FORST = ("<script>(function(){var ok=false;try{ok=!(navigator.connection&
                 # hdr: studioljuset har hämtats; utan det ritas huset först i fel ljus och byter sedan
                 "var o,sett=false,live0=0,hdr=false;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(/\\.hdr(\\?|$)/.test(e.name))hdr=true})}).observe({type:'resource',buffered:true})}catch(e){hdr=true}"
                 # slut: 3D gick inte att visa, stillbilden tar över
-                "function slut(){H.classList.remove('off-3d-vantar','off-3d-klar');if(o)o.disconnect();clearTimeout(t)}var t=setTimeout(slut,15000);"
+                "function slut(){H.classList.remove('off-3d-vantar','off-3d-klar');if(o)o.disconnect();clearTimeout(t)}function sen(){H.classList.remove('off-3d-vantar')}var t=setTimeout(sen,15000);"
                 # lugn: huset tonas in först när ljuset är på plats och sex bildrutor i rad har gått jämnt (högst 1,5 s efter att motorn är klar)
                 "function lugn(t0){var bra=0,sist=0;requestAnimationFrame(function steg(nu){if(!live0)return;var d=sist?nu-sist:99;sist=nu;bra=d<34?bra+1:0;var g=performance.now()-t0;"
                 "if((bra>=6&&(hdr||g>900))||g>1500){H.classList.add('off-3d-klar');return}requestAnimationFrame(steg)})}"
@@ -2291,7 +2291,7 @@ html,body{{height:100%;margin:0;background:#f7f6f2;color:#3d2c21;font-family:"DM
 <div class="rita-tack" data-rita-tack role="status" aria-label="Öppnar Rita ditt hus"><span aria-hidden="true"></span></div>
 <iframe class="rita" data-rita title="Rita ditt hus i 3D" allow="fullscreen"></iframe>
 <noscript><p class="rita-utan">Rita ditt hus behöver JavaScript. <a href="prototyp-ny/som-{sajt}.html">Tillbaka till startsidan</a></p></noscript>
-<script src="prototyp-ny/platta.js?v=24"></script>
+<script src="prototyp-ny/platta.js?v=27"></script>
 </body>
 </html>
 """
