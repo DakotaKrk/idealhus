@@ -66,9 +66,8 @@ def skriv(f, t):
     if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f): t = rita_ditt_hus(t)
     if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f):
         t = t.replace('attefallshus-regler.html#skillnaden', 'attefallshus-regler.html').replace('vad-far-jag-bygga.html#kolla-marken', 'vad-far-jag-bygga.html#marken')
-        # Husverket visar inga årstidsbilder: Isabelles vinterbild tas bort ur bildväxlaren och galleriet (övriga vinterbilder är kvar)
-        t = re.sub(r'<button type="button" class="hv-tumme"[^>]*isabelle-vinter[^>]*>.*?</button>', '', t, flags=re.S)
-        t = re.sub(r'<figure><img[^>]*isabelle-vinter[^>]*><figcaption>[^<]*</figcaption></figure>', '', t)
+        # Husverket visar inga vinter- eller årstidsbilder på Isabelle: detaljbilden är samma hus en sommarkväll
+        t = t.replace('images/detalj/isabelle-vinter-', 'images/detalj/isabelle-sommar-').replace('Isabelle: varmt inne en vinterkväll, illustration', 'Isabelle: en ljum sommarkväll, illustration').replace('<figcaption>Varmt inne en vinterkväll</figcaption>', '<figcaption>En ljum sommarkväll</figcaption>')
         t = t.replace('i vinterskog, illustration', 'i skogen, illustration').replace('i en snöig skog, illustration', 'i skogen, illustration')
         # Victorias kök: Husverket visar köket från ritverktyget i kvällsljus
         t = t.replace('images/inne/victoria-kok-1600.webp 1600w', 'images/inne/kok-kvall-1248.webp 1248w').replace('images/inne/victoria-kok-1600.webp', 'images/inne/kok-kvall-1248.webp').replace('images/inne/victoria-kok-900.webp', 'images/inne/kok-kvall-900.webp')
@@ -77,6 +76,13 @@ def skriv(f, t):
         t = t.replace('images/inne/isabelle-kok-1600.webp 1600w', 'images/inne/isabelle-allrum-sommar-1248.webp 1248w').replace('images/inne/isabelle-kok-1600.webp', 'images/inne/isabelle-allrum-sommar-1248.webp').replace('images/inne/isabelle-kok-900.webp', 'images/inne/isabelle-allrum-sommar-900.webp')
         t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*isabelle-allrum-sommar)', r'\1\2', t)
         t = t.replace('alt="Vedkaminen värmer allrummet, illustration"', 'alt="Allrummet med vedkamin, illustration"')
+        # Yasmines baksida: Husverket har bilden i gyllene sommarkväll
+        t = t.replace('images/inne/yasmine-baksida-1600.webp 1600w', 'images/inne/yasmine-baksida-varm-1248.webp 1248w').replace('images/inne/yasmine-baksida-1600.webp', 'images/inne/yasmine-baksida-varm-1248.webp').replace('images/inne/yasmine-baksida-900.webp', 'images/inne/yasmine-baksida-varm-900.webp')
+        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*yasmine-baksida-varm)', r'\1\2', t)
+        # Victorias sovrum och badrum: Husverket visar dem med slätt tak i sommarkväll
+        for _r in ('sovrum', 'badrum'):
+            t = t.replace(f'images/inne/victoria-{_r}-1600.webp 1600w', f'images/inne/victoria-{_r}-sommar-1248.webp 1248w').replace(f'images/inne/victoria-{_r}-1600.webp', f'images/inne/victoria-{_r}-sommar-1248.webp').replace(f'images/inne/victoria-{_r}-900.webp', f'images/inne/victoria-{_r}-sommar-900.webp')
+        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*victoria-(?:sovrum|badrum)-sommar)', r'\1\2', t)
         # Linnéas baksida: Husverket har bilden i varmt kvällsljus, utan ljusslinga
         t = t.replace('images/inne/linnea-baksida-1600.webp 1600w', 'images/inne/linnea-baksida-varm-1248.webp 1248w').replace('images/inne/linnea-baksida-1600.webp', 'images/inne/linnea-baksida-varm-1248.webp').replace('images/inne/linnea-baksida-900.webp', 'images/inne/linnea-baksida-varm-900.webp')
         t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*linnea-baksida-varm)', r'\1\2', t)
@@ -776,7 +782,7 @@ def hv_modell(sajt, d, hus, stil, sidor):
 <div class="u-inre">{hv_smula(sajt, f'<a href="prototyp-ny/{sajt}/hus.html">Hus</a>', esc(namn))}</div>
 <div class="u-inre hv-modell">
  <div class="hv-modell__vanster">
-  <div class="hv-huvudbild"><img src="images/hus-ny/{hus}-2400.webp" srcset="images/hus-ny/{hus}-900.webp 900w, images/hus-ny/{hus}-2400.webp 2400w" sizes="(max-width:980px) 100vw, 56vw" alt="{esc(namn)}, illustration" fetchpriority="high"><span class="u-illu">Illustration</span><a class="hv-fler" href="prototyp-ny/{sajt}/{fil}.html#bilder">Visa fler bilder</a></div>
+  <div class="hv-huvudbild"><img src="images/hus-ny/{hus}-2400.webp" srcset="images/hus-ny/{hus}-900.webp 900w, images/hus-ny/{hus}-2400.webp 2400w" sizes="(max-width:980px) 100vw, 56vw" alt="{esc(namn)}, illustration" fetchpriority="high"><span class="u-illu">Illustration</span><a class="hv-fler" href="prototyp-ny/{sajt}/{fil}.html#inuti">Visa fler bilder</a></div>
   <div class="hv-tummar" role="group" aria-label="Byt bild">{tummar}</div>
   <h1>{esc(namn)}</h1>
   <ul class="hv-fakta"><li>{hv_ikon("yta")}{esc(d["Byggyta"])}</li><li>{hv_ikon("matt")}{esc(d["Mått"])}</li><li>{hv_ikon("rum")}{esc(d["Rum"])}</li></ul>
@@ -791,7 +797,6 @@ def hv_modell(sajt, d, hus, stil, sidor):
 <section class="hv-plan" id="plan-rubrik"><div class="u-inre"><div class="hv-plan__verktyg"><span>Planlösning</span><a class="hv-knapp" href="{bygg}">Bygg online</a></div>
  <h2>{esc(namn)} {esc(d["Byggyta"])}</h2><div class="hv-plan__bilder">{plan}</div><ul class="hv-plan__rum">{rum}</ul></div></section>
 {hv_inne(namn, hus)}<section class="hv-cta"><div class="u-inre"><div class="hv-cta__kort"><img src="images/foto/montor-legohus-600.webp" alt="Montör kontrollerar en vägg med vattenpass på tomten" loading="lazy" style="object-position:58% 30%"><div><p class="hv-cta__rub">Vill du slippa krånglet med kommunen?</p><p>I paketet med entreprenad sköter vi bygglovet eller anmälan åt dig, och grunden och inkopplingen också.</p></div><a class="hv-knapp" href="prototyp-ny/{sajt}/{fil}.html#skriv">Skicka förfrågan</a></div></div></section>
-<section class="hv-sek" id="bilder"><div class="u-inre"><h2 class="hv-galleri__rub">Samma hus, hela året</h2><div class="hv-galleri" tabindex="0" aria-label="Bilder på {esc(namn)} under året">{galleri}</div></div></section>
 <section class="hv-sek hv-sek--gra"><div class="u-inre u-smal"><p class="hv-chip">Frågor</p><h2 class="hv-mitt">Vanliga frågor om {esc(namn)}</h2><div class="u-fragor">{fr}</div></div></section>
 </div>
 {formular(sajt, f"Få en offert på {namn}", namn)}'''
