@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '124'  # cache-version för undersida.css
+V = '125'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -2244,10 +2244,12 @@ OFF_3D_FORST = ("<script>(function(){var ok=false;try{ok=!(navigator.connection&
                 # lugn: huset tonas in först när ljuset är på plats och sex bildrutor i rad har gått jämnt (högst 1,5 s efter att motorn är klar)
                 "function lugn(t0){var bra=0,sist=0;requestAnimationFrame(function steg(nu){if(!live0)return;var d=sist?nu-sist:99;sist=nu;bra=d<34?bra+1:0;var g=performance.now()-t0;"
                 "if((bra>=6&&(hdr||g>900))||g>1500){H.classList.add('off-3d-klar');return}requestAnimationFrame(steg)})}"
-                "document.addEventListener('DOMContentLoaded',function(){var s=document.querySelector('[data-off-scen]');if(!s||!window.MutationObserver)return slut();"
+                # bind: kopplar vakten till scenen; körs igen när hus eller paket byts utan omladdning
+                "function bind(){var s=document.querySelector('[data-off-scen]');if(o)o.disconnect();if(!s||!window.MutationObserver)return slut();sett=false;live0=0;H.classList.remove('off-3d-klar');H.classList.add('off-3d-vantar');clearTimeout(t);t=setTimeout(sen,15000);"
                 "o=new MutationObserver(function(){var d=s.querySelector('.off-scen__3d');if(d)sett=true;var live=s.classList.contains('off-scen--live');"
                 "if(live&&!live0){live0=performance.now();clearTimeout(t);lugn(live0)}if(!live&&live0){live0=0;H.classList.remove('off-3d-klar')}if(sett&&!d)slut()});"
-                "o.observe(s,{attributes:true,attributeFilter:['class'],childList:true,subtree:true})})})();</script>")
+                "o.observe(s,{attributes:true,attributeFilter:['class'],childList:true,subtree:true})}"
+                "window.__off3dAv=function(){if(o)o.disconnect();live0=0};window.__off3dOm=bind;document.addEventListener('DOMContentLoaded',bind)})();</script>")
 # Offertsidan, Husverket: motorns sena delar och studioljuset hämtas direkt i stället för först när motorn ber om dem
 def _sena_moduler():
     ut, sedda = [], set(re.findall(r'href="([^"]+)"', ''.join(_MP)))
@@ -2255,6 +2257,34 @@ def _sena_moduler():
         for m in re.findall(r"""(?:from\s+|import\()['"]\./([^'"]+\.js(?:\?v=\w+)?)['"]""", las(os.path.join(ROT, fil))):
             if m not in sedda: sedda.add(m); ut.append(m)
     return ''.join(f'<link rel="modulepreload" href="{m}">' for m in ut)
+# Offertsidan, Husverket: byt hus eller paket utan att ladda om sidan. Offertrutan återställs till sin
+# orörda form, adressen byts tyst och offert.js körs på nytt mot den; formuläret behåller det som skrivits.
+OFF_BYT = ("<script>(function(){var lada=document.querySelector('.off.of');if(!lada||!history.replaceState)return;var ren=lada.innerHTML,H=document.documentElement,n=0,tur=0;"
+           "var SL={'sadel-30':'kupa-30','sadel-40':'kupa-40'};"
+           "function markera(){var q=new URLSearchParams(location.search),v={modell:q.get('modell')||'kupa-40',paket:q.get('paket')||'nyckelfardig'};"
+           "document.querySelectorAll('[data-sno-val] a').forEach(function(a){var typ=a.parentNode.getAttribute('data-sno-val'),x={modell:v.modell,paket:v.paket},d=a.getAttribute('data-v');x[typ]=d;"
+           "a.href=location.pathname+'?modell='+x.modell+'&paket='+x.paket+'#sno-val';if(v[typ]===d||(typ==='modell'&&SL[v.modell]===d))a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}"
+           "function byt(){var jag=++tur,lugn=matchMedia('(prefers-reduced-motion: reduce)').matches;lada.style.minHeight=lada.offsetHeight+'px';lada.style.transition=lugn?'none':'opacity .16s cubic-bezier(.23,1,.32,1)';lada.style.opacity='0';"
+           "setTimeout(function(){if(jag!==tur)return;if(window.__off3dAv)__off3dAv();try{dispatchEvent(new Event('pagehide'))}catch(e){}"
+           "lada.innerHTML=ren;delete H.dataset.offLive;delete H.dataset.offBild;H.classList.remove('off-klar');"
+           "import(new URL('offert.js?v=20261216g&b='+(++n),document.baseURI).href).then(function(){if(jag!==tur)return;if(window.__off3dOm)__off3dOm();if(window.__offStart)__offStart();lada.style.transition=lugn?'none':'opacity .28s cubic-bezier(.23,1,.32,1)';lada.style.opacity='1';setTimeout(function(){if(jag===tur)lada.style.minHeight=''},400)},"
+           "function(){location.reload()})},lugn?0:160)}"
+           "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-sno-val] a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();if(a.getAttribute('aria-current'))return;"
+           "var u=new URL(a.href,document.baseURI);history.replaceState(history.state,'',u.pathname+u.search);markera();byt()})})();</script>")
+# Offertsidan, Husverket: Önskad byggstart väljs i två rullistor i sajtens stil i stället för webbläsarens
+# egen månadsruta. Det dolda fältet behåller sitt värde (ÅÅÅÅ-MM), så offert.js märker ingen skillnad.
+OFF_START = ("<script>(function(){var MAN=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];"
+             "function kla(){var f=document.getElementById('off-start');if(!f||f.dataset.klart)return;f.dataset.klart='1';var cs=getComputedStyle(f),ar0=new Date().getFullYear();"
+             "var rad=document.createElement('div');rad.className='off-start-val';rad.style.cssText='display:grid;grid-template-columns:1.35fr 1fr;gap:8px';"
+             "function lista(namn,tom,val){var s=document.createElement('select');s.setAttribute('aria-label',namn);s.style.cssText='width:100%;min-width:0;height:'+cs.height+';padding:0 12px;border:'+cs.border+';border-radius:'+cs.borderRadius+';background-color:'+cs.backgroundColor+';color:'+cs.color+';font:'+cs.font+';cursor:pointer';"
+             "s.innerHTML='<option value=\"\">'+tom+'</option>'+val.map(function(v){return '<option value=\"'+v[0]+'\">'+v[1]+'</option>'}).join('');return s}"
+             "var m=lista('Månad','Månad',MAN.map(function(n,i){return [('0'+(i+1)).slice(-2),n.charAt(0).toUpperCase()+n.slice(1)]})),ar=[];for(var i=0;i<5;i++)ar.push([String(ar0+i),String(ar0+i)]);var y=lista('År','År',ar);"
+             "m.id='off-start-m';var et=document.querySelector('label[for=\"off-start\"]');if(et)et.htmlFor='off-start-m';"
+             "var d=(f.value||'').split('-');if(d.length===2){y.value=d[0];m.value=d[1]}"
+             "function skriv(){f.value=m.value&&y.value?y.value+'-'+m.value:'';f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}"
+             "m.addEventListener('change',function(){if(m.value&&!y.value)y.value=String(ar0+(+m.value<=new Date().getMonth()+1?1:0));skriv()});y.addEventListener('change',skriv);"
+             "rad.appendChild(m);rad.appendChild(y);f.insertAdjacentElement('afterend',rad);f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;clip-path:inset(50%)'}"
+             "window.__offStart=kla;addEventListener('load',kla)})();</script>")
 def _publicerad_motor():
     import subprocess
     try: t = subprocess.run(['git', 'show', 'HEAD:offert.js'], cwd=ROT, capture_output=True, timeout=20).stdout.decode('utf-8', 'replace')
@@ -2334,6 +2364,7 @@ def bygg():
         off = sida(sajt, fore, efter, stil, 'Offert', 'Begär din offert.', sn_offert(sajt, offertsida(sajt)) if sajt == 'sommarnojen' else hv_offert(sajt, offertsida(sajt)) if sajt == 'husverket' else ss_offert(sajt, offertsida(sajt)) if sajt == 'sorselestugan' else iv_offert(sajt, offertsida(sajt)) if sajt == 'alvsbyhus' else fh_offert(sajt, offertsida(sajt)) if sajt == 'fiskarheden' else ms_offert(sajt, offertsida(sajt)) if sajt == 'myresjohus' else offertsida(sajt))
         if sajt == 'husverket': off = off.replace('</head>', MOTOR_FORLADD + OFF_FORLADD_SENT + OFF_3D_FORST + '</head>', 1)
         # förladda samma motorfil som den publicerade offert.js faktiskt läser in; annars hämtas motorn två gånger
+        if sajt == 'husverket': off = off.replace('</body>', OFF_BYT + OFF_START + '</body>', 1)
         if sajt == 'husverket' and OFF_MOTOR_V: off = re.sub(r'(rel="modulepreload" href="husritare\.js\?v=)\w+', r'\g<1>' + OFF_MOTOR_V, off, 1)
         skriv(os.path.join(ut, 'offert.html'), off)
         if sajt == 'husverket':  # knappen Rita ditt hus går rakt in i ritverktyget, utan mellansida

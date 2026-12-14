@@ -37,6 +37,10 @@
     + '.ah-form input:focus{outline:none;border-color:#a4552f}'
     + '.ah-skicka{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#a4552f;color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .16s ease-out}.ah-skicka:active{transform:scale(.95)}'
     + '.ah-not{padding:0 14px 10px;font-size:11.5px;color:#8a7262;text-align:center;background:#fcf6ee}'
+    + '.ah-bort{position:fixed;right:12px;bottom:58px;z-index:90;width:24px;height:24px;padding:0;border:1px solid #e4d6c4;border-radius:50%;background:#fffaf3;color:#3d2c21;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(61,44,33,.2);transition:opacity .4s cubic-bezier(.23,1,.32,1),transform .16s ease-out}'
+    + '.ah-bort::before{content:"";position:absolute;inset:-10px}.ah-bort:hover{background:#efe2d1}.ah-bort:active{transform:scale(.92)}.ah-bort:focus-visible{outline:2px solid #a4552f;outline-offset:2px}'
+    + '.ah-knapp.ah-vantar+.ah-bort{opacity:0;visibility:hidden}body.ah-oppen .ah-bort,body:has(.lada.oppen) .ah-bort{display:none}'
+    + '@media (max-width:560px){.ah-bort{right:6px;bottom:52px}}'
     + 'body.ah-oppen .ah-knapp{opacity:0;pointer-events:none}'
     + 'body:has(.lada.oppen) .ah-knapp{display:none}'
     + '@media (max-width:560px){.ah-knapp{right:14px;bottom:14px;padding-right:6px}.ah-knapp .ah-text{display:none}'
@@ -65,7 +69,13 @@
     var kvar = 0;
     try { var t0 = +sessionStorage.getItem('ah-start'); if (!t0) { t0 = Date.now(); sessionStorage.setItem('ah-start', t0); } kvar = 20000 - (Date.now() - t0); } catch (e) { kvar = 20000; }
     if (kvar > 0) { knapp.classList.add('ah-vantar'); setTimeout(function () { knapp.classList.remove('ah-vantar'); }, kvar); }
-    document.body.appendChild(knapp); document.body.appendChild(panel);
+    // Krysset tar bort knappen för resten av besöket
+    var borta = false; try { borta = sessionStorage.getItem('ah-bort') === '1'; } catch (e) {}
+    if (borta) return;
+    var bort = el('button', 'ah-bort'); bort.type = 'button'; bort.setAttribute('aria-label', 'Ta bort Fråga oss-knappen');
+    bort.innerHTML = '<svg width="9" height="9" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13"/></svg>';
+    bort.addEventListener('click', function () { try { sessionStorage.setItem('ah-bort', '1'); } catch (e) {} knapp.remove(); bort.remove(); });
+    document.body.appendChild(knapp); document.body.appendChild(bort); document.body.appendChild(panel);
     var logg = panel.querySelector('.ah-logg'), form = panel.querySelector('form'), inp = form.q, halsad = false;
 
     function rulla() { logg.scrollTop = logg.scrollHeight; }
