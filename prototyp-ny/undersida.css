@@ -2505,8 +2505,33 @@ main[data-sajt="sommarnojen"] .off-tillit__lista a{color:#7d2304;text-decoration
 
 /* Offert, Husverket: 3D-huset tonas in när det är klart; stillbilden visas inte under laddningen */
 .u[data-sajt=husverket] .of .off-scen__ram{background:#f3ebe0}
-.u[data-sajt=husverket] .of .off-scen__3d{opacity:0;transition:opacity .4s cubic-bezier(.23,1,.32,1)}
-.u[data-sajt=husverket] .of .off-scen--live .off-scen__3d{opacity:1}
-.u[data-sajt=husverket] .of .off-scen--live.off-scen--bild .off-scen__3d{opacity:0;pointer-events:none}
-html.off-3d-vantar .u[data-sajt=husverket] .of .off-scen:not(.off-scen--live) .off-scen__bild{visibility:hidden}
+.u[data-sajt=husverket] .of .off-scen__3d{opacity:0;transition:opacity .55s cubic-bezier(.23,1,.32,1)}
+html.off-3d-klar .u[data-sajt=husverket] .of .off-scen--live .off-scen__3d{opacity:1}
+html.off-3d-klar .u[data-sajt=husverket] .of .off-scen--live.off-scen--bild .off-scen__3d{opacity:0;pointer-events:none}
+html.off-3d-vantar .u[data-sajt=husverket] .of .off-scen:not(.off-scen--bild) .off-scen__bild{visibility:hidden}
+html.off-3d-vantar:not(.off-3d-klar) .u[data-sajt=husverket] .of .off-scen__ram>:not(.off-scen__bild):not(.off-scen__3d){opacity:0!important;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.u[data-sajt=husverket] .of .off-scen__3d{transition:none}}
+/* Rullistor, Husverket: egen lista i sajtens färger där webbläsaren stöder det, annars den inbyggda */
+.u[data-sajt=husverket] select{color:#3d2c21;accent-color:#a4552f}
+.u[data-sajt=husverket] select option{background:#fffaf3;color:#3d2c21}
+.u[data-sajt=husverket] select option:checked{background:#a4552f;color:#fff}
+@supports (appearance:base-select){
+.u[data-sajt=husverket] select,.u[data-sajt=husverket] select::picker(select){appearance:base-select}
+.u[data-sajt=husverket] select{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:0}
+.u[data-sajt=husverket] select::picker-icon{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;rotate:45deg;translate:0 -2px;transition:rotate .2s cubic-bezier(.23,1,.32,1),translate .2s cubic-bezier(.23,1,.32,1)}
+.u[data-sajt=husverket] select:open::picker-icon{rotate:225deg;translate:0 2px}
+.u[data-sajt=husverket] select::picker(select){border:1px solid #e4d8c8;border-radius:12px;background:#fffaf3;padding:6px;margin:6px 0;box-sizing:border-box;min-width:max(anchor-size(width),180px);max-width:min(360px,calc(100vw - 24px));box-shadow:0 14px 36px rgba(61,30,15,.16),0 2px 6px rgba(61,30,15,.06);opacity:0;transform:translateY(-4px) scale(.98);transform-origin:top left;transition:opacity .16s cubic-bezier(.23,1,.32,1),transform .16s cubic-bezier(.23,1,.32,1),overlay .16s allow-discrete,display .16s allow-discrete}
+.u[data-sajt=husverket] select:open::picker(select){opacity:1;transform:none}
+@starting-style{.u[data-sajt=husverket] select:open::picker(select){opacity:0;transform:translateY(-4px) scale(.98)}}
+.u[data-sajt=husverket] select option{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 14px;border-radius:8px;background:transparent;color:#3d2c21;font-weight:500;cursor:pointer;transition:background-color .15s ease}
+.u[data-sajt=husverket] select option:hover,.u[data-sajt=husverket] select option:focus-visible{background:#f3e8da;outline:0}
+.u[data-sajt=husverket] select option:checked{background:#a4552f;color:#fff;font-weight:600}
+.u[data-sajt=husverket] select option::checkmark{display:none}
+.u[data-sajt=husverket] select option[value=""]:checked{background:transparent;color:#8a7d72;font-weight:500}
+.u[data-sajt=husverket] select option[value=""]:checked:hover{background:#f3e8da}
+.u[data-sajt=husverket] select option:disabled{color:#9a8f85;cursor:default}
+@media (pointer:coarse){.u[data-sajt=husverket] select option{min-height:46px}}
+@media (prefers-reduced-motion:reduce){.u[data-sajt=husverket] select::picker(select),.u[data-sajt=husverket] select::picker-icon{transition:none}}
+}
+/* Stora skärmar, Husverket: innehållet får en maxbredd och centreras, så att bilder och text inte sträcks ut över hela skärmen */
+@media (min-width:1921px){.u[data-sajt=husverket] .u-inre{max-width:1760px;margin-left:auto;margin-right:auto}}

@@ -11,6 +11,7 @@
 
   var css = ''
     + '.ah-knapp{position:fixed;right:20px;bottom:20px;z-index:90;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border:0;border-radius:999px;background:#3d2c21;color:#fff;font:500 15px/1 var(--text,system-ui);box-shadow:0 10px 30px rgba(61,44,33,.28);cursor:pointer;transition:transform .16s ease-out,box-shadow .2s ease}'
+    + '.ah-knapp{transition:transform .16s ease-out,box-shadow .2s ease,opacity .4s cubic-bezier(.23,1,.32,1),translate .4s cubic-bezier(.23,1,.32,1),visibility 0s}.ah-knapp.ah-vantar{opacity:0;translate:0 12px;visibility:hidden;pointer-events:none;transition:none}.ah-logga{display:block;translate:0 -1px}'
     + '.ah-knapp:hover{box-shadow:0 14px 36px rgba(61,44,33,.34)}.ah-knapp:active{transform:scale(.97)}'
     + '.ah-knapp:focus-visible,.ah-panel :focus-visible{outline:2px solid #a4552f;outline-offset:2px}'
     + '.ah-ava{flex:none;width:40px;height:40px;border-radius:50%;background:#a4552f;color:#fff;display:grid;place-items:center;font:500 17px/1 var(--rubrik,var(--text,system-ui));position:relative}'
@@ -48,18 +49,22 @@
     var st = el('style'); st.textContent = css; document.head.appendChild(st);
 
     var knapp = el('button', 'ah-knapp'); knapp.type = 'button';
-    knapp.setAttribute('aria-label', 'Chatta med Ahmed'); knapp.setAttribute('aria-expanded', 'false');
-    knapp.innerHTML = '<span class="ah-ava" aria-hidden="true">A</span><span class="ah-text">Fråga Ahmed</span>';
+    knapp.setAttribute('aria-label', 'Fråga oss, öppna chatten'); knapp.setAttribute('aria-expanded', 'false');
+    knapp.innerHTML = '<span class="ah-ava" aria-hidden="true"><svg class="ah-logga" viewBox="0 0 260 252" width="22" height="21" fill="currentColor" aria-hidden="true"><path d="M0 112 145 0l115 103v26L145 27 0 138z"/><path d="M30 100h30v152H30zM95 80h30v142h135v30H95zM170 138h22v22h-22zM198 138h22v22h-22zM170 166h22v22h-22zM198 166h22v22h-22z"/></svg></span><span class="ah-text">Fråga oss</span>';
 
     var panel = el('section', 'ah-panel'); panel.hidden = true;
-    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chatt med Ahmed');
-    panel.innerHTML = '<div class="ah-topp"><span class="ah-ava" aria-hidden="true">A</span><div><div class="ah-namn">Ahmed</div><div class="ah-under">Svarar utifrån våra guider</div></div>'
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chatt med Legohus');
+    panel.innerHTML = '<div class="ah-topp"><span class="ah-ava" aria-hidden="true"><svg class="ah-logga" viewBox="0 0 260 252" width="22" height="21" fill="currentColor" aria-hidden="true"><path d="M0 112 145 0l115 103v26L145 27 0 138z"/><path d="M30 100h30v152H30zM95 80h30v142h135v30H95zM170 138h22v22h-22zM198 138h22v22h-22zM170 166h22v22h-22zM198 166h22v22h-22z"/></svg></span><div><div class="ah-namn">Legohus</div><div class="ah-under">Svarar utifrån våra guider</div></div>'
       + '<button type="button" class="ah-stang" aria-label="Stäng chatten"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>'
       + '<div class="ah-logg" aria-live="polite"></div>'
       + '<form class="ah-form"><input type="text" name="q" placeholder="Skriv din fråga …" autocomplete="off" aria-label="Din fråga" maxlength="200">'
       + '<button class="ah-skicka" type="submit" aria-label="Skicka"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>'
       + '<div class="ah-not">Automatiska svar från sajtens texter. Inget sparas.</div>';
 
+    // Knappen kommer fram 20 sekunder efter att besökaren kom in på sajten (räknas en gång per besök, inte per sida)
+    var kvar = 0;
+    try { var t0 = +sessionStorage.getItem('ah-start'); if (!t0) { t0 = Date.now(); sessionStorage.setItem('ah-start', t0); } kvar = 20000 - (Date.now() - t0); } catch (e) { kvar = 20000; }
+    if (kvar > 0) { knapp.classList.add('ah-vantar'); setTimeout(function () { knapp.classList.remove('ah-vantar'); }, kvar); }
     document.body.appendChild(knapp); document.body.appendChild(panel);
     var logg = panel.querySelector('.ah-logg'), form = panel.querySelector('form'), inp = form.q, halsad = false;
 
@@ -81,7 +86,7 @@
       panel.hidden = false; document.body.classList.add('ah-oppen'); knapp.setAttribute('aria-expanded', 'true');
       if (!halsad) {
         halsad = true;
-        fran('Hej! Jag heter Ahmed. Fråga mig om husen, priser, bygglov eller hur bygget går till, så svarar jag med det som står i våra guider.');
+        fran('Hej! Fråga oss om husen, priser, bygglov eller hur bygget går till, så svarar vi med det som står i våra guider.');
         chips(FORSLAG); ladda();
       }
       setTimeout(function () { inp.focus({ preventScroll: true }); }, 60);
@@ -102,7 +107,7 @@
     }
 
     function svara(q) {
-      if (!data || !data.length) { fran('Jag kommer inte åt svaren just nu. <a href="' + BAS + 'kontakt.html">Kontakta oss</a> så hjälper vi dig.'); return; }
+      if (!data || !data.length) { fran('Vi kommer inte åt svaren just nu. <a href="' + BAS + 'kontakt.html">Kontakta oss</a> så hjälper vi dig.'); return; }
       if (/^\s*(hej|hejsan|tjena|hallå|god (morgon|dag|kväll))\W*$/i.test(q)) { fran('Hej! Vad vill du veta om husen?'); chips(FORSLAG); return; }
       if (/^\s*(tack|tusen tack|tack så mycket)\W*$/i.test(q)) { fran('Varsågod! Hör av dig om du undrar något mer.'); return; }
       var nq = q.toLowerCase().replace(/[^a-zåäöé0-9 ]/g, '').trim();
@@ -116,7 +121,7 @@
       res.sort(function (a, b) { return b.p - a.p; });
       var bast = exakt ? { d: exakt, p: 99 } : res[0];
       if (!bast || bast.p < 1.3) {
-        fran('Det kan jag inte svara säkert på. Ställ frågan till oss på <a href="' + BAS + 'kontakt.html">kontaktsidan</a> eller <a href="' + BAS + 'offert.html">begär en offert</a>, så svarar en av oss.');
+        fran('Det kan vi inte svara säkert på. Ställ frågan till oss på <a href="' + BAS + 'kontakt.html">kontaktsidan</a> eller <a href="' + BAS + 'offert.html">begär en offert</a>, så svarar en av oss.');
         chips(FORSLAG.filter(function (x) { return x !== q; }).slice(0, 3)); return;
       }
       fran(bast.d.a, bast.d.s.indexOf('som-husverket') < 0 ? bast.d : null);

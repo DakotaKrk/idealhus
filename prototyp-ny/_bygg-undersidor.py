@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '119'  # cache-version för undersida.css
+V = '123'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -2237,10 +2237,27 @@ MOTOR_FORLADD = ''.join(x for x in _MP if 'husritare-sida' not in x)
 # Offertsidan: stillbilden av huset visas inte medan 3D-huset laddar; den används bara om 3D inte går att visa
 OFF_3D_FORST = ("<script>(function(){var ok=false;try{ok=!(navigator.connection&&navigator.connection.saveData)&&!!document.createElement('canvas').getContext('webgl2')}catch(e){}"
                 "if(!ok)return;var H=document.documentElement;H.classList.add('off-3d-vantar');"
-                "function klar(){H.classList.remove('off-3d-vantar');if(o)o.disconnect();clearTimeout(t)}var o,t=setTimeout(klar,15000),sett=false;"
-                "document.addEventListener('DOMContentLoaded',function(){var s=document.querySelector('[data-off-scen]');if(!s||!window.MutationObserver)return klar();"
-                "o=new MutationObserver(function(){var d=s.querySelector('.off-scen__3d');if(d)sett=true;if(s.classList.contains('off-scen--live')||(sett&&!d))klar()});"
+                # hdr: studioljuset har hämtats; utan det ritas huset först i fel ljus och byter sedan
+                "var o,sett=false,live0=0,hdr=false;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(/\\.hdr(\\?|$)/.test(e.name))hdr=true})}).observe({type:'resource',buffered:true})}catch(e){hdr=true}"
+                # slut: 3D gick inte att visa, stillbilden tar över
+                "function slut(){H.classList.remove('off-3d-vantar','off-3d-klar');if(o)o.disconnect();clearTimeout(t)}var t=setTimeout(slut,15000);"
+                # lugn: huset tonas in först när ljuset är på plats och sex bildrutor i rad har gått jämnt (högst 1,5 s efter att motorn är klar)
+                "function lugn(t0){var bra=0,sist=0;requestAnimationFrame(function steg(nu){if(!live0)return;var d=sist?nu-sist:99;sist=nu;bra=d<34?bra+1:0;var g=performance.now()-t0;"
+                "if((bra>=6&&(hdr||g>900))||g>1500){H.classList.add('off-3d-klar');return}requestAnimationFrame(steg)})}"
+                "document.addEventListener('DOMContentLoaded',function(){var s=document.querySelector('[data-off-scen]');if(!s||!window.MutationObserver)return slut();"
+                "o=new MutationObserver(function(){var d=s.querySelector('.off-scen__3d');if(d)sett=true;var live=s.classList.contains('off-scen--live');"
+                "if(live&&!live0){live0=performance.now();clearTimeout(t);lugn(live0)}if(!live&&live0){live0=0;H.classList.remove('off-3d-klar')}if(sett&&!d)slut()});"
                 "o.observe(s,{attributes:true,attributeFilter:['class'],childList:true,subtree:true})})})();</script>")
+# Offertsidan, Husverket: motorns sena delar och studioljuset hämtas direkt i stället för först när motorn ber om dem
+def _sena_moduler():
+    ut, sedda = [], set(re.findall(r'href="([^"]+)"', ''.join(_MP)))
+    for fil in ('husritare.js', 'husritare-miljo.js', 'husritare-bebott.js', 'husritare-inne.js'):
+        for m in re.findall(r"""(?:from\s+|import\()['"]\./([^'"]+\.js(?:\?v=\w+)?)['"]""", las(os.path.join(ROT, fil))):
+            if m not in sedda: sedda.add(m); ut.append(m)
+    return ''.join(f'<link rel="modulepreload" href="{m}">' for m in ut)
+OFF_FORLADD_SENT = _sena_moduler() + '<link rel="preload" as="fetch" crossorigin href="images/hdri/studio-1k.hdr">'
+# modellerna som motorn alltid hämtar: börja tidigt men med låg prioritet, så att de inte tränger undan motorns egna filer
+OFF_FORLADD_SENT += ''.join(f'<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="{h}">' for h in ('images/3d/elbil.glb?v=4', 'images/3d/volvo.glb?v=8', 'images/3d/laddbox.glb'))
 
 def rita_direkt(sajt, start):
     """Rita ditt hus utan mellansida: hela sidan är ritverktyget, klätt i sajtens färger av platta.js."""
@@ -2308,7 +2325,7 @@ def bygg():
         if sajt == 'myresjohus': inn = ms_fabrik(sajt, h1)
         skriv(os.path.join(ut, 'fabriken.html'), sida(sajt, fore, efter, stil, 'Fabriken', h1, inn))
         off = sida(sajt, fore, efter, stil, 'Offert', 'Begär din offert.', sn_offert(sajt, offertsida(sajt)) if sajt == 'sommarnojen' else hv_offert(sajt, offertsida(sajt)) if sajt == 'husverket' else ss_offert(sajt, offertsida(sajt)) if sajt == 'sorselestugan' else iv_offert(sajt, offertsida(sajt)) if sajt == 'alvsbyhus' else fh_offert(sajt, offertsida(sajt)) if sajt == 'fiskarheden' else ms_offert(sajt, offertsida(sajt)) if sajt == 'myresjohus' else offertsida(sajt))
-        if sajt == 'husverket': off = off.replace('</head>', MOTOR_FORLADD + OFF_3D_FORST + '</head>', 1)
+        if sajt == 'husverket': off = off.replace('</head>', MOTOR_FORLADD + OFF_FORLADD_SENT + OFF_3D_FORST + '</head>', 1)
         skriv(os.path.join(ut, 'offert.html'), off)
         if sajt == 'husverket':  # knappen Rita ditt hus går rakt in i ritverktyget, utan mellansida
             with open(os.path.join(ut, 'bygg-online.html'), 'w', encoding='utf-8') as h: h.write(rita_direkt(sajt, start))
