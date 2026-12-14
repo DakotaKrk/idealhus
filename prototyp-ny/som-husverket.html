@@ -557,16 +557,21 @@ body:has(>.prov) .hero{height:calc(100svh - 30px)!important;min-height:530px}.he
 .knapp-fotvit,.kontur-rund,.off-knapp,.ikonknapp,.fot__form button,.lada__stang,.knapp-fylld{transition:background-color .25s ease,border-color .25s ease,color .25s ease,transform .16s cubic-bezier(.23,1,.32,1)}
 .knapp-fotvit:active,.kontur-rund:active,.off-knapp:active,.fot__form button:active,.knapp-fylld:active,.knapp-pill:active{transform:scale(.97)}
 .ikonknapp:active,.lada__stang:active{transform:scale(.94)}
-.kat__bild{overflow:hidden}.kat__bild img{transition:transform .7s cubic-bezier(.23,1,.32,1)}
-@media (hover:hover){.kat:hover .kat__bild img{transform:scale(1.035)}}
 .mj-v{opacity:0;transform:translateY(22px)}
 .mj-t{transition:opacity .8s cubic-bezier(.23,1,.32,1),transform .8s cubic-bezier(.23,1,.32,1)}
-@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.kat__bild img{transition:none}.mj-v{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.mj-v{opacity:1;transform:none}}
 </style>
 <script>/* Innehåll under första skärmen kliver mjukt fram när man rullar dit. Utan skript syns allt som vanligt. */
 document.addEventListener('DOMContentLoaded',function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var h=innerHeight,io=new IntersectionObserver(function(p){p.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;io.unobserve(el);el.classList.add('mj-t');el.classList.remove('mj-v');setTimeout(function(){el.classList.remove('mj-t')},900)})},{rootMargin:'0px 0px -6% 0px'});
 document.querySelectorAll('main > *, body > section').forEach(function(el){if(el.matches('.hero,.off,script,style')||el.querySelector('.off,[data-rita],canvas'))return;if(el.getBoundingClientRect().top<h*.95)return;el.classList.add('mj-v');io.observe(el)})});</script>
+<style>/* Vår kollektion: hela bilden syns (bilderna är 3:2) och ingen inzoomning vid hovring */
+.kollektion .kat .kat__bild,.kollektion .kat:last-child .kat__bild{aspect-ratio:3/2}
+.kollektion .kat:hover .kat__bild img{transform:none}
+/* Inga Illustration-märken på bilderna */
+.illu,.hero-illu,.kat__illu,.guide__illu,.u-illu{display:none!important}
+.hv-inne__bild::after,.u-bildrad__ai::after{content:none!important}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -665,7 +670,7 @@ document.querySelectorAll('main > *, body > section').forEach(function(el){if(el
     <div class="inre">
       <figure>
         <img src="images/inne/kok-kvall-1248.webp" alt="Kök och matplats i kvällssol med glasdörr mot ängen, illustration" width="1248" height="832" loading="lazy" srcset="images/inne/kok-kvall-900.webp 900w, images/inne/kok-kvall-1248.webp 1248w" sizes="(max-width:560px) 100vw, 40vw">
-        <figcaption class="illu">Illustration</figcaption>
+        
       </figure>
       <div>
         <h2 class="h2">Mindre yta. Mer att leva i.</h2>
