@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '115'  # cache-version för undersida.css
+V = '117'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -25,11 +25,26 @@ def las(f):
 import runpy as _rp
 _nb = _rp.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '_verktyg', 'nya_bilder.py')); nya_bilder, unika_bilder = _nb['nya_bilder'], _nb['unika_bilder']
 GUIDER_HV = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_guider-husverket.html'), encoding='utf-8').read().strip()
+_MATT = {}
+def bildmatt(m):
+    """Sätter width och height på bilder som saknar dem, så att sidan inte hoppar när bilderna laddas."""
+    tagg = m.group(0)
+    if ' width=' in tagg: return tagg
+    sm = re.search(r'\bsrc="([^"?]+)', tagg)
+    if not sm or re.match(r'(https?:|data:)', sm.group(1)): return tagg
+    fil = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), sm.group(1))
+    if fil not in _MATT:
+        try:
+            from PIL import Image
+            with Image.open(fil) as im: _MATT[fil] = im.size
+        except Exception: _MATT[fil] = None
+    if not _MATT[fil]: return tagg
+    return tagg[:4] + ' width="%d" height="%d"' % _MATT[fil] + tagg[4:]
 def rita_ditt_hus(t):
     """Husverket kallar Bygg online för Rita ditt hus i all synlig text (länkar och filnamn är kvar)."""
     delar = re.split(r'(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)', t, flags=re.S)
     for i in range(0, len(delar), 2):
-        delar[i] = delar[i].replace('Bygg online', 'Rita ditt hus').replace('bygg online', 'rita ditt hus').replace('BYGG ONLINE', 'RITA DITT HUS')
+        delar[i] = delar[i].replace('Bygg huset online', 'Rita huset online').replace('Bygg ditt hus online', 'Rita ditt hus online').replace('bygg ditt hus online', 'rita ditt hus online').replace('Bygg online', 'Rita ditt hus').replace('bygg online', 'rita ditt hus').replace('BYGG ONLINE', 'RITA DITT HUS')
     return ''.join(delar)
 def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
@@ -49,6 +64,9 @@ def skriv(f, t):
     if re.search(r'prototyp-ny[\\/]husverket[\\/]hus\.html$', f) and GUIDER_HV not in t:  # guiderna flyttade hit från startsidan
         t = t.replace('</main>', GUIDER_HV + '\n</main>', 1)
     if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f): t = rita_ditt_hus(t)
+    if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f):
+        t = t.replace('attefallshus-regler.html#skillnaden', 'attefallshus-regler.html').replace('vad-far-jag-bygga.html#kolla-marken', 'vad-far-jag-bygga.html#marken')
+        t = re.sub(r'<img\b[^>]*>', bildmatt, t)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def esc(s): return html.escape(s, quote=True)
 
@@ -1546,7 +1564,7 @@ def hv_kategori(sajt, namn, h1, ing, bild, alt, t):
     for href, hus, nm, besk, ul in kort:
         f = dict(re.findall(r'<li><span>([^<]+)</span><b>([^<]*)</b></li>', ul))
         m2 = re.search(r'\d+', f.get('Storlek', '0')).group(0)
-        rutor += (f'<a class="hvk-kort" href="{href}" data-m2="{m2}" data-pris="{0 if "rfrågan" in f.get("Pris", "") else re.sub(r"\D", "", f.get("Pris", "")) or 0}"><span class="hvk-kort__bild"><img src="images/hus-ny/{hus}-900.webp" alt="{esc(nm)}, illustration" loading="lazy"><span class="u-illu">Illustration</span></span>'
+        rutor += (f'<a class="hvk-kort" href="{href}" data-m2="{m2}" data-pris="{0 if "rfrågan" in f.get("Pris", "") else re.sub(r"\D", "", (re.search(r"\d[\d\s\u00a0]*(?=\s*kr)", f.get("Pris", "")) or re.search(r"\d+", f.get("Pris", "") + " 0")).group(0)) or 0}"><span class="hvk-kort__bild"><img src="images/hus-ny/{hus}-900.webp" alt="{esc(nm)}, illustration" loading="lazy"><span class="u-illu">Illustration</span></span>'
                   f'<span class="hvk-kort__text"><span class="hvk-kort__rad"><strong>{nm}</strong><small>{esc(f.get("Storlek", ""))}</small></span><span>{besk}</span><em>{esc(f.get("Pris", ""))}</em></span></a>')
     rutor += (f'<div class="hvk-ide"><figure class="hvk-ide__bild"><img src="images/inne/planeringsbordet-logga-900.webp" alt="Planeringsbordet med ritningar, illustration" loading="lazy"><span class="u-illu">Illustration</span></figure><h3>Dina idéer, vår erfarenhet</h3><p>Behöver huset anpassas efter din tomt? Vi går igenom modellerna och gör de anpassningar som betyder något för just din plats.</p><a class="hv-knapp" href="prototyp-ny/{sajt}/kontakt.html">Kontakta oss</a></div>')
     andra = ('<p>Alla fem husen går att bygga som attefallshus på 30 kvadratmeter. Inom måtten behövs inget bygglov för själva huset, men installationerna anmäls till kommunen.</p>' if att else
@@ -2183,6 +2201,8 @@ def bygg():
         start = las(os.path.join(P, f'som-{sajt}.html'))
         sidor = {x for x in re.findall(r'href="(?:prototyp-ny/' + sajt + r'/)?([a-z0-9-]+)\.html', start) if os.path.exists(os.path.join(ROT, x + '.html'))} - EJ_SIDA
         sidor |= {'hus', 'fabriken'} | {x for x in EXTRA_SIDOR if os.path.exists(os.path.join(ROT, x + '.html'))}
+        if sajt == 'husverket':  # guiderna ligger på Alla hus-sidan, inte på startsidan
+            sidor |= {x for x in re.findall(r'href="prototyp-ny/husverket/([a-z0-9-]+)\.html', GUIDER_HV) if os.path.exists(os.path.join(ROT, x + '.html'))} - EJ_SIDA
         lank = lankare(sajt, sidor)
         fore, efter, stil = skal(sajt)
         fore, efter = lanka_om(fore, lank), lanka_om(efter, lank)

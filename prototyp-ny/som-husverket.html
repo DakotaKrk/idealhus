@@ -574,9 +574,9 @@ body{color:var(--brun);background:#fcf6ee}
     <div class="inre">
       <h2 class="h2">Vår kollektion</h2>
       <div class="katrad">
-        <a class="kat" href="prototyp-ny/husverket/hus.html?typ=attefall"><span class="kat__bild"><img src="images/inne/yasmine-baksida-900.webp" srcset="images/inne/yasmine-baksida-900.webp 900w, images/inne/yasmine-baksida-1600.webp 1600w" sizes="(max-width:760px) 100vw, 33vw" alt="Yasmine med altan och trädgård, illustration" loading="lazy"><span class="kat__illu">Illustration</span></span><span class="kat__text"><strong>Attefallshus</strong><span><span>1 hus, 30 m²</span><span>Från 350 000 kr</span></span></span></a>
-        <a class="kat" href="prototyp-ny/husverket/hus.html?typ=fritid"><span class="kat__bild"><img src="images/inne/linnea-baksida-900.webp" srcset="images/inne/linnea-baksida-900.webp 900w, images/inne/linnea-baksida-1600.webp 1600w" sizes="(max-width:760px) 100vw, 33vw" alt="Linnéa vid sjön med altan, illustration" loading="lazy"><span class="kat__illu">Illustration</span></span><span class="kat__text"><strong>Fritidshus</strong><span><span>4 hus, 40–90 m²</span><span>Från 450 000 kr</span></span></span></a>
-        <a class="kat" href="prototyp-ny/husverket/kontakt.html"><span class="kat__bild"><img src="images/fabrik/hero-fabrik-2000.webp" sizes="(max-width:760px) 100vw, 33vw" alt="Fabriken där husen byggs" loading="lazy"><span class="kat__snart">Kommer snart</span></span><span class="kat__text"><strong>Villor</strong><span><span>Kommer snart</span></span></span></a>
+        <a class="kat" href="prototyp-ny/husverket/hus.html?typ=attefall"><span class="kat__bild"><img width="900" height="600" src="images/inne/yasmine-baksida-900.webp" srcset="images/inne/yasmine-baksida-900.webp 900w, images/inne/yasmine-baksida-1600.webp 1600w" sizes="(max-width:760px) 100vw, 33vw" alt="Yasmine med altan och trädgård, illustration" loading="lazy"><span class="kat__illu">Illustration</span></span><span class="kat__text"><strong>Attefallshus</strong><span><span>1 hus, 30 m²</span><span>Från 350 000 kr</span></span></span></a>
+        <a class="kat" href="prototyp-ny/husverket/hus.html?typ=fritid"><span class="kat__bild"><img width="900" height="600" src="images/inne/linnea-baksida-900.webp" srcset="images/inne/linnea-baksida-900.webp 900w, images/inne/linnea-baksida-1600.webp 1600w" sizes="(max-width:760px) 100vw, 33vw" alt="Linnéa vid sjön med altan, illustration" loading="lazy"><span class="kat__illu">Illustration</span></span><span class="kat__text"><strong>Fritidshus</strong><span><span>4 hus, 40–90 m²</span><span>Från 450 000 kr</span></span></span></a>
+        <a class="kat" href="prototyp-ny/husverket/kontakt.html"><span class="kat__bild"><img width="2400" height="1018" src="images/fabrik/hero-fabrik-2000.webp" sizes="(max-width:760px) 100vw, 33vw" alt="Fabriken där husen byggs" loading="lazy"><span class="kat__snart">Kommer snart</span></span><span class="kat__text"><strong>Villor</strong><span><span>Kommer snart</span></span></span></a>
       </div>
     </div>
   </section>
@@ -587,7 +587,7 @@ body{color:var(--brun);background:#fcf6ee}
       <div>
         <h2 class="h2">Från idé till färdigt hus</h2>
       </div>
-      <video id="film" poster="images/video/hero-video-mote-poster.webp" controls muted loop autoplay preload="metadata" playsinline aria-label="Drönarfilm över fabriken där husen byggs"><source src="images/video/hero-video-mote-720.mp4" type="video/mp4" media="(max-width:760px)"><source src="images/video/hero-video-mote-1080.mp4" type="video/mp4"></video>
+      <video id="film" poster="images/video/hero-video-mote-poster.webp" controls muted loop preload="none" playsinline aria-label="Drönarfilm över fabriken där husen byggs"><source src="images/video/hero-video-mote-720.mp4" type="video/mp4" media="(max-width:760px)"><source src="images/video/hero-video-mote-1080.mp4" type="video/mp4"></video><script>/* Filmen hämtas och startar först när den närmar sig skärmen */(function(){var v=document.getElementById("film");if(!v)return;if(!("IntersectionObserver" in window)){v.preload="metadata";return}var lugn=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;new IntersectionObserver(function(p){p.forEach(function(e){if(e.isIntersecting){if(!lugn){var s=v.play();if(s&&s.catch)s.catch(function(){})}}else if(!v.paused){v.pause()}})},{rootMargin:"200px 0px"}).observe(v)})();</script>
     </div>
   </section>
 
@@ -647,7 +647,7 @@ body{color:var(--brun);background:#fcf6ee}
     <div class="inre">
       <div class="fot__brev">
         <h2><svg class="ikon"><use href="#i-post"/></svg>Vill du ha ett pris på ditt hus?</h2>
-        <p>Begär en offert post för post, eller bygg ditt hus online och se priset direkt.</p>
+        <p>Begär en offert post för post, eller rita ditt hus online och se priset direkt.</p>
         <form class="fot__form" data-fot-form><label class="u-dold" for="fot-epost">Din e-postadress</label><input id="fot-epost" type="email" name="epost" placeholder="Ange din e-postadress" autocomplete="email" required><button type="submit"><svg class="ikon"><use href="#i-post"/></svg>Begär offert</button></form>
       </div>
       <div class="fot__knappar"><a class="knapp-fotvit" href="prototyp-ny/husverket/bygg-online.html"><svg class="ikon"><use href="#i-kub"/></svg>Rita ditt hus</a></div>

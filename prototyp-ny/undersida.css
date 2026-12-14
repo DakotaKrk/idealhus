@@ -2494,3 +2494,11 @@ main[data-sajt="sommarnojen"] .off-tillit__lista a{color:#7d2304;text-decoration
 .u[data-sajt=alvsbyhus] :is(.iv-liten,.iv-planer figcaption,.iv-rad small,.iv-filter .u-antal){color:#8a7262}
 .u[data-sajt=alvsbyhus] .iv-sidhuvud>p{color:#4a3a2e}
 .u[data-sajt=alvsbyhus] .iv-person__namn{color:#3d2c21}
+
+/* Husverket: små mobiler och chattknappen (2026-12-14) */
+.of .off-hus,.of .off-hus>*{min-width:0}
+.of .off-scen__ram,.of .off-scen__bild,.of .off-scen__3d{max-width:100%}
+@media (max-width:400px){.u-sek table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+@media (max-width:560px){.fot--hv{padding-bottom:72px}}
+.of .off-sam,.of .off-sam>*{min-width:0}
+@media (max-width:360px){.of .off-pris{grid-template-columns:1fr}.of .off-pris__belopp{text-align:left}.of .off-sam{padding:18px}}
