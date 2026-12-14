@@ -46,6 +46,7 @@ def rita_ditt_hus(t):
     for i in range(0, len(delar), 2):
         delar[i] = delar[i].replace('Bygg huset online', 'Rita huset online').replace('Bygg ditt hus online', 'Rita ditt hus online').replace('bygg ditt hus online', 'rita ditt hus online').replace('Bygg online', 'Rita ditt hus').replace('bygg online', 'rita ditt hus').replace('BYGG ONLINE', 'RITA DITT HUS')
     return ''.join(delar)
+HV_RUM = ['victoria-sovrum', 'victoria-badrum', 'isabelle-sovrum', 'isabelle-badrum', 'yasmine-sovrum']
 HV_KVALL = ['yasmine', 'linnea', 'isabelle', 'lilly', 'victoria']
 
 def skriv(f, t):
@@ -82,9 +83,9 @@ def skriv(f, t):
         t = t.replace('images/inne/yasmine-baksida-1600.webp 1600w', 'images/inne/yasmine-baksida-varm-1248.webp 1248w').replace('images/inne/yasmine-baksida-1600.webp', 'images/inne/yasmine-baksida-varm-1248.webp').replace('images/inne/yasmine-baksida-900.webp', 'images/inne/yasmine-baksida-varm-900.webp')
         t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*yasmine-baksida-varm)', r'\1\2', t)
         # Victorias sovrum och badrum: Husverket visar dem med slätt tak i sommarkväll
-        for _r in ('sovrum', 'badrum'):
-            t = t.replace(f'images/inne/victoria-{_r}-1600.webp 1600w', f'images/inne/victoria-{_r}-sommar-1248.webp 1248w').replace(f'images/inne/victoria-{_r}-1600.webp', f'images/inne/victoria-{_r}-sommar-1248.webp').replace(f'images/inne/victoria-{_r}-900.webp', f'images/inne/victoria-{_r}-sommar-900.webp')
-        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*victoria-(?:sovrum|badrum)-sommar)', r'\1\2', t)
+        for _hr in HV_RUM:
+            t = t.replace(f'images/inne/{_hr}-1600.webp 1600w', f'images/inne/{_hr}-sommar-1248.webp 1248w').replace(f'images/inne/{_hr}-1600.webp', f'images/inne/{_hr}-sommar-1248.webp').replace(f'images/inne/{_hr}-900.webp', f'images/inne/{_hr}-sommar-900.webp')
+        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*-(?:sovrum|badrum)-sommar)', r'\1\2', t)
         # Victorias egen sida: huvudbilden är samma hus som startsidans hero, i kvällssol
         if re.search(r'husverket[\\/]sadel-90\.html$', f):
             t = t.replace('images/hus-ny/victoria-2400.webp 2400w', 'images/start/victoria-kvall-1509.webp 1509w').replace('images/hus-ny/victoria-2400.webp', 'images/start/victoria-kvall-1509.webp').replace('images/hus-ny/victoria-900.webp', 'images/start/victoria-kvall-900.webp').replace('images/hus-ny/victoria-600.webp', 'images/start/victoria-kvall-600.webp')
