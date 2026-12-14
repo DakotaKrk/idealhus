@@ -2502,3 +2502,13 @@ main[data-sajt="sommarnojen"] .off-tillit__lista a{color:#7d2304;text-decoration
 @media (max-width:560px){.fot--hv{padding-bottom:72px}}
 .of .off-sam,.of .off-sam>*{min-width:0}
 @media (max-width:360px){.of .off-pris{grid-template-columns:1fr}.of .off-pris__belopp{text-align:left}.of .off-sam{padding:18px}}
+
+/* Offert, Husverket: 3D-huset tonas in när det är klart; stillbilden visas inte under laddningen */
+.u[data-sajt=husverket] .of .off-scen__ram{background:#f3ebe0}
+.u[data-sajt=husverket] .of .off-scen__3d{opacity:0;transition:opacity .4s cubic-bezier(.23,1,.32,1)}
+.u[data-sajt=husverket] .of .off-scen--live .off-scen__3d{opacity:1}
+.u[data-sajt=husverket] .of .off-scen--live.off-scen--bild .off-scen__3d{opacity:0;pointer-events:none}
+html.off-3d-vantar .u[data-sajt=husverket] .of .off-scen:not(.off-scen--live) .off-scen__bild{visibility:hidden}
+html.off-3d-vantar .u[data-sajt=husverket] .of .off-scen:not(.off-scen--live) .off-scen__ram::after{content:"";position:absolute;left:50%;top:50%;width:132px;height:3px;margin:-1px 0 0 -66px;border-radius:3px;background:linear-gradient(90deg,#e2d3bf 0 60%,#a4552f 60% 100%);background-size:250% 100%;animation:off-gar 1.1s cubic-bezier(.77,0,.175,1) infinite alternate}
+@keyframes off-gar{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.u[data-sajt=husverket] .of .off-scen__3d{transition:none}html.off-3d-vantar .u[data-sajt=husverket] .of .off-scen__ram::after{animation:none}}

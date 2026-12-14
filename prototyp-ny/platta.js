@@ -3,6 +3,7 @@
    Planlösningsbilden ligger kvar under tills 3D:n har laddat, och används om 3D inte går att visa. */
 (function () {
   var ADRESS = 'prototyp/bygg-online.html?inbaddad=1&modell=';
+  var MOTOR = '20261216g';   // samma version som prototyp/bygg-online.html läser in
   // Allt stannar i prototypen: offert och kontakt från 3D:n går till samma sajts egna sidor
   var SAJT = (location.pathname.match(/prototyp-ny\/(?:som-)?([a-z]+)/) || [])[1] || 'alvsbyhus';
   var EGEN = 'prototyp-ny/' + SAJT + '/bygg-online.html?modell=';
@@ -39,7 +40,9 @@
       var t = TEMA, st = d.createElement('style'); st.id = 'sajt-tema';
       st.textContent = 'html:root{--i-prim:' + t.prim + '!important;--k-fokus:' + t.fokus + '!important;--k-accent:' + t.acc + '!important;--virke:' + t.acc + ';--k-yta:' + t.yta + '!important;--k-svag:' + t.svag + '!important;--k-scen:' + t.scen + '!important;--k-text:' + t.text + '!important;'
         + '--serif:' + t.rub + '!important;--sans:' + t.f + '!important;--knappfont:' + t.f + '!important;--k-r-s:' + t.r + '!important;--i-r-kort:' + t.r + '!important}'
-        + 'html:root body{font-family:' + t.f + '!important;color:' + t.text + '}';
+        + 'html:root body{font-family:' + t.f + '!important;color:' + t.text + '}'
+        // infälld panel: stegraden uppe behåller sin bredd (verktyget mäter den annars mot den dolda panelen och får noll)
+        + 'html.byggapp.bpanel-dold body.flikar-uppe .btopp__nav,html.byggapp.bpanel-ut body.flikar-uppe .btopp__nav{width:auto!important}';
       d.head.appendChild(st);
     }
     if (!d.documentElement.dataset.egnaLankar) {
@@ -70,6 +73,44 @@
       }, true);
     }
   }
+  // Rita ditt hus direkt: sidan är bara ritverktyget, i sajtens färger. Krysset går tillbaka dit man kom ifrån.
+  var rita = document.querySelector('iframe[data-rita]');
+  if (rita) {
+    var tack = document.querySelector('[data-rita-tack]');
+    function tillbaka() {
+      var r = document.referrer, mal = 'prototyp-ny/som-' + SAJT + '.html';
+      try { var u = new URL(r); if (u.origin === location.origin && /\/prototyp-ny\//.test(u.pathname) && !/bygg-online\.html$/.test(u.pathname)) mal = r; } catch (e) {}
+      if (tack) tack.classList.remove('borta');
+      location.href = mal;
+    }
+    rita.addEventListener('load', function () {
+      var w, dok;
+      try { w = rita.contentWindow; dok = rita.contentDocument; if (!dok || w.location.href === 'about:blank') return; } catch (e) { return; }
+      if (!/\/prototyp\/bygg-online\.html$/.test(w.location.pathname)) { var ny = /\/rita-hus\.html$/.test(w.location.pathname) ? null : egenAdress(w.location.href); if (ny) location.href = ny; else tillbaka(); return; }
+      klaIRamen(rita);
+      var x = dok.querySelector('[data-bstang]');
+      if (x) { x.removeAttribute('data-bstang'); x.setAttribute('aria-label', 'Stäng Rita ditt hus'); x.addEventListener('click', function (e) { e.preventDefault(); tillbaka(); }); }
+      w.addEventListener('pagehide', function () { if (tack) tack.classList.remove('borta'); });
+      // täckskivan tonas bort när verktyget har ritat sin första bild
+      w.requestAnimationFrame(function () { w.requestAnimationFrame(function () { if (tack) tack.classList.add('borta'); try { rita.focus(); } catch (e) {} }); });
+    });
+    var q = new URLSearchParams(location.search); q.delete('inbaddad'); if (!q.get('modell')) q.set('modell', 'pulpet-70');
+    rita.src = 'prototyp/bygg-online.html?' + q.toString();
+    addEventListener('pageshow', function (e) { if (e.persisted && tack) tack.classList.add('borta'); });
+    return;
+  }
+  // Ritverktyget hämtas i förväg när man närmar sig en knapp dit, så att det öppnas utan väntan
+  var hamtat = false;
+  function forhamta(e) {
+    var a = e.target.closest && e.target.closest('a[href*="/bygg-online.html"]');
+    if (!a || hamtat) return; hamtat = true;
+    if (navigator.connection && navigator.connection.saveData) return;
+    ['prototyp-ny/' + SAJT + '/bygg-online.html', 'husritare.js?v=' + MOTOR, 'vendor/three/three.module.min.js'].forEach(function (h) {
+      var l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l);
+    });
+  }
+  document.addEventListener('pointerover', forhamta, { passive: true });
+  document.addEventListener('touchstart', forhamta, { passive: true });
   document.querySelectorAll('[data-platta]').forEach(function (p) {
     var yta = p.querySelector('.platta-bo__yta'), img = yta.querySelector('img'), knapp = p.querySelector('.platta-bo__knapp');
     var ram = null;

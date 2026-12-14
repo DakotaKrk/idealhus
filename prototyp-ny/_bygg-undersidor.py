@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '117'  # cache-version för undersida.css
+V = '118'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -756,8 +756,8 @@ def hv_modell(sajt, d, hus, stil, sidor):
     plan = ''.join(f'<figure><img src="{s}" alt="{esc(a)}" loading="lazy"><figcaption>{esc(a)}</figcaption></figure>' for s, a in d['planer'])
     summa = ''.join(f'<div><small>{esc(n)}</small><strong>{esc(p)}</strong></div>' for n, p, _ in d['paket'])
     AR = (('var', 'Våren'), ('sommar', 'Sommaren'), ('host', 'Hösten'), ('vinter', 'Vintern'))
-    tummar = f'<button type="button" class="hv-tumme" aria-pressed="true" data-bild="images/hus-ny/{hus}-2400.webp" data-srcset="images/hus-ny/{hus}-900.webp 900w, images/hus-ny/{hus}-2400.webp 2400w"><img src="images/hus-ny/{hus}-600.webp" alt="" loading="lazy"><span class="u-dold">Huset</span></button>' + ''.join(f'<button type="button" class="hv-tumme" aria-pressed="false" data-bild="images/{st}-1248.webp" data-srcset="images/{st}-800.webp 800w, images/{st}-1248.webp 1248w"><img src="images/{st}-800.webp" alt="" loading="lazy"><span class="u-dold">{t}</span></button>' for st, _, t in nya(hus, namn, d['Byggyta'])) + ''.join(f'<button type="button" class="hv-tumme" aria-pressed="false" data-bild="images/arstid/{hus}-{t}-1600.webp" data-srcset="images/arstid/{hus}-{t}-800.webp 800w, images/arstid/{hus}-{t}-1600.webp 1600w"><img src="images/arstid/{hus}-{t}-800.webp" alt="" loading="lazy"><span class="u-dold">{o}</span></button>' for t, o in AR)
-    galleri = ''.join(f'<figure><img src="images/{st}-1248.webp" srcset="images/{st}-800.webp 800w, images/{st}-1248.webp 1248w" sizes="(max-width:620px) 100vw, 50vw" alt="{esc(a)}" loading="lazy"><figcaption>{t}</figcaption></figure>' for st, a, t in nya(hus, namn, d['Byggyta'])) + ''.join(f'<figure><img src="images/arstid/{hus}-{t}-1600.webp" srcset="images/arstid/{hus}-{t}-800.webp 800w, images/arstid/{hus}-{t}-1600.webp 1600w" sizes="(max-width:620px) 100vw, 50vw" alt="{esc(namn)} på {o.lower()}, illustration" loading="lazy"><figcaption>{o}</figcaption></figure>' for t, o in AR)
+    tummar = f'<button type="button" class="hv-tumme" aria-pressed="true" data-bild="images/hus-ny/{hus}-2400.webp" data-srcset="images/hus-ny/{hus}-900.webp 900w, images/hus-ny/{hus}-2400.webp 2400w"><img src="images/hus-ny/{hus}-600.webp" alt="" loading="lazy"><span class="u-dold">Huset</span></button>' + ''.join(f'<button type="button" class="hv-tumme" aria-pressed="false" data-bild="images/{st}-1248.webp" data-srcset="images/{st}-800.webp 800w, images/{st}-1248.webp 1248w"><img src="images/{st}-800.webp" alt="" loading="lazy"><span class="u-dold">{t}</span></button>' for st, _, t in nya(hus, namn, d['Byggyta']))
+    galleri = ''.join(f'<figure><img src="images/{st}-1248.webp" srcset="images/{st}-800.webp 800w, images/{st}-1248.webp 1248w" sizes="(max-width:620px) 100vw, 50vw" alt="{esc(a)}" loading="lazy"><figcaption>{t}</figcaption></figure>' for st, a, t in nya(hus, namn, d['Byggyta']))
     return f'''<div class="hv">
 <div class="u-inre">{hv_smula(sajt, f'<a href="prototyp-ny/{sajt}/hus.html">Hus</a>', esc(namn))}</div>
 <div class="u-inre hv-modell">
@@ -2195,6 +2195,57 @@ def hv_ram(sajt, namn, h1, ing, t):
     t = (t[:i] + slut + t[i:]) if i >= 0 else t + slut
     return '<div class="hv hvp hvr">' + t + '</div>'
 
+def _motor_lankar():
+    """Motorns filer, med samma versioner som prototyp/bygg-online.html läser in."""
+    k = las(os.path.join(ROT, 'prototyp', 'bygg-online.html'))
+    return re.findall(r'<link rel="modulepreload" href="[^"]+">', k), re.findall(r'<link rel="stylesheet" href="([^"]+)">', k)
+_MP, _CSS = _motor_lankar()
+MOTOR_FORLADD = ''.join(x for x in _MP if 'husritare-sida' not in x)
+# Offertsidan: stillbilden av huset visas inte medan 3D-huset laddar; den används bara om 3D inte går att visa
+OFF_3D_FORST = ("<script>(function(){var ok=false;try{ok=!(navigator.connection&&navigator.connection.saveData)&&!!document.createElement('canvas').getContext('webgl2')}catch(e){}"
+                "if(!ok)return;var H=document.documentElement;H.classList.add('off-3d-vantar');"
+                "function klar(){H.classList.remove('off-3d-vantar');if(o)o.disconnect();clearTimeout(t)}var o,t=setTimeout(klar,15000),sett=false;"
+                "document.addEventListener('DOMContentLoaded',function(){var s=document.querySelector('[data-off-scen]');if(!s||!window.MutationObserver)return klar();"
+                "o=new MutationObserver(function(){var d=s.querySelector('.off-scen__3d');if(d)sett=true;if(s.classList.contains('off-scen--live')||(sett&&!d))klar()});"
+                "o.observe(s,{attributes:true,attributeFilter:['class'],childList:true,subtree:true})})})();</script>")
+
+def rita_direkt(sajt, start):
+    """Rita ditt hus utan mellansida: hela sidan är ritverktyget, klätt i sajtens färger av platta.js."""
+    typsnitt = ''.join(re.findall(r'<link[^>]*fonts\.g[^>]*>', start))
+    forladd = ''.join(_MP) + ''.join(f'<link rel="preload" as="style" href="{h}">' for h in _CSS)
+    return f"""<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<base href="../../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f6f2">
+<title>Rita ditt hus – Legohus</title>
+<meta name="description" content="Rita ditt hus i 3D och se priset direkt.">
+{typsnitt}{forladd}
+<style>
+html,body{{height:100%;margin:0;background:#f7f6f2;color:#3d2c21;font-family:"DM Sans",system-ui,sans-serif;overflow:hidden}}
+.rita{{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#f7f6f2}}
+.rita-tack{{position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:18px;background:#f7f6f2;transition:opacity .35s cubic-bezier(.23,1,.32,1),visibility 0s .35s}}
+.rita-tack.borta{{opacity:0;visibility:hidden;pointer-events:none}}
+.rita-tack span{{display:block;width:132px;height:3px;border-radius:3px;background:#e2d3bf;overflow:hidden}}
+.rita-tack span::after{{content:"";display:block;width:40%;height:100%;border-radius:3px;background:#a4552f;animation:rita-gar 1.1s cubic-bezier(.77,0,.175,1) infinite alternate}}
+@keyframes rita-gar{{from{{transform:translateX(-20%)}}to{{transform:translateX(170%)}}}}
+@media (prefers-reduced-motion:reduce){{.rita-tack{{transition:none}}.rita-tack span::after{{animation:none;width:100%}}}}
+.rita-utan{{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center}}
+.rita-utan a{{color:inherit}}
+</style>
+</head>
+<body>
+<div class="rita-tack" data-rita-tack role="status" aria-label="Öppnar Rita ditt hus"><span aria-hidden="true"></span></div>
+<iframe class="rita" data-rita title="Rita ditt hus i 3D" allow="fullscreen"></iframe>
+<noscript><p class="rita-utan">Rita ditt hus behöver JavaScript. <a href="prototyp-ny/som-{sajt}.html">Tillbaka till startsidan</a></p></noscript>
+<script src="prototyp-ny/platta.js?v=23"></script>
+</body>
+</html>
+"""
+
 def bygg():
     rapport = []
     for sajt in SAJTER:
@@ -2223,8 +2274,13 @@ def bygg():
         if sajt == 'alvsbyhus': inn = alvsby_fabrik(sajt, h1)
         if sajt == 'myresjohus': inn = ms_fabrik(sajt, h1)
         skriv(os.path.join(ut, 'fabriken.html'), sida(sajt, fore, efter, stil, 'Fabriken', h1, inn))
-        skriv(os.path.join(ut, 'offert.html'), sida(sajt, fore, efter, stil, 'Offert', 'Begär din offert.', sn_offert(sajt, offertsida(sajt)) if sajt == 'sommarnojen' else hv_offert(sajt, offertsida(sajt)) if sajt == 'husverket' else ss_offert(sajt, offertsida(sajt)) if sajt == 'sorselestugan' else iv_offert(sajt, offertsida(sajt)) if sajt == 'alvsbyhus' else fh_offert(sajt, offertsida(sajt)) if sajt == 'fiskarheden' else ms_offert(sajt, offertsida(sajt)) if sajt == 'myresjohus' else offertsida(sajt)))
-        skriv(os.path.join(ut, 'bygg-online.html'), sida(sajt, fore, efter, stil, 'Bygg online', 'Rita ditt hus i 3D och se priset direkt.', byggsida(sajt, stil)))
+        off = sida(sajt, fore, efter, stil, 'Offert', 'Begär din offert.', sn_offert(sajt, offertsida(sajt)) if sajt == 'sommarnojen' else hv_offert(sajt, offertsida(sajt)) if sajt == 'husverket' else ss_offert(sajt, offertsida(sajt)) if sajt == 'sorselestugan' else iv_offert(sajt, offertsida(sajt)) if sajt == 'alvsbyhus' else fh_offert(sajt, offertsida(sajt)) if sajt == 'fiskarheden' else ms_offert(sajt, offertsida(sajt)) if sajt == 'myresjohus' else offertsida(sajt))
+        if sajt == 'husverket': off = off.replace('</head>', MOTOR_FORLADD + OFF_3D_FORST + '</head>', 1)
+        skriv(os.path.join(ut, 'offert.html'), off)
+        if sajt == 'husverket':  # knappen Rita ditt hus går rakt in i ritverktyget, utan mellansida
+            with open(os.path.join(ut, 'bygg-online.html'), 'w', encoding='utf-8') as h: h.write(rita_direkt(sajt, start))
+        else:
+            skriv(os.path.join(ut, 'bygg-online.html'), sida(sajt, fore, efter, stil, 'Bygg online', 'Rita ditt hus i 3D och se priset direkt.', byggsida(sajt, stil)))
         for namn in artiklar:
             h1, ing, inn = artikelsida(sajt, namn, lank, start, info)
             if sajt == 'husverket' and namn in HV_RAM: inn = hv_ram(sajt, namn, h1, ing, inn)
