@@ -418,7 +418,7 @@ body{color:var(--brun);background:#fcf6ee}
 
 /* Vår kollektion: bild överst, vit textyta under (som husverket.se) */
 .katrad{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
-.kat{display:flex;flex-direction:column;background:#fff;border:1px solid #e7e1d9;border-radius:8px;overflow:hidden;color:var(--brun);text-decoration:none;transition:box-shadow .25s ease,transform .25s cubic-bezier(.23,1,.32,1)}
+.kat{display:flex;flex-direction:column;background:#fff;border:1px solid #e7e1d9;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(61,44,33,.08);color:var(--brun);text-decoration:none;transition:box-shadow .25s ease,transform .25s cubic-bezier(.23,1,.32,1)}
 .kat:hover{box-shadow:0 14px 34px rgba(61,44,33,.12);transform:translateY(-3px)}
 .kat:active{transform:translateY(-1px) scale(.995)}
 .kat:focus-visible{outline:2px solid var(--brun);outline-offset:3px}
@@ -498,6 +498,30 @@ body:has(>.prov) .hero{height:calc(100svh - 30px)!important;min-height:530px}.he
 .hero p{font-size:14px;line-height:1.4;margin:6px 0 12px}
 .hero .knapp-pill{min-height:44px;padding-top:10px;padding-bottom:10px}
 }
+</style>
+<style>/* Leverantörer, under filmen */
+.lev{background:var(--sand);padding:96px 0 84px;text-align:center}
+.lev .h2{margin:0 0 56px}
+.lev__rutnat{list-style:none;margin:0 auto;padding:0;max-width:1180px;display:grid;grid-template-columns:repeat(4,1fr);gap:56px 40px;align-items:center}
+.lev__rutnat li{display:flex;justify-content:center;align-items:center;height:56px}
+.lev__rutnat img{max-height:48px;max-width:min(200px,80%);width:auto;height:auto;filter:grayscale(1) contrast(1.4) brightness(.55);mix-blend-mode:multiply}
+.lev__rutnat img[src*="plannja"]{filter:grayscale(1) contrast(1.5) brightness(1.15)}
+.lev__not{margin:48px 0 0;font-size:14px;line-height:22px;color:var(--brun2)}
+@media (max-width:900px){.lev__rutnat{grid-template-columns:repeat(3,1fr);gap:44px 28px}}
+@media (max-width:560px){.lev{padding:64px 0 56px}.lev .h2{margin-bottom:36px}.lev__rutnat{grid-template-columns:repeat(2,1fr);gap:34px 20px}.lev__rutnat img{max-height:38px}}
+</style>
+<style>/* Vår kollektion: kortens mått uppmätta på husverket.se (kort 384 px, bild 384 × 378, text 14/16 px, rubrik 20 px, mellanrum 24 px) */
+.kollektion .inre{max-width:1225px;margin-left:auto;margin-right:auto;padding-left:12px;padding-right:12px}
+.kollektion .h2{margin-bottom:8px}
+.katrad{gap:24px}
+.kat{border:0;border-radius:4px;overflow:visible;box-shadow:0 1px 2px rgba(0,0,0,.06),0 0 0 1px rgba(104,113,130,.16),0 1px 1px rgba(82,86,95,.08)}
+.kat:hover{box-shadow:0 14px 34px rgba(61,44,33,.12),0 0 0 1px rgba(104,113,130,.16)}
+.kat__bild{aspect-ratio:384/378;border-radius:6px 6px 0 0}
+.kat__text{padding:14px 16px;border-radius:0 0 6px 6px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.kat__text strong{font-size:20px;line-height:26px;font-weight:500;margin:0}
+.kat__text>span{gap:16px;font-size:14px;line-height:23.38px;color:#6f6f6f}
+@media (max-width:900px){.katrad{gap:20px}.kat:last-child .kat__bild{aspect-ratio:16/9}}
+@media (max-width:620px){.kat__bild,.kat:last-child .kat__bild{aspect-ratio:384/378}.kat__text strong{font-size:20px}.kat__text>span{font-size:14px}}
 </style>
 <link rel="stylesheet" href="prototyp-ny/undersida.css?v=124">
 <meta name="robots" content="noindex">
@@ -783,11 +807,19 @@ body:has(>.prov) .hero{height:calc(100svh - 30px)!important;min-height:530px}.he
   });
   addEventListener('pageshow',function(e){if(e.persisted)setLada(false)});
 
-  document.getElementById('form').addEventListener('submit',function(e){e.preventDefault();var t=[];new FormData(this).forEach(function(v,k){if(v&&k)t.push(k+': '+v)});location.href='mailto:info@legohusstockholm.se?subject='+encodeURIComponent('Intresseanmälan')+'&body='+encodeURIComponent(t.join('\n'))});
+  /* Formulären skickas till skicka.php, samma som på Legohus hemsida: inget mejlprogram öppnas */
+  window.lhSkicka=function(form,data){var svar=form.querySelector('.lh-svar');if(!svar){svar=document.createElement('p');svar.className='lh-svar';svar.setAttribute('role','status');svar.setAttribute('aria-live','polite');svar.style.cssText='margin:12px 0 0;font-size:15px;line-height:1.5;flex-basis:100%;width:100%';form.appendChild(svar)}
+    var knapp=form.querySelector('button[type=submit]');knapp.disabled=true;svar.textContent='Skickar …';
+    fetch('skicka.php',{method:'POST',headers:{Accept:'application/json'},body:data}).then(function(r){return r.json()}).then(function(d){if(!d.ok)throw 0;form.reset();svar.textContent='Tack! Vi har fått din förfrågan och hör av oss.'})
+    .catch(function(){svar.innerHTML='Det gick inte att skicka just nu. Mejla oss på <a href="mailto:info@legohusstockholm.se" style="text-decoration:underline">info@legohusstockholm.se</a>.'}).then(function(){knapp.disabled=false})};
+  document.getElementById('form').addEventListener('submit',function(e){e.preventDefault();var f=new FormData(this),g=function(k){return String(f.get(k)||'').trim()},d=new FormData(),rader=[];
+    f.forEach(function(v,k){if(v&&k&&!/^(Förnamn|Efternamn|E-post|Meddelande)$/.test(k))rader.push(k+': '+v)});
+    d.append('_typ','kontakt');d.append('_amne','Intresseanmälan');d.append('namn',(g('Förnamn')+' '+g('Efternamn')).trim());d.append('epost',g('E-post'));d.append('plats',(g('Postnummer till tomten')+' '+g('Ort')).trim());
+    d.append('_hus',g('Hus'));d.append('_paket',g('Paket'));d.append('meddelande',[g('Meddelande'),rader.join('\n')].filter(Boolean).join('\n\n'));lhSkicka(this,d)});
 })(window.__dok);
 </script>
-<script>document.querySelectorAll('[data-fot-form]').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();location.href='mailto:info@legohusstockholm.se?subject='+encodeURIComponent('Offertförfrågan')+'&body='+encodeURIComponent('Min e-post: '+f.epost.value)})});</script>
-<script src="prototyp-ny/platta.js?v=27" defer></script><script src="prototyp-ny/ahmed.js?v=3" defer></script>
+<script>document.querySelectorAll('[data-fot-form]').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData();d.append('_typ','kontakt');d.append('_amne','Offertförfrågan från sidfoten');d.append('namn','Offertförfrågan från sidfoten');d.append('epost',f.epost.value.trim());d.append('meddelande','Vill bli kontaktad om en offert. Skickat från rutan i sidfoten.');lhSkicka(f,d)})});</script>
+<script src="prototyp-ny/platta.js?v=28" defer></script><script src="prototyp-ny/ahmed.js?v=3" defer></script>
 <script src="prototyp-ny/undersida.js?v=124" defer></script>
 </body>
 </html>

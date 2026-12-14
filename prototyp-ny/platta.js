@@ -215,3 +215,26 @@ document.addEventListener('click', function (e) {
   scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   history.replaceState(null, '', location.pathname + location.search + '#' + id);
 });
+
+/* Husverket: mejllänkar öppnar mejlprogrammet som vanligt och kopierar dessutom adressen,
+   så att den som saknar mejlprogram på datorn ändå kan klistra in den i sin webbmejl */
+(function () {
+  if (!/prototyp-ny\/(som-)?husverket/.test(location.pathname)) return;
+  var ruta, tid;
+  function visa(text) {
+    if (!ruta) {
+      ruta = document.createElement('div'); ruta.setAttribute('role', 'status'); ruta.setAttribute('aria-live', 'polite');
+      ruta.style.cssText = 'position:fixed;left:50%;bottom:24px;z-index:9999;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:12px;background:#3d2c21;color:#fffaf3;font:500 15px/1.4 "DM Sans",system-ui,sans-serif;box-shadow:0 10px 30px rgba(61,44,33,.25);opacity:0;transform:translate(-50%,8px);transition:opacity .2s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1);pointer-events:none;text-align:center';
+      document.body.appendChild(ruta);
+    }
+    ruta.textContent = text;
+    requestAnimationFrame(function () { ruta.style.opacity = '1'; ruta.style.transform = 'translate(-50%,0)'; });
+    clearTimeout(tid); tid = setTimeout(function () { ruta.style.opacity = '0'; ruta.style.transform = 'translate(-50%,8px)'; }, 4500);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="mailto:"]'); if (!a) return;
+    var adr = decodeURIComponent(a.getAttribute('href').slice(7).split('?')[0]);
+    if (!adr || !navigator.clipboard || !navigator.clipboard.writeText) return;
+    navigator.clipboard.writeText(adr).then(function () { visa('Mejladressen är kopierad: ' + adr); }, function () {});
+  });
+})();

@@ -2255,6 +2255,13 @@ def _sena_moduler():
         for m in re.findall(r"""(?:from\s+|import\()['"]\./([^'"]+\.js(?:\?v=\w+)?)['"]""", las(os.path.join(ROT, fil))):
             if m not in sedda: sedda.add(m); ut.append(m)
     return ''.join(f'<link rel="modulepreload" href="{m}">' for m in ut)
+def _publicerad_motor():
+    import subprocess
+    try: t = subprocess.run(['git', 'show', 'HEAD:offert.js'], cwd=ROT, capture_output=True, timeout=20).stdout.decode('utf-8', 'replace')
+    except Exception: t = ''
+    m = re.search(r"husritare\.js\?v=(\w+)", t) or re.search(r"husritare\.js\?v=(\w+)", las(os.path.join(ROT, 'offert.js')))
+    return m.group(1) if m else ''
+OFF_MOTOR_V = _publicerad_motor()
 OFF_FORLADD_SENT = _sena_moduler() + '<link rel="preload" as="fetch" crossorigin href="images/hdri/studio-1k.hdr">'
 # modellerna som motorn alltid hämtar: börja tidigt men med låg prioritet, så att de inte tränger undan motorns egna filer
 OFF_FORLADD_SENT += ''.join(f'<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="{h}">' for h in ('images/3d/elbil.glb?v=4', 'images/3d/volvo.glb?v=8', 'images/3d/laddbox.glb'))
@@ -2288,10 +2295,10 @@ html,body{{height:100%;margin:0;background:#f7f6f2;color:#3d2c21;font-family:"DM
 </style>
 </head>
 <body>
-<div class="rita-tack" data-rita-tack role="status" aria-label="Öppnar Rita ditt hus"><span aria-hidden="true"></span></div>
+<div class="rita-tack" data-rita-tack role="status" aria-label="Öppnar Rita ditt hus">{"" if sajt == "husverket" else '<span aria-hidden="true"></span>'}</div>
 <iframe class="rita" data-rita title="Rita ditt hus i 3D" allow="fullscreen"></iframe>
 <noscript><p class="rita-utan">Rita ditt hus behöver JavaScript. <a href="prototyp-ny/som-{sajt}.html">Tillbaka till startsidan</a></p></noscript>
-<script src="prototyp-ny/platta.js?v=27"></script>
+<script src="prototyp-ny/platta.js?v=28"></script>
 </body>
 </html>
 """
@@ -2326,6 +2333,8 @@ def bygg():
         skriv(os.path.join(ut, 'fabriken.html'), sida(sajt, fore, efter, stil, 'Fabriken', h1, inn))
         off = sida(sajt, fore, efter, stil, 'Offert', 'Begär din offert.', sn_offert(sajt, offertsida(sajt)) if sajt == 'sommarnojen' else hv_offert(sajt, offertsida(sajt)) if sajt == 'husverket' else ss_offert(sajt, offertsida(sajt)) if sajt == 'sorselestugan' else iv_offert(sajt, offertsida(sajt)) if sajt == 'alvsbyhus' else fh_offert(sajt, offertsida(sajt)) if sajt == 'fiskarheden' else ms_offert(sajt, offertsida(sajt)) if sajt == 'myresjohus' else offertsida(sajt))
         if sajt == 'husverket': off = off.replace('</head>', MOTOR_FORLADD + OFF_FORLADD_SENT + OFF_3D_FORST + '</head>', 1)
+        # förladda samma motorfil som den publicerade offert.js faktiskt läser in; annars hämtas motorn två gånger
+        if sajt == 'husverket' and OFF_MOTOR_V: off = re.sub(r'(rel="modulepreload" href="husritare\.js\?v=)\w+', r'\g<1>' + OFF_MOTOR_V, off, 1)
         skriv(os.path.join(ut, 'offert.html'), off)
         if sajt == 'husverket':  # knappen Rita ditt hus går rakt in i ritverktyget, utan mellansida
             with open(os.path.join(ut, 'bygg-online.html'), 'w', encoding='utf-8') as h: h.write(rita_direkt(sajt, start))
