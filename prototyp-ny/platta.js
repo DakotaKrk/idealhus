@@ -95,6 +95,7 @@
       w.requestAnimationFrame(function () { w.requestAnimationFrame(function () { if (tack) tack.classList.add('borta'); try { rita.focus(); } catch (e) {} }); });
     });
     var q = new URLSearchParams(location.search); q.delete('inbaddad'); if (!q.get('modell')) q.set('modell', 'pulpet-70');
+    if (!q.get('intro')) q.set('intro', '0');   // huset står färdigt när verktyget öppnas (motorns eget läge), i stället för att byggas upp bit för bit
     rita.src = 'prototyp/bygg-online.html?' + q.toString();
     addEventListener('pageshow', function (e) { if (e.persisted && tack) tack.classList.add('borta'); });
     return;

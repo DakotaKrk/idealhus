@@ -66,6 +66,10 @@ def skriv(f, t):
     if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f): t = rita_ditt_hus(t)
     if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f):
         t = t.replace('attefallshus-regler.html#skillnaden', 'attefallshus-regler.html').replace('vad-far-jag-bygga.html#kolla-marken', 'vad-far-jag-bygga.html#marken')
+        # Husverket visar inga årstidsbilder: Isabelles vinterbild tas bort ur bildväxlaren och galleriet (övriga vinterbilder är kvar)
+        t = re.sub(r'<button type="button" class="hv-tumme"[^>]*isabelle-vinter[^>]*>.*?</button>', '', t, flags=re.S)
+        t = re.sub(r'<figure><img[^>]*isabelle-vinter[^>]*><figcaption>[^<]*</figcaption></figure>', '', t)
+        t = t.replace('i vinterskog, illustration', 'i skogen, illustration').replace('i en snöig skog, illustration', 'i skogen, illustration')
         t = re.sub(r'<img\b[^>]*>', bildmatt, t)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def esc(s): return html.escape(s, quote=True)
@@ -2241,7 +2245,7 @@ html,body{{height:100%;margin:0;background:#f7f6f2;color:#3d2c21;font-family:"DM
 <div class="rita-tack" data-rita-tack role="status" aria-label="Öppnar Rita ditt hus"><span aria-hidden="true"></span></div>
 <iframe class="rita" data-rita title="Rita ditt hus i 3D" allow="fullscreen"></iframe>
 <noscript><p class="rita-utan">Rita ditt hus behöver JavaScript. <a href="prototyp-ny/som-{sajt}.html">Tillbaka till startsidan</a></p></noscript>
-<script src="prototyp-ny/platta.js?v=23"></script>
+<script src="prototyp-ny/platta.js?v=24"></script>
 </body>
 </html>
 """
