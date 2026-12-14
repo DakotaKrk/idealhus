@@ -25,7 +25,7 @@
 //   miljo.dispose();
 import { skapaBil } from './husritare-bil.js?v=20261213a';   // elbilen med laddbox vid entrén
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';   // 3D-grästuvorna (images/3d/gras-tuvor.glb)
-import { skapaBebott, uteGrupper } from './husritare-bebott.js?v=20261213a';   // spår av folk som bor där: brevlåda, cykel, grill …
+import { skapaBebott, uteGrupper } from './husritare-bebott.js?v=20261216g';   // spår av folk som bor där: brevlåda, cykel, grill …
 import { skapaVaxtPaket } from './husritare-vaxter.js?v=20261213a';   // fotoskannade gräs och markväxter (images/3d/vaxt-paket.bin)
 import { skapaOmgivning, villaSkog } from './husritare-omgivning.js?v=20261213a';   // lekplats, park, fler kvarter, liv och skogsbryn i villaområdet
 import { skapaFab } from './husritare-fab.js?v=20261213a';   // fria Fab-modeller: björkar, eka, odlingsbädd, uteplats, kantsten (CC BY)
@@ -33,7 +33,7 @@ import { skapaNatur } from './husritare-natur.js?v=20261213a';   // fotoskannad 
 import { skapaBlommor } from './husritare-blommor.js?v=20261213a';   // riktiga trädgårdsblommor och rabatter (målad atlas, ett ritanrop)
 import { ph } from './husritare-ph.js?v=20261213a';   // Poly Haven-rekvisita (CC0) i villaområdet: gatlyktor, brunnslock, sopkärl, slang, krukor, nisse, utemöbler
 import { skapaFolk } from './husritare-folk.js?v=20261213a';   // riktiga animerade människor (City People, The Sound Guy), laddas lat
-import { skapaSjo } from './husritare-sjo.js?v=20261213a';   // vid sjön: vattnet (spegling, vågor, djup), holmarna och sjötomtens detaljer
+import { skapaSjo } from './husritare-sjo.js?v=20261213d';   // vid sjön: vattnet (spegling, vågor, djup), holmarna och sjötomtens detaljer
 
 // ---- små hjälpare (utan THREE) -------------------------------------------
 function slump(fro) {
@@ -81,9 +81,20 @@ function tfbm(u, v, P, okt, k) {
 const mjuk = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // kör en generator (stegvist bygge) till slutet i ett svep
 const korG = g => { let st; while (!(st = g.next()).done); return st.value; };
-function duk(n, m = n, las = false) { const c = document.createElement('canvas'); c.width = n; c.height = m; return [c, c.getContext('2d', las ? { willReadFrequently: true } : undefined)]; }   // las: läses tillbaka (atlas): duken ritas i processorn, getImageData väntar inte på grafikprocessen
+// Färdigritade texturer (images/tex/gen/, sparade från GEN med samma frö): de tyngsta dukarna (gräs, skogsmark,
+// sand, grus, snö …) tog 30–85 ms att rita, mitt i ett miljöbyte. När filen är laddad (BAK.bilder) körs GEN med
+// BAK.nu satt: duk() får bilden ritad och en tom pensel (NOLL), pixlar() och runt() hoppar över ritandet, så att
+// texturens inställningar (repeat, färgrymd, wrap) blir exakt som förut. Ändras ritningen i GEN: spara om filerna.
+const NOLL = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? undefined : NOLL), set: () => true, apply: () => NOLL });
+const BAK = { nu: null, i: 0, bilder: {} };
+function duk(n, m = n, las = false) {
+  const c = document.createElement('canvas'); c.width = n; c.height = m;
+  if (BAK.nu) { const b = BAK.nu[BAK.i++]; c.getContext('2d').drawImage(b, 0, 0, n, m); return [c, NOLL]; }
+  return [c, c.getContext('2d', las ? { willReadFrequently: true } : undefined)];
+}   // las: läses tillbaka (atlas): duken ritas i processorn, getImageData väntar inte på grafikprocessen
 // fyll en duk pixel för pixel: fn(u, v, ut) skriver rgb (och ev. alfa) i ut
 function pixlar(g, n, m, fn) {
+  if (g === NOLL) return;
   const im = g.createImageData(n, m), d = im.data, o = [0, 0, 0, 255];
   for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) {
     o[3] = 255; fn(x / n, y / m, o, x, y);
@@ -93,6 +104,7 @@ function pixlar(g, n, m, fn) {
 }
 // rita något nära kanten en gång till på andra sidan, så att texturen blir sömlös
 function runt(n, x, y, m, fn) {
+  if (BAK.nu) return;
   for (const ox of [0, -n, n]) {
     if (ox && !(ox < 0 ? x > n - m : x < m)) continue;
     for (const oy of [0, -n, n]) { if (oy && !(oy < 0 ? y > n - m : y < m)) continue; fn(x + ox, y + oy); }
@@ -214,7 +226,23 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
   const kvistBilder = () => KVISTBILD.p || (KVISTBILD.p = Promise.all(['images/tex/grankvist.webp', 'images/tex/tallkvist.webp'].map(u => {
     const b = new Image(); b.src = u; return b.decode().then(() => b);
   })).then(B => { KVISTBILD.bilder = B; KVISTBILD.klar = true; return true; }, e => { console.warn('kvistbilder', e); return false; }));
-  const tx = namn => TX[namn] || (TX[namn] = GEN[namn]());
+  const tx = namn => TX[namn] || (TX[namn] = genTex(namn));
+  const BAK_FIL = { gras: ['webp'], skog: ['webp'], sand: ['webp'], grus: ['webp'], tramp: ['webp'], brus: ['png'], sno: ['webp', 'png', 'png'] };
+  setTimeout(() => Object.keys(BAK_FIL).forEach(laddaBak), 5000);   // efter starten, utanför huvudtråden
+  function genTex(namn) {
+    const b = BAK.bilder[namn];
+    if (b && b.klar) { BAK.nu = b.bilder; BAK.i = 0; try { return GEN[namn](); } catch (e) { console.warn('färdig textur', namn, e); } finally { BAK.nu = null; } }
+    return GEN[namn]();
+  }
+  // filerna hämtas och avkodas utanför huvudtråden (decode); laddaBak(namn) ger ett löfte som byggG väntar på
+  function laddaBak(namn) {
+    if (!BAK_FIL[namn]) return Promise.resolve(false);
+    const B = BAK.bilder[namn] || (BAK.bilder[namn] = { klar: false, p: null, bilder: null });
+    return B.p || (B.p = Promise.all(BAK_FIL[namn].map((typ, i) => {
+      const im = new Image(); im.src = 'images/tex/gen/gen-' + namn + (BAK_FIL[namn].length > 1 ? '-' + i : '') + '.' + typ;
+      return im.decode().then(() => im);
+    })).then(L => { B.bilder = L; B.klar = true; return true; }, e => { console.warn('färdig textur', namn, e); return false; }));
+  }
   // svaga enheter (pekskärm/smal skärm): markens normalkartor hoppas över
   const SVAGMARK = (() => { try { return matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 760; } catch (e) { return false; } })();
   // normalkarta: linjär (ingen sRGB), upprepas
@@ -744,6 +772,7 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
       ...(mark.ang ? { uStig: STIG } : {}),
       ...(mark.foto ? { uFA: { value: tx(mark.foto.a) }, uFB: { value: mark.foto.b ? tx(mark.foto.b) : null }, uNA: { value: mark.foto.an ? tx(mark.foto.an) : null }, uNB: { value: mark.foto.bn ? tx(mark.foto.bn) : null } } : {}),
     };
+    if (MU) m._mu = MU;   // (frigör ser texturerna här; inte i userData, som kopieras som JSON vid clone)
     m.onBeforeCompile = s => {
       s.uniforms.miljoLjus = LJUS; s.uniforms.uGnistra = VU.uGnistra; s.uniforms.uSol = VU.uSol; s.uniforms.uSSS = VU.uSSS; s.uniforms.uGlitter = VU.uGlitter; s.uniforms.uTid = VU.uTid;
       if (MU) Object.assign(s.uniforms, MU);
@@ -6515,6 +6544,7 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
     if (livObj.glod) livObj.glod.visible = lampa > 0.001;
   }
 
+  const BEB = { nr: 0 };
   function satt(namn, H) {
     if (!DEF[namn]) namn = 'studio';
     let mal = matt(H); mal.namn = namn;
@@ -6565,7 +6595,8 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
     byggGrund(namn, mal); mt('grund');
     mal.hy = d.hojd || (() => 0);            // markens höjd, så att uppfarten följer backarna
     bil.satt(namn, mal); mt('bil');
-    bebott.satt(namn, mal, bil.plats()); mt('bebott');
+    // brevlådan, cykeln, grillen … läggs ut efter nästa bild (~23 ms: förut i samma bild som resten av bytet)
+    { const pl = bil.plats(), nr = ++BEB.nr; const f = () => { if (BEB.nr !== nr) return; BEB.nr++; try { bebott.satt(namn, mal, pl); } catch (e) { console.warn(e); } renderer.shadowMap.needsUpdate = true; }; requestAnimationFrame(() => setTimeout(f, 0)); setTimeout(f, 150); } mt('bebott');
     uppdatera(); mt('uppdatera');
     renderer.shadowMap.needsUpdate = true;
     clearTimeout(FRI.tid); FRI.tid = setTimeout(frigor, 2500);
@@ -6574,17 +6605,28 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
   // (bilden finns kvar i minnet och laddas upp igen, stegvis i byggG, om miljön väljs på nytt). Förr låg
   // alla besökta miljöers texturer kvar i grafikminnet. Det som syns nu och de sparade fjärrseten rörs inte,
   // inte heller render targets (deras innehåll går inte att ladda upp igen).
-  const FRI = { tid: 0, n: 0 };
+  const FRI = { tid: 0, n: 0, env: {} };
   try { if (/[?&]prov=1/.test(location.search)) window.__friN = () => FRI.n; } catch (e) { /* utan fönster */ }   // för provbilder
   function frigor() {
     try {
       if (STEG.jobb || STEG.vill) { FRI.tid = setTimeout(frigor, 2500); return; }   // ett bygge pågår: senare
+      // studion är oftast ett kort besök (Vad ingår?, sedan tillbaka): den förra miljöns texturer får ligga kvar.
+      // Förut släpptes de och laddades upp igen i en enda bild när vyn stängdes (0,2 s hack, 2026-12-11)
+      if (aktuell === 'studio') return;
       const anv = new Set();
-      const ta = m => { if (!m) return; for (const k in m) { const v = m[k]; if (v && v.isTexture) anv.add(v); } if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture) anv.add(v); } };
+      // (även uniforms som onBeforeCompile lägger in, sparade i userData: markens foton, t.ex. gräset. Förut släpptes de
+      // trots att marken ritade med dem, och laddades upp igen 2,5 s efter bytet: ett ryck på ~70 ms)
+      const tu = (o, d) => { if (!o || typeof o !== 'object') return; if (o.isTexture) { anv.add(o); return; } if (o.value && o.value.isTexture) { anv.add(o.value); return; } if (d < 2 && !o.isObject3D && !o.isMaterial) for (const k in o) tu(o[k], d + 1); };
+      const ta = m => { if (!m) return; tu(kompU(m), 0); for (const k in m) { const v = m[k]; if (v && v.isTexture) anv.add(v); } if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture) anv.add(v); } if (m._mu) tu(m._mu, 0); if (m.userData) tu(m.userData, 0); };
       const gaIgenom = o => o && o.traverse(c => { if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(ta); if (c.customDepthMaterial) ta(c.customDepthMaterial); if (c.customDistanceMaterial) ta(c.customDistanceMaterial); });
       gaIgenom(scene);
       Object.values(FJ).forEach(F => F && [F.barr, ...(F.nat || []), ...(F.extra || []), ...Object.values(F.liv || {})].forEach(gaIgenom));
       if (scene.environment) anv.add(scene.environment); if (scene.background && scene.background.isTexture) anv.add(scene.background);
+      // texturerna som miljön använde sparas med dess namn; de senaste miljöerna (vars fjärrset finns kvar, högst två)
+      // behåller sina texturer, så att ett byte tillbaka inte laddar upp dem igen i en enda bild (0,1–0,2 s ryck, 2026-12-11)
+      FRI.env[aktuell] = new Set(anv);
+      Object.keys(FRI.env).forEach(k => { if (k !== aktuell && !FJ[k]) delete FRI.env[k]; });
+      Object.keys(FRI.env).forEach(k => FRI.env[k].forEach(t => anv.add(t)));
       Object.values(VU).concat(Object.values(HU || {})).forEach(u => { if (u && u.value && u.value.isTexture) anv.add(u.value); });
       const kand = new Set();
       skrap.forEach(o => { if (o && o.isTexture) kand.add(o); else if (o && o.isMaterial) { for (const k in o) { const v = o[k]; if (v && v.isTexture) kand.add(v); } } });
@@ -6690,6 +6732,8 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
   try { if (/[?&]prov=1/.test(location.search)) { window.__steg = STEG; STEG.tid = {}; } } catch (e) { /* utan fönster */ }   // för provbilder
   function* byggG(namn) {
     const d = DEF[namn];
+    // de färdigritade texturerna (laddas i bakgrunden, se laddaBak): högst ~2 s väntan, annars ritas de som förut
+    STEG.fas = 'bak'; { let k = false; Promise.all(Object.keys(BAK_FIL).map(laddaBak)).then(() => { k = true; }); for (let i = 0; i < 120 && !k; i++) yield VANTA; }
     STEG.fas = 'sjotex'; if (namn === 'kust') yield* SJO.forberedG();   // vattnets texturer (våg, brus, djup)
     STEG.fas = 'mark'; const b = hamta(namn); yield;                     // marken
     if (!FJ[namn]) {
@@ -6730,10 +6774,13 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
       yield* laddaUpp(nl);
     }
   }
+  // det kompilerade programmets uniforms (även dem som onBeforeCompile lade in, t.ex. grannhusens fototexturer:
+  // de syns inte på materialet, så de laddades upp mitt i bilden och släpptes sedan av frigör, 2026-12-11)
+  function kompU(m) { try { return renderer.properties.get(m).uniforms || null; } catch (e) { return null; } }
   // materialens texturer laddas upp till grafikkortet en i taget (annars alla i första bilden efter bytet)
   function* laddaUpp(lista) {
     const tx = new Set();
-    lista.forEach(o => (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) tx.add(v); } }));
+    lista.forEach(o => (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) tx.add(v); } const U = kompU(m); if (U) for (const k in U) { const v = U[k] && U[k].value; if (v && v.isTexture && !v.isRenderTargetTexture) tx.add(v); } }));
     for (const t of tx) { if (t.image) { const g = yield* tillBitmap(t); try { renderer.initTexture(t); } catch (e) { /* */ } if (g) aterBild(t, g); yield; } }
   }
   // En <img> avkodas och vänds i huvudtråden när den laddas upp (15–48 ms per 1024²-bild, en hackande ruta
@@ -6885,7 +6932,7 @@ float flaggD( float a, float v, float fas, out float da, out float dv, out float
     if (STEG.raf) cancelAnimationFrame(STEG.raf); STEG.jobb = STEG.vill = null;
     if (VARM.att) { VARM.att.geometry.dispose(); VARM.att.material.dispose(); VARM.rt.dispose(); }
     slapp();
-    bil.dispose(); bebott.dispose();
+    BEB.nr++; bil.dispose(); bebott.dispose();
     Object.keys(FJ).forEach(slappFJ);
     grundGrupp.children.forEach(o => o.geometry.dispose());
     grundGrupp.clear();

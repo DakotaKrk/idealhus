@@ -4232,8 +4232,9 @@ function kok(k) {
 function flakt(k, sx0, span, cx, cz) {
   if (sx0 == null) return;
   const under = (k.over || []).map(span).some(([p, q]) => sx0 > p + 0.15 && sx0 < q - 0.15);
-  if (under) pLada('flakt', sx0 - 0.3, 0.92, -0.3, sx0 + 0.3, 1.45, 0.012);   // med hällen under
-  else pLada('flakt', sx0 - 0.3, 0.92, -0.3, sx0 + 0.3, 1.95, 0.2);
+  // bara fläkten (förut med hällen under: markeringen satt runt kastrullen på spisen). 2026-12-11
+  if (under) pLada('flakt', sx0 - 0.26, 1.3, -0.3, sx0 + 0.26, 1.47, 0.03);   // (lite under den tunna fläkten, så att markeringen inte blir ett streck)
+  else pLada('flakt', sx0 - 0.26, 1.5, -0.3, sx0 + 0.26, 1.95, 0.2);   // (innanför skåpen bredvid: markeringen tog med skåpkanten)
   if (under) {
     ton('#c9c9c6', () => stalBox(0.6, 0.045, 0.3, sx0, 1.425, -0.15, 0.003));
     ton('#2c2e31', () => glans(0.25, () => rbx('keramik', 0.6, 0.03, 0.012, sx0, 1.418, 0.0055, 0.003, 0, 0, 1)));
@@ -4256,7 +4257,7 @@ function flakt(k, sx0, span, cx, cz) {
 // Inbyggd ugn under hällen: mörkt ugnsrum, kontrollpanel i svart glas med två vred i
 // stål och en display, och en nedfällbar lucka med fönster och handtag. Lokalt i bänken.
 function ugnEnhet(x, w) {
-  pLada('ugn', x - w / 2, 0.1, -0.29, x + w / 2, 0.93, 0.3);
+  pLada('ugn', x - w / 2 + 0.035, 0.12, 0.2, x + w / 2 - 0.035, 0.86, 0.32);   // bara ugnens framsida: inte hällen och kastrullen ovanför eller skåpen bredvid (lådan växer 3 cm i markeringen)
   // ugnsrummet: ihålig låda i mörkgrå emalj (insidan syns, framsidan öppen), en varm
   // ugnslampa uppe i bakre hörnet och en plåt på nedre falsen
   {

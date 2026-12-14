@@ -2409,13 +2409,24 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
   const bradMat = (fm, bm) => [fm, fm, fm, fm, fm, bm];
   Object.keys(SN_MAT).forEach(k => { if (k !== 'ram') stencilProv(SN_MAT[k]); });
   // avståndet längs riktningen d från p till första ytan i rot (eller null)
+  const snTmp = new THREE.Vector3();
   function snAvst(rot, p, d) {
     snRay.set(p, d); snRay.far = 3; snRay.layers.enableAll(); snRay.camera = kamera;
     const ok = x => x.object.isMesh && x.object.visible && x.object.material && !(x.object.material.transparent && x.object.material.opacity < 0.3);
     // huset (första i listan) via motorns rutnät: Raycaster mot husets halva miljon trianglar frös sidan i 2,5 s
     if (Array.isArray(rot) && typeof I.stral === 'function') {
       let best = I.stral(p, d, 3);
-      const h2 = snRay.intersectObjects(rot.slice(1), true).find(x => ok(x) && x.distance > 0.7);
+      // sakerna på tomten (laddplats, möbler): bara de nät vars låda strålen går igenom provas
+      // (Raycaster mot alla tog 0,1 s för takets snitt i villa). Lådorna görs en gång per lista.
+      const sak = rot.slice(1);
+      if (!snAvst.lador || snAvst.for !== rot[1] || snAvst.n !== sak.length) {
+        const l = [];
+        sak.forEach(gr => gr.traverse(o => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty()) l.push([b.expandByScalar(0.02), o]); } }));
+        snAvst.lador = l; snAvst.for = rot[1]; snAvst.n = sak.length;
+      }
+      const kand = [];
+      for (const [b, o] of snAvst.lador) if (snRay.ray.intersectsBox(b) && snRay.ray.origin.distanceTo(b.clampPoint(snRay.ray.origin, snTmp)) <= 3) kand.push(o);
+      const h2 = kand.length ? snRay.intersectObjects(kand, false).find(x => ok(x) && x.distance > 0.7) : null;
       if (h2 && (best === null || h2.distance < best)) best = h2.distance;
       return best;
     }
@@ -2429,7 +2440,15 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     const noga = tol < 0.01, l = [], obj = [];
     const ua = u0 - K, ub = u1 + K, va = v0 - K, vb = v1 + K, nu = noga ? 16 : 8, nv = noga ? 14 : 7;
     snYta.gom = [];
-    for (let iu = 0; iu <= nu; iu++) for (let iv = 0; iv <= nv; iv++) {
+    // provpunkterna: hörnen och mitten först. Utomhus avbryts provet så fort ytan inte är plan nog
+    // (samma svar, men en ruta som inte duger kostade annars alla 72 strålar: 0,18 s för takets
+    // snitt när kameran stod vid andra takfallet). 2026-12-11
+    const pts = [];
+    for (let iu = 0; iu <= nu; iu++) for (let iv = 0; iv <= nv; iv++) pts.push([iu, iv]);
+    const fore = ([iu, iv]) => ((iu === 0 || iu === nu) && (iv === 0 || iv === nv)) ? 0 : (iu * 2 === nu && iv * 2 === nv ? 1 : 2);
+    if (!noga) pts.sort((x, y) => fore(x) - fore(y));
+    let lo = Infinity, hi = -Infinity;
+    for (const [iu, iv] of pts) {
       const p = new THREE.Vector3(ua + (ub - ua) * iu / nu, va + (vb - va) * iv / nv, 1).applyMatrix4(M);
       if (noga && typeof I.stralObj === 'function') {
         const h = I.stralObj(p, ut, 3);
@@ -2440,6 +2459,8 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
       const d = snAvst(rot, p, ut);
       if (d === null) return null;
       l.push(1 - d);
+      lo = Math.min(lo, 1 - d); hi = Math.max(hi, 1 - d);
+      if (hi - lo >= tol) return null;
     }
     const mn = Math.min(...l), mx = Math.max(...l);
     // noga (inne): väggen är medianen. Ett hål eller ett hörn (djupare) och en möbel nära framför
@@ -2567,6 +2588,7 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
     if (SN.grupp && SN.typ === typ && SN.hus === hus && SN.mal === 1 && (typ !== 'panel' || !yta || SN.yta === JSON.stringify(yta))) return SN.svar;
     snittStang(true);
     SN.gom = [];
+    snAvst.lador = null;   // (sakernas lådor görs om för varje snitt: de kan ha flyttats)
     const dl = hus.userData.delar;
     const Hm = Object.values(HUS).find(x => Math.abs(x.L - hus.userData.L) < 0.01 && Math.abs(x.W - hus.userData.W) < 0.01);
     if (!Hm) return null;
@@ -3021,13 +3043,23 @@ export function kopplaSprang({ ritare, scen, knapp, tillUte, lage }) {
       const r = I.renderer;
       if (!r || !r.compileAsync || !I.scene) return;
       const g = new THREE.Group(), geo = new THREE.BoxGeometry(0.01, 0.01, 0.01);
-      [lagerMat().tra, lagerMat().plast, lagerMat().tejp, lagerMat().vind, ISOL_MAT, LAGER_MAT, MARK_MAT, jordMat(), betongMat(), GHOST, SPR_GLAS, GLOD].forEach(m => { const x = new THREE.Mesh(geo, m); x.castShadow = true; x.receiveShadow = true; g.add(x); });
+      // (även produktkortens genomskärning: Underlagsduk och Isolering stod annars still 0,2–0,3 s första gången)
+      [lagerMat().tra, lagerMat().plast, lagerMat().tejp, lagerMat().vind, ISOL_MAT, LAGER_MAT, MARK_MAT, jordMat(), betongMat(), GHOST, SPR_GLAS, GLOD, MASK, OPPN, ...Object.values(SN_MAT)].forEach(m => { const x = new THREE.Mesh(geo, m); x.castShadow = true; x.receiveShadow = true; g.add(x); });
+      // genomskärningens bitar finns också utan skugga på sig (egen programvariant)
+      Object.values(SN_MAT).forEach(m => { const x = new THREE.Mesh(geo, m); x.receiveShadow = false; g.add(x); });
       return r.compileAsync(g, kamera, I.scene).catch(() => {}).finally(() => geo.dispose());
     } catch (e) { /* bara en förberedelse */ }
     return null;
   };
   FORKOMP.fn = forkompilera;
   setTimeout(() => { if (typeof requestIdleCallback === 'function') requestIdleCallback(forkompilera, { timeout: 8000 }); else forkompilera(); }, 16000);
+  // efter ett miljöbyte har scenen andra ljus, dimma och ljuskarta, så programmen behövs i nya
+  // varianter: kompileras igen när datorn är ledig (förut stod Underlagsduk och Isolering still
+  // 0,35–0,7 s första gången efter bytet till kust eller villa). 2026-12-11
+  let omTid = 0;
+  const omKompilera = () => { clearTimeout(omTid); omTid = setTimeout(() => { if (typeof requestIdleCallback === 'function') requestIdleCallback(forkompilera, { timeout: 6000 }); else forkompilera(); }, 2500); };
+  window.addEventListener('husritare:miljoklar', omKompilera);
+  window.addEventListener('husritare:miljobytt', omKompilera);
   I.vidSteg = api.vidSteg;
   return api;
 }

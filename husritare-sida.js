@@ -6,8 +6,8 @@
 // ritare.inneVyer, ritare.miljoLista); annars syns sidan som förut.
 // Inbäddat läge (?inbaddad=1, för husens egna sidor i en iframe): bara scenen och en
 // kort verktygsrad, länk till hela husritaren, och 3D:n startar först när den syns.
-import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261213a';
-import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261213a';
+import { skapaRitare, FARGER, MODELLER } from './husritare.js?v=20261216g';
+import { PRODUKTER, GRUPPER, OMRADEN, PROD_IKON, skapaKort, skapaFokus, loggaBild, loggaReserv } from './husritare-produkt.js?v=20261214a';
 import { kopplaPris, lasPaket } from './husritare-pris.js?v=20261213a';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
 import { visaGuide3d, guideSteg } from './guide3d.js?v=20261203s';
@@ -3042,8 +3042,11 @@ if (kan('spak') && !FOTO) {
   const snart = () => {
     if (vantar) return;
     vantar = 1;
+    const t0 = performance.now();
     const kor = () => {
       if (ritare && kan('flyger') && ritare.flyger()) { setTimeout(kor, 180); return; }
+      // (inte heller medan kameran glider: mätningen tar upp till 0,16 s och bilden stod still mitt i gången)
+      if (ritare && kan('kameranRor') && ritare.kameranRor() && performance.now() - t0 < 4000) { setTimeout(kor, 180); return; }
       if (typeof requestIdleCallback === 'function') requestIdleCallback(() => passa(), { timeout: 400 });
       else requestAnimationFrame(() => passa());
     };
@@ -3098,7 +3101,7 @@ if (kan('spak') && !FOTO) {
 // ---- Vad ingår?: sprängvyn med paketen (husritare-sprang.js) ----
 // Modulen tar knappen, panelen och etiketterna; Se inne, Öppna tak och Planlösning stänger den.
 if (ritare && ritare.sprang && !FOTO && !INB) {
-  import('./husritare-sprang.js?v=20261213a')
+  import('./husritare-sprang.js?v=20261214h')
     .then(m => m.kopplaSprang({ ritare, scen, knapp: document.querySelector('[data-vadingar]'), tillUte: () => bytLage('ute'), lage: vyLage }))
     .catch(e => console.warn('sprängvyn', e));
 }
@@ -3125,19 +3128,55 @@ function prodFri() {
   const W = scen.clientWidth, H = scen.clientHeight;
   if (!W || !H) return null;
   const y0 = Math.min(0.2, 64 / H), y1 = Math.max(0.7, (H - 96) / H);
-  if (matchMedia('(max-width: 600px)').matches || W < 760) return { x0: 0.04, x1: 0.96, y0, y1 };
-  return { x0: Math.min(0.5, (Math.min(360, W - 32) + 36) / W), x1: 1 - 20 / W, y0, y1 };
+  // smal skärm: kortet är en bottenpanel under bilden. Annars ligger det till vänster i bilden
+  // (16 px in, högst 360 px brett): delen ska stå till höger om det (förut täckte kortet fönstret
+  // när bilden var 600–760 px bred)
+  const f = matchMedia('(max-width: 600px)').matches ? prodFriSmal(W, H, y0, y1)
+    : { x0: Math.min(0.66, (Math.min(360, W - 32) + 16 + 20) / W), x1: 1 - 20 / W, y0, y1 };
+  // (planskissen nere till höger göms medan kortet är öppet, se .kf__karta i husritare.css)
+  return f;
+}
+// smal skärm: mellan fingerplattan (nere till vänster) och kartan (nere till höger), ovanför verktygsraden,
+// så att delen och ramen inte hamnar under dem (kameran backar lite i stället)
+function prodFriSmal(W, H, y0, y1) {
+  const S = scen.getBoundingClientRect(), syns = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; };
+  let botten = H - 96, v = 0.04 * W, h = 0.96 * W;
+  scen.querySelectorAll('.kf__vgrupp').forEach(e => { if (syns(e)) botten = Math.min(botten, e.getBoundingClientRect().top - S.top - 8); });
+  scen.querySelectorAll('.kf__spak, .kf__kartknapp, .kf__karta').forEach(e => {
+    if (!syns(e)) return;
+    const r = e.getBoundingClientRect(), l = r.left - S.left, ri = r.right - S.left;
+    if (r.bottom - S.top < H * 0.45) return;   // (bara det som ligger nere i bilden)
+    if (l + ri < W) v = Math.max(v, ri + 8); else h = Math.min(h, l - 8);
+  });
+  if (h - v < W * 0.4) { v = 0.04 * W; h = 0.96 * W; }
+  return { x0: v / W, x1: h / W, y0, y1: Math.max(y0 + 0.3, Math.min(y1, botten / H)) };
+}
+// fokusramen: aldrig större än en lagom del av bilden och aldrig över verktygsraden, kortet eller
+// toppen (golvet nära kameran gav en ram över hela skärmen). 2026-12-11
+function kapaRuta(r) {
+  if (!r) return r;
+  const S = scen.getBoundingClientRect(), W = S.width || 1, H = S.height || 1;
+  let ned = 0.96, upp = 0.04;
+  [...scen.querySelectorAll('.kf__verktyg'), ...document.querySelectorAll('.kprod')].forEach(e => { const q = e.getBoundingClientRect(), cs = getComputedStyle(e); if (q.width > 0 && q.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && q.top - S.top > H * 0.3) ned = Math.min(ned, (q.top - S.top - 10) / H); });
+  scen.querySelectorAll('.kf__rum').forEach(e => { const q = e.getBoundingClientRect(); if (q.width > 0 && q.bottom - S.top < H * 0.3) upp = Math.max(upp, (q.bottom - S.top + 8) / H); });
+  const hx = Math.min((r.x1 - r.x0) / 2, 0.3), mx = Math.min(Math.max((r.x0 + r.x1) / 2, 0.03 + hx), 0.97 - hx);   // (mitten stannar på saken)
+  const maxH = Math.min(0.4, (ned - upp) * 0.8) / 2, hy = Math.min((r.y1 - r.y0) / 2, maxH);
+  const my = Math.min(Math.max((r.y0 + r.y1) / 2, upp + hy), ned - hy);
+  return { ...r, x0: mx - hx, x1: mx + hx, y0: my - hy, y1: my + hy };
 }
 // fokusramen när kameran landat
 function prodFokus(jobb) {
-  if (!prodFok) prodFok = skapaFokus(scen);
+  // golvet får ingen ram: en rektangel runt en golvyta i perspektiv ser ut att sväva (kameran visar golvet ändå)
+  const utanRam = () => prodKort && prodKort.id && prodKort.id() === 'golv';
+  if (!prodFok) prodFok = skapaFokus(scen, () => (prodPa && prodKort && !utanRam() && kan('produktRuta') ? kapaRuta(ritare.produktRuta()) : null));
   const t0 = performance.now();
   const f = () => {
     if (jobb !== prodJobb) return;
     const ror = (kan('flyger') && ritare.flyger()) || (kan('upptagen') && ritare.upptagen()) || (kan('gar') && ritare.gar());
-    if (ror) { if (performance.now() - t0 < 7000) setTimeout(f, 90); return; }
-    const r = kan('produktRuta') && ritare.produktRuta();
+    if (ror) { if (performance.now() - t0 < 16000) setTimeout(f, 90); return; }   // (en lång promenad på en långsam telefon: förut kom ingen ram alls efter 7 s)
+    const r = !utanRam() && kan('produktRuta') && kapaRuta(ritare.produktRuta());
     if (r && !r.bakom) prodFok.visa(r);
+    else if (prodFok.gom) prodFok.gom();
   };
   setTimeout(f, 150);
 }

@@ -335,6 +335,7 @@ export function skapaSjo(THREE, K) {
     renderer.setRenderTarget(rt.t);
     try { renderer.compile({ traverse: f => L.forEach(f), traverseVisible: () => {} }, RK, scene); } finally { renderer.setRenderTarget(forra); }
   }
+  const litenSak = o => { const g = o.geometry; if (!g) return false; if (!g.boundingSphere) g.computeBoundingSphere(); return !!g.boundingSphere && g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() < 0.5; };
   function vattenKrok(mesh) {
     if (SVAG || AV) return mesh;
     RK.layers.set(LAGER);
@@ -343,9 +344,12 @@ export function skapaSjo(THREE, K) {
       P0.set(0, VY, 0); kp.setFromMatrixPosition(cam.matrixWorld);
       if (kp.y < VY + 0.05) { RU.uReflPa.value = 0; return; }
       // lagret: himlen, marken, träden och lamporna (ljusen testas mot kamerans lager); en gång per sekund räcker
-      if ((raknare++ % 30) === 0) scene.traverse(o => { if ((o.isLight || NAMN.has(o.name) || o.userData.spegla) && o.layers.mask !== 0) o.layers.enable(LAGER); });   // (mask 0: väntar på sitt program, se miljöns varma)
+      // (små saker, under en halv meter: stövlar, hinkar, lyktor; i den vågiga halvupplösta speglingen syns de inte,
+      // men varje ruta ritades de en gång till: snurren vid sjön gick ojämnt på en vanlig bärbar dator, 2026-12-11)
+      if ((raknare++ % 30) === 0) scene.traverse(o => { if ((o.isLight || NAMN.has(o.name) || o.userData.spegla) && o.layers.mask !== 0) o.layers.enable(LAGER); if (o.isMesh && !o.isInstancedMesh && !NAMN.has(o.name) && o.layers.isEnabled(LAGER) && litenSak(o)) o.layers.disable(LAGER); });   // (mask 0: väntar på sitt program, se miljöns varma)
       rend.getDrawingBufferSize(stl);
-      const B = Math.max(64, Math.round(stl.x * 0.5)), H = Math.max(64, Math.round(stl.y * 0.5));
+      const sk = scene.userData.kamInne ? 0.3 : 0.5;   // inne: vattnet syns bara genom fönstren (och vågorna mjukar upp bilden)
+      const B = Math.max(64, Math.round(stl.x * sk)), H = Math.max(64, Math.round(stl.y * sk));
       if (!rt.t) rt.t = nyttMal(B, H);
       else if (rt.t.width !== B || rt.t.height !== H) { rt.t.setSize(B, H); SK.ok = false; }
       // stilla kamera medan livet rör sig (bilden ritas om varje ruta för vågornas skull): speglingen ritas om
@@ -353,7 +357,10 @@ export function skapaSjo(THREE, K) {
       // står tiden still eller har något annat ändrats ritas den direkt
       const stilla = SK.ok && SK.kam.equals(cam.matrixWorld) && SK.proj.equals(cam.projectionMatrix), tidGar = VU.uTid.value !== SK.tid;
       SK.tid = VU.uTid.value;
-      if (stilla && tidGar && (SK.n++ & 1)) { RU.uRefl.value = rt.t.texture; RU.uReflPa.value = 1; return; }
+      // inne i huset syns vattnet bara genom fönstren: där räcker varannan ruta även när blicken rör sig
+      // (speglingen sitter fast i världen via uReflMat, så den släpar högst en ruta). 2026-12-11
+      const inne = scene.userData.kamInne && SK.ok;
+      if (((stilla && tidGar) || inne) && (SK.n++ & 1)) { RU.uRefl.value = rt.t.texture; RU.uReflPa.value = 1; return; }
       SK.kam.copy(cam.matrixWorld); SK.proj.copy(cam.projectionMatrix); SK.ok = true;
       // spegelkameran (som three/Reflector): spegla läget och blickriktningen i vattenytan, sned närplan i ytan
       vy.subVectors(P0, kp); vy.reflect(N0).negate(); vy.add(P0);

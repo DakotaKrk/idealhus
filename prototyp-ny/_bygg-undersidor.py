@@ -400,7 +400,7 @@ def har_loft(d): return any('loft' in r[0].lower() for r in d['rum'])
 # Hur originalen lägger upp en modellsida (granskning 2026-12-12)
 ORDNING = {
     'alvsbyhus':     ['paket', 'plan', 'platta', 'ars', 'fragor', 'jamfor'],
-    'husverket':     ['paket', 'plan', 'band', 'fragor', 'platta', 'ars', 'jamfor'],
+    'husverket':     ['paket', 'plan', 'band', 'fragor', 'platta', 'jamfor'],
     'myresjohus':    ['plan', 'paket', 'band', 'platta', 'ars', 'fragor', 'jamfor'],
     'sommarnojen':   ['plan', 'ars', 'paket', 'band', 'platta', 'fragor', 'jamfor'],
     'fiskarheden':   ['ars', 'paket', 'plan', 'band', 'fragor', 'platta', 'jamfor'],

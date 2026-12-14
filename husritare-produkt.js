@@ -232,45 +232,90 @@ export function skapaKort(scen, { vidStang, vidByt } = {}) {
   return { visa, dolj, halla: () => { oppnad = performance.now(); }, oppen: () => !kort.hidden, el: kort, id: () => (kort.hidden ? null : kort.dataset.produkt) };
 }
 
-// Fokusramen: fyra mjuka hörn och ett svagt ljus kring delen i bilden när kameran landat, som en
-// kamera som ställer skärpan. visa(r) med rutan i andelar av bilden { x0, x1, y0, y1 }; tonar ut
-// av sig själv. Ett drag eller hjul i bilden tar bort den direkt.
-export function skapaFokus(scen) {
+// Fokusramen: fyra hörn kring delen i bilden när kameran landat, som en kamera som ställer skärpan.
+// visa(r) med rutan i andelar av bilden { x0, x1, y0, y1 }; därefter följer ramen delen ruta för
+// ruta (hamta() ger rutan på nytt) så länge kortet är öppet: den sitter kvar på rätt ställe när man
+// drar, zoomar eller går, och göms när delen hamnar bakom kameran eller utanför bilden.
+// Vita hörn med en mörk kant runt (syns mot både ljus fasad och mörk plåt). 2026-12-11
+export function skapaFokus(scen, hamta) {
   const el = document.createElement('div');
   el.setAttribute('aria-hidden', 'true');
   el.className = 'kprod-fokus';
   const lugn = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  Object.assign(el.style, { position: 'absolute', left: '0', top: '0', width: '0', height: '0', zIndex: '5', pointerEvents: 'none', opacity: '0', borderRadius: '18px',
-    background: 'radial-gradient(closest-side, rgba(255, 246, 228, 0.16), rgba(255, 246, 228, 0.05) 70%, rgba(255, 246, 228, 0))', transformOrigin: '50% 50%' });
-  const hl = 'rgba(255, 255, 255, 0.95)';
+  Object.assign(el.style, { position: 'absolute', left: '0', top: '0', width: '0', height: '0', zIndex: '5', pointerEvents: 'none', opacity: '0', transformOrigin: '50% 50%', willChange: 'transform, opacity' });
+  const ram = document.createElement('div');   // ramen själv (storleken); el sköter läget och tonen
+  Object.assign(ram.style, { position: 'absolute', left: '0', top: '0', width: '0', height: '0', borderRadius: '12px',
+    background: 'radial-gradient(closest-side, rgba(255, 248, 232, 0.10), rgba(255, 248, 232, 0) 80%)' });
+  el.appendChild(ram);
+  const hl = '#fff', horn = [];
   [['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']].forEach(([v, h]) => {
-    const c = document.createElement('span');
-    Object.assign(c.style, { position: 'absolute', [v]: '0', [h]: '0', width: '22px', height: '22px', boxSizing: 'border-box',
-      ['border' + v[0].toUpperCase() + v.slice(1)]: '2px solid ' + hl, ['border' + h[0].toUpperCase() + h.slice(1)]: '2px solid ' + hl,
-      ['border' + v[0].toUpperCase() + v.slice(1) + h[0].toUpperCase() + h.slice(1) + 'Radius']: '10px', filter: 'drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45))' });
-    el.appendChild(c);
+    const c = document.createElement('span'), V = v[0].toUpperCase() + v.slice(1), Hh = h[0].toUpperCase() + h.slice(1);
+    Object.assign(c.style, { position: 'absolute', [v]: '0', [h]: '0', width: '20px', height: '20px', boxSizing: 'border-box',
+      ['border' + V]: '2.5px solid ' + hl, ['border' + Hh]: '2.5px solid ' + hl, ['border' + V + Hh + 'Radius']: '9px',
+      filter: 'drop-shadow(0 0 0.6px rgba(20, 22, 26, 0.9)) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4))' });
+    ram.appendChild(c); horn.push(c);
   });
   scen.appendChild(el);
-  let tid = 0;
+  let raf = 0, synlig = false, sist = null;
+  // rutan i bildens pixlar (scenens koordinater), eller null om delen inte syns
+  function ruta(r) {
+    if (!r || r.bakom) return null;
+    const duk = scen.querySelector('canvas'), sr = scen.getBoundingClientRect(), dr = duk ? duk.getBoundingClientRect() : sr;
+    const luft = 7, ox = dr.left - sr.left, oy = dr.top - sr.top;
+    let x0 = ox + r.x0 * dr.width - luft, y0 = oy + r.y0 * dr.height - luft, x1 = ox + r.x1 * dr.width + luft, y1 = oy + r.y1 * dr.height + luft;
+    // mest utanför bilden: ingen ram (en halv ram i kanten ser ut som ett fel)
+    const bx = Math.min(x1, sr.width) - Math.max(x0, 0), by = Math.min(y1, sr.height) - Math.max(y0, 0);
+    if (bx < (x1 - x0) * 0.6 || by < (y1 - y0) * 0.6) return null;
+    x0 = Math.max(4, x0); y0 = Math.max(4, y0); x1 = Math.min(sr.width - 4, x1); y1 = Math.min(sr.height - 4, y1);
+    if (x1 - x0 < 24 || y1 - y0 < 24) return null;
+    return { x0, y0, w: x1 - x0, h: y1 - y0 };
+  }
+  function satt(q) {
+    // (bara när något flyttat sig en halv pixel: annars ingen stil att räkna om)
+    if (sist && Math.abs(q.x0 - sist.x0) < 0.5 && Math.abs(q.y0 - sist.y0) < 0.5 && Math.abs(q.w - sist.w) < 0.5 && Math.abs(q.h - sist.h) < 0.5) return;
+    if (!sist || Math.abs(q.w - sist.w) >= 0.5 || Math.abs(q.h - sist.h) >= 0.5) {
+      ram.style.width = q.w + 'px'; ram.style.height = q.h + 'px';
+      const k = Math.round(Math.max(12, Math.min(26, Math.min(q.w, q.h) * 0.22))) + 'px';   // hörnen efter ramens storlek
+      horn.forEach(c => { c.style.width = k; c.style.height = k; });
+    }
+    el.style.left = q.x0 + 'px'; el.style.top = q.y0 + 'px';
+    sist = q;
+  }
+  function tona(pa) {
+    if (pa === synlig) return;
+    synlig = pa;
+    el.style.transition = 'opacity 0.22s ease';
+    el.style.opacity = pa ? '1' : '0';
+  }
+  function folj() {
+    raf = 0;
+    let r = null;
+    try { r = hamta ? hamta() : null; } catch (e) { r = null; }
+    if (!r) { gom(); return; }   // målet släppt (kortet stängt, annan vy)
+    const q = ruta(r);
+    if (q) { satt(q); tona(true); } else tona(false);
+    raf = requestAnimationFrame(folj);
+  }
   function gom() {
-    clearTimeout(tid);
-    el.style.transition = 'opacity 0.25s ease, transform 0.4s ease';
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; synlig = false; sist = null;
+    el.style.transition = 'opacity 0.25s ease';
     el.style.opacity = '0';
   }
   function visa(r) {
-    clearTimeout(tid);
-    const duk = scen.querySelector('canvas'), sr = scen.getBoundingClientRect(), dr = duk ? duk.getBoundingClientRect() : sr;
-    const luft = 12, x0 = Math.max(6, dr.left - sr.left + r.x0 * dr.width - luft), y0 = Math.max(6, dr.top - sr.top + r.y0 * dr.height - luft);
-    const x1 = Math.min(sr.width - 6, dr.left - sr.left + r.x1 * dr.width + luft), y1 = Math.min(sr.height - 6, dr.top - sr.top + r.y1 * dr.height + luft);
-    if (x1 - x0 < 30 || y1 - y0 < 30) return;
-    el.style.transition = 'none';
-    Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px', opacity: '0', transform: lugn() ? 'none' : 'scale(1.07)' });
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; sist = null;
+    const q = ruta(r);
+    if (!q) return;
+    satt(q);
+    // in: hörnen drar ihop sig till delen (som skärpan som ställs in)
+    el.style.transition = 'none'; ram.style.transition = 'none';
+    el.style.opacity = '0'; ram.style.transform = lugn() ? 'none' : 'scale(1.08)';
     void el.offsetWidth;
-    el.style.transition = lugn() ? 'opacity 0.2s ease' : 'opacity 0.35s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)';
-    el.style.opacity = '1'; el.style.transform = 'none';
-    tid = setTimeout(() => { el.style.transition = 'opacity 0.7s ease, transform 0.9s ease'; el.style.opacity = '0'; if (!lugn()) el.style.transform = 'scale(1.02)'; }, 1700);
+    el.style.transition = 'opacity 0.3s ease';
+    ram.style.transition = lugn() ? 'none' : 'transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)';
+    el.style.opacity = '1'; ram.style.transform = 'none'; synlig = true;
+    if (hamta) raf = requestAnimationFrame(folj);
   }
-  scen.addEventListener('pointerdown', gom, true);
-  scen.addEventListener('wheel', gom, { capture: true, passive: true });
   return { visa, gom };
 }
