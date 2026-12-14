@@ -46,6 +46,8 @@ def rita_ditt_hus(t):
     for i in range(0, len(delar), 2):
         delar[i] = delar[i].replace('Bygg huset online', 'Rita huset online').replace('Bygg ditt hus online', 'Rita ditt hus online').replace('bygg ditt hus online', 'rita ditt hus online').replace('Bygg online', 'Rita ditt hus').replace('bygg online', 'rita ditt hus').replace('BYGG ONLINE', 'RITA DITT HUS')
     return ''.join(delar)
+HV_KVALL = ['yasmine', 'linnea', 'isabelle', 'lilly', 'victoria']
+
 def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
     # nya fabriksfoton med Legohus-loggan (originalen i _verktyg/gemini-nya/fabrik)
@@ -83,6 +85,17 @@ def skriv(f, t):
         for _r in ('sovrum', 'badrum'):
             t = t.replace(f'images/inne/victoria-{_r}-1600.webp 1600w', f'images/inne/victoria-{_r}-sommar-1248.webp 1248w').replace(f'images/inne/victoria-{_r}-1600.webp', f'images/inne/victoria-{_r}-sommar-1248.webp').replace(f'images/inne/victoria-{_r}-900.webp', f'images/inne/victoria-{_r}-sommar-900.webp')
         t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*victoria-(?:sovrum|badrum)-sommar)', r'\1\2', t)
+        # Victorias egen sida: huvudbilden är samma hus som startsidans hero, i kvällssol
+        if re.search(r'husverket[\\/]sadel-90\.html$', f):
+            t = t.replace('images/hus-ny/victoria-2400.webp 2400w', 'images/start/victoria-kvall-1509.webp 1509w').replace('images/hus-ny/victoria-2400.webp', 'images/start/victoria-kvall-1509.webp').replace('images/hus-ny/victoria-900.webp', 'images/start/victoria-kvall-900.webp').replace('images/hus-ny/victoria-600.webp', 'images/start/victoria-kvall-600.webp')
+            t = t.replace('<img width="2400" height="1200" src="images/start/victoria-kvall-1509.webp"', '<img width="1509" height="1006" src="images/start/victoria-kvall-1509.webp"')
+        # Victorias baksida: Husverket har bilden i gyllene kvällsljus, utan ljusslinga
+        t = t.replace('images/inne/victoria-baksida-1600.webp 1600w', 'images/inne/victoria-baksida-varm-1248.webp 1248w').replace('images/inne/victoria-baksida-1600.webp', 'images/inne/victoria-baksida-varm-1248.webp').replace('images/inne/victoria-baksida-900.webp', 'images/inne/victoria-baksida-varm-900.webp')
+        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*victoria-baksida-varm)', r'\1\2', t)
+        # Husens huvudbilder: Husverket visar dem i samma gyllene kvällsljus som heron (husen i HV_KVALL)
+        for _h in HV_KVALL:
+            t = t.replace(f'images/hus-ny/{_h}-2400.webp 2400w', f'images/hus-ny/{_h}-kvall-1408.webp 1408w').replace(f'images/hus-ny/{_h}-2400.webp', f'images/hus-ny/{_h}-kvall-1408.webp').replace(f'images/hus-ny/{_h}-900.webp', f'images/hus-ny/{_h}-kvall-900.webp').replace(f'images/hus-ny/{_h}-600.webp', f'images/hus-ny/{_h}-kvall-600.webp').replace(f'images/hus-ny/{_h}.webp?v=2', f'images/hus-ny/{_h}-kvall-1408.webp')
+            t = t.replace(f'<img width="2400" height="1200" src="images/hus-ny/{_h}-kvall-1408.webp"', f'<img width="1408" height="704" src="images/hus-ny/{_h}-kvall-1408.webp"')
         # Linnéas baksida: Husverket har bilden i varmt kvällsljus, utan ljusslinga
         t = t.replace('images/inne/linnea-baksida-1600.webp 1600w', 'images/inne/linnea-baksida-varm-1248.webp 1248w').replace('images/inne/linnea-baksida-1600.webp', 'images/inne/linnea-baksida-varm-1248.webp').replace('images/inne/linnea-baksida-900.webp', 'images/inne/linnea-baksida-varm-900.webp')
         t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*linnea-baksida-varm)', r'\1\2', t)
@@ -813,7 +826,7 @@ def hv_hus(sajt, sidor):
     return f'''<div class="hv" data-u-filter>
 <div class="u-inre">{hv_smula(sajt, 'Hus')}</div>
 <section class="u-inre hv-intro"><div><h1>Våra hus 30–90 m²</h1><h2>Fem hus, byggda inomhus i Sverige</h2><p>Vi bygger <strong>attefallshus på 30 m²</strong> och <strong>fritidshus på 40 till 90 m²</strong>. Väggar, golv och tak byggs inomhus i jämn temperatur och monteras sedan på din tomt.</p><h3>Vi hjälper dig hela vägen</h3><p>Från val av hus till <strong>nyckelfärdigt på din grund</strong>. Varje hus går att bygga i flera storlekar.</p></div>
- <figure class="hv-intro__bild"><img src="images/hus-ny/isabelle-900.webp" alt="Isabelle, fritidshus på 50 m², illustration" fetchpriority="high"></figure></section>
+ <figure class="hv-intro__bild"><img src="images/start/victoria-kvall-900.webp" srcset="images/start/victoria-kvall-900.webp 900w, images/start/victoria-kvall-1509.webp 1509w" sizes="(max-width:900px) 100vw, 45vw" alt="Victoria, fritidshus på 90 m², på en blomsteräng i kvällssol, illustration" fetchpriority="high"></figure></section>
 <div class="u-inre"><div class="hv-filter"><nav aria-label="Filtrera husen">{filt}</nav><p class="u-antal" role="status">Visar {len(MOD_DATA)} hus</p></div>
 {grupp("Attefallshus", "30 m²", att)}{grupp("Fritidshus", "40–90 m²", fri)}</div>
 <section class="hv-sek"><div class="u-inre hv-alla"><div><h2>Hus för alla!</h2><h3>Fyra sätt att köpa samma hus</h3><p>Du väljer hur mycket vi gör. Från en <strong>prefab stomme</strong> som du bygger vidare på själv, till ett <strong>nyckelfärdigt hus</strong> där vi också sköter kommunen och grunden.</p><p>Alla priser står på husets sida, inkl. moms. Leveransen prissätts efter zon.</p><figure class="hv-alla__bild"><img src="images/fabrik/vaggar-legohus-800.webp" srcset="images/fabrik/vaggar-legohus-800.webp 800w, images/fabrik/vaggar-legohus-1200.webp 1200w" sizes="(max-width:760px) 100vw, 40vw" alt="Väggar byggs på borden i vår fabrik" loading="lazy"></figure></div><div class="hv-fordel">{fordel}</div></div></section>
