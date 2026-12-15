@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '131'  # cache-version för undersida.css
+V = '132'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -104,6 +104,8 @@ def skriv(f, t):
         t = re.sub(r'<img\b[^>]*>', bildmatt, t)
     if os.path.basename(f) == 'pulpet-70.html':  # Lilly har pulpettak: ingen nock, så höjden heter högsta höjd
         t = t.replace('Nockhöjd', 'Högsta höjd').replace('nockhöjd', 'högsta höjd')
+    # Rumsbilderna byttes 2026-12-15 med samma filnamn: versionen tvingar webbläsaren att hämta de nya
+    t = re.sub(r'(images/inne/(?:yasmine|linnea|isabelle|lilly|victoria)-(?:kok|sovrum|badrum|bastu|baksida)-(?:900|1600)\.webp)(?:\?v=\d+)?', r'\1?v=3', t)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def esc(s): return html.escape(s, quote=True)
 
