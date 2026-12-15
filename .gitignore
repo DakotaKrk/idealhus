@@ -12,3 +12,5 @@ _bygg/node_modules/
 
 # Byggplattformen ska inte visas publikt på GitHub Pages (2026-12-15)
 /byggplattform/
+# Startsidans prototyper (bild och film) ska inte visas publikt (2026-12-15)
+/prototyp/
