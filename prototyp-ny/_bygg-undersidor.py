@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '125'  # cache-version för undersida.css
+V = '126'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -101,6 +101,8 @@ def skriv(f, t):
         t = t.replace('images/inne/linnea-baksida-1600.webp 1600w', 'images/inne/linnea-baksida-varm-1248.webp 1248w').replace('images/inne/linnea-baksida-1600.webp', 'images/inne/linnea-baksida-varm-1248.webp').replace('images/inne/linnea-baksida-900.webp', 'images/inne/linnea-baksida-varm-900.webp')
         t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*linnea-baksida-varm)', r'\1\2', t)
         t = re.sub(r'<img\b[^>]*>', bildmatt, t)
+    if os.path.basename(f) == 'pulpet-70.html':  # Lilly har pulpettak: ingen nock, så höjden heter högsta höjd
+        t = t.replace('Nockhöjd', 'Högsta höjd').replace('nockhöjd', 'högsta höjd')
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def esc(s): return html.escape(s, quote=True)
 
@@ -600,7 +602,7 @@ def alvsby_modell(sajt, d, hus, stil):
  <div class="iv-hoger"><h2>{esc(namn)} – {esc(kategori(d).lower())} på {esc(d["Byggyta"])}</h2><p class="iv-ingress">{esc(d["text"])}</p>{dragspel}</div>
 </div>
 {hv_inne(namn, hus, sajt)}
-{f'<section class="iv-sek iv-sek--vit"><div class="u-inre"><div class="iv-rubrad"><h2>Fördelarna med Legohus</h2><a href="prototyp-ny/{sajt}/sa-fungerar-det.html">Visa alla</a></div><div class="iv-kortrad">{guider}</div></div></section>' if guider else ''}
+{f'<section class="iv-sek iv-sek--vit"><div class="u-inre"><div class="iv-rubrad"><h2>Läs mer i våra guider</h2><a href="prototyp-ny/{sajt}/sa-fungerar-det.html">Visa alla</a></div><div class="iv-kortrad">{guider}</div></div></section>' if guider else ''}
 <section class="iv-sek"><div class="u-inre"><div class="iv-rubrad"><h2>Liknande hus</h2><a href="prototyp-ny/{sajt}/hus.html">Alla hus</a></div><div class="iv-kortrad iv-kortrad--tre">{lik}</div></div></section>
 </div>
 {formular(sajt, f"Få en offert på {namn}", namn)}'''
@@ -759,6 +761,8 @@ def hv_kort(sajt, d):
             f'<span class="hv-kort__bild"><img src="images/hus-ny/{hus}-600.webp" srcset="images/hus-ny/{hus}-600.webp 600w, images/hus-ny/{hus}-900.webp 900w" sizes="(max-width:620px) 100vw, 33vw" alt="{esc(d["namn"])}, illustration" loading="lazy"><span class="hv-tagg">{esc(kategori(d))}</span></span>'
             f'<span class="hv-kort__text"><span class="hv-kort__rad"><strong>{esc(d["namn"])}</strong><small>{esc(d["Byggyta"])}</small></span><span>{esc(d["Rum"])}, {esc(d["Mått"])}</span><em>{esc(franpris(d))}</em></span></a>')
 
+# paketets namn på hussidan -> nyckeln som offertsidan läser ur adressen
+HV_PAKETNYCKEL = {'Prefab stomme': 'prefab-stomme', 'Klimatskal': 'klimatskal', 'Nyckelfärdig modul': 'nyckelfardig', 'Nyckelfärdig + entreprenad': 'nyckelfardig-entreprenad', 'Nyckelfärdig modul + entreprenad': 'nyckelfardig-entreprenad'}
 HV_PAKETKORT = {'Prefab stomme': 'Väggar, bjälklag och tak byggda inomhus, levererade till tomtgränsen.',
                 'Klimatskal': 'Isolering, fönster, dörrar och yttertak, monterat på plats.',
                 'Nyckelfärdig modul': 'Kök, badrum, el och VVS klart när huset lyfts på plats.',
@@ -782,7 +786,7 @@ def hv_modell(sajt, d, hus, stil, sidor):
     fil, namn = d['fil'], d['namn']
     bygg = f'prototyp/bygg-online.html?modell={fil}'
     forfr = all(p.startswith('Pris på förfrågan') for _, p, _ in d['paket'])
-    radio = ''.join(f'<label class="hv-val"><input type="radio" name="paket" value="{esc(n)}" data-pris="{esc(p)}"{" checked" if i == 0 else ""}><span>{esc(n)}<small>{HV_PAKETKORT.get(n, "")}</small></span>{"" if forfr else f"<strong>{esc(p)}</strong>"}</label>' for i, (n, p, _) in enumerate(d['paket']))
+    radio = ''.join(f'<label class="hv-val"><input type="radio" name="paket" value="{HV_PAKETNYCKEL.get(n, esc(n))}" data-pris="{esc(p)}"{" checked" if i == 0 else ""}><span>{esc(n)}<small>{HV_PAKETKORT.get(n, "")}</small></span>{"" if forfr else f"<strong>{esc(p)}</strong>"}</label>' for i, (n, p, _) in enumerate(d['paket']))
     paketlista = ''.join(f'<details class="hv-drag"><summary>{hv_ikon(["stomme","skal","nyckel","entre"][i % 4])}{esc(n)}{"" if forfr else f"<span>{esc(p)}</span>"}</summary><ul>{"".join(f"<li>{esc(x)}</li>" for x in ing)}</ul></details>' for i, (n, p, ing) in enumerate(d['paket']))
     rum = ''.join(f'<li><span>{esc(a)}</span><span>{esc(b)}</span></li>' for a, b in d['rum'])
     mat = ''.join(f'<li><span>{esc(a)}</span><span>{esc(b)}</span></li>' for a, b in d['material'])
@@ -801,9 +805,9 @@ def hv_modell(sajt, d, hus, stil, sidor):
   <h1>{esc(namn)}</h1>
   <ul class="hv-fakta"><li>{hv_ikon("yta")}{esc(d["Byggyta"])}</li><li>{hv_ikon("matt")}{esc(d["Mått"])}</li><li>{hv_ikon("rum")}{esc(d["Rum"])}</li></ul>
   <p class="hv-text">{esc(d["text"])}</p>
-  <div class="hv-dragspel" id="paket">{paketlista}<details class="hv-drag"><summary>{hv_ikon("dok")}Rum och ytor</summary><ul class="u-lista">{rum}</ul></details><details class="hv-drag"><summary>{hv_ikon("mat")}Material</summary><ul class="u-lista">{mat}</ul></details></div>
+  <div class="hv-dragspel" id="paket"><details class="hv-drag"><summary>{hv_ikon("dok")}Rum och ytor</summary><ul class="u-lista">{rum}</ul></details><details class="hv-drag"><summary>{hv_ikon("mat")}Material</summary><ul class="u-lista">{mat}</ul></details></div>
  </div>
- <aside class="hv-panel"><div class="hv-panel__ruta"><p class="hv-panel__typ">{esc(kategori(d))} · {esc(d["Byggyta"])}</p><p class="hv-panel__rub">Välj paket för {esc(namn)}</p><form class="hv-val__lista" action="offert.html" method="get"><input type="hidden" name="modell" value="{fil}">{radio}
+ <aside class="hv-panel"><div class="hv-panel__ruta"><p class="hv-panel__typ">{esc(kategori(d))} · {esc(d["Byggyta"])}</p><p class="hv-panel__rub">Välj paket för {esc(namn)}</p><form class="hv-val__lista" action="prototyp-ny/{sajt}/offert.html" method="get"><input type="hidden" name="modell" value="{fil}">{radio}
   <div class="hv-panel__fot"><div><strong data-hv-pris>{esc(d["paket"][0][1])}</strong><small>{"Priset sätts i offerten, efter din tomt." if forfr else "inkl. moms, leverans enligt zon"}</small></div><button class="hv-knapp" type="submit">Begär offert</button></div></form></div>
   <div class="hv-panel__ruta hv-panel__prata"><img src="images/team/ahmed-ragragui-ren.webp" alt="" width="44" height="44" loading="lazy"><span><b>Prata med Ahmed</b>om {esc(namn)}</span><a class="hv-knapp hv-knapp--ram" href="prototyp-ny/{sajt}/{fil}.html#skriv">Skicka förfrågan</a></div>
   <a class="hv-panel__3d" href="{bygg}">{hv_ikon("tredje")}Se och ändra {esc(namn)} i Bygg online</a></aside>
@@ -1377,6 +1381,7 @@ def tomtsida(sajt, h1, ing, info):
     def val(namn, alt):
         return '<div class="tk-val">' + ''.join(f'<label><input type="radio" name="{namn}" value="{v}"{" checked" if i == 0 else ""}><span>{t}</span></label>' for i, (v, t) in enumerate(alt)) + '</div>'
     fr = [
+        ('Finns det redan ett bostadshus på tomten (villa, parhus, radhus eller fritidshus)?', '<p>Ett attefallshus är en komplementbyggnad och får bara byggas på en tomt där det redan står ett bostadshus.</p>' + val('bostad', (('ja', 'Ja'), ('nej', 'Nej')))),
         ('Ligger tomten inom detaljplan?', '<p>Det syns i kommunens karta över detaljplaner, eller fråga bygglovsenheten. Är du osäker räknar vi med det strängare.</p>' + val('plan', (('inom', 'Inom detaljplan'), ('utanfor', 'Utanför detaljplan'), ('vetej', 'Vet inte')))),
         ('Hur mycket komplementbyggnad finns redan på tomten?', '<p>Attefallshus, friggebodar och andra lovbefriade byggnader, sammanlagt.</p><label class="s-reglage tk-reglage"><span>Befintligt på tomten</span><output data-ut="befintligt">0 m²</output><input type="range" name="befintligt" min="0" max="65" step="1" value="0"></label>'),
         ('Hur nära tomtgränsen ska huset stå?', val('grans', (('langt', '4,5 m eller mer'), ('medgivande', 'Närmare, grannen har sagt ja'), ('nara', 'Närmare, utan medgivande')))),
@@ -1391,7 +1396,7 @@ def tomtsida(sajt, h1, ing, info):
                  f'<span class="tk-hus__text"><strong>{esc(d["namn"])}</strong><span>{esc(d["Byggyta"])} · {esc(kategori(d))}</span></span></a>')
     mark = ''.join(f'<li>{x}</li>' for x in ('Jordart: berg, lera, sand eller morän', 'Vatten i marken: hur fort regnet sjunker undan', 'Djup till berg: ungefär hur långt ned berget ligger', 'Ledningar finns inte i öppna kartor, fråga gratis via Ledningskollen'))
     return f"""{smula(sajt, 'Vad får jag bygga?')}
-<section class="ao-huvud"><div class="u-inre"><p class="u-etikett">Verktyg · 5 frågor</p><h1>{esc(h1)}</h1><p class="u-ingress">{esc(ing)}</p><div class="pf-knappar pr-mitt"><a class="u-knapp" href="prototyp-ny/{sajt}/vad-far-jag-bygga.html#rakna">Börja räkna</a><a class="u-knapp u-knapp--ram" href="prototyp-ny/{sajt}/vad-far-jag-bygga.html#marken">Kolla marken</a></div></div></section>
+<section class="ao-huvud"><div class="u-inre"><p class="u-etikett">Verktyg · 6 frågor</p><h1>{esc(h1)}</h1><p class="u-ingress">{esc(ing)}</p><div class="pf-knappar pr-mitt"><a class="u-knapp" href="prototyp-ny/{sajt}/vad-far-jag-bygga.html#rakna">Börja räkna</a><a class="u-knapp u-knapp--ram" href="prototyp-ny/{sajt}/vad-far-jag-bygga.html#marken">Kolla marken</a></div></div></section>
 <section class="u-sek pf-sek pf-sek--ton" id="rakna"><div class="u-inre tk" data-kollen>
 <form class="tk-fragor" aria-label="Frågor om tomten">{fragor}</form>
 <aside class="tk-svar" aria-live="polite"><p class="u-etikett" data-r="plan">Inom detaljplan</p><div class="tk-tal"><div><span>Största nya hus</span><strong data-r="yta">30 m²</strong></div><div><span>Högsta nockhöjd</span><strong data-r="hojd">4,0 m</strong></div></div><ul class="tk-punkter" data-r="punkter"></ul><p class="tk-husrad" data-r="hus"></p><p class="tk-notis">Vägledning, inte ett beslut. Detaljplanen och kommunen har sista ordet. Måtten är kontrollerade den 2 oktober 2026 mot Boverkets vägledning.</p>{'<a class="iv-hk__mer" href="prototyp-ny/' + sajt + '/attefallshus-regler.html">Läs guiden om reglerna</a>' if 'attefallshus-regler' in SIDOR.get(sajt, set()) else ''}</aside>
@@ -1401,6 +1406,7 @@ def tomtsida(sajt, h1, ing, info):
 {relaterade(sajt, 'vad-far-jag-bygga', info)}
 {formular(sajt, 'Frågor om ditt bygge?')}
 <script src="prototyp/verktyg.js?v=2"></script>
+<script>/* Första frågan: utan bostadshus på tomten går attefallshus inte, men bygglov går att söka */(function(){{var f=document.querySelector('.tk-fragor'),k=document.querySelector('[data-kollen]');if(!f||!k)return;function r(n){{return k.querySelector('[data-r="'+n+'"]')}}function b(){{if(new FormData(f).get('bostad')!=='nej')return;r('yta').textContent='0 m²';r('punkter').innerHTML='<li class="is-nej">Utan bostadshus på tomten går det inte att bygga attefallshus.</li><li class="is-obs">Du kan söka bygglov för huset i stället.</li>';r('hus').textContent='Attefallshus går inte utan ett bostadshus på tomten. Med bygglov kan du bygga något av våra hus.'}}f.addEventListener('input',function(){{setTimeout(b,0)}});addEventListener('load',b)}})();</script>
 <script>(function(){{var f=document.querySelector('.tk-fragor');if(!f)return;function m(){{var y=parseInt((document.querySelector('[data-r="yta"]')||{{}}).textContent)||0,n=new FormData(f).get('grans')==='nara';document.querySelectorAll('.tk-hus').forEach(function(a){{var ok=!n&&+a.dataset.m2<=y;a.classList.toggle('is-ja',ok);a.querySelector('[data-st]').textContent=ok?'Ryms utan bygglov':'Kräver bygglov'}})}}f.addEventListener('input',function(){{setTimeout(m,0)}});m()}})();</script>"""
 
 def sn_gang(sajt, h1, ing, info):
@@ -1490,7 +1496,7 @@ def regelsida(sajt, h1, ing, kropp, info):
 <section class="u-sek pf-sek pf-sek--ton"><div class="u-inre"><div class="pf-huvud"><p class="u-etikett">Ansvar</p><h2>Vem gör vad när du bygger?</h2></div>
 <div class="sg-rad sg-rad--2"><article class="sg-steg"><div class="sg-steg__topp"><span class="sg-vem sg-vem--vi">Vi</span></div><p>Tar fram ritningar och underlag och säger vad som gäller för just din tomt.</p></article><article class="sg-steg"><div class="sg-steg__topp"><span class="sg-vem sg-vem--du">Du</span></div><p>Är byggherre och står för kontakten med kommunen när något ska anmälas.</p></article></div>
 <p class="pr-not">Hela ordningen, steg för steg, finns på <a href="prototyp-ny/{sajt}/sa-fungerar-det.html">Så fungerar det</a>.</p></div></section>
-<section class="u-sek pf-sek"><div class="u-inre"><div class="rg-cta"><p class="u-etikett">Nästa steg</p><h2>Vad får du bygga på din tomt?</h2><p>Svara på fem frågor om tomten, så räknar vi ut hur stort attefallshus som ryms, hur högt det får bli och vad du behöver prata med kommunen om.</p><div class="pf-knappar pr-mitt"><a class="u-knapp" href="{vfjb}">Räkna på din tomt</a><a class="u-knapp u-knapp--ram" href="prototyp-ny/{sajt}/kontakt.html">Begär offert</a></div></div>
+<section class="u-sek pf-sek"><div class="u-inre"><div class="rg-cta"><p class="u-etikett">Nästa steg</p><h2>Vad får du bygga på din tomt?</h2><p>Svara på sex frågor om tomten, så räknar vi ut hur stort attefallshus som ryms, hur högt det får bli och vad du behöver prata med kommunen om.</p><div class="pf-knappar pr-mitt"><a class="u-knapp" href="{vfjb}">Räkna på din tomt</a><a class="u-knapp u-knapp--ram" href="prototyp-ny/{sajt}/kontakt.html">Begär offert</a></div></div>
 <p class="pr-not rg-kalla">Uppgifterna är kontrollerade den 8 september 2026 mot kommunala och branschgemensamma sammanställningar av regeländringen. Måtten – 30 och 45 m² inom detaljplan, 50 och 65 m² utanför, nockhöjd 4,0 och 4,5 meter – är dessutom kontrollerade den 2 oktober 2026 mot Boverkets PBL kunskapsbank om <a href="https://www.boverket.se/sv/PBL-kunskapsbanken/lov--byggande/anmalningsplikt/byggnader/nybyggnad/komplementbyggnad/">komplementbyggnad</a> och <a href="https://www.boverket.se/sv/PBL-kunskapsbanken/lov--byggande/anmalningsplikt/byggnader/nybyggnad/komplementbostadshus/">komplementbostadshus</a>. Reglerna kan ändras och kommunen avgör i det enskilda fallet. Stäm alltid av med din byggnadsnämnd innan du börjar bygga.</p></div></section>
 {relaterade(sajt, 'attefallshus-regler', info)}
 {formular(sajt, 'Frågor om ditt bygge?')}"""
@@ -2093,7 +2099,7 @@ def alvsby_fabrik(sajt, h1):
     return f"""<div class="iv-fab">
 <div class="u-inre iv-fab__tillbaka"><a href="prototyp-ny/{sajt}/om-oss.html">← Om Legohus</a></div>
 <section class="u-inre iv-fab__topp"><h1>{esc(h1)}</h1><p>Legohus Stockholm bygger attefallshus och fritidshus på 30–90 m² inomhus i vår egen fabrik i Sverige. Huset kommer i färdiga delar till din tomt och monteras på plats.</p><a class="pil" href="prototyp-ny/{sajt}/sa-fungerar-det.html">Så går det till</a></section>
-<section class="karusell" aria-labelledby="fab-rub"><div class="karusell__topp"><h2 class="rub2" id="fab-rub">Från verkstad till tomt</h2></div><div class="bred" style="padding:0"><div class="spar">{steg}</div></div></section>
+<section class="karusell" aria-labelledby="fab-rub"><div class="karusell__topp"><h2 class="rub2" id="fab-rub">Från verkstad till tomt</h2></div><div class="bred" style="padding:0"><div class="spar">{steg}</div></div><div class="prickar" aria-hidden="true"></div></section>
 <section class="u-inre iv-fab__par"><div class="par">
  <div class="par__bild"><img src="images/fabrik/laget-legohus-1200.webp" alt="Laget vid byggborden i fabriken" loading="lazy"></div>
  <div class="kort"><span class="chip">Vår fabrik</span><h3>Byggt under tak i Sverige</h3><p>Väggar, golv och tak byggs inomhus i jämn temperatur och fukt. Sedan lyfts de på plats på din tomt.</p><a class="pil" href="prototyp-ny/{sajt}/hus.html">Se våra hus</a></div>
@@ -2362,6 +2368,8 @@ def bygg():
         if sajt == 'myresjohus': inn = ms_fabrik(sajt, h1)
         skriv(os.path.join(ut, 'fabriken.html'), sida(sajt, fore, efter, stil, 'Fabriken', h1, inn))
         off = sida(sajt, fore, efter, stil, 'Offert', 'Begär din offert.', sn_offert(sajt, offertsida(sajt)) if sajt == 'sommarnojen' else hv_offert(sajt, offertsida(sajt)) if sajt == 'husverket' else ss_offert(sajt, offertsida(sajt)) if sajt == 'sorselestugan' else iv_offert(sajt, offertsida(sajt)) if sajt == 'alvsbyhus' else fh_offert(sajt, offertsida(sajt)) if sajt == 'fiskarheden' else ms_offert(sajt, offertsida(sajt)) if sajt == 'myresjohus' else offertsida(sajt))
+        if sajt in ('husverket', 'alvsbyhus'):  # förfrågan skickas direkt via skicka.php, ingen text om mejlprogram
+            off = off.replace('<p class="off-form__not">Ditt e-postprogram öppnas med förfrågan ifylld. Du trycker skicka där.</p>', '')
         if sajt == 'husverket': off = off.replace('</head>', MOTOR_FORLADD + OFF_FORLADD_SENT + OFF_3D_FORST + '</head>', 1)
         # förladda samma motorfil som den publicerade offert.js faktiskt läser in; annars hämtas motorn två gånger
         if sajt == 'husverket': off = off.replace('</body>', OFF_BYT + OFF_START + '</body>', 1)
