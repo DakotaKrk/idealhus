@@ -41,6 +41,7 @@
     + '.ah-bort::before{content:"";position:absolute;inset:-10px}.ah-bort:hover{background:#efe2d1}.ah-bort:active{transform:scale(.92)}.ah-bort:focus-visible{outline:2px solid #a4552f;outline-offset:2px}'
     + '.ah-knapp.ah-vantar+.ah-bort{opacity:0;visibility:hidden}body.ah-oppen .ah-bort,body:has(.lada.oppen) .ah-bort{display:none}'
     + '@media (max-width:560px){.ah-bort{right:6px;bottom:52px}}'
+    + '@media (min-width:981px){body:has(.hv-panel) .ah-knapp{right:auto;left:76px}body:has(.hv-panel) .ah-bort{right:auto;left:68px}}'
     + 'body.ah-oppen .ah-knapp{opacity:0;pointer-events:none}'
     + 'body:has(.lada.oppen) .ah-knapp{display:none}'
     + '@media (max-width:560px){.ah-knapp{right:14px;bottom:14px;padding-right:6px}.ah-knapp .ah-text{display:none}'
