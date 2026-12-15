@@ -9,3 +9,6 @@ skicka-installningar.php
 rapport/
 _min/
 _bygg/node_modules/
+
+# Byggplattformen ska inte visas publikt på GitHub Pages (2026-12-15)
+/byggplattform/
