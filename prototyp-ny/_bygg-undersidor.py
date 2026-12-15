@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '133'  # cache-version för undersida.css
+V = '134'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -16,6 +16,7 @@ MODELLER = [  # fil, hus, typ-bild
     ('kupa-30', 'yasmine'), ('kupa-40', 'linnea'), ('sadel-50', 'isabelle'),
     ('pulpet-70', 'lilly'), ('sadel-90', 'victoria')]
 MODELLFIL = {m for m, _ in MODELLER}
+VINTERBILDER = r'images/(?:tumme|stamning-ny|delning|start)/((?:guide-(?:50|aretrunt|bastu|fhus|hus|hyra|stockholm)|meny-(?:attefallshus|fritidshus)|svart-hus-fjallet|gront-hus-sadel90|gront-hus-skog|gront-hus-solnedgang|rott-hus-klippor|myresjohus-dator|fiskarheden-dator|fiskarheden-mobil|sorsele-yasmine-mobil|gront-hus-havet|svart-hus-tradgard|hus-(?:yasmine|linnea))(?:-\d+)?\.(?:webp|jpg))'  # snö-, höst- och vårbilder byts mot samma hus en sommarkväll i images/sommar/
 AR_ORD = {'var': 'våren', 'sommar': 'sommaren', 'host': 'hösten', 'vinter': 'vintern'}
 EJ_SIDA = {'rita-hus', 'offert'}
 EXTRA_SIDOR = ['integritetspolicy', 'vad-kostar-ett-attefallshus', 'attefallshus-stockholm', 'fritidshus-bygglov', 'bo-i-attefallshus-aret-runt', 'attefallshus-med-bastu', 'hyra-ut-attefallshus', 'aga-och-hyra-ut', 'vad-far-jag-bygga', 'attefallshus-regler', 'priser', 'kontakt', 'sa-fungerar-det', 'om-oss', 'proffs', 'attefallshus', 'fritidshus', 'grund-attefallshus']  # verktygen ligger kvar orörda i roten
@@ -70,7 +71,7 @@ def skriv(f, t):
     if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f): t = rita_ditt_hus(t)
     if re.search(r'prototyp-ny[\\/](?:husverket[\\/]|som-husverket\.html)', f):
         t = t.replace('attefallshus-regler.html#skillnaden', 'attefallshus-regler.html').replace('vad-far-jag-bygga.html#kolla-marken', 'vad-far-jag-bygga.html#marken')
-        # Husverket visar inga vinter- eller årstidsbilder på Isabelle: detaljbilden är samma hus en sommarkväll
+        # (äldre texter i mallarna) Husverket visar inga vinter- eller årstidsbilder på Isabelle: detaljbilden är samma hus en sommarkväll
         t = t.replace('images/detalj/isabelle-vinter-', 'images/detalj/isabelle-sommar-').replace('Isabelle: varmt inne en vinterkväll, illustration', 'Isabelle: en ljum sommarkväll, illustration').replace('<figcaption>Varmt inne en vinterkväll</figcaption>', '<figcaption>En ljum sommarkväll</figcaption>')
         t = t.replace('i vinterskog, illustration', 'i skogen, illustration').replace('i en snöig skog, illustration', 'i skogen, illustration')
         # Victorias kök: Husverket visar köket från ritverktyget i kvällsljus
@@ -105,8 +106,27 @@ def skriv(f, t):
     if os.path.basename(f) == 'pulpet-70.html':  # Lilly har pulpettak: ingen nock, så höjden heter högsta höjd
         t = t.replace('Nockhöjd', 'Högsta höjd').replace('nockhöjd', 'högsta höjd')
     # Rumsbilderna byttes 2026-12-15 med samma filnamn: versionen tvingar webbläsaren att hämta de nya
-    t = re.sub(r'(images/inne/(?:yasmine|linnea|isabelle|lilly|victoria)-(?:kok|sovrum|badrum|bastu|baksida)-(?:900|1600)\.webp)(?:\?v=\d+)?', r'\1?v=3', t)
+    t = re.sub(VINTERBILDER, r'images/sommar/\1', t).replace('i en snöig skog, illustration', 'i skogen, illustration').replace('i vinterskog, illustration', 'i skogen, illustration')
+    t = re.sub(r'(images/inne/(?:yasmine|linnea|isabelle|lilly|victoria)-(?:kok|sovrum|badrum|bastu|baksida)-(?:900|1600)\.webp)(?:\?v=\d+)?', r'\1?v=4', t)
+    # Utebilderna i galleriet görs om i gyllene sommarljus med samma filnamn: samma knep
+    t = re.sub(r'(images/(?:villa|detalj)/(?:yasmine|linnea|isabelle|lilly|victoria)-[a-z]+-(?:800|1248)\.webp)(?:\?v=\d+)?', r'\1?v=2', t)
+    t = gyllene(t)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
+def gyllene(t):
+    """Alla förslag visar husen i samma gyllene sommarkväll (2026-12-15)."""
+    H = '(yasmine|linnea|isabelle|lilly|victoria)'
+    t = re.sub(r'images/hus-ny/' + H + r'-2400\.webp 2400w', r'images/hus-ny/\1-kvall-1408.webp 1408w', t)
+    t = re.sub(r'images/hus-ny/' + H + r'-2400\.webp', r'images/hus-ny/\1-kvall-1408.webp', t)
+    t = re.sub(r'images/hus-ny/' + H + r'(-\d+)?\.webp', r'images/hus-ny/\1-kvall\2.webp', t)
+    t = re.sub(r'images/arstid/' + H + r'-sommar-1600\.webp 1600w', r'images/sommar/\1-gyllene-1600.webp 1252w', t)
+    t = re.sub(r'images/arstid/' + H + r'-sommar-(800|1600)\.webp', r'images/sommar/\1-gyllene-\2.webp', t)
+    for h in ('yasmine', 'linnea', 'victoria'):
+        t = re.sub(rf'images/inne/{h}-baksida-1600\.webp(?:\?v=\d+)? 1600w', f'images/inne/{h}-baksida-varm-1248.webp 1248w', t)
+        t = re.sub(rf'images/inne/{h}-baksida-1600\.webp(?:\?v=\d+)?', f'images/inne/{h}-baksida-varm-1248.webp', t)
+        t = re.sub(rf'images/inne/{h}-baksida-900\.webp(?:\?v=\d+)?', f'images/inne/{h}-baksida-varm-900.webp', t)
+    t = re.sub(r'images/stamning-ny/gratt-hus-skargard', 'images/sommar/gratt-hus-skargard', t)
+    t = re.sub(r'images/start/(sorselestugan-(?:dator|mobil)|sn-bred|sn-smal)-', r'images/sommar/\1-', t)
+    return t
 def esc(s): return html.escape(s, quote=True)
 
 # ---------- text från riktiga sidor ----------
@@ -401,9 +421,9 @@ def formular(sajt, rubrik='Låt oss börja med din plats', hus='', id_='skriv'):
 def ars_sektion(stil, hus):
     namn = dict(yasmine='Yasmine', linnea='Linnéa', isabelle='Isabelle', lilly='Lilly', victoria='Victoria')
     hb = ''.join(f'<button type="button" data-hus="{k}" aria-pressed="{str(k == hus).lower()}">{n}</button>' for k, n in namn.items())
-    tb = ''.join(f'<button type="button" data-tid="{k}" aria-pressed="{str(k == "sommar").lower()}">{n}</button>' for k, n in (('var', 'Vår'), ('sommar', 'Sommar'), ('host', 'Höst'), ('vinter', 'Vinter')))
+    tb = ''.join(f'<button type="button" data-tid="{k}" aria-pressed="{str(k == "sommar").lower()}">{n}</button>' for k, n in (('sommar', 'Sommar'),))
     return (f'<section class="ars" data-ars data-start="{hus}" style="{stil}" aria-labelledby="ars-rub"><div class="ars__inre">'
-            f'<div class="ars__topp"><div><h2 class="ars__rub" id="ars-rub">Samma hus, hela året</h2><p class="ars__ingress">Se hur huset ser ut på våren, sommaren, hösten och vintern.</p></div>'
+            f'<div class="ars__topp"><div><h2 class="ars__rub" id="ars-rub">Huset på sommaren</h2><p class="ars__ingress">Se hur huset ser ut på sommaren.</p></div>'
             f'<div class="ars__hus" role="group" aria-label="Välj hus">{hb}</div></div>'
             f'<div class="ars__ram"><div class="ars__scen"><span class="ars__illu">Illustration</span><img src="images/arstid/{hus}-sommar-1600.webp" srcset="images/arstid/{hus}-sommar-800.webp 800w, images/arstid/{hus}-sommar-1600.webp 1600w" sizes="(max-width:1288px) 100vw, 1240px" alt="{namn[hus]} på sommaren, illustration" width="1600" height="900" loading="lazy" decoding="async"></div>'
             f'<div class="ars__tid" role="group" aria-label="Välj årstid">{tb}</div></div>'
@@ -452,14 +472,15 @@ BYGG_FORST = {'alvsbyhus', 'sorselestugan'}  # originalen lyfter sitt ritverktyg
 NARA = {
     'yasmine':  (('entre', 'Entrén med den svarta dörren och glasdörren bredvid'), ('altan', 'Glasdörrarna mot altanen')),
     'linnea':   (('horn', 'Hörnfönstret mot sjön'), ('trappa', 'Entrén med trätrappan')),
-    'isabelle': (('vinter', 'Varmt inne en vinterkväll'), ('brygga', 'Glasdörrarna sedda från bryggan')),
+    'isabelle': (('sommar', 'En ljum sommarkväll'), ('brygga', 'Glasdörrarna sedda från bryggan')),
     'lilly':    (('panel', 'Svart panel och stora fönster'), ('kvall', 'Altanen en sommarkväll')),
     'victoria': (('fonster', 'Fönsterraden mot ängen'), ('langbord', 'Långbordet på altanen')),
 }
 def nya(hus, namn, yta):
     """De nya bilderna (villan + två närbilder) som (stam, alt, bildtext). De visas före årstidsbilderna."""
     if hus not in NARA: return []
-    return [(f'villa/{hus}-villa', f'{namn} på {yta} bredvid en villa, illustration', 'Bredvid villan')] + [(f'detalj/{hus}-{k}', f'{namn}: {t.lower()}, illustration', t) for k, t in NARA[hus]]
+    villa = (f'villa/{hus}-villa', f'{namn} på {yta} på egen tomt i ett villaområde, illustration', 'På egen tomt') if hus == 'victoria' else (f'villa/{hus}-villa', f'{namn} på {yta} bredvid en villa, illustration', 'Bredvid villan')
+    return [villa] + [(f'detalj/{hus}-{k}', f'{namn}: {t.lower()}, illustration', t) for k, t in NARA[hus]]
 
 NARA_TEXT = {
     'villa': 'Så stort blir huset bredvid en vanlig villa, i samma färg som huset.',
@@ -468,6 +489,7 @@ NARA_TEXT = {
     'horn': 'Fönster på två sidor av hörnet ger utsikt åt två håll.',
     'trappa': 'Entrén med trätrappa, ett steg upp från marken.',
     'vinter': 'Varmt inne när snön ligger ute. Huset är byggt för att användas året runt.',
+    'sommar': 'En ljum sommarkväll med utsikt från vardagsrummet.',
     'brygga': 'De stora glasdörrarna sedda från bryggan nere vid vattnet.',
     'panel': 'Svart stående träpanel och stora fönster utan spröjs.',
     'kvall': 'Altanen en sommarkväll, med ljuset inifrån genom glasdörrarna.',
@@ -475,6 +497,7 @@ NARA_TEXT = {
     'langbord': 'Plats för ett långbord på altanen, längs husets långsida.',
 }
 def nya_text(st):
+    if st.endswith('victoria-villa'): return 'Victoria är stort nog att vara det egna huset på tomten.'
     return NARA_TEXT.get(st.rsplit('-', 1)[-1], '')
 
 def nara(d, hus):
@@ -484,7 +507,7 @@ def nara(d, hus):
     def fig(src, alt, txt, kl=''):
         return (f'<figure class="nara__bild{kl}"><img src="images/{src}-1248.webp" srcset="images/{src}-800.webp 800w, images/{src}-1248.webp 1248w" '
                 f'sizes="(max-width:760px) 100vw, 50vw" width="1248" height="832" alt="{esc(alt)}, illustration" loading="lazy"><span class="u-illu">Illustration</span><figcaption>{esc(txt)}</figcaption></figure>')
-    v = fig(f'villa/{hus}-villa', f'{namn} på {yta} längst bak i en villaträdgård', f'{yta} bredvid villan: så stort är {namn} på en vanlig tomt', ' nara__bild--stor')
+    v = fig(f'villa/{hus}-villa', f'{namn} på {yta} på egen tomt i ett villaområde' if hus == 'victoria' else f'{namn} på {yta} längst bak i en villaträdgård', f'{namn} på {yta} på egen tomt' if hus == 'victoria' else f'{yta} bredvid villan: så stort är {namn} på en vanlig tomt', ' nara__bild--stor')
     det = ''.join(fig(f'detalj/{hus}-{k}', f'{namn}: {t.lower()}', t) for k, t in NARA[hus])
     return f'<section class="nara" id="narmare"><div class="u-inre"><h2>Närmare {esc(namn)}</h2><div class="nara__rutnat">{v}{det}</div></div></section>'
 
@@ -567,7 +590,7 @@ def alvsby_modell(sajt, d, hus, stil):
     fran = franpris(d)
     offert = f'offert.html?modell={fil}'
     bygg = f'prototyp/bygg-online.html?modell={fil}'
-    AR = (('sommar', 'sommaren'), ('var', 'våren'), ('host', 'hösten'), ('vinter', 'vintern'))
+    AR = ()  # bara sommar på sajten: huvudbilden är redan sommar, årstidsbilderna visas inte
     bilder = [(f'images/hus-ny/{hus}-2400.webp', f'images/hus-ny/{hus}-900.webp 900w, images/hus-ny/{hus}-2400.webp 2400w', f'{namn}, {d["Byggyta"]}, illustration')]
     bilder += [(f'images/{st}-1248.webp', f'images/{st}-800.webp 800w, images/{st}-1248.webp 1248w', a) for st, a, _ in nya(hus, namn, d['Byggyta'])]
     bilder += [(f'images/arstid/{hus}-{t}-1600.webp', f'images/arstid/{hus}-{t}-800.webp 800w, images/arstid/{hus}-{t}-1600.webp 1600w', f'{namn} på {o}, illustration') for t, o in AR[1:]]
@@ -692,7 +715,7 @@ def fh_band(sajt):
 def fh_modell(sajt, d, hus, stil, sidor):
     fil, namn = d['fil'], d['namn']
     bygg = f'prototyp/bygg-online.html?modell={fil}'
-    bilder = [f'images/hus-ny/{hus}-900.webp'] + [f'images/{st}-800.webp' for st, _, _ in nya(hus, namn, d['Byggyta'])] + [f'images/arstid/{hus}-var-800.webp', f'images/arstid/{hus}-host-800.webp']
+    bilder = [f'images/hus-ny/{hus}-900.webp'] + [f'images/{st}-800.webp' for st, _, _ in nya(hus, namn, d['Byggyta'])]
     rad = ''.join(f'<figure><img src="{b}" alt="{esc(namn)}, illustration" {"fetchpriority=\"high\"" if i == 0 else "loading=\"lazy\""}><span class="u-illu">Illustration</span></figure>' for i, b in enumerate(bilder))
     fakta = [('Typ', kategori(d)), ('Tak', {'kupa': 'Tak med kupa', 'sadel': 'Sadeltak', 'pulpet': 'Pulpettak'}.get(tak(d), '')), ('Byggyta', d['Byggyta']), ('Mått', d['Mått']), ('Rum', d['Rum']), ('Nockhöjd', d['Nockhöjd']), ('Pris', franpris(d))]
     fakta = ''.join(f'<div><dt>{k}:</dt><dd>{esc(v)}</dd></div>' for k, v in fakta if v)
@@ -796,7 +819,7 @@ def hv_modell(sajt, d, hus, stil, sidor):
     fr = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in d['fragor'])
     plan = ''.join(f'<figure><img src="{s}" alt="{esc(a)}" loading="lazy"><figcaption>{esc(a)}</figcaption></figure>' for s, a in d['planer'])
     summa = ''.join(f'<div><small>{esc(n)}</small><strong>{esc(p)}</strong></div>' for n, p, _ in d['paket'])
-    AR = (('var', 'Våren'), ('sommar', 'Sommaren'), ('host', 'Hösten'), ('vinter', 'Vintern'))
+    AR = ()  # bara sommar på sajten: huvudbilden är redan sommar, årstidsbilderna visas inte
     tummar = f'<button type="button" class="hv-tumme" aria-pressed="true" data-bild="images/hus-ny/{hus}-2400.webp" data-srcset="images/hus-ny/{hus}-900.webp 900w, images/hus-ny/{hus}-2400.webp 2400w"><img src="images/hus-ny/{hus}-600.webp" alt="" loading="lazy"><span class="u-dold">Huset</span></button>' + ''.join(f'<button type="button" class="hv-tumme" aria-pressed="false" data-bild="images/{st}-1248.webp" data-srcset="images/{st}-800.webp 800w, images/{st}-1248.webp 1248w"><img src="images/{st}-800.webp" alt="" loading="lazy"><span class="u-dold">{t}</span></button>' for st, _, t in nya(hus, namn, d['Byggyta']))
     galleri = ''.join(f'<figure><img src="images/{st}-1248.webp" srcset="images/{st}-800.webp 800w, images/{st}-1248.webp 1248w" sizes="(max-width:620px) 100vw, 50vw" alt="{esc(a)}" loading="lazy"><figcaption>{t}</figcaption></figure>' for st, a, t in nya(hus, namn, d['Byggyta']))
     return f'''<div class="hv">
@@ -895,7 +918,7 @@ def ms_kort(sajt, d):
 def ms_modell(sajt, d, hus, stil, sidor):
     fil, namn = d['fil'], d['namn']
     bygg = f'prototyp/bygg-online.html?modell={fil}'
-    AR = (('sommar', 'Sommaren'), ('var', 'Våren'), ('host', 'Hösten'), ('vinter', 'Vintern'))
+    AR = ()  # bara sommar på sajten: huvudbilden är redan sommar, årstidsbilderna visas inte
     tum = ''.join(f'<a href="prototyp-ny/{sajt}/{fil}.html#bildgalleri"><img src="images/{st}-800.webp" alt="{esc(a)}" loading="lazy"></a>' for st, a, _ in nya(hus, namn, d['Byggyta'])) + ''.join(f'<a href="prototyp-ny/{sajt}/{fil}.html#bildgalleri"><img src="images/arstid/{hus}-{t}-800.webp" alt="{esc(namn)} på {o.lower()}, illustration" loading="lazy"></a>' for t, o in AR)
     meny = ''.join(f'<a href="prototyp-ny/{sajt}/{fil}.html#{a}">{t}</a>' for a, t in (('inledning', 'Inledning'), ('paket', 'Paket och pris'), ('plan-rubrik', 'Planlösning'), ('bildgalleri', 'Bildgalleri'), ('kontakta', 'Kontakta oss'), ('fragor', 'Frågor')))
     fakta = [('Pris', franpris(d)), ('Typ', kategori(d)), ('Byggyta', d['Byggyta']), ('Antal rum', d['Rum']), ('Mått', d['Mått']), ('Tak', MS_TAK.get(tak(d), '')), ('Nockhöjd', d['Nockhöjd'])]
@@ -971,7 +994,7 @@ def sn_modell(sajt, d, hus, stil, sidor):
     bygg = f'prototyp/bygg-online.html?modell={fil}'
     ingar = ''.join(f'<li><span>{i:02d}</span>{esc(r)}, {esc(y)}</li>' for i, (r, y) in enumerate(d['rum'], 1))
     plan = ''.join(f'<figure><img src="{s}" alt="{esc(a)}" loading="lazy"><figcaption>{esc(a)}</figcaption></figure>' for s, a in d['planer'])
-    AR = (('var', 'Våren', 'Ljust och friskt när säsongen börjar.'), ('sommar', 'Sommaren', 'Dörrarna öppna mot altanen.'), ('host', 'Hösten', 'Varmt inne när det mörknar ute.'), ('vinter', 'Vintern', 'Byggt för att användas året runt.'))
+    AR = ()  # bara sommar på sajten: huvudbilden är redan sommar, årstidsbilderna visas inte
     kort = [(f'images/{st}-1248.webp', f'images/{st}-800.webp 800w, images/{st}-1248.webp 1248w', a, t, nya_text(st)) for st, a, t in nya(hus, namn, d['Byggyta'])]
     kort += [(f'images/arstid/{hus}-{t}-1600.webp', f'images/arstid/{hus}-{t}-800.webp 800w, images/arstid/{hus}-{t}-1600.webp 1600w', f'{namn} på {o.lower()}, illustration', o, txt) for t, o, txt in AR]
     funk = ''.join(f'<figure class="sn-funk__kort"><span class="sn-funk__bild"><img src="{s_}" srcset="{ss}" sizes="(max-width:760px) 85vw, 45vw" alt="{esc(a)}" loading="lazy"><span class="u-illu">Illustration</span></span><figcaption><strong>{esc(t)}</strong>{esc(x)}</figcaption></figure>' for s_, ss, a, t, x in kort)
@@ -1058,7 +1081,7 @@ def ss_kort(sajt, d):
 def ss_modell(sajt, d, hus, stil, sidor):
     fil, namn = d['fil'], d['namn']
     bygg = f'prototyp/bygg-online.html?modell={fil}'
-    AR = (('sommar', 'sommaren'), ('var', 'våren'), ('host', 'hösten'), ('vinter', 'vintern'))
+    AR = ()  # bara sommar på sajten: huvudbilden är redan sommar, årstidsbilderna visas inte
     tum = (f'<button type="button" aria-pressed="true" data-stor="images/hus-ny/{hus}-2400.webp" data-alt="{esc(namn)}, illustration"><img src="images/hus-ny/{hus}-600.webp" alt="" loading="lazy"></button>'
            + ''.join(f'<button type="button" aria-pressed="false" data-stor="images/{st}-1248.webp" data-alt="{esc(a)}"><img src="images/{st}-800.webp" alt="" loading="lazy"></button>' for st, a, _ in nya(hus, namn, d['Byggyta']))
            + ''.join(f'<button type="button" aria-pressed="false" data-stor="images/arstid/{hus}-{t}-1600.webp" data-alt="{esc(namn)} på {o}, illustration"><img src="images/arstid/{hus}-{t}-800.webp" alt="" loading="lazy"></button>' for t, o in AR)
@@ -1262,7 +1285,7 @@ EXTRA_BILDER = {
  'attefallshus-med-bastu': [_b('inne/isabelle-bastu', 'Bastun i Isabelle'), _b('inne/isabelle-badrum', 'Badrummet med dörr till bastun')],
  'attefallshus-50-kvm': [_b('inne/isabelle-kok', 'Allrummet i Isabelle, 50 m², med loft'), _b('inne/isabelle-sovrum', 'Sovrummet i Isabelle')],
  'hyra-ut-attefallshus': [_b('inne/yasmine-sovrum', 'Ett eget sovrum för gästen'), _b('inne/yasmine-badrum', 'Eget badrum med dusch och tvättmaskin')],
- 'bo-i-attefallshus-aret-runt': [_b('inne/isabelle-kok', 'Vedkaminen värmer allrummet'), _b('inne/isabelle-baksida', 'Isabelle en vinterkväll')],
+ 'bo-i-attefallshus-aret-runt': [_b('inne/isabelle-kok', 'Vedkaminen värmer allrummet'), _b('inne/isabelle-baksida', 'Isabelle en sommarkväll')],
  'prefab-hus-modulhus': [FABRIK('vaggstommar', 'Färdiga väggstommar i fabriken'), _b('foto/lyft-modul.webp', 'Ett färdigt element lyfts på plats', False)],
  'attefallshus-stockholm': [_b('inne/yasmine-baksida', 'Yasmine, 30 m², i en trädgård'), _b('inne/yasmine-kok', 'Kök och matplats i Yasmine')],
  'attefallshus': [_b('inne/yasmine-kok', 'Kök och matplats i Yasmine, 30 m²'), _b('inne/yasmine-baksida', 'Altanen på baksidan')],
