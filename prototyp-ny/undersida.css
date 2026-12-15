@@ -2535,3 +2535,35 @@ html.off-3d-vantar:not(.off-3d-klar) .u[data-sajt=husverket] .of .off-scen__ram>
 }
 /* Stora skärmar, Husverket: innehållet får en maxbredd och centreras, så att bilder och text inte sträcks ut över hela skärmen */
 @media (min-width:1921px){.u[data-sajt=husverket] .u-inre{max-width:1760px;margin-left:auto;margin-right:auto}}
+
+/* Husverket, Alla hus: "Hus för alla!" som en trappa – fyra paket där vi gör mer för varje steg */
+.hv-alla2{background:#fcf6ee}
+.hv-alla2__topp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.hv-alla2__topp h2{font-size:clamp(30px,3.2vw,46px)!important;line-height:1.1!important;margin:0 0 14px!important}
+.hv-alla2__topp h3{font-size:clamp(18px,1.5vw,22px)!important;margin:0 0 14px!important;color:#a4552f}
+.hv-alla2__topp p{font-size:17px!important;line-height:1.6;color:#5b4a3e;max-width:54ch}
+.hv-alla2__bild{margin:0;border-radius:20px;overflow:hidden;aspect-ratio:16/10;box-shadow:0 18px 44px rgba(61,44,33,.12)}
+.hv-alla2__bild img{width:100%;height:100%;object-fit:cover;display:block}
+.hv-trappa__skala{display:flex;align-items:center;gap:16px;margin:clamp(40px,5vw,72px) 0 18px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8a7262}
+.hv-trappa__skala i{flex:1;height:1px;background:linear-gradient(90deg,#e4d6c4,#a4552f);position:relative}
+.hv-trappa__skala i::after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border-top:1.5px solid #a4552f;border-right:1.5px solid #a4552f;transform:rotate(45deg)}
+.hv-trappa{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end}
+.hv-trappa li{position:relative;background:#fff;border:1px solid #eadfce;border-radius:16px;padding:26px 24px calc(24px + (var(--n) - 1)*22px);overflow:hidden;box-shadow:0 1px 2px rgba(61,44,33,.04);transition:transform .25s cubic-bezier(.23,1,.32,1),box-shadow .25s ease}
+.hv-trappa li::before{content:"";position:absolute;left:0;top:0;height:4px;width:calc(var(--n)*25%);background:#a4552f}
+.hv-trappa li:last-child{background:#3d2c21;border-color:#3d2c21;color:#fff}
+.hv-trappa li:last-child::before{background:#d98b5f}
+.hv-trappa__nr{position:absolute;right:20px;top:18px;font-size:13px;font-weight:600;letter-spacing:.08em;color:#b0895c}
+.hv-trappa svg{width:28px;height:28px;margin-bottom:16px;color:#a4552f}
+.hv-trappa li:last-child svg{color:#e7b08d}
+.hv-trappa h3{font-size:19px!important;margin:0 0 8px!important;color:inherit!important}
+.hv-trappa p{font-size:15px!important;line-height:1.5;margin:0!important;color:#6b5242}
+.hv-trappa li:last-child p{color:#e9dccd}
+@media (hover:hover){.hv-trappa li:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(61,44,33,.12)}}
+.hv-alla2__extra{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.hv-alla2__extra>div{display:flex;gap:16px;align-items:flex-start;padding:22px 24px;border:1px dashed #d9c3a8;border-radius:16px}
+.hv-alla2__extra svg{flex:none;width:26px;height:26px;color:#a4552f;margin-top:2px}
+.hv-alla2__extra h3{font-size:17px!important;margin:0 0 4px!important}
+.hv-alla2__extra p{font-size:15px!important;margin:0!important;color:#6b5242}
+@media (max-width:980px){.hv-trappa{grid-template-columns:1fr 1fr;align-items:stretch}.hv-trappa li{padding-bottom:24px}}
+@media (max-width:760px){.hv-alla2__topp{grid-template-columns:1fr}.hv-alla2__bild{aspect-ratio:3/2;border-radius:16px}.hv-trappa,.hv-alla2__extra{grid-template-columns:1fr}.hv-trappa__skala{font-size:11px;gap:10px}}
+@media (prefers-reduced-motion:reduce){.hv-trappa li{transition:none}.hv-trappa li:hover{transform:none}}

@@ -599,7 +599,22 @@ document.querySelectorAll('main > *, body > section').forEach(function(el){if(el
 @media (max-width:760px){.anmalan .form{padding:22px 18px;border-radius:16px;gap:16px}.anmalan .form textarea{min-height:150px}.anmalan .form-fot{gap:18px}.anmalan .form-fot .hoger{gap:16px}.anmalan .form button[type=submit]{width:100%}}
 @media (prefers-reduced-motion:reduce){.anmalan .form *{transition:none!important}}
 </style>
-<link rel="stylesheet" href="prototyp-ny/undersida.css?v=126">
+<style>/* Undersidornas formulär (kontakt, hussidor m.fl.) i samma form som intresseanmälan på startsidan */
+[data-sajt="husverket"] .u-form__falt{background:#fff;border:1px solid #eadfce;border-radius:20px;padding:36px;gap:16px 24px;box-shadow:0 1px 2px rgba(61,44,33,.04),0 18px 44px rgba(61,44,33,.08)}
+[data-sajt="husverket"] .u-form__falt label{display:grid;grid-template-columns:auto 1fr;gap:8px 6px;align-items:baseline;align-content:start;font-size:15px;font-weight:500;color:var(--brun)}
+[data-sajt="husverket"] .u-form__falt label>input,[data-sajt="husverket"] .u-form__falt label>textarea{grid-column:1/-1}
+[data-sajt="husverket"] .u-form__falt small{color:#8a7262;opacity:1}
+[data-sajt="husverket"] .u-form__falt input,[data-sajt="husverket"] .u-form__falt textarea{border:1px solid #e4d6c4;border-radius:12px;padding:16px 18px;font-size:16px;line-height:1.3;background:#fcf9f6;color:var(--brun);transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+[data-sajt="husverket"] .u-form__falt input:hover,[data-sajt="husverket"] .u-form__falt textarea:hover{border-color:#cdb89d}
+[data-sajt="husverket"] .u-form__falt input:focus,[data-sajt="husverket"] .u-form__falt textarea:focus,[data-sajt="husverket"] .u-form__falt input:focus-visible,[data-sajt="husverket"] .u-form__falt textarea:focus-visible{outline:0;border-color:var(--navy);background:#fff;box-shadow:0 0 0 4px rgba(164,85,47,.14)}
+[data-sajt="husverket"] .u-form__falt textarea{min-height:150px;resize:none}
+[data-sajt="husverket"] .u-form__falt .u-knapp{justify-self:end;min-height:0;margin-top:8px;border-radius:999px;padding:17px 46px;font-size:16px;line-height:18px;font-weight:600;background:var(--navy);border-color:var(--navy);box-shadow:0 8px 22px rgba(164,85,47,.24);filter:none;transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .16s cubic-bezier(.23,1,.32,1)}
+[data-sajt="husverket"] .u-form__falt .u-knapp:hover{background:#8c4524;border-color:#8c4524;box-shadow:0 10px 26px rgba(140,69,36,.3);filter:none}
+[data-sajt="husverket"] .u-form__svar:empty{display:none}
+@media (max-width:760px){[data-sajt="husverket"] .u-form__falt{padding:22px 18px;border-radius:16px;gap:16px}[data-sajt="husverket"] .u-form__falt .u-knapp{justify-self:stretch}}
+@media (prefers-reduced-motion:reduce){[data-sajt="husverket"] .u-form__falt *{transition:none!important}}
+</style>
+<link rel="stylesheet" href="prototyp-ny/undersida.css?v=127">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -870,6 +885,6 @@ document.querySelectorAll('main > *, body > section').forEach(function(el){if(el
 </script>
 <script>document.querySelectorAll('[data-fot-form]').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData();d.append('_typ','kontakt');d.append('_amne','Offertförfrågan från sidfoten');d.append('namn','Offertförfrågan från sidfoten');d.append('epost',f.epost.value.trim());d.append('meddelande','Vill bli kontaktad om en offert. Skickat från rutan i sidfoten.');lhSkicka(f,d)})});</script>
 <script src="prototyp-ny/platta.js?v=28" defer></script><script src="prototyp-ny/ahmed.js?v=5" defer></script>
-<script src="prototyp-ny/undersida.js?v=126" defer></script>
+<script src="prototyp-ny/undersida.js?v=127" defer></script>
 </body>
 </html>

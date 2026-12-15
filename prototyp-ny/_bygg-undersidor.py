@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '126'  # cache-version för undersida.css
+V = '127'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -827,14 +827,22 @@ def hv_hus(sajt, sidor):
     fordel = [('stomme', 'Prefab stomme', 'Väggar, bjälklag och tak byggda inomhus, levererade till tomtgränsen.'), ('skal', 'Klimatskal', 'Isolering, fönster, dörrar och yttertak, monterat på plats.'),
               ('nyckel', 'Nyckelfärdig modul', 'Kök, badrum, el och VVS klart när huset lyfts på plats.'), ('entre', 'Entreprenad', 'Vi sköter kommunen, grunden och inkopplingen också.'),
               ('tredje', 'Bygg online', 'Välj modell, storlek och tak och se huset i 3D med pris.'), ('person', 'En kontakt', 'Samma person från första samtalet till besiktningen.')]
-    fordel = ''.join(f'<div>{hv_ikon(i)}<h3>{r}</h3><p>{t}</p></div>' for i, r, t in fordel)
+    # fyra paket som en trappa (varje steg gör vi mer), och två löften under
+    trappa = ''.join(f'<li style="--n:{n}"><span class="hv-trappa__nr">{n:02d}</span>{hv_ikon(i)}<h3>{r}</h3><p>{t}</p></li>' for n, (i, r, t) in enumerate(fordel[:4], 1))
+    extra = ''.join(f'<div>{hv_ikon(i)}<div><h3>{r}</h3><p>{t}</p></div></div>' for i, r, t in fordel[4:])
     return f'''<div class="hv" data-u-filter>
 <div class="u-inre">{hv_smula(sajt, 'Hus')}</div>
 <section class="u-inre hv-intro"><div><h1>Våra hus 30–90 m²</h1><h2>Fem hus, byggda inomhus i Sverige</h2><p>Vi bygger <strong>attefallshus på 30 m²</strong> och <strong>fritidshus på 40 till 90 m²</strong>. Väggar, golv och tak byggs inomhus i jämn temperatur och monteras sedan på din tomt.</p><h3>Vi hjälper dig hela vägen</h3><p>Från val av hus till <strong>nyckelfärdigt på din grund</strong>. Varje hus går att bygga i flera storlekar.</p></div>
  <figure class="hv-intro__bild"><img src="images/start/victoria-kvall-900.webp" srcset="images/start/victoria-kvall-900.webp 900w, images/start/victoria-kvall-1509.webp 1509w" sizes="(max-width:900px) 100vw, 45vw" alt="Victoria, fritidshus på 90 m², på en blomsteräng i kvällssol, illustration" fetchpriority="high"></figure></section>
 <div class="u-inre"><div class="hv-filter"><nav aria-label="Filtrera husen">{filt}</nav><p class="u-antal" role="status">Visar {len(MOD_DATA)} hus</p></div>
 {grupp("Attefallshus", "30 m²", att)}{grupp("Fritidshus", "40–90 m²", fri)}</div>
-<section class="hv-sek"><div class="u-inre hv-alla"><div><h2>Hus för alla!</h2><h3>Fyra sätt att köpa samma hus</h3><p>Du väljer hur mycket vi gör. Från en <strong>prefab stomme</strong> som du bygger vidare på själv, till ett <strong>nyckelfärdigt hus</strong> där vi också sköter kommunen och grunden.</p><p>Alla priser står på husets sida, inkl. moms. Leveransen prissätts efter zon.</p><figure class="hv-alla__bild"><img src="images/fabrik/vaggar-legohus-800.webp" srcset="images/fabrik/vaggar-legohus-800.webp 800w, images/fabrik/vaggar-legohus-1200.webp 1200w" sizes="(max-width:760px) 100vw, 40vw" alt="Väggar byggs på borden i vår fabrik" loading="lazy"></figure></div><div class="hv-fordel">{fordel}</div></div></section>
+<section class="hv-sek hv-alla2"><div class="u-inre">
+<div class="hv-alla2__topp"><div><h2>Hus för alla!</h2><h3>Fyra sätt att köpa samma hus</h3><p>Du väljer hur mycket vi gör. Från en <strong>prefab stomme</strong> som du bygger vidare på själv, till ett <strong>nyckelfärdigt hus</strong> där vi också sköter kommunen och grunden.</p><p>Alla priser står på husets sida, inkl. moms. Leveransen prissätts efter zon.</p></div>
+<figure class="hv-alla2__bild"><img src="images/fabrik/vaggar-legohus-800.webp" srcset="images/fabrik/vaggar-legohus-800.webp 800w, images/fabrik/vaggar-legohus-1200.webp 1200w" sizes="(max-width:760px) 100vw, 50vw" alt="Väggar byggs på borden i vår fabrik" loading="lazy"></figure></div>
+<div class="hv-trappa__skala" aria-hidden="true"><span>Du gör mer själv</span><i></i><span>Vi gör mer</span></div>
+<ol class="hv-trappa">{trappa}</ol>
+<div class="hv-alla2__extra">{extra}</div>
+</div></section>
 </div>
 {formular(sajt)}'''
 
