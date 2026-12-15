@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '128'  # cache-version för undersida.css
+V = '129'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -163,7 +163,7 @@ def modell(fil):
     if mat is not None:
         for l in L[mat + 2:mat + 7]:
             m = re.match(r'(Fasad|Tak|Fönster|Nockhöjd) (.+)', l)
-            if m: d['material'].append(m.groups())
+            if m: d['material'].append((m.group(1), m.group(2).replace('Sadeltak med takkupa', 'Tak med kupa')))
     fq = next(k for k, l in enumerate(L) if l.startswith('## Vanliga frågor'))
     fr, k = [], fq + 1
     while k < len(L) and not L[k].startswith('##') and L[k] != 'Första steget':
@@ -691,7 +691,7 @@ def fh_modell(sajt, d, hus, stil, sidor):
     bygg = f'prototyp/bygg-online.html?modell={fil}'
     bilder = [f'images/hus-ny/{hus}-900.webp'] + [f'images/{st}-800.webp' for st, _, _ in nya(hus, namn, d['Byggyta'])] + [f'images/arstid/{hus}-var-800.webp', f'images/arstid/{hus}-host-800.webp']
     rad = ''.join(f'<figure><img src="{b}" alt="{esc(namn)}, illustration" {"fetchpriority=\"high\"" if i == 0 else "loading=\"lazy\""}><span class="u-illu">Illustration</span></figure>' for i, b in enumerate(bilder))
-    fakta = [('Typ', kategori(d)), ('Tak', {'kupa': 'Sadeltak med takkupa', 'sadel': 'Sadeltak', 'pulpet': 'Pulpettak'}.get(tak(d), '')), ('Byggyta', d['Byggyta']), ('Mått', d['Mått']), ('Rum', d['Rum']), ('Nockhöjd', d['Nockhöjd']), ('Pris', franpris(d))]
+    fakta = [('Typ', kategori(d)), ('Tak', {'kupa': 'Tak med kupa', 'sadel': 'Sadeltak', 'pulpet': 'Pulpettak'}.get(tak(d), '')), ('Byggyta', d['Byggyta']), ('Mått', d['Mått']), ('Rum', d['Rum']), ('Nockhöjd', d['Nockhöjd']), ('Pris', franpris(d))]
     fakta = ''.join(f'<div><dt>{k}:</dt><dd>{esc(v)}</dd></div>' for k, v in fakta if v)
     knappar = (f'<a class="fh-ikon" href="prototyp-ny/{sajt}/{fil}.html#paket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Vad ingår i priset?</a>'
                f'<a class="fh-ikon" href="{bygg}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/></svg>Bygg online</a>'
@@ -878,7 +878,7 @@ def hv_kontakt(sajt, h1, ing, sidor):
 {formular(sajt, "Skriv till oss")}'''
 
 # ---------- Myresjöhus: upplägg som myresjohus.se (granskad 2026-12-12) ----------
-MS_TAK = {'kupa': 'Sadeltak med takkupa', 'sadel': 'Sadeltak', 'pulpet': 'Pulpettak'}
+MS_TAK = {'kupa': 'Tak med kupa', 'sadel': 'Sadeltak', 'pulpet': 'Pulpettak'}
 def ms_bock(): return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="m7 12 3.5 3.5L17 9"/></svg>'
 
 def ms_kort(sajt, d):
@@ -977,7 +977,7 @@ def sn_modell(sajt, d, hus, stil, sidor):
     funk_js = "<script>(function(){var s=document.querySelector('.sn-funk__spar');if(!s)return;var t=document.querySelector('.sn-funk__tal'),l=document.querySelector('.sn-funk__linje i');function upp(){var n=Math.max(1,Math.ceil((s.scrollWidth-4)/s.clientWidth)),m=s.scrollWidth-s.clientWidth,f=m>0?s.scrollLeft/m:0,i=Math.min(n,Math.round(f*(n-1))+1);t.textContent=String(i).padStart(2,'0')+' / '+String(n).padStart(2,'0');l.style.width=(100/n)+'%';l.style.transform='translateX('+((i-1)*100)+'%)'}document.querySelectorAll('[data-sf]').forEach(function(b){b.addEventListener('click',function(){s.scrollBy({left:+b.dataset.sf*s.clientWidth*.9,behavior:'smooth'})})});s.addEventListener('scroll',upp,{passive:true});addEventListener('resize',upp);upp()})();</script>"
     grupper = [('Funktioner', [('Typ', kategori(d)), ('Rum', d['Rum']), ('Stomme', d['material'][0][1] if d['material'] else '')]),
                ('Mått', [('Byggyta', d['Byggyta']), ('Mått', d['Mått']), ('Nockhöjd', d['Nockhöjd'])]),
-               ('Arkitektur', [('Tak', {'kupa': 'Sadeltak med takkupa', 'sadel': 'Sadeltak', 'pulpet': 'Pulpettak'}.get(tak(d), '')), ('Loft', 'Ja' if har_loft(d) else 'Nej, ett plan')]),
+               ('Arkitektur', [('Tak', {'kupa': 'Tak med kupa', 'sadel': 'Sadeltak', 'pulpet': 'Pulpettak'}.get(tak(d), '')), ('Loft', 'Ja' if har_loft(d) else 'Nej, ett plan')]),
                ('Pris', [(n, p) for n, p, _ in d['paket']])]
     samm = ''.join(f'<div class="sn-samm__grupp"><h3>{g}</h3><dl>{"".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in rader if v)}</dl></div>' for g, rader in grupper)
     paket = ''.join(f'<div class="sn-ruta"><h3>{esc(n)}</h3><p class="sn-ruta__pris">{esc(p)}</p><ul>{"".join(f"<li>{esc(x)}</li>" for x in ing[:4])}</ul></div>' for n, p, ing in d['paket'])
@@ -1060,7 +1060,7 @@ def ss_modell(sajt, d, hus, stil, sidor):
            + ''.join(f'<button type="button" aria-pressed="false" data-stor="images/{st}-1248.webp" data-alt="{esc(a)}"><img src="images/{st}-800.webp" alt="" loading="lazy"></button>' for st, a, _ in nya(hus, namn, d['Byggyta']))
            + ''.join(f'<button type="button" aria-pressed="false" data-stor="images/arstid/{hus}-{t}-1600.webp" data-alt="{esc(namn)} på {o}, illustration"><img src="images/arstid/{hus}-{t}-800.webp" alt="" loading="lazy"></button>' for t, o in AR)
            + ''.join(f'<button type="button" aria-pressed="false" data-plan data-stor="{s}" data-alt="{esc(a)}"><img src="{s}" alt="" loading="lazy"></button>' for s, a in d['planer'][:1]))
-    spec = [('stomme', 'Material', d['material'][0][1] if d['material'] else ''), ('tak', 'Tak', {'kupa': 'Sadeltak med takkupa', 'sadel': 'Sadeltak', 'pulpet': 'Pulpettak'}.get(tak(d), '')), ('hojd', 'Nockhöjd', d['Nockhöjd']),
+    spec = [('stomme', 'Material', d['material'][0][1] if d['material'] else ''), ('tak', 'Tak', {'kupa': 'Tak med kupa', 'sadel': 'Sadeltak', 'pulpet': 'Pulpettak'}.get(tak(d), '')), ('hojd', 'Nockhöjd', d['Nockhöjd']),
             ('matt', 'Mått', d['Mått']), ('hus', 'Byggyta', d['Byggyta']), ('rum', 'Rum', d['Rum'])]
     spec = ''.join(f'<div>{ss_ik(i)}<span><strong>{k}</strong>{esc(v)}</span></div>' for i, k, v in spec if v)
     paket = ''.join(f'<label class="ss-paket"><input type="radio" name="paket" value="{esc(n)}"{" checked" if i == 0 else ""}><span><strong>{esc(n)}</strong><small>{HV_PAKETKORT.get(n, "")}</small></span><b>{esc(p)}</b></label>' for i, (n, p, ing) in enumerate(d['paket']))
