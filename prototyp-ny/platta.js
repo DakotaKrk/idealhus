@@ -37,6 +37,8 @@
   function klaIRamen(ram) {
     var d; try { d = ram.contentDocument; } catch (e) { return; }
     if (!d || !d.head) return;
+    // Yasmine och Linnéa: taket heter Tak med kupa i modellvalet
+    d.querySelectorAll('.kmodell__text small').forEach(function (s) { if (/^Sadeltak, kupa$/.test(s.textContent.trim())) s.textContent = 'Tak med kupa'; });
     if (TEMA && !d.getElementById('sajt-tema')) {
       document.querySelectorAll('link[href*="fonts.googleapis"],link[href*="fonts/"][rel="stylesheet"]').forEach(function (l) { var n = d.createElement('link'); n.rel = 'stylesheet'; n.href = l.href; d.head.appendChild(n); });
       var t = TEMA, st = d.createElement('style'); st.id = 'sajt-tema';

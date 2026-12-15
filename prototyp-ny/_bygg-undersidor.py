@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '127'  # cache-version för undersida.css
+V = '128'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -406,7 +406,7 @@ def ars_sektion(stil, hus):
             f'<div class="ars__tid" role="group" aria-label="Välj årstid">{tb}</div></div>'
             f'<div class="ars__fot"><span><strong data-ars-namn></strong> · <span data-ars-text></span></span><a href="prototyp-ny/{{SAJT}}/hus.html">Se alla hus</a></div></div></section>')
 
-PLATTA = [('kupa-30', 'Yasmine', '30 m², kupat tak', 'sadel-30'), ('kupa-40', 'Linnéa', '40 m², kupat tak', 'sadel-40'),
+PLATTA = [('kupa-30', 'Yasmine', '30 m², tak med kupa', 'sadel-30'), ('kupa-40', 'Linnéa', '40 m², tak med kupa', 'sadel-40'),
           ('sadel-50', 'Isabelle', '50 m², sadeltak', 'sadel-50'), ('pulpet-70', 'Lilly', '70 m², pulpettak', 'pulpet-70'),
           ('sadel-90', 'Victoria', '90 m², sadeltak', 'sadel-90')]
 KUB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>'
@@ -2342,7 +2342,7 @@ html,body{{height:100%;margin:0;background:#f7f6f2;color:#3d2c21;font-family:"DM
 <div class="rita-tack" data-rita-tack role="status" aria-label="Öppnar Rita ditt hus">{"" if sajt == "husverket" else '<span aria-hidden="true"></span>'}</div>
 <iframe class="rita" data-rita title="Rita ditt hus i 3D" allow="fullscreen"></iframe>
 <noscript><p class="rita-utan">Rita ditt hus behöver JavaScript. <a href="prototyp-ny/som-{sajt}.html">Tillbaka till startsidan</a></p></noscript>
-<script src="prototyp-ny/platta.js?v=28"></script>
+<script src="prototyp-ny/platta.js?v=29"></script>
 </body>
 </html>
 """
