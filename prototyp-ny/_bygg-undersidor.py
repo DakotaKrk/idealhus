@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '129'  # cache-version för undersida.css
+V = '130'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -53,6 +53,7 @@ def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
     # nya fabriksfoton med Legohus-loggan (originalen i _verktyg/gemini-nya/fabrik)
     t = unika_bilder(nya_bilder(t))
+    t = t.replace('sadeltaket med takkupa', 'taket med kupa').replace('taket med takkupa', 'taket med kupa')  # taket heter Tak med kupa
     mt = re.search(r'prototyp-ny[\\/]([a-z]+)[\\/]', f)
     if mt and mt.group(1) in SAJTER:  # allt i prototypen stannar i prototypen
         sj = mt.group(1)
@@ -883,7 +884,7 @@ def ms_bock(): return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="1
 
 def ms_kort(sajt, d):
     hus = dict(MODELLER)[d['fil']]; t = tak(d)
-    chips = ''.join(f'<span{" class=\"pa\"" if k == t else ""}>{n}</span>' for k, n in (('kupa', 'Takkupa'), ('sadel', 'Sadeltak'), ('pulpet', 'Pulpettak')))
+    chips = ''.join(f'<span{" class=\"pa\"" if k == t else ""}>{n}</span>' for k, n in (('kupa', 'Tak med kupa'), ('sadel', 'Sadeltak'), ('pulpet', 'Pulpettak')))
     return (f'<a class="ms-kort" href="prototyp-ny/{sajt}/{d["fil"]}.html" data-typ="{"attefall" if kategori(d) == "Attefallshus" else "fritid"}" data-tak="{t}" data-plan="{"loft" if har_loft(d) else "ett"}" data-m2="{storlek(d)}">'
             f'<span class="ms-kort__bild"><img src="images/hus-ny/{hus}-600.webp" srcset="images/hus-ny/{hus}-600.webp 600w, images/hus-ny/{hus}-900.webp 900w" sizes="(max-width:620px) 100vw, 33vw" alt="{esc(d["namn"])}, illustration" loading="lazy"><span class="ms-stilar">{chips}</span></span>'
             f'<span class="ms-kort__text"><strong>{esc(d["namn"])}</strong><span>{esc(d["Byggyta"])} {esc(d["Rum"])}</span>'
@@ -921,7 +922,7 @@ def ms_modell(sajt, d, hus, stil, sidor):
 
 def ms_hus(sajt, sidor):
     knapp = lambda t, val: f'<details class="ms-val"><summary>{t}</summary><div>{"".join(f"<a href=\"prototyp-ny/{sajt}/hus.html?{q}\" data-filter=\"{q}\">{n}</a>" for q, n in val)}</div></details>'
-    filt = (knapp('Hustyp', [('typ=attefall', 'Attefallshus'), ('typ=fritid', 'Fritidshus')]) + knapp('Tak', [('tak=kupa', 'Takkupa'), ('tak=sadel', 'Sadeltak'), ('tak=pulpet', 'Pulpettak')])
+    filt = (knapp('Hustyp', [('typ=attefall', 'Attefallshus'), ('typ=fritid', 'Fritidshus')]) + knapp('Tak', [('tak=kupa', 'Tak med kupa'), ('tak=sadel', 'Sadeltak'), ('tak=pulpet', 'Pulpettak')])
             + knapp('Plan', [('plan=loft', 'Med loft'), ('plan=ett', 'Ett plan')]) + knapp('Storlek', [(f'm2={n}', f'{n} m²') for n in sorted({storlek(d) for d in MOD_DATA})]))
     return f'''<div class="ms" data-u-filter>
 <section class="ms-lista-topp"><div class="u-inre"><h1>Hus för alla sorters tomter</h1><p>Vilket hus du än längtar efter är det enkelt att hitta rätt bland våra fem. Attefallshus eller fritidshus? Sadeltak eller pulpettak? Med loft eller på ett plan? Varje hus går att bygga i flera storlekar.</p></div></section>
@@ -1136,7 +1137,7 @@ def kort(sajt, d, bred=False):
             f'<div><h3>{esc(d["namn"])}</h3><p>{esc(d["Byggyta"])} · {esc(d["Rum"])}</p><p class="pris">{esc(pris)}</p></div></a>')
 
 FILTER = {  # vilka snabbval originalet har på sin lista
-    'sorselestugan': [('', 'Alla'), ('tak=kupa', 'Kupat tak'), ('tak=sadel', 'Sadeltak'), ('tak=pulpet', 'Pulpettak'), ('plan=loft', 'Med loft'), ('plan=ett', 'Ett plan')],
+    'sorselestugan': [('', 'Alla'), ('tak=kupa', 'Tak med kupa'), ('tak=sadel', 'Sadeltak'), ('tak=pulpet', 'Pulpettak'), ('plan=loft', 'Med loft'), ('plan=ett', 'Ett plan')],
     'sommarnojen': [('', 'Alla storlekar')] + [(f'm2={n}', f'{n} m²') for n in (30, 40, 50, 70, 90)],
 }
 # Hur originalens listsida ser ut (granskning 2026-12-12)

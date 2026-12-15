@@ -418,7 +418,7 @@ body{background:#fbf8f2}
 .var-bygga{color:#2e4a3c!important}
 .puff .foto{aspect-ratio:16/9!important;background:#eef2ec}.puff .foto img{object-fit:cover!important;object-position:center}.puff .foto .illu{position:absolute;left:auto!important;top:auto!important;width:auto!important;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font:700 11px var(--f);padding:3px 7px;border-radius:4px}
 </style>
-<link rel="stylesheet" href="prototyp-ny/undersida.css?v=129">
+<link rel="stylesheet" href="prototyp-ny/undersida.css?v=130">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -740,7 +740,7 @@ document.querySelectorAll('[data-sno-val] a').forEach(function(a){var typ=a.pare
 
   /* filter och sortering */
   var grid=document.getElementById('husgrid'),hus=[].slice.call(grid.children),filter=document.getElementById('filter');
-  var falt={typ:{rubrik:'Typ av hus',val:[['attefall','Attefallshus'],['fritid','Fritidshus']]},tak:{rubrik:'Taktyp',val:[['kupat','Kupat tak'],['sadel','Sadeltak'],['pulpet','Pulpettak']]},yta:{rubrik:'Yta',val:[['s','Upp till 30 m²'],['m','31–50 m²'],['l','Över 50 m²']]},plan:{rubrik:'Plan',val:[['loft','Med loft'],['ett','Allt på ett plan']]}};
+  var falt={typ:{rubrik:'Typ av hus',val:[['attefall','Attefallshus'],['fritid','Fritidshus']]},tak:{rubrik:'Taktyp',val:[['kupat','Tak med kupa'],['sadel','Sadeltak'],['pulpet','Pulpettak']]},yta:{rubrik:'Yta',val:[['s','Upp till 30 m²'],['m','31–50 m²'],['l','Över 50 m²']]},plan:{rubrik:'Plan',val:[['loft','Med loft'],['ett','Allt på ett plan']]}};
   function ytaKlass(h){var k=+h.dataset.kvm;return k<=30?'s':k<=50?'m':'l'}
   function varde(h,f){return f==='yta'?ytaKlass(h):h.dataset[f]}
   var valt={typ:[],tak:[],yta:[],plan:[]},sort='';
@@ -781,6 +781,6 @@ document.querySelectorAll('[data-sno-val] a').forEach(function(a){var typ=a.pare
 </script>
 <script src="prototyp-ny/arstider.js?v=3" defer></script>
 <script src="prototyp-ny/platta.js?v=29" defer></script>
-<script src="prototyp-ny/undersida.js?v=129" defer></script>
+<script src="prototyp-ny/undersida.js?v=130" defer></script>
 </body>
 </html>
