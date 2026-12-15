@@ -472,7 +472,7 @@ BYGG_FORST = {'alvsbyhus', 'sorselestugan'}  # originalen lyfter sitt ritverktyg
 NARA = {
     'yasmine':  (('entre', 'Entrén med den svarta dörren och glasdörren bredvid'), ('altan', 'Glasdörrarna mot altanen')),
     'linnea':   (('horn', 'Hörnfönstret mot sjön'), ('trappa', 'Entrén med trätrappan')),
-    'isabelle': (('sommar', 'En ljum sommarkväll'), ('brygga', 'Glasdörrarna sedda från bryggan')),
+    'isabelle': (('sommar', 'En ljum sommarkväll'), ('brygga', 'De stora fönstren från bryggan')),
     'lilly':    (('panel', 'Svart panel och stora fönster'), ('kvall', 'Altanen en sommarkväll')),
     'victoria': (('fonster', 'Fönsterraden mot ängen'), ('langbord', 'Långbordet på altanen')),
 }
@@ -490,7 +490,7 @@ NARA_TEXT = {
     'trappa': 'Entrén med trätrappa, ett steg upp från marken.',
     'vinter': 'Varmt inne när snön ligger ute. Huset är byggt för att användas året runt.',
     'sommar': 'En ljum sommarkväll med utsikt från vardagsrummet.',
-    'brygga': 'De stora glasdörrarna sedda från bryggan nere vid vattnet.',
+    'brygga': 'De stora de stora fönstren från bryggan nere vid vattnet.',
     'panel': 'Svart stående träpanel och stora fönster utan spröjs.',
     'kvall': 'Altanen en sommarkväll, med ljuset inifrån genom glasdörrarna.',
     'fonster': 'En rad med höga fönster längs långsidan, mot ängen.',
