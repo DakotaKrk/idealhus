@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '130'  # cache-version för undersida.css
+V = '131'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -74,19 +74,19 @@ def skriv(f, t):
         t = t.replace('images/detalj/isabelle-vinter-', 'images/detalj/isabelle-sommar-').replace('Isabelle: varmt inne en vinterkväll, illustration', 'Isabelle: en ljum sommarkväll, illustration').replace('<figcaption>Varmt inne en vinterkväll</figcaption>', '<figcaption>En ljum sommarkväll</figcaption>')
         t = t.replace('i vinterskog, illustration', 'i skogen, illustration').replace('i en snöig skog, illustration', 'i skogen, illustration')
         # Victorias kök: Husverket visar köket från ritverktyget i kvällsljus
-        t = t.replace('images/inne/victoria-kok-1600.webp 1600w', 'images/inne/kok-kvall-1248.webp 1248w').replace('images/inne/victoria-kok-1600.webp', 'images/inne/kok-kvall-1248.webp').replace('images/inne/victoria-kok-900.webp', 'images/inne/kok-kvall-900.webp')
-        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*kok-kvall)', r'\1\2', t)
+        pass  # nya rumsbilder från ritningarna (2026-12-15) ersätter: t = t.replace('images/inne/victoria-kok-1600.webp 1600w', 'i
+        pass  # nya rumsbilder från ritningarna (2026-12-15) ersätter: t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*kok-
         # Isabelles allrum: Husverket visar det i sommarkväll, utan takbjälkar och utan eld i kaminen
-        t = t.replace('images/inne/isabelle-kok-1600.webp 1600w', 'images/inne/isabelle-allrum-sommar-1248.webp 1248w').replace('images/inne/isabelle-kok-1600.webp', 'images/inne/isabelle-allrum-sommar-1248.webp').replace('images/inne/isabelle-kok-900.webp', 'images/inne/isabelle-allrum-sommar-900.webp')
-        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*isabelle-allrum-sommar)', r'\1\2', t)
+        pass  # nya rumsbilder från ritningarna (2026-12-15) ersätter: t = t.replace('images/inne/isabelle-kok-1600.webp 1600w', 'i
+        pass  # nya rumsbilder från ritningarna (2026-12-15) ersätter: t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*isab
         t = t.replace('alt="Vedkaminen värmer allrummet, illustration"', 'alt="Allrummet med vedkamin, illustration"')
         # Yasmines baksida: Husverket har bilden i gyllene sommarkväll
         t = t.replace('images/inne/yasmine-baksida-1600.webp 1600w', 'images/inne/yasmine-baksida-varm-1248.webp 1248w').replace('images/inne/yasmine-baksida-1600.webp', 'images/inne/yasmine-baksida-varm-1248.webp').replace('images/inne/yasmine-baksida-900.webp', 'images/inne/yasmine-baksida-varm-900.webp')
         t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*yasmine-baksida-varm)', r'\1\2', t)
         # Victorias sovrum och badrum: Husverket visar dem med slätt tak i sommarkväll
         for _hr in HV_RUM:
-            t = t.replace(f'images/inne/{_hr}-1600.webp 1600w', f'images/inne/{_hr}-sommar-1248.webp 1248w').replace(f'images/inne/{_hr}-1600.webp', f'images/inne/{_hr}-sommar-1248.webp').replace(f'images/inne/{_hr}-900.webp', f'images/inne/{_hr}-sommar-900.webp')
-        t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*-(?:sovrum|badrum)-sommar)', r'\1\2', t)
+            pass  # nya rumsbilder från ritningarna (2026-12-15) ersätter: t = t.replace(f'images/inne/{_hr}-1600.webp 1600w', f'images
+        pass  # nya rumsbilder från ritningarna (2026-12-15) ersätter: t = re.sub(r'(<img)(?: width="\d+" height="\d+")?( [^>]*-(?:
         # Victorias egen sida: huvudbilden är samma hus som startsidans hero, i kvällssol
         if re.search(r'husverket[\\/]sadel-90\.html$', f):
             t = t.replace('images/hus-ny/victoria-2400.webp 2400w', 'images/start/victoria-kvall-1509.webp 1509w').replace('images/hus-ny/victoria-2400.webp', 'images/start/victoria-kvall-1509.webp').replace('images/hus-ny/victoria-900.webp', 'images/start/victoria-kvall-900.webp').replace('images/hus-ny/victoria-600.webp', 'images/start/victoria-kvall-600.webp')
