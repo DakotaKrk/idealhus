@@ -9,9 +9,10 @@
 // och allt sammanslaget per material och våning (ett tiotal meshar per våning).
 import { RoundedBoxGeometry } from './lib/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from './lib/addons/utils/BufferGeometryUtils.js';
-import { B, D, T as TV, PLAN, Z3A, Z3B, OPPNINGAR, RUM } from './radhus-data.js';
+import { B, D, T as TV, PLAN, Z3A, Z3B, OPPNINGAR, RUM, MOBLERING, golvruta } from './radhus-data.js?v=2';
 import { texMaterial, meterUV } from './radhus-material.js';
 import { vattenFilm } from './vattenfilm.js';
+import { klumpVakt, ytMaterial, falt, slaIhop, srgb8, AVKODA } from './radhus-klump.js?v=1';
 
 const PI = Math.PI;
 const UA = 0.15, UB = B - 0.15;               // lägenhetsskiljande väggarnas insidor
@@ -176,11 +177,14 @@ function skuggTextur() {
 const SKALA = { golv: 2.3, kakel: 0.6, klinker: 1.8, mosaik: 0.6, ek: 0.9, tyg: 0.2, vagg: 2.6 };
 // ?foto=0: de gamla, ritade texturerna (för jämförelser)
 const FOTO_AV = (() => { try { return /[?&]foto=0(&|$)/.test(location.search); } catch (e) { return false; } })();
+const FYLL = { value: null }, KVALL = { value: null };   // KVALL: rummets omgivningsljus, lägre och varmare på kvällen (lamporna bär ljuset)
+const satKvall = t => { FYLL.value.set(1, 0.955 - 0.135 * t, 0.89 - 0.29 * t, 0.3 - 0.22 * t); KVALL.value.set(1 - 0.3 * t, 1 - 0.38 * t, 1 - 0.46 * t); };
 function lagaMaterial(renderer) {
   if (MAT && MAT.__T === T) return MAT;
   const S = o => new T.MeshStandardMaterial({ vertexColors: true, ...o });
   // färgen ligger i hörnfärgerna (ton × ocklusion); fotot ger ådring, fogar och väv (ton vit = bara detaljen)
   const F = (namn, mk, o) => texMaterial(T, namn, { meter: SKALA[mk], renderer, vertexColors: true, color: 0xffffff, ...o });
+  FYLL.value = new T.Vector4(1, 0.955, 0.89, 0.3); KVALL.value = new T.Vector3(1, 1, 1);
   MAT = FOTO_AV ? {
     golv: S({ color: 0xffffff, map: plankTextur(), roughness: 0.62 }),
     vagg: S({ color: 0xffffff, roughness: 0.94 }),
@@ -192,8 +196,8 @@ function lagaMaterial(renderer) {
   } : {
     golv: F('golv-ek', 'golv', { ton: '#d6b088', k: 0.8, nor: 0.6, roughness: 0.6 }),
     vagg: F('puts', 'vagg', { ton: '#ffffff', k: 0.06, nor: 0.12, roughness: 0.94 }),
-    ek: F('lucka-ek', 'ek', { ton: '#ffffff', k: 0.65, nor: 0.35, roughness: 0.55 }),
-    tyg: F('tyg-bomull', 'tyg', { ton: '#ffffff', k: 1.6, nor: 1.2, roughness: 0.97, side: T.DoubleSide }),
+    ek: F('lucka-ek', 'ek', { ton: '#ffffff', k: 0.95, nor: 0.6, roughness: 0.55 }),
+    tyg: F('tyg-bomull', 'tyg', { ton: '#ffffff', k: 1.9, nor: 1.6, roughness: 0.97, side: T.DoubleSide }),
     // badrummens väggkakel: storformat 30 × 60 som i Bygg online; stänkskyddet i köket behåller 15 cm-plattorna
     kakel: S({ color: 0xffffff, map: kakelStorTextur(), roughness: 0.3 }),
     klinker: F('klinker', 'klinker', { ton: '#ffffff', k: 0.55, nor: 0.9, roughness: 0.62 }),
@@ -211,6 +215,8 @@ function lagaMaterial(renderer) {
     lampa: new T.MeshStandardMaterial({ color: 0xf7f3ec, emissive: 0xffc58a, emissiveIntensity: 0.6, roughness: 0.6 }),
     // lampskärmar i linne: släckta på dagen, lyser varmt igenom på kvällen
     skarm: S({ color: 0xffffff, emissive: 0xffbd7d, emissiveIntensity: 0, roughness: 0.95, side: T.DoubleSide }),
+    // porslin, lack, svart plåt och stål i ett material: ojämnheten och metallen ligger i hörnen (YTA)
+    yt: ytMaterial(T, {}),
     skugga: new T.MeshBasicMaterial({ map: skuggTextur(), color: 0xffffff, transparent: true, vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   });
   // de ritade texturerna i meter-UV: plankorna 2,4 m per ruta, kaklet 0,6 m, eken 0,6 m (ådringen längs v)
@@ -218,12 +224,33 @@ function lagaMaterial(renderer) {
   rep(MAT.stank, 0.6);
   if (FOTO_AV) rep(MAT.kakel, 0.6); else MAT.kakel.map.repeat.set(1 / 0.6, 1 / 1.2);
   if (FOTO_AV) { rep(MAT.golv, 2.4); rep(MAT.klinker, 0.6); rep(MAT.mosaik, 0.6); rep(MAT.ek, 0.6, PI / 2); }
+  // studsljuset: rummen får vitt dagsljus från väggar, golv och tak (himmelsljusets gröna markfärg gav annars
+  // olivgröna tak och grå väggar). Starkast i taket och mot den fasad som är närmast; på kvällen svagt och varmt.
+  for (const k of ['golv', 'vagg', 'ek', 'tyg', 'kakel', 'klinker', 'mosaik', 'stank', 'yt', 'blad']) {
+    const m = MAT[k], forr = m.onBeforeCompile, nyckel = m.userData.foto ? 'radhus-foto' : k === 'yt' ? 'radhus-yta' : '';
+    m.onBeforeCompile = function (sh, rend) {
+      forr.call(this, sh, rend); sh.uniforms.uFyll = FYLL; sh.uniforms.uKvall = KVALL;
+      sh.vertexShader = 'varying float vFyllZ;\n' + sh.vertexShader.replace('#include <color_vertex>', AVKODA).replace('#include <project_vertex>', '#include <project_vertex>\n vFyllZ = ( modelMatrix * vec4( transformed, 1.0 ) ).z;');
+      sh.fragmentShader = 'uniform vec4 uFyll;\nuniform vec3 uKvall;\nvarying float vFyllZ;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  { vec3 fn = inverseTransformDirection( normal, viewMatrix );
+    float mitt = abs( vFyllZ - ${(D / 2).toFixed(2)} ) / ${(D / 2).toFixed(2)};
+    float riktn = 1.0 - 0.30 * max( fn.y, 0.0 ) + 0.10 * max( -fn.y, 0.0 ) + 0.10 * fn.z * sign( vFyllZ - ${(D / 2).toFixed(2)} );
+    reflectedLight.indirectDiffuse *= uKvall;
+    reflectedLight.indirectDiffuse += ${k === 'yt' ? 'material.diffuseColor' : 'diffuseColor.rgb'} * uFyll.rgb * ( uFyll.a * riktn * ( 0.82 + 0.26 * mitt ) + ( 0.3 - uFyll.a ) * 0.42 * smoothstep( 0.35, 1.0, - fn.z ) ); }`);   // kväll: fronterna mot gatan (köksön) får lampornas studs
+    };
+    m.customProgramCacheKey = () => 'inne-fyll2' + nyckel;
+  }
+  { const m = MAT.skarm; m.onBeforeCompile = sh => { sh.uniforms.uKvall = KVALL; sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', AVKODA); sh.fragmentShader = 'uniform vec3 uKvall;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= uKvall * uKvall;'); }; m.customProgramCacheKey = () => 'inne-skarm'; }
   MAT.lampa.userData.lampMaterial = true; MAT.skarm.userData.skarmMaterial = true;
   MAT.__T = T;
   return MAT;
 }
 // grundton per material (vit grund, färgen ligger i hörnfärgerna)
-const GRUND = { stank: '#ffffff', vagg: '#f3f1ec', vit: '#efece6', ek: '#ffffff', tyg: '#ddd5c8', keramik: '#f4f2ee', kakel: '#ffffff', klinker: '#d8d2c8', mosaik: '#ddd7ce', svart: '#2a2826', stal: '#cfccc6', blad: '#6f8a5a', skarm: '#efe7d9', golv: '#ffffff' };
+// ojämnhet och metall för delarna i materialet yt (samma värden som de egna materialen hade)
+const YTA = { vit: [0.6, 0, 0, 0], keramik: [0.24, 0, 0, 0], svart: [0.5, 0.3, 0, 0], stal: [0.32, 0.85, 0, 0] };
+const ATTR = { yt: ['color', 'yta'], blad: ['color'], glas: [], lampa: [], skarm: ['color'] };   // övriga: färg och uv
+const matNamn = mk => (YTA[mk] ? 'yt' : mk);
+const GRUND = { stank: '#ffffff', vagg: '#f6efe3', vit: '#efece6', ek: '#ffffff', tyg: '#ddd5c8', keramik: '#f4f2ee', kakel: '#ffffff', klinker: '#d8d2c8', mosaik: '#ddd7ce', svart: '#2a2826', stal: '#cfccc6', blad: '#6f8a5a', skarm: '#efe7d9', golv: '#ffffff' };
 
 // ---------------------------------------------------------------------------------------------
 // Grundverktyg (som i husritaren): lagg samlar geometri per våning och material, ton = färg
@@ -241,6 +268,7 @@ function lagg(mk, geo, m) {
   const acc = LAMPA && (mk === 'lampa' || mk === 'skarm') ? LAMPA.acc : ACC[VN];
   let l = acc.get(mk);
   if (!l) acc.set(mk, l = []);
+  if (INRE >= 0) { if (geo.lat) geo.inre = INRE; else geo.userData.inre = INRE; }
   l.push(geo);
 }
 function mx(x, y, z, ry = 0, rx = 0, rz = 0) {
@@ -252,6 +280,7 @@ function box(mk, w, h, d, x, y, z, ry = 0, rx = 0, rz = 0) { lagg(mk, new T.BoxG
 function boxG(mk, x0, x1, y0, y1, z0, z1) { box(mk, Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); }
 function rbx(mk, w, h, d, x, y, z, r = 0.03, ry = 0, rx = 0, seg = 2, rz = 0) {
   const rr = Math.max(0.001, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
+  if (rr <= 0.014) seg = 1;   // små radier: en fasning med mjuk normal räcker
   lagg(mk, () => new RoundedBoxGeometry(w, h, d, seg, rr), mx(x, y, z, ry, rx, rz));
 }
 function cyl(mk, rt, rb, h, x, y, z, seg = 16, oppen = false, rx = 0, rz = 0) { lagg(mk, new T.CylinderGeometry(rt, rb, h, seg, 1, oppen), mx(x, y, z, 0, rx, rz)); }
@@ -328,7 +357,7 @@ function skiftTon(hex, f) { return '#' + new T.Color(hex ?? '#cfc6b6').multiplyS
 function ljusTon(hex, t) { return '#' + new T.Color(hex ?? '#cfc6b6').lerp(new T.Color('#f4ede2'), t).getHexString(); }
 function kuddeRund(mk, w, h, d, x, y, z, o = {}) { lagg(mk, () => kuddeGeo(w, h, d, o), mx(x, y, z, o.ry ?? 0, o.rx ?? 0, o.rz ?? 0)); }
 function kuddeGeo(w, h, d, o) {
-  const g = new T.BoxGeometry(w, h, d, o.nx ?? 8, 3, o.nz ?? 6), p = g.attributes.position;
+  const g = new T.BoxGeometry(w, h, d, o.nx ?? 8, 2, o.nz ?? 6), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const X = p.getX(i) / (w / 2), Y = p.getY(i) / (h / 2), Z = p.getZ(i) / (d / 2);
     const fyll = Math.sqrt(Math.max(0, (1 - X * X) * (1 - Z * Z)));
@@ -343,7 +372,7 @@ function kuddeGeo(w, h, d, o) {
 function dyna(mk, w, h, d, x, y, z, o = {}) { lagg(mk, () => dynaGeo(w, h, d, o), mx(x, y, z, o.ry ?? 0, o.rx ?? 0, o.rz ?? 0)); }
 function dynaGeo(w, h, d, o) {
   const r = Math.max(0.004, Math.min(o.r ?? 0.04, w / 2 - 0.002, h / 2 - 0.002, d / 2 - 0.002));
-  const nx = o.nx ?? Math.max(4, Math.min(14, Math.round(w / 0.07))), ny = o.ny ?? Math.max(3, Math.min(8, Math.round(h / 0.07))), nz = o.nz ?? Math.max(4, Math.min(14, Math.round(d / 0.07)));
+  const del = (m, n) => n ?? (m < 0.05 ? 2 : Math.max(4, Math.min(10, Math.round(m / 0.1)))), nx = del(w, o.nx), ny = del(h, o.ny), nz = del(d, o.nz);
   const g = new T.BoxGeometry(1, 1, 1, nx, ny, nz), p = g.attributes.position, skr = new Float32Array(p.count);
   const hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r, tat = a => Math.sign(a) * (1 - (1 - Math.abs(a)) ** 2);
   const P = V(0, 0, 0), I = V(0, 0, 0), Dd = V(0, 0, 0);
@@ -363,7 +392,7 @@ function dynaGeo(w, h, d, o) {
   return mjuk(g);
 }
 // mjuk kontaktskugga under en möbel (9-delad ruta)
-function skugga(x, z, w, d, ry = 0, m = 0.18, alfa = 0.55, y = 0.004) {
+function skugga(x, z, w, d, ry = 0, m = 0.18, alfa = 0.55, y = 0.016) {
   const xs = [-w / 2 - m, -w / 2, w / 2, w / 2 + m], zs = [-d / 2 - m, -d / 2, d / 2, d / 2 + m], tu = [0, 0.5, 0.5, 1];
   const pos = [], uv = [], ix = [];
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { pos.push(xs[i], 0, zs[j]); uv.push(tu[i], tu[j]); }
@@ -461,7 +490,7 @@ function fasadFoder(v, zf, zu, sd, lista) {
   const hal = [];
   for (const o of lista) {
     if (o.typ === 'rund') { hal.push({ s0: o.u, s1: o.u + o.b, v0: y0 + o.sill, v1: y0 + o.sill + o.b }); continue; }
-    hal.push({ s0: o.u, s1: o.u + o.b, v0: o.sill > 0 ? y0 + o.sill : y0 - 1, v1: y0 + o.sill + o.h });
+    hal.push({ s0: o.u + e, s1: o.u + o.b - e, v0: o.sill > 0 ? y0 + o.sill + e : y0 - 1, v1: y0 + o.sill + o.h - e });   // kant i kant med smygen, ingen springa
   }
   yta('vagg', (s, y) => V(s, y, zi), n, UA, UB, y0, y1, hal);
   VAGGAR[v].push({ ax: UA, az: zf, ux: 1, uz: 0, L: UB - UA, t2: 0, y0, y1, hal: hal.map(h => [h.s0 - UA, h.s1 - UA, h.v0, h.v1]) });
@@ -471,7 +500,7 @@ function fasadFoder(v, zf, zu, sd, lista) {
       const cx = o.u + o.b / 2, cy = (ya + yb) / 2, r = o.b / 2;
       // fyrkanten runt hålet minus cirkeln
       const sh = new T.Shape([new T.Vector2(o.u, ya), new T.Vector2(o.u + o.b, ya), new T.Vector2(o.u + o.b, yb), new T.Vector2(o.u, yb)]);
-      const hp = new T.Path(); hp.absarc(cx, cy, r, 0, 2 * PI, false); sh.holes.push(hp);
+      const hp = new T.Path(); hp.absarc(cx, cy, r - e, 0, 2 * PI, false); sh.holes.push(hp);
       const sg = new T.ShapeGeometry(sh, 32), pa = sg.attributes.position, ix = sg.index.array, pts = [];
       for (let i = 0; i < ix.length; i++) pts.push(V(pa.getX(ix[i]), pa.getY(ix[i]), zi));
       tris('vagg', pts, n);
@@ -523,6 +552,7 @@ function halKant(yb, yt) {
   quad('vagg', V(UA, yb, z0), V(u1, yb, z0), V(u1, yt, z0), V(UA, yt, z0), V(0, 0, 1));
   quad('vagg', V(UA, yb, z1), V(u1, yb, z1), V(u1, yt, z1), V(UA, yt, z1), V(0, 0, -1));
   quad('vagg', V(u1, yb, z0), V(u1, yb, z1), V(u1, yt, z1), V(u1, yt, z0), V(-1, 0, 0));
+  quad('vagg', V(UA + 0.004, yb, z0), V(UA + 0.004, yb, z1), V(UA + 0.004, yt, z1), V(UA + 0.004, yt, z0), V(1, 0, 0));   // gaveln mellan våningarna
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -620,6 +650,10 @@ function soffa(w, d = 0.9, o = {}) {
   if (n > 2) luta(0.9, 0, 0, o.k3 ?? '#9aa58c');
   // pläd över armstödet
   ton(ljusTon(o.pled ?? '#cbb89a', 0.2), () => dyna('tyg', 0.24, 0.03, d * 0.55, w / 2 - 0.085, 0.655, 0.05, { r: 0.012, puff: 0.006, veck: 0.003 }));
+  ton(ljusTon(o.pled ?? '#cbb89a', 0.1), () => {
+    dyna('tyg', 0.022, 0.3, d * 0.55, w / 2 + 0.024, 0.515, 0.05, { r: 0.009, puff: 0.003, veck: 0.002 });
+    for (let i = 0; i < 14; i++) box('tyg', 0.006, 0.05, 0.012, w / 2 + 0.024, 0.345, 0.05 + d * 0.53 * (i / 13 - 0.5));
+  });
 }
 function fatolj(o = {}) {
   hind(0.8, 0.8, 0, 0, 'fåtölj');
@@ -670,15 +704,27 @@ function bocker(x, y, z, ry, n, ligg = false) {
   let yy = y, xx = 0;
   for (let i = 0; i < n; i++) {
     const fg = BOKTON[(i * 3 + Math.round(x * 7 + z * 5)) % BOKTON.length], w = 0.15 + (i % 3) * 0.03, t = 0.025 + (i % 2) * 0.012, d = 0.2 + (i % 2) * 0.03;
-    if (ligg) { ton(fg, () => rbx('vit', d, t, w, x, yy + t / 2, z, 0.003, ry + i * 0.12)); yy += t; }
-    else { const hh = 0.2 + (i % 4) * 0.025; ton(fg, () => med(x, y, z, ry, () => rbx('vit', t, hh, 0.17, xx, hh / 2, 0, 0.003))); xx += t + 0.002; }
+    if (ligg) { ton(fg, () => box('vit', d, t, w, x, yy + t / 2, z, ry + i * 0.12)); yy += t; }
+    else { const hh = 0.2 + (i % 4) * 0.025; ton(fg, () => med(x, y, z, ry, () => box('vit', t, hh, 0.17, xx, hh / 2, 0))); xx += t + 0.002; }
   }
 }
+// vävd matta: botten med mörkare kant, ljusare spegel och två vävda ränder vid kortändarna
 function matta(x, z, w, d, fg = '#e3dbcd', ry = 0, y = 0) {
-  ton(fg, () => rbx('tyg', w, 0.012, d, x, y + 0.007, z, 0.005, ry, 0, 1));
-  ton(skiftTon(fg, 0.93), () => rbx('tyg', w + 0.01, 0.009, d + 0.01, x, y + 0.005, z, 0.004, ry, 0, 1));
+  med(x, y, z, ry, () => {
+    const lz = d >= w, rand = (o, b, f, h) => ton(f, () => { for (const s of [-1, 1]) box('tyg', lz ? w - 0.16 : b, 0.002, lz ? b : d - 0.16, lz ? 0 : s * (w / 2 - o), h, lz ? s * (d / 2 - o) : 0); });
+    ton(skiftTon(fg, 0.84), () => rbx('tyg', w, 0.011, d, 0, 0.006, 0, 0.005, 0, 0, 1));
+    ton(fg, () => box('tyg', w - 0.07, 0.003, d - 0.07, 0, 0.0125, 0));
+    if (Math.min(w, d) < 0.9) { rand(0.16, 0.05, skiftTon(fg, 0.7), 0.0145); return; }
+    rand(0.2, 0.07, skiftTon(fg, 0.68), 0.0145); rand(0.31, 0.02, '#b98a6a', 0.0145);
+  });
 }
 // krukväxt: kruka och en rundad buske av blad (fikus/oliv), s = skala
+// ett spetsigt blad, vikt längs mittnerven (sex trianglar)
+function bladForm(b, l) {
+  const g = new T.BufferGeometry(), v = b * 0.28;
+  g.setAttribute('position', new T.Float32BufferAttribute([0, -l, 0, b * 0.72, -l * 0.4, v, b * 0.85, l * 0.15, v, 0, l, -v, -b * 0.85, l * 0.15, v, -b * 0.72, -l * 0.4, v, 0, l * 0.1, 0], 3));
+  g.setIndex([0, 1, 6, 1, 2, 6, 2, 3, 6, 3, 4, 6, 4, 5, 6, 5, 0, 6]); g.computeVertexNormals(); return g;
+}
 function vaxt(x, y, z, s = 1, fg = '#e9e3d8', typ = 'buske') {
   let sd = Math.round(Math.abs(x * 131 + z * 71 + y * 17)) + 3; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const kr = 0.15 * s, kh = 0.3 * s;
@@ -694,17 +740,30 @@ function vaxt(x, y, z, s = 1, fg = '#e9e3d8', typ = 'buske') {
   for (let i = 0; i < N; i++) {
     const a = r() * 2 * PI, e = (r() - 0.35) * PI * 0.8, rr = R * (0.45 + 0.55 * r());
     const px = x + Math.cos(a) * Math.cos(e) * rr, py = mitt + Math.sin(e) * rr * (typ === 'trad' ? 1.3 : 0.9), pz = z + Math.sin(a) * Math.cos(e) * rr;
-    const g = new T.CircleGeometry(0.05 * Math.max(s, liten ? 0.6 : 0), 6).scale(typ === 'trad' ? 1.2 : 0.8, typ === 'trad' ? 1.5 : 2.2, 1);
+    const bl = 0.05 * Math.max(s, liten ? 0.6 : 0), g = bladForm(bl * (typ === 'trad' ? 1.2 : 0.9), bl * (typ === 'trad' ? 1.9 : 2.4));
     ton(TON[i % TON.length], () => lagg('blad', g, new T.Matrix4().compose(V(px, py, pz), new T.Quaternion().setFromEuler(new T.Euler(r() * 2 - 1 - 0.6, a + PI / 2 + (r() - 0.5), r() - 0.5)), V(1, 1, 1))));
   }
 }
 // tavla på vägg: lokal ram där väggen ligger i z = 0 och tavlan hänger framför (+z)
 const MOTIV = [['#e8e0d2', '#c48a68', '#7f8f78', '#2f3a40'], ['#efe9df', '#a9b39b', '#d9b48a', '#6c7a86'], ['#f1ece4', '#384650', '#cbb89a', '#b9735a']];
 function tavla(w, h, motiv = 0, ram = '#d6b88f') {
-  const M = MOTIV[motiv % MOTIV.length];
+  const M = MOTIV[motiv % MOTIV.length], W = w - 0.05, H = h - 0.05;
   ton(ram, () => { rbx('ek', w, 0.025, 0.03, 0, h / 2 - 0.0125, 0.015, 0.004); rbx('ek', w, 0.025, 0.03, 0, -h / 2 + 0.0125, 0.015, 0.004);
     rbx('ek', 0.025, h, 0.03, -w / 2 + 0.0125, 0, 0.015, 0.004); rbx('ek', 0.025, h, 0.03, w / 2 - 0.0125, 0, 0.015, 0.004); });
   ton(M[0], () => box('vit', w - 0.05, h - 0.05, 0.01, 0, 0, 0.01));
+  if (motiv === 3) {   // havet i kvällsljus: himmel, sol, vatten och en låg ö
+    ton('#ecd6bd', () => box('vit', W - 0.12, H - 0.12, 0.002, 0, 0, 0.016));
+    ton('#d98f62', () => lagg('vit', new T.CircleGeometry(H * 0.13, 28), mx(w * 0.12, h * 0.1, 0.0175)));
+    ton('#6f8d99', () => box('vit', W - 0.12, (H - 0.12) * 0.42, 0.002, 0, -(H - 0.12) * 0.29, 0.0175));
+    ton('#4e6570', () => lagg('vit', new T.CircleGeometry(w * 0.2, 24, 0, PI).scale(1, 0.22, 1), mx(-w * 0.16, -(H - 0.12) * 0.08, 0.019)));
+    ton('#9db3b8', () => { for (let i = 0; i < 4; i++) box('vit', w * (0.16 - i * 0.02), 0.006, 0.001, w * 0.12, -(H - 0.12) * (0.14 + i * 0.07), 0.0192); });
+    return;
+  }
+  if (motiv === 4 || motiv === 5) {   // pressad växt: en stjälk med blad
+    ton('#6d7d5c', () => { box('vit', 0.006, H * 0.62, 0.002, 0, -H * 0.02, 0.016);
+      const n = motiv === 4 ? 9 : 7; for (let i = 0; i < n; i++) { const sd = i % 2 ? 1 : -1, t = i / (n - 1), l = H * (0.17 - 0.08 * t); lagg('vit', new T.CircleGeometry(l / 2, 14).scale(1, motiv === 4 ? 0.34 : 0.62, 1), mx(sd * l * 0.46, -H * 0.24 + H * 0.53 * t, 0.0172 + i * 0.0002, 0, 0, sd * 0.55)); } });
+    return;
+  }
   // abstrakt motiv: mjuka former i dova toner
   ton(M[1], () => lagg('vit', new T.CircleGeometry(Math.min(w, h) * 0.22, 32), mx(-w * 0.1, h * 0.08, 0.0165)));
   ton(M[2], () => box('vit', w * 0.42, h * 0.3, 0.002, w * 0.12, -h * 0.14, 0.016));
@@ -775,7 +834,7 @@ function sang(w, l = 2.05, o = {}) {
   const np = w > 1.1 ? 2 : 1, kw = Math.min(0.7, w / np - 0.03), zH = -l / 2 + 0.075;
   const vila = (bw, bh, bd, x, zBak, t, ry, fg) => {
     const b = 0.15 * bh, cy = ym + b * Math.cos(t) + bd / 2 * Math.sin(t) - 0.008, cz = zBak + bd / 2 * Math.cos(t) + b * Math.sin(t);
-    ton(fg, () => kuddeRund('tyg', bw, bh, bd, x, cy, cz, { rx: t, ry, nx: 12, nz: 10 }));
+    ton(fg, () => kuddeRund('tyg', bw, bh, bd, x, cy, cz, { rx: t, ry, nx: 10, nz: 8 }));
   };
   for (let i = 0; i < np; i++) vila(kw, 0.17, 0.5, np === 1 ? 0 : (i ? 1 : -1) * (kw / 2 + 0.012), zH, 0.26, 0, '#f2eee8');
   const pk = np === 2 ? [[-0.21, '#dcd1bf', 0.06], [0.21, o.kudde ?? '#a9b39b', -0.06]] : [[0, o.kudde ?? '#a9b39b', 0]];
@@ -811,6 +870,9 @@ function garderobInsida(w, d, h, grans) {
     boxG('vit', x0, x1, y0, y0 + 0.018, zb, zf); boxG('vit', x0, x1, y1 - 0.018, y1, zb, zf);
     grans.forEach(x => boxG('vit', x - 0.009, x + 0.009, y0, y1, zb, zf));
   });
+  inuti(() => garderobInnehall(d, h, grans, x0, x1, zb, zf, y0));   // stommen ritas alltid (springorna mellan luckorna), innehållet när den är öppen
+}
+function garderobInnehall(d, h, grans, x0, x1, zb, zf, y0) {
   const kanter = [x0 + 0.018, ...grans.flatMap(x => [x - 0.009, x + 0.009]), x1 - 0.018];
   for (let k = 0; k < kanter.length; k += 2) {
     const a = kanter[k], b = kanter[k + 1], yh = h - 0.38;
@@ -825,7 +887,8 @@ function garderobInsida(w, d, h, grans) {
     for (let i = 0; i < Math.floor((b - a) / 0.34); i++) ton(i % 2 ? '#d8ccb6' : '#b8a48a', () => box('vit', 0.3, 0.12, 0.2, a + 0.17 + i * 0.34, y0 + 0.078, zb + 0.14));
   }
 }
-function garderob(w, d, h, n, o = {}) {
+function garderob(w, d, h, n, o = {}) { try { garderob0(w, d, h, n, o); } finally { SKAP = -1; } }
+function garderob0(w, d, h, n, o) {
   hind(w, d, 0, 0, 'garderob');
   skugga(0, 0, w, d, 0, 0.1, 0.4);
   const fg = o.ton ?? '#eeebe4';
@@ -848,7 +911,8 @@ function garderob(w, d, h, n, o = {}) {
   }
 }
 // skjutdörrsgarderob: tre dörrar i ek med smala ramar
-function skjutGarderob(w, d, h) {
+function skjutGarderob(w, d, h) { try { skjutGarderob0(w, d, h); } finally { SKAP = -1; } }
+function skjutGarderob0(w, d, h) {
   hind(w, d, 0, 0, 'garderob');
   skugga(0, 0, w, d, 0, 0.1, 0.4);
   if (IA) { ton('#3a3733', () => box('vit', w - 0.02, 0.07, d - 0.08, 0, 0.035, -0.04)); garderobInsida(w, d - 0.05, h - 0.04, [-w / 6, w / 6]); }
@@ -1168,53 +1232,11 @@ function tvattmaskin(x, y, z, ry, tork = false) {
     ton('#2a2826', () => cyl('svart', 0.025, 0.025, 0.01, 0.15, 0.78, 0.305, 16, false, PI / 2));
   });
 }
-function utestol() {
-  hind(0.5, 0.5, 0, 0, 'utestol');
-  skugga(0, 0, 0.5, 0.5, 0, 0.1, 0.3);
-  ton('#c9a37a', () => {
-    for (const sx of [-1, 1]) { box('ek', 0.04, 0.44, 0.04, sx * 0.21, 0.22, 0.2); box('ek', 0.04, 0.82, 0.04, sx * 0.21, 0.41, -0.2, 0, -0.08); box('ek', 0.04, 0.04, 0.44, sx * 0.21, 0.62, 0, 0, 0); }
-    for (let i = 0; i < 5; i++) box('ek', 0.46, 0.018, 0.07, 0, 0.44, -0.18 + i * 0.09);
-    for (let i = 0; i < 4; i++) box('ek', 0.46, 0.07, 0.018, 0, 0.55 + i * 0.09, -0.215 - i * 0.008, 0, -0.08);
-  });
-  ton('#e7e0d3', () => dyna('tyg', 0.42, 0.05, 0.42, 0, 0.475, 0.02, { r: 0.018, puff: 0.012, nx: 6, ny: 2, nz: 6 }));
-}
-function utebord(w, d) {
-  hind(w, d, 0, 0, 'utebord');
-  skugga(0, 0, w, d, 0, 0.18, 0.35);
-  ton('#c9a37a', () => {
-    const n = Math.round(d / 0.09);
-    for (let i = 0; i < n; i++) box('ek', w, 0.028, d / n - 0.012, 0, 0.73, -d / 2 + d / n * (i + 0.5));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box('ek', 0.06, 0.71, 0.06, sx * (w / 2 - 0.08), 0.355, sz * (d / 2 - 0.08));
-    for (const sz of [-1, 1]) box('ek', w - 0.1, 0.06, 0.04, 0, 0.68, sz * (d / 2 - 0.08));
-  });
-  ton('#eae4d8', () => svarv('keramik', [[0, 0], [0.08, 0], [0.16, 0.05], [0.17, 0.07], [0.15, 0.065], [0, 0.03]], 0.15, 0.744, 0, 24));
-  ljus(-0.2, 0.744, 0.05); ljus(-0.32, 0.744, -0.08);
-}
 function ljus(x, y, z) {
   ton('#d9d2c4', () => cyl('glas', 0.04, 0.04, 0.09, x, y + 0.045, z, 14));
   ton('#f3eee4', () => cyl('keramik', 0.026, 0.026, 0.05, x, y + 0.025, z, 12));
   lagg('lampa', new T.SphereGeometry(0.008, 6, 4).scale(1, 2, 1), mx(x, y + 0.065, z));
 }
-function solsang() {
-  hind(0.72, 1.95, 0, 0, 'solsäng');
-  skugga(0, 0, 0.7, 1.95, 0, 0.15, 0.35);
-  ton('#c9a37a', () => { for (let i = 0; i < 14; i++) box('ek', 0.66, 0.02, 0.1, 0, 0.3, -0.85 + i * 0.12); for (const s of [-1, 1]) box('ek', 0.04, 0.08, 1.9, s * 0.33, 0.26, 0);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box('ek', 0.05, 0.26, 0.05, sx * 0.3, 0.13, sz * 0.85); });
-  ton('#efe9df', () => { dyna('tyg', 0.62, 0.07, 1.25, 0, 0.345, 0.3, { r: 0.025, puff: 0.012 }); dyna('tyg', 0.62, 0.07, 0.62, 0, 0.5, -0.6, { r: 0.025, puff: 0.012, rx: 0.6 }); });
-}
-function planteringslada(w, d, h) {
-  hind(w, d, 0, 0, 'planteringslåda');
-  skugga(0, 0, w, d, 0, 0.1, 0.35);
-  ton('#9d7a58', () => { for (let i = 0; i < Math.round(h / 0.1); i++) { box('ek', w, 0.09, 0.025, 0, 0.05 + i * 0.1, d / 2 - 0.0125); box('ek', w, 0.09, 0.025, 0, 0.05 + i * 0.1, -d / 2 + 0.0125); box('ek', 0.025, 0.09, d, w / 2 - 0.0125, 0.05 + i * 0.1, 0); box('ek', 0.025, 0.09, d, -w / 2 + 0.0125, 0.05 + i * 0.1, 0); } });
-  ton('#4a3a2c', () => box('svart', w - 0.05, 0.02, d - 0.05, 0, h - 0.04, 0));
-  // gräs och lavendel
-  let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 40; i++) {
-    const x = (r() - 0.5) * (w - 0.1), z = (r() - 0.5) * (d - 0.1), l = 0.25 + r() * 0.25;
-    ton(i % 3 ? '#7f9466' : '#8c86a8', () => lagg('blad', new T.ConeGeometry(0.025, l, 4), mx(x, h - 0.03 + l / 2, z, r() * 3, (r() - 0.5) * 0.4, (r() - 0.5) * 0.4)));
-  }
-}
-
 // ---------------------------------------------------------------------------------------------
 // Hallen, tv:n och nya småsaker (efter husritarens hallen, hallbank, ytterplagg, sko)
 // ---------------------------------------------------------------------------------------------
@@ -1312,7 +1334,8 @@ function badhylla(x, y, z, ry, w = 0.6) {
 // ---------------------------------------------------------------------------------------------
 // Våningarna (generatorer: yield mellan delarna, så att bygget kan gå i korta bitar på tomgång)
 // ---------------------------------------------------------------------------------------------
-const GO = (v, lista) => lista.filter(o => o.plan === v);
+// vardagsrummets glasparti ('sk' med fonster och dorr) är två hål: fönstret med bröstning och altandörren
+const GO = (v, lista) => lista.filter(o => o.plan === v).flatMap(o => o.typ === 'sk' && o.dorr ? [{ ...o, ...o.fonster, typ: 'f' }, { ...o, ...o.dorr, typ: 'dg' }] : [o]);
 // vägg bara för navigeringen (takvåningens fasader, byggs av ytterskalet)
 function navVagg(v, A, Bp, t, hal = []) { if (VSEG) VSEG[v].push({ a: A, b: Bp, t, hal, namn: 'fasad' }); }
 function* entreplan() {
@@ -1361,32 +1384,40 @@ function* entreplan() {
     ton('#dcd2c2', () => rbx('tyg', 0.35, 0.004, 1.5, 0, 0.758, 0, 0.002));
     vas(0, 0.76, 0.15, '#e7e0d3', 0.24, true); ljus(0.05, 0.76, -0.25); ljus(-0.05, 0.76, -0.45);
   });
-  matta(3.95, 2.35, 2.3, 3.0, '#e6ddcf', 0, y);
+  matta(3.95, 2.35, 2.3, 3.0, '#d6c8b1', 0, y);
   pendel(3.95, TK[v], 2.35, 0.95, 'kupa', 0.24);
   vaxt(5.15, y, 0.65, 1.15, '#e9e3d8', 'trad');
   konst(UB - 0.004, y + 1.55, 2.4, RY.mu, 0.9, 1.15, 1); yield;
   // Vardagsrum: soffan mot gaveln och tv:n mitt emot (som i husritarens allrum), soffbord, matta,
-  // fåtölj vid glaspartiet, golvlampa, växter, gardiner. Gången kök → glasparti (u 2,4–4,1) hålls fri.
+  // fåtölj under fönstret, golvlampa, växter, gardiner. Gången kök → altandörren (u 3,1–4,9) hålls fri.
   med(UA + 0.46, y, 10.05, RY.pu, () => soffa(2.3, 0.92, { ton: '#a39d92', k1: '#c48a68', k2: '#d9cfbf', k3: '#9aa58c' }));
-  matta(2.05, 10.05, 2.3, 2.7, '#e8e0d2', 0, y);
+  matta(2.05, 10.05, 2.3, 2.7, '#d2c3aa', 0, y);
   med(1.95, y, 10.05, 0, () => soffbord(0.42, 0.4));
-  med(4.45, y, 11.3, Math.atan2(1.95 - 4.45, 10.05 - 11.3), () => fatolj({ ton: '#b98066' }));
+  med(2.55, y, 11.55, Math.atan2(1.95 - 2.55, 10.05 - 11.55), () => fatolj({ ton: '#b98066' }));
   golvlampa(0.45, y, 8.72);
   med(UB - 0.21, y, 10.05, RY.mu, () => tvBank(1.8, 0.42));
   med(UB - 0.004, y + 1.32, 10.05, RY.mu, () => tv(1.25, 0.72));
   konst(UA + 0.004, y + 1.55, 10.05, RY.pu, 1.2, 0.85, 0);
   vaxt(0.5, y, 11.7, 1.25, '#ece6db', 'trad'); vaxt(5.15, y, 11.75, 0.8, '#c98e6c');
   pendel(1.95, TK[v], 10.05, 0.8, 'kupa', 0.28);
-  gardiner(v, ZB, -1, 0.5, 1.05); gardiner(v, ZB, -1, 4.35, 4.95);
+  gardiner(v, ZB, -1, 0.5, 1.05); gardiner(v, ZB, -1, 4.42, 4.98);
 }
 // linnegardin bredvid ett glasparti: u0..u1, mjuka veck
-function gardiner(v, zf, sd, u0, u1) {
-  const y0 = G[v] + 0.01, y1 = TK[v] - 0.04, z = zf + sd * 0.1, N = Math.round((u1 - u0) / 0.04);
+function gardiner(v, zf, sd, u0, u1, ned = 0.01) {
+  const y0 = G[v] + ned, y1 = TK[v] - 0.04, z = zf + sd * 0.1, N = Math.round((u1 - u0) / 0.04);
   const g = new T.PlaneGeometry(u1 - u0, y1 - y0, N, 6), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) - u0) / (u1 - u0) * PI * (N / 4)) * 0.035);
   g.computeVertexNormals();
-  ton('#efe8dc', () => lagg('tyg', g, new T.Matrix4().makeTranslation((u0 + u1) / 2, (y0 + y1) / 2, z)));
+  ton('#e2d6c2', () => lagg('tyg', g, new T.Matrix4().makeTranslation((u0 + u1) / 2, (y0 + y1) / 2, z)));
   ton('#2a2826', () => boxG('svart', Math.min(u0, u1) - 0.05, Math.max(u0, u1) + 0.05, y1 + 0.005, y1 + 0.02, z - 0.008, z + 0.008));
+}
+// sovrummens gardiner: en smal längd på var sida om fönstren (mot vattnet slutar de ovanför sänggaveln)
+function sovGardiner(lista, zf, sd, min, ned) {
+  for (const o of GO(1, lista)) if (o.typ === 'f') for (const [a, b] of [[o.u - 0.3, o.u - 0.02], [o.u + o.b + 0.02, o.u + o.b + 0.3]]) {
+    const u0 = Math.max(a, min, UA + 0.02), u1 = Math.min(b, UB - 0.02);
+    if (u1 - u0 < 0.16 || (sd < 0 && u0 < 2.87 && u1 > 2.73)) continue;
+    gardiner(1, zf, sd, u0, u1, ned);
+  }
 }
 function* ovrePlan() {
   const v = 1, y = G[v]; VN = 1;
@@ -1398,7 +1429,7 @@ function* ovrePlan() {
   gavelFoder(v, UA, 1, ZA, ZB); gavelFoder(v, UB, -1, ZA, ZB); yield;
   // väggar enligt ritning 2
   vaggR(v, UA, UB, 3.9, 4.0, [{ a: 2.5, b: 3.4, h: 2.1, dorr: { gang: 'a', mot: [2.9, 2.0] } }]);
-  vaggR(v, 2.35, 2.45, 4.0, 6.1, [{ a: 4.55, b: 5.4, h: 2.1, dorr: { gang: 'a', mot: [1.2, 5.0] } }]);
+  vaggR(v, 2.35, 2.45, 4.0, 6.1, [{ a: 4.5, b: 5.5, h: 2.1 }]);
   vaggR(v, UA, 2.45, 6.0, 6.1);
   vaggR(v, 3.4, 3.5, 4.0, 8.35, [{ a: 5.0, b: 5.85, h: 2.1, dorr: { gang: 'b', mot: [4.5, 5.0] } }, { a: 7.1, b: 7.95, h: 2.1, dorr: { gang: 'b', mot: [4.5, 7.2] } }]);
   vaggR(v, 3.5, UB, 6.1, 6.2);
@@ -1406,8 +1437,8 @@ function* ovrePlan() {
   vaggR(v, UA, 2.0, 8.2, 8.4); yield;
   // sneda väggar mot de två sovrummen mot vattnet (ritningens spets) med dörrar
   const L = Math.hypot(0.8, 0.8);
-  vagg(v, [2.0, 8.35], [2.8, 9.15], 0.1, [{ a: 0.12, b: L - 0.12, h: 2.1, dorr: { gang: 'a', mot: [1.5, 10], vinkel: 135 } }]);
-  vagg(v, [2.8, 9.15], [3.6, 8.35], 0.1, [{ a: 0.12, b: L - 0.12, h: 2.1, dorr: { gang: 'b', mot: [4.2, 10], vinkel: 135 } }]);
+  vagg(v, [2.0, 8.35], [2.8, 9.15], 0.1, [{ a: 0.07, b: L - 0.07, h: 2.1, dorr: { gang: 'a', mot: [1.5, 10], vinkel: 135 } }]);
+  vagg(v, [2.8, 9.15], [3.6, 8.35], 0.1, [{ a: 0.07, b: L - 0.07, h: 2.1, dorr: { gang: 'b', mot: [4.2, 10], vinkel: 135 } }]);
   vaggR(v, 2.75, 2.85, 9.15, ZB); yield;
   trappsteg(G[1], G[2], false);
   mittvagg(G[1], G[2]);
@@ -1418,8 +1449,9 @@ function* ovrePlan() {
   med(UA + 0.3, y, (ZA + 3.9) / 2, RY.pu, () => skjutGarderob(3.6, 0.6, PLAN[1].takhojd));
   med(UB - 1.1, y, 2.05, RY.mu, () => sang(1.6, 2.0, { tacke: '#efe7da', kudde: '#a9b39b', pled: '#c4a484' }));
   med(UB - 0.22, y, 0.95, RY.mu, () => nattbord(-1)); med(UB - 0.22, y, 3.15, RY.mu, () => nattbord(1));
-  matta(UB - 1.3, 2.05, 2.0, 2.6, '#e6ddcf', 0, y);
-  konst(UB - 0.004, y + 1.45, 2.05, RY.mu, 1.0, 0.7, 2);
+  matta(UB - 1.3, 2.05, 2.0, 2.6, '#d9cab4', 0, y);
+  sovGardiner(OPPNINGAR.gata, ZA, 1, UA + 0.66, 0.01);
+  konst(UB - 0.004, y + 1.5, 2.05, RY.mu, 1.1, 0.75, 3);
   med(1.45, y, 3.15, Math.atan2(1.55, -1.65), () => fatolj({ ton: '#a9b39b' }));
   golvlampa(0.98, y, 3.6);
   pendel(3.1, TK[v], 2.05, 0.5, 'kupa', 0.22); yield;
@@ -1450,20 +1482,22 @@ function* ovrePlan() {
   // Sovrum mot vattnet, vänster: säng med huvudänden under fönstret, garderob
   med(1.45, y, ZB - 1.1, PI, () => sang(1.4, 2.0, { tacke: '#ece4d6', kudde: '#c9957a', pled: '#9aa58c', gavel: 0.8 }));
   med(0.42, y, ZB - 0.22, PI, () => nattbord(1)); med(2.47, y, ZB - 0.22, PI, () => nattbord(-1));
-  med(UA + 0.3, y, 9.2, RY.pu, () => garderob(1.2, 0.6, PLAN[1].takhojd, 2));
-  matta(1.45, 10.0, 1.6, 1.4, '#e3dbcd', 0, y);
+  med(UA + 0.3, y, 9.2, RY.pu, () => skjutGarderob(1.2, 0.6, PLAN[1].takhojd));
+  matta(1.45, 10.0, 1.6, 1.4, '#c9bda6', 0, y);
+  konst(UA + 0.004, y + 1.5, 10.55, RY.pu, 0.42, 0.56, 4); sovGardiner(OPPNINGAR.vatten, ZB, -1, UA, 0.96);
   pendel(1.45, TK[v], 10.4, 0.5, 'kupa', 0.2); yield;
   // Sovrum mot vattnet, höger
   med(4.15, y, ZB - 1.1, PI, () => sang(1.6, 2.0, { tacke: '#f0e8dc', kudde: '#8797a6', pled: '#cbb89a', gavel: 0.8 }));
   med(3.1, y, ZB - 0.22, PI, () => nattbord(1)); med(5.2, y, ZB - 0.22, PI, () => nattbord(-1));
-  med(UB - 0.3, y, 9.25, RY.mu, () => garderob(1.2, 0.6, PLAN[1].takhojd, 2));
-  matta(4.15, 9.85, 1.9, 1.3, '#e8e0d2', 0, y);
+  med(UB - 0.3, y, 9.2, RY.mu, () => skjutGarderob(1.2, 0.6, PLAN[1].takhojd));
+  matta(4.15, 9.85, 1.9, 1.3, '#cdbfa9', 0, y);
+  konst(UB - 0.004, y + 1.5, 10.55, RY.mu, 0.42, 0.56, 5);
   pendel(4.15, TK[v], 10.4, 0.5, 'kupa', 0.2);
   vaxt(3.12, y, 9.75, 0.7, '#ece6db'); yield;
   // Hallen på övre plan: plafonder och en löpare
   plafond(2.92, TK[v], 5.0); plafond(2.92, TK[v], 7.6);
   matta(2.93, 5.6, 0.75, 2.2, '#d9cfbf', 0, y);
-  konst(3.396, y + 1.5, 6.6, RY.mu, 0.5, 0.65, 2);
+  konst(3.396, y + 1.5, 6.6, RY.mu, 0.5, 0.65, 4);
 }
 function* takvaning() {
   const v = 2, y = G[v]; VN = 2;
@@ -1488,25 +1522,20 @@ function* takvaning() {
   // Allrum: soffan mot gaveln (u = B − 0,15) och tv:n mitt emot vid den andra gaveln, soffbord och
   // matta; en fåtölj vid räcket och en vid vattnet. Gångarna trappan → terrassdörrarna hålls fria.
   med(UB - 0.46, y, 4.95, RY.mu, () => soffa(2.3, 0.92, { ton: '#b6ad9f', k1: '#8797a6', k2: '#e3d9c8', k3: '#c48a68' }));
-  matta(3.55, 4.95, 2.3, 2.6, '#e6ddcf', 0, y);
-  med(3.6, y, 4.95, 0, () => soffbord(0.38, 0.4));
+  matta(3.55, 4.95, 2.3, 2.6, '#cfbfa5', 0, y);
+  med(3.8, y, 4.95, 0, () => soffbord(0.38, 0.4));   // gången trappan → gatuterrassen går på fåtöljens sida, 0,7 m
   med(UA + 0.21, y, 4.75, RY.pu, () => tvBank(1.6, 0.42));
   med(UA + 0.004, y + 1.3, 4.75, RY.pu, () => tv(1.25, 0.72));
-  med(2.2, y, 5.3, Math.atan2(3.6 - 2.2, 4.95 - 5.3), () => fatolj({ ton: '#c7b9a3' }));
-  med(4.0, y, 7.45, PI, () => fatolj({ ton: '#a65a3a' }));   // gången till terrassdörren (u 2,65–3,55) hålls fri
+  med(2.1, y, 5.35, Math.atan2(3.8 - 2.1, 4.95 - 5.35), () => fatolj({ ton: '#c7b9a3' }));
+  med(4.5, y, 7.15, PI + 0.55, () => fatolj({ ton: '#a65a3a' }));   // gången till terrassdörren (u 2,8–3,86) hålls fri
   golvlampa(UB - 0.25, y, 6.35);
-  vaxt(2.75, y, Z2A + 0.38, 1.1, '#e9e3d8', 'trad');
+  vaxt(2.46, y, Z2A + 0.36, 1.1, '#e9e3d8', 'trad');
   vaxt(UB - 0.3, y, Z2B - 0.3, 0.8, '#c98e6c');
-  konst(UB - 0.004, y + 1.6, 4.95, RY.mu, 1.4, 0.9, 1);
-  pendel(3.6, TK[v], 4.95, 0.55, 'kupa', 0.3); plafond(1.3, TK[v], 7.4); yield;
-  // Terrasserna (golvet y = G[2] byggs av ytterskalet): matplats mot vattnet, solsängar, bistro mot gatan
-  med(3.3, y, 10.55, 0, () => { utebord(1.5, 0.85); for (const sx of [-0.4, 0.4]) { med(sx, 0, -0.68, 0, () => utestol()); med(sx, 0, 0.68, PI, () => utestol()); } });
-  med(1.15, y, 10.9, 0.15, () => solsang());
-  med(UB - 0.45, y, Z3B + 0.35, 0, () => planteringslada(0.7, 0.45, 0.5));
-  med(UA + 0.45, y, D - 0.45, 0, () => planteringslada(0.7, 0.45, 0.5));
-  med(2.4, y, 1.6, 0, () => { utebord(0.8, 0.8); med(0, 0, -0.62, 0, () => utestol()); med(0, 0, 0.62, PI, () => utestol()); });
-  med(UB - 0.45, y, 0.6, 0, () => planteringslada(0.7, 0.45, 0.5));
-  vaxt(0.6, y, 2.7, 0.9, '#9d7a58'); yield;
+  konst(UB - 0.004, y + 1.6, 4.95, RY.mu, 1.4, 0.9, 3);
+  pendel(3.8, TK[v], 4.95, 0.55, 'kupa', 0.3); plafond(1.3, TK[v], 7.4); yield;
+  // Terrassernas golv och möbler är ytterskalets (MOBLERING i radhus-data.js, olika för varje hus); gånghindren
+  // för det hus man är i läggs in av terrassHinder nedan.
+  yield;
   // innertaket över takvåningen (eget lager: tas bort i genomskärningen)
   VN = 3; tak(2, Z2A, Z2B); VN = 2;
 }
@@ -1588,39 +1617,61 @@ function forbered(mk, g, ao) {
   k.clearGroups();
   return k;
 }
-// slår ihop våningens geometrier per material (generator: yield mellan delarna)
-// matFor: eget material per mk (rörliga delar, lampor); inv: flyttar geometrin in i delens ram
-function* bygg(acc, ao, grupp, namn, stat, matFor = null, inv = null) {
+// en färdig geometri → enkla fält med färgen i sRGB (8 bitar)
+function faltAv(mk, k) {
+  const c = k.attributes.color, n = k.attributes.position.count, w = c.itemSize, A = c.array, q = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) q[i * 4 + j] = srgb8(A[i * w + j]); q[i * 4 + 3] = w === 4 ? Math.round(A[i * 4 + 3] * 255) : 255; }
+  k.userData.c = q;
+  const at = ATTR[matNamn(mk)] || ['color', 'uv'], f = falt(k, { yta: at.includes('yta') ? YTA[mk] : null, uv: at.includes('uv') });
+  if (!at.includes('color')) delete f.c;
+  return f;
+}
+// fält → BufferGeometry (de rörliga delarnas och lampornas egna nät)
+function geoAv(f, inv = null) {
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(f.p.slice(), 3)); g.setAttribute('normal', new T.BufferAttribute(f.n.slice(), 3, true));
+  if (f.c) g.setAttribute('color', new T.BufferAttribute(f.c, 4, true)); if (f.y) g.setAttribute('yta', new T.BufferAttribute(f.y, 4, true)); if (f.u) g.setAttribute('uv', new T.BufferAttribute(f.u, 2));
+  if (inv) g.applyMatrix4(inv);
+  g.computeBoundingSphere(); return g;
+}
+// vilket rum en bit hör till (-1 = stommen: väggar mellan rum, trappan, det som går genom flera rum)
+function rumFor(v, f) {
+  if (v > 2) return -1;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < f.p.length; i += 3) { const x = f.p[i], z = f.p[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  const r = rumAv(v, (x0 + x1) / 2, (z0 + z1) / 2); if (r < 0) return -1;
+  const R = RUM[r]; return x0 > R.u0 - 0.3 && x1 < R.u1 + 0.3 && z0 > R.z0 - 0.3 && z1 < R.z1 + 0.3 ? r : -1;
+}
+// våningens nät: ett per material (en klump), med en bit per rum och en för stommen (generator: yield mellan delarna)
+function vaningsKlump(K, mk, v, grupp) {
+  const m = matNamn(mk), id = v + '-' + m; let k = K.per.get(id);
+  if (!k) K.per.set(id, k = K.vakt.klump(MAT[m], { namn: (v < 3 ? 'inne-plan' + v : 'inne-yttak') + '-' + m, grupp, attr: ATTR[m] || ['color', 'uv'], celler: null, urval: true, plan: Math.min(v, 2),
+    skugga: !UTAN_SKUGGA.includes(m), tarSkugga: !UTAN_SKUGGA.includes(m), ordning: m === 'glas' ? 3 : m === 'skugga' ? 1 : 0 }));
+  return k;
+}
+function* bygg(acc, ao, K, v, grupp) {
   for (const [mk, lista] of acc) {
-    const geos = [];
-    let tb = performance.now();
-    for (let i = 0; i < lista.length; i++) {
-      const k = forbered(mk, lista[i], ao); if (k) geos.push(k);
+    const k = vaningsKlump(K, mk, v, grupp); let tb = performance.now();
+    for (const post of lista) {
+      const inre = post.lat ? post.inre : post.userData.inre, g = forbered(mk, post, ao);
+      if (g) { const f = faltAv(mk, g), r = rumFor(v, f); k.laggFalt([f], { nyckel: inre >= 0 ? 'inre' + inre : 'rum' + r, hus: r }); g.dispose(); }
       if (performance.now() - tb > 4) { yield; tb = performance.now(); }
     }
-    lista.length = 0;
-    // stora listor slås ihop i omgångar (varje omgång är en kort bit)
-    if (!geos.length) continue;
-    let ihop;
-    if (geos.length > 60) {
-      const delar = [];
-      for (let i = 0; i < geos.length; i += 60) { delar.push(mergeGeometries(geos.slice(i, i + 60), false)); yield; }
-      ihop = mergeGeometries(delar, false); delar.forEach(g => g.dispose());
-    } else ihop = mergeGeometries(geos, false);
-    geos.forEach(g => g.dispose());
-    yield;
-    if (!ihop) continue;
-    if (inv) ihop.applyMatrix4(inv);
-    ihop.computeBoundingSphere();
-    stat.trianglar += ihop.attributes.position.count / 3;
-    const m = new T.Mesh(ihop, matFor ? matFor(mk) : MAT[mk]);
-    m.name = namn + '-' + mk;
-    m.castShadow = !UTAN_SKUGGA.includes(mk);
-    m.receiveShadow = !UTAN_SKUGGA.includes(mk);
+    lista.length = 0; yield;
+  }
+}
+// en rörlig del eller ett rums lampor: egna små nät. per(namn, fält) får fälten i husets system
+function* byggDel(acc, ao, grupp, namn, stat, matFor, inv, per = null) {
+  const M = new Map();
+  for (const [mk, lista] of acc) { const m = matNamn(mk); let L = M.get(m); if (!L) M.set(m, L = []); for (const post of lista) { const g = forbered(mk, post, ao); if (g) { L.push(faltAv(mk, g)); g.dispose(); } } lista.length = 0; }
+  for (const [mk, L] of M) {
+    if (!L.length) continue;
+    const f = slaIhop(L); if (per) per(mk, f); else stat.trianglar += f.ix.length / 3;
+    const m = new T.Mesh(geoAv(f, inv), matFor(mk));
+    m.name = namn + '-' + mk; m.castShadow = m.receiveShadow = !UTAN_SKUGGA.includes(mk);
     if (mk === 'glas') m.renderOrder = 3;
-    if (mk === 'skugga') m.renderOrder = 1;
-    m.matrixAutoUpdate = false; m.updateMatrix();
-    grupp.add(m);
+    m.matrixAutoUpdate = false; m.updateMatrix(); grupp.add(m);
+    if (L.length > 8) yield;
   }
 }
 
@@ -1631,6 +1682,9 @@ function* bygg(acc, ao, grupp, namn, stat, matFor = null, inv = null) {
 // klick sätter bara ett mål och uppdatera(dt) för delen dit.
 // ---------------------------------------------------------------------------------------------
 let IA = null, LAMPA = null;
+// skåpens insidor: ritas bara när någon av skåpets luckor är öppen
+let INRE = -1, INRE_ID = 0, SKAP = -1;
+const inuti = fn => { SKAP = INRE = INRE_ID++; try { fn(); } finally { INRE = -1; } };
 const OPP_TID = 0.45, LAMP_TID = 0.25, TV_TID = 0.3, VATTEN_TID = 0.3;
 const RUMSNAMN = { Kilk: 'Arbetsrum' };
 // vridningens tecken kring y så att den fria kanten (vx, vz från gångjärnet) svänger åt (nx, nz)
@@ -1644,11 +1698,9 @@ function rorlig(namn, typ, led, axel, max, start, fn) {
   const spar = ACC[VN], acc = new Map();
   ACC[VN] = acc;
   try { fn(); } finally { ACC[VN] = spar; }
-  // handtagen i luckans mesh (svart och vit skiljer bara i hörnfärgen): ett ritanrop per lucka
-  if (acc.has('svart')) { const s = acc.get('svart'); acc.delete('svart'); if (!acc.has('vit')) acc.set('vit', []); acc.get('vit').push(...s); }
   const p = V(0, 0, 0).applyMatrix4(led), v = Math.min(VN, 2);
   const d = { i: IA.delar.length, sort: 'del', typ, namn, plan: v, rum: rumNamn(v, p.x, p.z), led: led.clone(), axel, max, t: start, mal: start, fran: start, k: -1,
-    acc, hov: 0, hovMal: 0, mats: [], meshar: [], lador: [[], []], obj: null, styr: null, akt: false };
+    acc, hov: 0, hovMal: 0, mats: [], meshar: [], lador: [[], []], obj: null, styr: null, akt: false, skap: SKAP };
   IA.delar.push(d);
   return d;
 }
@@ -1705,6 +1757,52 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 const inUt = x => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const utC = x => 1 - (1 - x) ** 3;
 const delT = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+// delen i vila: bitarna i våningens klump ställs i delens läge och det egna nätet göms; annars tvärtom
+function vila(d, pa) {
+  if (!d.bitar || !d.bitar.length || typeof d.bitar[0].flytta !== 'function') return;
+  if (pa) { d.obj.updateMatrix(); const M = d.led.clone().multiply(d.obj.matrix).multiply(d.led.clone().invert()); if (d.vilat !== d.t) { d.bitar.forEach(b => b.flytta(M)); d.vilat = d.t; } }
+  d.obj.visible = !pa;
+  if (d.skap >= 0 && d.inre) { const gomt = d.syskon.every(q => q.t === 0 && q.k < 0); d.inre.forEach(b => { if (!!b.stangd !== gomt) { b.stangd = gomt; b.klump.skriv(); } }); }   // uppifrån (planen) och isär syns insidan ändå
+  d.bitar.forEach(b => { if (b.dold !== !pa) { b.dold = !pa; b.klump.skriv(); } });
+}
+// Vad som kan synas inifrån huset: strålar i planet från ögat (och fyra punkter runt om, så att ett rum finns där
+// innan det hinner synas) genom dörröppningarna. Våningen ovanför och nedanför syns bara genom trapphålet.
+// Ger null utanför huset (allt ritas), annars en mask per våning: bit r = rummet, bit 30 = stommen.
+function rumUrval(ut) {
+  const R = [0, 1, 2].map(v => RUM.map((r, i) => ({ ...r, i })).filter(r => r.plan === v)), STOM = 1 << 30;
+  const W = ut.nav.plan.map(p => p.vaggar.map(s => { const ex = s.b[0] - s.a[0], ez = s.b[1] - s.a[1]; return { ax: s.a[0], az: s.a[1], ex, ez, L: Math.hypot(ex, ez), luckor: s.luckor }; }));
+  const N = 240, DX = [], DZ = []; for (let i = 0; i < N; i++) { DX.push(Math.cos(i / N * 2 * PI)); DZ.push(Math.sin(i / N * 2 * PI)); }
+  function fran(v, x, z) {
+    let mask = STOM, trappa = false;
+    for (let i = 0; i < N; i++) {
+      const dx = DX[i], dz = DZ[i]; let tm = 20;
+      for (const s of W[v]) {
+        const den = dx * s.ez - dz * s.ex; if (Math.abs(den) < 1e-9) continue;
+        const qx = s.ax - x, qz = s.az - z, t = (qx * s.ez - qz * s.ex) / den, u = (qx * dz - qz * dx) / den;
+        if (t < 0.02 || t > tm || u < 0 || u > 1) continue;
+        const m = u * s.L; let hal = false; for (const h of s.luckor) if (m > h[0] - 0.05 && m < h[1] + 0.05) { hal = true; break; }
+        if (!hal) tm = t;
+      }
+      for (const r of R[v]) {
+        if (mask >> r.i & 1 && (r.namn !== 'Trappa' || trappa)) continue;
+        const a0 = (r.u0 - x) / (dx || 1e-9), a1 = (r.u1 - x) / (dx || 1e-9), b0 = (r.z0 - z) / (dz || 1e-9), b1 = (r.z1 - z) / (dz || 1e-9);
+        const t0 = Math.max(0, Math.min(a0, a1), Math.min(b0, b1)), t1 = Math.min(tm, Math.max(a0, a1), Math.max(b0, b1));
+        if (t1 > t0) { mask |= 1 << r.i; if (r.namn === 'Trappa') trappa = true; }
+      }
+    }
+    return [mask, trappa];
+  }
+  const hal = [0, 1, 2].map(v => { let m = 0; for (const x of [0.4, 1.2, 2.2]) for (const z of [6.3, 7.15, 8.0]) m |= fran(v, x, z)[0]; return m; });
+  return (x, y, z) => {
+    if (x < 0 || x > B || z < 0 || z > D || y < 0.2 || y > TK[2] + 0.3) return null;
+    const p = y < G[1] + 0.9 ? 0 : y < G[2] + 0.9 ? 1 : 2;
+    if (p === 2 && (z < Z3A || z > Z3B)) return null;   // ute på terrassen
+    let m = 0, tr = false;
+    for (const [ox, oz] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { const q = fran(p, x + ox, z + oz); m |= q[0]; tr = tr || q[1]; }
+    const iTr = x < 2.75 && z > 6.0 && z < 8.35;   // i trappan ser man genom båda hålen: taket två våningar upp (det hör till våningen ovanför) och golvet två ned
+    return [0, 1, 2].map(v => (v === p ? m : tr && Math.abs(v - p) === 1 ? hal[v] | (v > p ? STOM : 0) : v === p + 1 ? STOM : iTr ? hal[v] | STOM : 0));   // innertaket hör till våningen ovanför
+  };
+}
 function satsDel(d) {
   const o = d.obj;
   if (d.typ === 'lada' || d.typ === 'skjut') { o.position.set(0, 0, 0); o.position[d.axel] = d.max * d.t; }
@@ -1737,28 +1835,32 @@ function delLador(d, t) {
   return ut;
 }
 // bygger delarna, lamporna, tv-skärmarna och vattnet (generator), efter våningarna men före navigeringen
-function* byggIA(ut, ao, stat) {
+function* byggIA(ut, ao, stat, K) {
   const inv = new T.Matrix4();
   for (const d of IA.delar) {
     const fast = new T.Group(), obj = new T.Group();
     d.led.decompose(fast.position, fast.quaternion, fast.scale);
     fast.name = 'led-' + d.namn; obj.name = d.namn; fast.add(obj);
     inv.copy(d.led).invert();
-    yield* bygg(d.acc, ao, obj, d.namn, stat, mk => { const m = klona(MAT[mk]); d.mats.push(m); return m; }, inv);
+    // i vila ritas delen i våningens klump; det egna nätet syns bara när den rör sig eller pekas på
+    d.bitar = []; const eget = [];
+    yield* byggDel(d.acc, ao, obj, d.namn, stat, mk => { const m = klona(MAT[mk]); d.mats.push(m); return m; }, inv, (mk, f) => eget.push([mk, f]));
     obj.children.forEach(m => { d.meshar.push(m); m.userData.ia = d.styr || d; });
     d.obj = obj; satsDel(d);
     // rummet efter delens mitt (ledens läge kan ligga utanför, t.ex. lådornas)
-    { const bb = new T.Box3(); obj.children.forEach(m => { m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox); }); if (!bb.isEmpty()) { const c = bb.getCenter(V(0, 0, 0)).applyMatrix4(d.led); d.rum = rumNamn(d.plan, c.x, c.z); } }
+    { const bb = new T.Box3(); obj.children.forEach(m => { m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox); }); if (!bb.isEmpty()) { const c = bb.getCenter(V(0, 0, 0)).applyMatrix4(d.led); d.rum = rumNamn(d.plan, c.x, c.z); d.rumNr = d.typ === 'dorr' ? -1 : rumAv(d.plan, c.x, c.z); } }
+    for (const [mk, f] of eget) { const k = vaningsKlump(K, mk, d.plan, ut.vaningar[d.plan].grupp), nyckel = 'del' + d.i; k.laggFalt([f], { nyckel, hus: d.rumNr ?? -1 }); d.bitar.push([k, nyckel]); }
+    obj.visible = false;
     ut.vaningar[d.plan].grupp.add(fast);
     d.lador = [delLador(d, 0), delLador(d, 1)];
     HINDER[d.plan].push(...d.lador[d.mal > 0.5 ? 1 : 0]);
     yield;
   }
-  for (const L of IA.lampor.values()) {
+  for (const [nyckelL, L] of IA.lampor) {
     const g = new T.Group(); g.name = 'lampor-' + L.namn;
-    L.mats = { lampa: klona(MAT.lampa), skarm: klona(MAT.skarm) };
-    yield* bygg(L.acc, ao, g, g.name, stat, mk => L.mats[mk] || MAT[mk], null);
-    g.children.forEach(m => { L.meshar.push(m); m.userData.ia = L; });
+    L.mats = { lampa: klona(MAT.lampa), skarm: klona(MAT.skarm) }; const rnr = +nyckelL.split('|')[1];
+    yield* byggDel(L.acc, ao, g, g.name, stat, mk => L.mats[mk] || MAT[mk], null);
+    g.children.forEach(m => { L.meshar.push(m); m.userData.ia = L; K.vakt.vakta(m, L.plan, rnr); });
     ut.vaningar[L.plan].grupp.add(g);
   }
   // tv-skärmarna: en delad filmtextur (vattenfilmen), svart när tv:n är av; ritas bara när den är på
@@ -1851,7 +1953,8 @@ function lagaIA(ut, ia) {
   const bi = [-1, -1, -1, -1], bd = [0, 0, 0, 0], KV = V(0, 0, 0), PV = V(0, 0, 0), HV = V(0, 0, 0), synliga = [];
   let NATT = 0, hovrad = null, forsta = true, filmPa = false, bytt = false;
   const AKT = [];
-  const aktivera = e => { if (!e.akt) { e.akt = true; AKT.push(e); } };
+  const aktivera = e => { if (!e.akt) { e.akt = true; AKT.push(e); if (e.sort === 'del') vila(e, false); } };
+  const somna = e => { if (e.sort === 'del' && e.hov === 0 && e.hovMal === 0) vila(e, true); };
   const vSynlig = p => ut.grupp.visible && ut.vaningar[p].grupp.visible;
   function satsLampa(L) {
     const e = L.t * L.t * (3 - 2 * L.t);
@@ -1872,7 +1975,7 @@ function lagaIA(ut, ia) {
     w.mats[0].opacity = 0.72 * e;
     if (w.mats[1]) w.mats[1].opacity = 0.07 * e;
     if (w.ringMesh) { const s = 0.4 + 0.6 * e; w.ringMesh.scale.set(s, 1, s); }
-    if (w.spak) { w.spak.t = e; satsDel(w.spak); }
+    if (w.spak) { w.spak.t = e; satsDel(w.spak); vila(w.spak, true); }
   }
   function satsHov(d) {
     const a = d.hov * 0.13;
@@ -1967,7 +2070,7 @@ function lagaIA(ut, ia) {
       for (let i = AKT.length - 1; i >= 0; i--) {
         const e = AKT[i];
         if (steg(e, dt)) ror = true;
-        else { e.akt = false; AKT[i] = AKT[AKT.length - 1]; AKT.pop(); }
+        else { e.akt = false; AKT[i] = AKT[AKT.length - 1]; AKT.pop(); somna(e); }
       }
       let vatten = false;
       for (const w of ia.vatten) if (w.t > 0 && vSynlig(w.plan)) vatten = true;
@@ -2004,7 +2107,7 @@ function lagaIA(ut, ia) {
   // kvällslogiken (visaren): natten sätter standardläget, egna klick går före
   ut.lampor.tand = (t = 1) => {
     NATT = t;
-    MAT.lampa.emissiveIntensity = 0.6 + 1.9 * t; MAT.skarm.emissiveIntensity = 0.55 * t;
+    MAT.lampa.emissiveIntensity = 0.6 + 1.9 * t; MAT.skarm.emissiveIntensity = 0.55 * t; satKvall(t);
     ia.lampor.forEach(L => { const pa = L.anv ?? t > 0.4; if (pa !== L.pa) { L.pa = pa; aktivera(L); } else satsLampa(L); });
   };
   ut.lampor.rum = [...ia.lampor.values()];
@@ -2188,7 +2291,7 @@ const MAL = [
   { id: 'bad0', namn: 'Badrum', plan: 0, rum: 'Bad', pos: [1.25, 4.3], blick: [0.55, 0.95, 5.35] },
   { id: 'matplats', namn: 'Matplats', plan: 0, rum: 'Matplats', pos: [2.75, 3.75], blick: [4.3, 0.85, 1.5] },
   { id: 'kok', namn: 'Kök', plan: 0, rum: 'Kök', pos: [3.85, 5.35], blick: [5.3, 1.05, 6.2] },
-  { id: 'vardagsrum', namn: 'Vardagsrum', plan: 0, rum: 'Vardagsrum', pos: [3.65, 9.35], blick: [1.1, 0.85, 10.6] },
+  { id: 'vardagsrum', namn: 'Vardagsrum', plan: 0, rum: 'Vardagsrum', pos: [4.55, 9.3], blick: [0.6, 0.95, 10.75] },
   { id: 'plan2', namn: 'Hallen uppe', plan: 1, rum: 'Hall', pos: [2.95, 4.5], blick: [2.85, 1.2, 9.6] },
   { id: 'sovrum', namn: 'Sovrum', plan: 1, rum: 'Sovrum', pos: [3.1, 3.3], blick: [4.7, 0.75, 1.7] },
   { id: 'kontor', namn: 'Arbetsrum', plan: 1, rum: 'Kilk', pos: [1.9, 5.35], blick: [0.5, 1.0, 4.8] },
@@ -2196,8 +2299,8 @@ const MAL = [
   { id: 'tvatt', namn: 'Tvätt', plan: 1, rum: 'Tvätt', pos: [4.3, 7.4], blick: [4.55, 0.7, 6.3] },
   { id: 'sovrum2', namn: 'Sovrum vänster', plan: 1, rum: 'Sovrum', pos: [1.5, 9.35], blick: [1.4, 0.7, 11.6] },
   { id: 'sovrum3', namn: 'Sovrum höger', plan: 1, rum: 'Sovrum', pos: [4.05, 9.3], blick: [4.2, 0.7, 11.6] },
-  { id: 'takvaning', namn: 'Allrum', plan: 2, rum: 'Allrum', pos: [3.0, 7.3], blick: [3.6, 0.9, 3.9] },
-  { id: 'terrass', namn: 'Takterrass', plan: 2, rum: 'Terrass', pos: [2.4, 9.15], blick: [3.2, 0.6, 12.2] },
+  { id: 'takvaning', namn: 'Allrum', plan: 2, rum: 'Allrum', pos: [3.0, 4.25], blick: [3.6, 1.05, 8.6] },
+  { id: 'terrass', namn: 'Takterrass', plan: 2, rum: 'Terrass', pos: [3.35, 9.25], blick: [2.2, 0.5, 12.2] },
   { id: 'terrassGata', namn: 'Terrass mot gatan', plan: 2, rum: 'Terrass', pos: [3.4, 2.6], blick: [1.8, 0.6, 0.5] },
 ];
 
@@ -2227,7 +2330,7 @@ export function byggRadhusInne(THREE, { renderer, fristaende: fri = false, idle 
   const rum = MAL.map(m => ({ id: m.id, namn: m.namn, plan: m.plan, rum: m.rum, mitt: V(m.pos[0], G[m.plan] + 1.2, m.pos[1]), pos: { x: m.pos[0], z: m.pos[1] }, blick: V(m.blick[0], G[m.plan] + m.blick[1], m.blick[2]) }));
   const lampor = {
     glod: MAT.lampa, skarmar: MAT.skarm, punkter: LJ,
-    tand(t = 1) { MAT.lampa.emissiveIntensity = 0.6 + 1.9 * t; MAT.skarm.emissiveIntensity = 0.55 * t; },
+    tand(t = 1) { MAT.lampa.emissiveIntensity = 0.6 + 1.9 * t; MAT.skarm.emissiveIntensity = 0.55 * t; satKvall(t); },
   };
   const ut = { grupp, vaningar, vyer, rum, lampor, yttak, nav: null, klar: null, fardig: false,
     // fylls i när bygget är klart (lagaIA); tills dess gör de ingenting
@@ -2238,6 +2341,18 @@ export function byggRadhusInne(THREE, { renderer, fristaende: fri = false, idle 
   ut.klar = korIdle(steg).then(() => ut);
   return ut;
 }
+// takterrassens och gatuterrassens möbler skiljer sig mellan husen: när visaren flyttar inredningen till ett annat hus
+// byts gånghindren på plan 2 till det husets (samma lista som ytterskalet ritar efter)
+function terrassHinder(ut) {
+  let hus = -1; const forr = ut.uppdatera;
+  const satt = () => {
+    const k = Math.min(MOBLERING.length - 1, Math.max(0, Math.round(ut.grupp.position.x / B))); if (k === hus) return; hus = k;
+    const p = ut.nav.plan[2], m = MOBLERING[k];
+    p.lador = [...p.lador.filter(l => !l.terrass), ...[...m.tak, ...m.gata].map(golvruta).filter(Boolean).map(l => ({ ...l, terrass: true }))];
+    ut.nav.andrat(2);
+  };
+  satt(); ut.uppdatera = (...a) => { satt(); return forr(...a); };
+}
 function* byggSteg(ut, LJ) {
   // en byggnad i taget (modulens tillstånd delas)
   while (PAGAR) yield;
@@ -2245,7 +2360,7 @@ function* byggSteg(ut, LJ) {
   try {
     const t0 = performance.now();
     ACC = [new Map(), new Map(), new Map(), new Map()];
-    BAS = new T.Matrix4(); TON = null; VN = 0;
+    BAS = new T.Matrix4(); TON = null; VN = 0; INRE = SKAP = -1;
     VAGGAR = [[], [], []]; LJUSP = LJ; HINDER = [[], [], []]; VSEG = [[], [], []];
     IA = { delar: [], lampor: new Map(), tv: [], vatten: [], proxy: [] };
     yield* kakelKorn(MAT.kakel.map);
@@ -2253,10 +2368,16 @@ function* byggSteg(ut, LJ) {
     if (FRI) fristaende();
     const ao = lagaAO();
     const stat = { trianglar: 0, anrop: 0 };
-    for (let v = 0; v < 4; v++) { yield* bygg(ACC[v], ao, v < 3 ? ut.vaningar[v].grupp : ut.yttak, v < 3 ? 'inne-plan' + v : 'inne-yttak', stat); yield; }
-    yield* byggIA(ut, ao, stat);
+    const K = { per: new Map(), vakt: klumpVakt(T, ut.grupp) };
+    for (let v = 0; v < 4; v++) { yield* bygg(ACC[v], ao, K, v, v < 3 ? ut.vaningar[v].grupp : ut.yttak); yield; }
+    yield* byggIA(ut, ao, stat, K);
+    for (const k of K.vakt.klumpar) { yield* k.byggSteg(); stat.trianglar += k.alla.length / 3; yield; }
+    IA.delar.forEach(d => { d.bitar = d.bitar.map(([k, n]) => k.bit(n)); if (d.skap >= 0) { d.syskon = IA.delar.filter(q => q.skap === d.skap); d.inre = K.vakt.klumpar.map(k => k.bit('inre' + d.skap)).filter(Boolean); } });
+    IA.delar.forEach(d => vila(d, true));
     ut.nav = lagaNav();
+    ut.klumpar = K.vakt; K.vakt.urval = rumUrval(ut);
     lagaIA(ut, IA);
+    terrassHinder(ut);
     ut.grupp.traverse(o => { if (o.isMesh) stat.anrop++; });
     stat.trianglar = Math.round(stat.trianglar); stat.hinder = ut.nav.plan.map(p => p.lador.length); stat.byggtid = Math.round(performance.now() - t0);
     ut.grupp.userData.statistik = stat;

@@ -12,12 +12,13 @@
 
 const NYCKLAR = [   // solhöjd i grader → färger (sRGB) och ljus
   //  el    zenit     band(lavendel) hor bort  hor sol   solljus   moln ljus  moln skugga land(sil)  hemi himmel hemi mark  ljus  hemiI  exp   env   glöd
-  [-12, 0x060c20, 0x0f1836, 0x182140, 0x1f2744, 0x9fb4d6, 0x262c44, 0x141a2c, 0x0a0e1a, 0x283456, 0x161a26, 0.55, 0.18, 0.93, 0.16, 0.0],
-  [-5, 0x1a2452, 0x463f78, 0x5a5282, 0xc8705a, 0x8f9fd0, 0x86627c, 0x3a3858, 0x221f36, 0x4a4f80, 0x1c2030, 0.5, 0.28, 0.95, 0.28, 0.55],
-  [0, 0x30437c, 0x9a83b6, 0xc795a6, 0xff8c4c, 0xff7c3a, 0xff9a6a, 0x7a6688, 0x41364e, 0xc8a0b0, 0x3e3632, 1.4, 0.42, 1.0, 0.5, 1.0],
-  [5, 0x4562a8, 0xb3a2cc, 0xe5bcc0, 0xffb878, 0xffa45c, 0xffcf9c, 0xa48ca6, 0x5f5566, 0xf0c8b8, 0x5a4a3a, 2.3, 0.5, 1.02, 0.72, 0.9],
-  [14, 0x4373b8, 0x9db4d8, 0xe4e0e4, 0xf8dcbc, 0xffdcb4, 0xfff0dc, 0xb4b4c2, 0x6f7472, 0xe2dcd8, 0x66694c, 3.1, 0.55, 1.05, 0.92, 0.55],
-  [30, 0x3a74bd, 0x8fb4dc, 0xd9e7f1, 0xe8eef0, 0xfff3e4, 0xffffff, 0xb9c4d0, 0x6c7b74, 0xd7e4f2, 0x6b7350, 3.6, 0.6, 1.05, 1.0, 0.35],
+  // ljus nordisk sommarnatt (21–23): klar mjukblå himmel, persika-rosa lågt, varmt skymningsljus på fasaden – aldrig mörkt, aldrig lila
+  [-8, 0x5f86c6, 0x9fb7dc, 0xe0c4b8, 0xf6bc9c, 0xffc89c, 0xf2cdb8, 0x9098b4, 0x4e5464, 0xc4c8dc, 0x86685a, 1.3, 0.86, 1.1, 0.62, 0.42],
+  [-3, 0x4c78ba, 0x9cb4da, 0xdec6bc, 0xfab48a, 0xffb684, 0xf2c0a6, 0x888ca6, 0x484a58, 0xbcc0da, 0x6e5848, 1.35, 0.78, 1.08, 0.64, 0.75],
+  [0, 0x4068aa, 0x97a8cc, 0xcac6cc, 0xffb474, 0xff9c58, 0xffc69c, 0x8c8698, 0x4a4650, 0xdcc4bc, 0x5a4a3a, 1.6, 0.64, 1.05, 0.66, 1.0],
+  [5, 0x3f6db4, 0x9fb8dc, 0xe2d6ce, 0xffcc94, 0xffb46c, 0xffe2be, 0x9c9aa8, 0x5e5a5c, 0xf2d6c2, 0x625240, 2.5, 0.62, 1.04, 0.8, 0.85],
+  [14, 0x3570c0, 0x86b0e0, 0xd6e3ee, 0xf6e2c6, 0xffe2c0, 0xffffff, 0xaab4c6, 0x6c726e, 0xdae2ee, 0x66694c, 3.2, 0.6, 1.05, 0.92, 0.5],
+  [30, 0x2a66c0, 0x6ea4e0, 0xc6dbee, 0xe2ecf2, 0xfff4e6, 0xffffff, 0xaebccc, 0x6c7b74, 0xd2e2f4, 0x6b7350, 3.6, 0.62, 1.05, 1.0, 0.35],
 ];
 
 // vattnets brustextur (tex/sjo-brus.bin, 256² RGBA, fyra fbm-kanaler som går runt sömlöst); finns direkt som plan 128
@@ -39,6 +40,8 @@ export function skapaHimmel(THREE, { scen }) {
     uZen: { value: C() }, uBand: { value: C() }, uHorB: { value: C() }, uHorS: { value: C() },
     uSolFarg: { value: C() }, uMoLj: { value: C() }, uMoSk: { value: C() }, uLand: { value: C() },
     uGlod: { value: 0.4 }, uSkiva: { value: 1 }, uNatt: { value: 0 },
+    uAlfa: { value: 1 },   // kartan tonar in kupolen när den flyger ned (visaren: alltid 1)
+    uSpeg: { value: 0 },   // 1 när kupolen ritas i vattnets spegling (mjukt ljus i stället för moln)
     uMoln: { value: brusTex(THREE) },   // sömlöst, mipmappat brus (samma som vattnets): moln utan skarvar
   };
 
@@ -49,14 +52,18 @@ export function skapaHimmel(THREE, { scen }) {
       varying vec3 vD;
       void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = vec4(p.xy, p.w * .99999, p.w); }   // alltid längst bort, även i speglingens sneda projektion`,
     fragmentShader: /* glsl */`
-      uniform vec3 uSol, uZen, uBand, uHorB, uHorS, uSolFarg, uMoLj, uMoSk; uniform float uGlod, uSkiva, uNatt; uniform sampler2D uMoln;
+      uniform vec3 uSol, uZen, uBand, uHorB, uHorS, uSolFarg, uMoLj, uMoSk; uniform float uGlod, uSkiva, uNatt, uSpeg, uAlfa; uniform sampler2D uMoln;
       varying vec3 vD;
-      float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float molnD(vec2 q){
+        float m = texture2D(uMoln, q * .016 + vec2(.31, .17)).r;
+        float n = texture2D(uMoln, q * .055 + vec2(.6, .2)).g * .5 + texture2D(uMoln, q * .15 + vec2(.1, .7)).b * .36 + texture2D(uMoln, q * .42 + vec2(.4, .9)).a * .10 + texture2D(uMoln, q * 1.2 + vec2(.8, .3)).r * .06;   // finaste oktaven: krispiga blomkålskanter
+        return m * .5 + n * .75;
+      }
       void main(){
         vec3 d = normalize(vD);
         float y = d.y, h = max(y, 0.);
         vec2 dh = normalize(d.xz + 1e-5), sh = normalize(uSol.xz + 1e-5);
-        float mot = .5 + .5 * dot(dh, sh);                                   // 1 = mot solen, 0 = bort från den
+        float mot = max(.5 + .5 * dot(dh, sh), 0.);                                   // 1 = mot solen, 0 = bort från den
         vec3 hor = mix(uHorB, uHorS, pow(mot, 2.2));
         vec3 band = mix(uBand, mix(uBand, uHorS, .35), pow(mot, 3.));
         vec3 c = mix(hor, band, smoothstep(.0, .16, h));
@@ -67,27 +74,43 @@ export function skapaHimmel(THREE, { scen }) {
         c += uSolFarg * (pow(max(cs, 0.), 6.) * .22 + pow(max(cs, 0.), 48.) * .45 + pow(max(cs, 0.), 600.) * 1.2) * uGlod;
         // moln: utbredda stackmoln/altocumulus på ett tänkt molntak, glesare mot zenit, ljusa på solsidan
         if (y > 0.) {
-          vec2 q = d.xz / (y + .1) * 1.6;
-          float n = texture2D(uMoln, q * .045 + vec2(.31, .17)).r * .65 + texture2D(uMoln, q * .11 + vec2(.6, .2)).g * .35;
-          float n2 = texture2D(uMoln, q * .27 + n * .08).b;
-          float tack = smoothstep(.5, .74, n * .78 + n2 * .3 - .04) * smoothstep(0., .1, y) * (1. - smoothstep(.55, .95, y) * .7);
-          float ljus = clamp(.35 + (n2 - n) * 1.6 + mot * .45, 0., 1.);
-          vec3 mc = mix(uMoSk, uMoLj, ljus);
-          mc += uSolFarg * pow(max(cs, 0.), 10.) * .6 * uGlod;                  // silverkant kring solen
-          c = mix(c, mc, tack * .82);
+          // stackmoln (cumulus): få, mjuka, runda moln med blå himmel emellan. Tätheten är flera oktaver brus; ljuset
+          // skuggas mot solen (två steg genom molnet) och undersidan (mot horisonten sett) är grå och platt, kanterna lysa
+          // och mjukt genomskinliga. I speglingen (uSpeg) bara ett brett, mjukt ljus utan former.
+          vec2 q = d.xz / (y + .3) * 1.1;   // (större, färre moln; mindre tillplattade lågt över horisonten: runda stackmoln)
+          float hor = smoothstep(0., .1, y) * (1. - smoothstep(.6, .98, y) * .45);
+          if (uSpeg > .5) {
+            float m = texture2D(uMoln, q * .016 + vec2(.31, .17)).r;
+            c = mix(c, mix(uMoSk, uMoLj, .8), smoothstep(.5, .85, m) * .35 * hor);
+          } else {
+            // fler stackmoln lågt över horisonten, mest bakom raden (sett från sjön) – högt upp förblir himlen klarblå
+            float fler = (.15 * smoothstep(.3, -.8, dh.y) + .02) * (1. - smoothstep(.12, .55, y));
+            float dens = molnD(q) + fler;
+            float tack = smoothstep(.735, .768, dens) * hor;                       // skarp kant, inte ett sudd
+            if (tack > .001) {
+              vec2 sv = normalize(uSol.xz + 1e-5) * .45;
+              float s1 = molnD(q - sv) + fler, s2 = molnD(q * .95 - sv * 2.2) + fler;
+              float lj = exp(-(max(s1 - .72, 0.) * 8. + max(s2 - .72, 0.) * 5.5));             // självskugga mot solen
+              float bas = smoothstep(.76, .9, molnD(q * .9));                                  // massan ovanför: grå, platt bas
+              float ljus = clamp(lj * (1.12 - bas * .72) * (1. - .3 * smoothstep(.78, .95, dens)) + mot * .08 + (1. - smoothstep(.745, .775, dens)) * .3, 0., 1.);   // lysande toppar, grå bas   // tunna kanter lysa
+              vec3 mc = mix(uMoSk, uMoLj, ljus);
+              mc += uSolFarg * pow(max(cs, 0.), 8.) * .5 * uGlod * (1. - smoothstep(.75, .85, dens));   // silverkant kring solen
+              c = mix(c, mc, tack * .97);
+            }
+          }
         }
         // solskivan
         c += uSolFarg * smoothstep(.99955, .99975, cs) * 7. * uSkiva * step(0., y + .01);
         // stjärnor
-        if (uNatt > .01 && y > 0.) { vec2 sp = d.xz / (y + .3) * 180.; float st = step(.9965, h21(floor(sp))); c += vec3(.8, .85, 1.) * st * uNatt * smoothstep(.05, .3, y) * .7; }
         // under horisonten (syns bara bortom vattnets kant): horisontens färg, lite mörkare
         if (y < 0.) c = hor * mix(1., .9, smoothstep(0., .1, -y));
-        gl_FragColor = vec4(c, 1.);
+        gl_FragColor = vec4(c, uSpeg > .5 ? 0. : uAlfa);   // i vattnets spegelmål: genomskinlig, vattnet räknar själv himlen (med vågornas ojämnhet)
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
   const kupol = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 24), kupMat);
+  kupol.onBeforeRender = (r) => { const sp = r.getRenderTarget() ? 1 : 0; if (U.uSpeg.value !== sp) { U.uSpeg.value = sp; kupMat.uniformsNeedUpdate = true; } };
   kupol.name = 'himmel-kupol'; kupol.frustumCulled = false; kupol.renderOrder = -1000; kupol.matrixAutoUpdate = false;
   scen.add(kupol);
 
@@ -128,7 +151,7 @@ export function skapaHimmel(THREE, { scen }) {
       varying float vF, vH; varying vec3 vW;
       void main(){
         vec3 d = normalize(vW - cameraPosition);
-        float mot = .5 + .5 * dot(normalize(d.xz + 1e-5), normalize(uSol.xz + 1e-5));
+        float mot = max(.5 + .5 * dot(normalize(d.xz + 1e-5), normalize(uSol.xz + 1e-5)), 0.);
         vec3 hor = mix(uHorB, uHorS, pow(mot, 2.2));
         // luftperspektiv: kusten längst bort nästan helt i horisontens dis, holmarna tydligare; foten i diset över vattnet
         float dis = mix(.5, .7, vF) + (1. - vH) * .18;
@@ -153,7 +176,7 @@ export function skapaHimmel(THREE, { scen }) {
   function satt(v, tid) {
     // solens höjd: upp 04:30, ned 20:00 (svensk högsommar, något tidigarelagd), högst ≈ 48° mitt på dagen
     const dag = (tid - 4.5) / 15.5;
-    const el = dag > 0 && dag < 1 ? Math.sin(Math.PI * dag) * 0.84 : -Math.min(0.32, (dag >= 1 ? tid - 20 : 4.5 - tid) * 0.11);
+    const el = dag > 0 && dag < 1 ? Math.sin(Math.PI * dag) * 0.84 : -Math.min(0.14, (dag >= 1 ? tid - 20 : 4.5 - tid) * 0.11);
     // bäring från +z (vattensidan) mot +x: morgon −80°, kväll +60° (solen går ned över fjärden, något åt höger)
     const fi = (-80 + 140 * Math.min(1.05, Math.max(-0.05, dag))) * Math.PI / 180;
     riktning.set(Math.sin(fi) * Math.cos(el), Math.sin(el), Math.cos(fi) * Math.cos(el));
@@ -185,9 +208,10 @@ export function skapaHimmel(THREE, { scen }) {
     const u = v.vatten && v.vatten.uni;
     if (u) {
       ljusR.copy(riktning); if (ljusR.y < 0.02) { ljusR.y = 0.02; ljusR.normalize(); }
-      u.uSol.value.copy(ljusR); u.uSolFarg.value.copy(solF).multiplyScalar(mjuk(eg, -2, 2) * (1 - mane) + 0.001);
+      u.uSol.value.copy(ljusR); u.uSolFarg.value.copy(solF).multiplyScalar(mjuk(eg, -2, 2) * (1 - mane) + 0.001 + 0.22 * mane);   // natt: svaga varma glimtar
       u.uHimTopp.value.copy(zen); u.uHimHor.value.copy(horB).lerp(horS, 0.3);
       u.uGyllen.value = gyllen;
+      u.uNatt.value = natt * 0.4;   // ljus sommarnatt: vattnet blir aldrig svart (inga stjärnor: de gav vita prickar i vattnet)
     }
   }
 

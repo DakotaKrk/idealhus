@@ -45,8 +45,8 @@ import { GLTFLoader } from './lib/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/addons/libs/meshopt_decoder.module.js';
 import { clone as klona } from './lib/addons/utils/SkeletonUtils.js';
 import { RoundedBoxGeometry } from './lib/addons/geometries/RoundedBoxGeometry.js';
-import { B, D, ANTAL, PLAN, Z3B, OPPNINGAR, UTE } from './radhus-data.js';
-import { skapaKartStil, byggKartHus, byggKartKvarter, husForm, tradFarg, STIL } from './karta-stil.js';
+import { B, D, ANTAL, PLAN, Z3B, OPPNINGAR, UTE } from './radhus-data.js?v=2';
+import { skapaKartStil, byggKartHus, byggKartKvarter, husForm, tradFarg, STIL } from './karta-stil.js?v=17';
 import { texMaterial } from './radhus-material.js';
 
 const DIR = new URL('./3d/', import.meta.url).href;   // (fungerar från prov/ och från sajtens rot)
@@ -2230,7 +2230,10 @@ const skapaBebott = (() => {
         const o = nat(jg, mat('#3d2d20', 1), g, 0.04, 0.56, 0); o.scale.set(1.0, 0.78, 0.7);
       }
       if (last === 'ved') for (let i = 0; i < 6; i++) {
-        const o = cyl(0.05, 0.05, 0.4, 7, mat(i % 2 ? '#c7a77c' : '#6a5544', 0.9), g, -0.05 + (r() - 0.5) * 0.3, 0.6 + (i > 3 ? 0.08 : 0), (i % 4 - 1.5) * 0.11, Math.PI / 2, (r() - 0.5) * 0.4, 0);
+        // på längden i tråget (förut på tvären: 0,4 m långa i ett 0,5 m brett tråg, spridda längs sin egen axel,
+        // så att de stack ut genom sidorna), fyra i botten och två ovanpå i skårorna. 2026-12-11
+        const upp = i > 3, z = upp ? (i - 4.5) * 0.11 : (i - 1.5) * 0.105;
+        const o = cyl(0.05, 0.05, 0.4, 7, mat(i % 2 ? '#c7a77c' : '#6a5544', 0.9), g, -0.04 + (r() - 0.5) * 0.12, upp ? 0.555 : 0.47, z, 0, (r() - 0.5) * 0.16, Math.PI / 2);
         o.rotation.order = 'YXZ';
       }
       if (sno) { const o = nat(new THREE.SphereGeometry(0.3, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), snoMat(), g, 0.04, 0.62, 0); o.scale.set(1.05, 0.4, 0.72); }
@@ -2588,12 +2591,11 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
   // ======== 2. Poly Haven-rekvisita (CC0) ========
   function rekvisita() {
     const P = [];
-    [0, 2, 4, 6, 8].forEach(k => P.push({ m: 'wooden_lantern_01', x: ENH[k].x0 + 4.75, y: DACK, z: ZDK - 0.22, ry: k }));        // lyktor vid däckets framkant
-    [3, 7].forEach(k => P.push({ m: 'wooden_lantern_01', x: ENH[k].x0 + 3.2, y: DACK + 0.76, z: D + 1.4, ry: 0.4, s: 0.8 }));     // på terrassbordet
+    [1, 4, 7].forEach(k => P.push({ m: 'wooden_lantern_01', x: ENH[k].x0 + 4.75, y: DACK, z: ZDK - 0.22, ry: k }));        // lyktor vid däckets framkant
     [1, 5].forEach(k => P.push({ m: 'wooden_lantern_01', x: ENH[k].x0 + 2.2, y: DT + 0.76, z: (Z3B + D) / 2 + 0.1, ry: 1.1, s: 0.8 }));   // takterrassens långbord
     [2, 6].forEach(k => P.push({ m: 'watering_can_metal_01', x: ENH[k].x0 + 4.2, y: DACK, z: ZDK - 0.3, ry: 2.2 + k }));
-    [3].forEach(k => P.push({ m: 'rubber_boots', x: entreX(k) + 1.05, y: 0, z: -0.32, ry: Math.PI + 0.2 }));
-    P.push({ m: 'life_jacket', x: 12.2, y: KAJ, z: ZK1 - 1.0, rx: -Math.PI / 2, ry: 0.5 });
+    [].forEach(k => P.push({ m: 'rubber_boots', x: entreX(k) + 1.05, y: 0, z: -0.32, ry: Math.PI + 0.2 }));
+    // (ingen flytväst på kajen: den låg kvar efter den borttagna figuren)
     // (inga parkbänkar på gavelgräsmattorna: de stod ensamma mitt på gräset)
     return PH.grupp(P, 'ph-radhus');
   }
@@ -2650,19 +2652,15 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       // dörrmatta på entrésteget (steget: cx ± 0,8, z −0,7 … 0, ovansida 0,15)
       { const mt = BB.rund(0.82, 0.016, 0.52, 0.006, BB.mat(MATTA[k % MATTA.length], 0.98), g, cx, DACK + 0.008, -0.36);
         if (mt && mt.isObject3D && !passa(mt, DACK, 0.03, 0.03, [g])) { g.remove(mt); STAT.bebottBort = (STAT.bebottBort || 0) + 1; } }
+      yield;
       // varje föremål prövas på sina platser i tur och ordning (fri golvyta, 0,2 m till allt annat); får det inte plats tas det bort
       const prova = (o, y, platser, m, mz) => { for (const [x, z, ry] of platser) { stall(o, x, y, z, ry); if (passa(o, y, m, mz, [g])) return true; } g.remove(o); STAT.bebottBort = (STAT.bebottBort || 0) + 1; return false; };
       if ([0, 3, 5, 8].includes(k)) { prova(BB.cykel(), 0, [[cx - 1.75, -0.06, Math.PI], [cx + 1.75, -0.06, Math.PI]], 0.2, 0); yield; }   // cykel mot fasaden
       if ([1, 2, 4, 7].includes(k)) prova(BB.kruka(0.2, 0.46, '#55595b', 'klot', r), 0, [[cx + 1.12, -0.34, 0], [cx - 1.12, -0.34, 0]], 0.2, 0.2);
       if (k === 8) prova(BB.kruka(0.24, 0.5, '#4a4c4d', 'gras', r), 0, [[cx + 1.12, -0.34, 0], [cx - 1.12, -0.34, 0]], 0.2, 0.2);
+      yield;
       if ([1, 4, 7].includes(k)) { const ry = r() * 6; prova(BB.grill(), DACK, [[x0 + 0.78, D + 1.95, ry], [x0 + 0.8, D + 0.7, ry], [x0 + 4.9, D + 0.7, ry], [x0 + 4.9, D + 1.95, ry]], 0.2, 0.2); yield; }
-      // dynor på terrassstolarna (bordet i radhus-ute: x0 + 2,9, z D + 1,35, 1,5 × 0,8; sitsen 0,48 över däcket)
-      const dm = BB.mat(DYNA[k % DYNA.length], 0.95), sits = [[x0 + 2.525, D + 0.73], [x0 + 3.275, D + 0.73], [x0 + 2.525, D + 1.97], [x0 + 3.275, D + 1.97], [x0 + 1.85, D + 1.35], [x0 + 3.95, D + 1.35]];
-      sits.forEach(([x, z], i) => { if ((i + k) % 3 === 2) return;
-        // dynan bara där en stolssits faktiskt finns under den (sitsens ovansida 0,40–0,53 över däcket), och inget annat inom dynan
-        let sits = false; for (const [dx, dz] of [[0, 0], [0.12, 0.12], [-0.12, -0.12]]) { const K = kandidater(x + dx - 0.01, x + dx + 0.01, z + dz - 0.01, z + dz + 0.01, DACK + 0.3, DACK + 1.2); RAY.far = 0.85; O3.set(x + dx, DACK + 1.2, z + dz); RAY.set(O3, NED); const h = RAY.intersectObjects(K, false)[0]; if (!h || h.point.y < DACK + 0.3 || h.point.y > DACK + 0.6) { sits = false; break; } sits = true; }
-        if (!sits) { STAT.bebottBort = (STAT.bebottBort || 0) + 1; return; }
-        BB.rund(0.4, 0.055, 0.4, 0.022, dm, g, x, DACK + 0.505, z, 0, (r() - 0.5) * 0.15, 0); });
+      // (inga dynor: terrassstolarna i radhus-ute har ingen sits där dynan skulle ligga – sitskollen tog bort alla 36)
       yield;
     }
     // färre material: råhet och metall i två steg, så att sammanslagningen blir få nät
@@ -2835,7 +2833,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     const pos = [], nor = [], col = []; ut.forEach(g => { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); col.push(...g.attributes.color.array); });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.computeBoundingSphere();
-    const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0, side: THREE.DoubleSide, ...opt })); o.name = namn; o.castShadow = true; o.receiveShadow = true;
+    const o = new THREE.Mesh(g, luft(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0, side: THREE.DoubleSide, ...opt }), 'del')); o.name = namn; o.castShadow = true; o.receiveShadow = true;
     return o;
   }
   const Mt = (x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
@@ -2882,7 +2880,6 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
   // ======== 8. folk (husritare-folk.js) ========
   function folket() {
     const P = [
-      { t: 'sta', p: [12.6, KAJ + 0.01, ZK1 - 0.55], dir: [0.15, 1], klipp: 'vinka', typ: 6, pal: 5 },               // vinkar åt båten
     ];
     // ingen figur i något: kroppen (±0,25 m) + 0,2 m fritt mot utes möbler, steg, planteringar och räcken och miljöns rekvisita;
     // annars prövas närliggande platser på samma golv (golvet måste finnas där), annars tas figuren bort
@@ -2897,7 +2894,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       ok.push({ ...f, p: [x + hit[0], y, z + hit[1]] });
     }
     STAT.folk = ok.map(f => f.p.map(v => +v.toFixed(2)));
-    return FOLK.grupp(ok, () => 0);
+    return ok.length ? FOLK.grupp(ok, () => 0) : null;   // (inga figurer alls nu: användarens önskan)
   }
 
   // ======== 0. bakgrunden: 3D-kartans egna data och stil (karta-stil.js) runt raden ========
@@ -2932,7 +2929,8 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         }
         #include <tonemapping_fragment>`);
     };
-    m.customProgramCacheKey = () => 'radhus-luft-' + namn + k0;
+    const nyckel = 'radhus-luft' + (fore ? '-' + namn : '') + k0;   // samma program för alla utan egen fore-patch
+    m.customProgramCacheKey = () => nyckel;
     return m;
   }
   const slump = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };   // kartans slump
@@ -2944,7 +2942,13 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
   const DATA_P = (() => {
     const ver = '?v=' + Math.floor(Date.now() / 3.6e6);   // kartans filer byts ut ibland: ny hämtning varje timme
     return Promise.all([fetch(KARTA + 'karta-modell.json' + ver).then(r => r.json()), laddaBild(KARTA + 'karta-bas.jpg' + ver), laddaBild(KARTA + 'karta-vatten.png' + ver), laddaBild(KARTA + 'Oversikt-illustration-20-08.jpg'), fetch(KARTA + 'karta-vagar.json' + ver).then(r => r.json()).catch(() => null)])
-      .then(([modell, bas, vattenBild, ill, vagar]) => (DATA = { modell, bas, vattenBild, ill, vagar }))
+      .then(([modell, bas, vattenBild, ill, vagar]) => {
+        // bitmappar (avkodade utanför huvudtråden) för läsningen i kartKlass och gräsprovet: drawImage blir kort
+        const bm = b => (typeof createImageBitmap === 'function' ? createImageBitmap(b).catch(() => b) : Promise.resolve(b));
+        // markens bild som texturbitmap, redan vänd (flipY i bitmappen): uppladdningen slipper vända och konvertera på huvudtråden
+        const tbm = typeof createImageBitmap === 'function' ? createImageBitmap(bas, { imageOrientation: 'flipY' }).catch(() => null) : Promise.resolve(null);
+        return Promise.all([bm(bas), bm(ill), tbm]).then(([basBM, illBM, basTexBM]) => (DATA = { modell, bas, vattenBild, ill, vagar, basBM, illBM, basTexBM }));
+      })
       .catch(e => { console.warn('radhus-miljo: kartans data saknas', e); return null; });
   })();
 
@@ -2971,13 +2975,41 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
   // ---- hörnbuffertar: trianglar med normal, uv och färg, slås ihop till ett nät per material ----
   const buf = () => ({ p: [], n: [], u: [], c: [] });
   const tri3 = (B, a, b, c, n, ua, ub, uc, col) => { B.p.push(...a, ...b, ...c); B.n.push(...n, ...n, ...n); B.u.push(...ua, ...ub, ...uc); B.c.push(col.r, col.g, col.b, col.r, col.g, col.b, col.r, col.g, col.b); };
-  function natAv(B, mat, namn, skugga = true) {
+  // natAv i bitar (generator: yield* natAvG(...) i stegen, så att stora nät inte blir en lång uppgift); natAv = allt på en gång
+  // glasräcken: genomskinligt, samma program som kvarterens glas (inget nattsken)
+  function rackGlas() { return KB.rackM || (KB.rackM = luft(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.4, envMapIntensity: 1.2, transparent: true, opacity: 0.35, depthWrite: false, emissive: 0x000000, emissiveIntensity: 0 }), 'rack-glas')); }
+  function natAv(...arg) { const it = natAvG(...arg); let r; while (!(r = it.next()).done); return r.value; }
+  function* natAvG(B, mat, namn, skugga = true) {
     if (!B.p.length) return null;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3));
+    const g = new THREE.BufferGeometry(), stor = B.p.length > 600000;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); if (stor) yield;
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); if (stor) yield;
     if (B.u.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
     if (B.c.length) g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3));
-    g.computeBoundingSphere();
+    g.computeBoundingSphere(); if (stor) yield;
+    // stora sammanslagna nät delas i rutor om 70 m (efter triangelns mitt), var och en med egen omslutande sfär:
+    // då klipper kameran bort det som är utanför bilden (ett enda jättenät ritas alltid helt)
+    // (bara stora nät: varje ruta kostar ett ritanrop, så små rutor samlas i en gemensam rest)
+    if (g.boundingSphere.radius > 120 && B.p.length / 9 > 12000) {
+      const R = 110, rut0 = new Map(), nt = B.p.length / 9;
+      for (let t = 0, t0 = performance.now(); t < nt; t++) { if (!(t & 8191) && performance.now() - t0 > 12) { yield; t0 = performance.now(); } const q = t * 9, cx = (B.p[q] + B.p[q + 3] + B.p[q + 6]) / 3, cz = (B.p[q + 2] + B.p[q + 5] + B.p[q + 8]) / 3, k = Math.floor(cx / R) + ',' + Math.floor(cz / R); let L = rut0.get(k); if (!L) rut0.set(k, L = []); L.push(t); }
+      const rut = new Map(), rest = [];
+      for (const [k, L] of rut0) if (L.length < 2500) rest.push(...L); else rut.set(k, L);
+      if (rest.length) rut.set('rest', rest);
+      if (rut.size > 1) {
+        const grp = new THREE.Group(); grp.name = namn; grp.matrixAutoUpdate = false; let i = 0;
+        for (const L of rut.values()) {
+          const P = new Float32Array(L.length * 9), N = new Float32Array(L.length * 9), U = B.u.length ? new Float32Array(L.length * 6) : null, C = B.c.length ? new Float32Array(L.length * 9) : null;
+          L.forEach((t, j) => { for (let k = 0; k < 9; k++) { P[j * 9 + k] = B.p[t * 9 + k]; N[j * 9 + k] = B.n[t * 9 + k]; if (C) C[j * 9 + k] = B.c[t * 9 + k]; } if (U) for (let k = 0; k < 6; k++) U[j * 6 + k] = B.u[t * 6 + k]; });
+          const gt = new THREE.BufferGeometry(); gt.setAttribute('position', new THREE.BufferAttribute(P, 3)); gt.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+          if (U) gt.setAttribute('uv', new THREE.BufferAttribute(U, 2)); if (C) gt.setAttribute('color', new THREE.BufferAttribute(C, 3));
+          gt.computeBoundingSphere();
+          const o = new THREE.Mesh(gt, mat); o.name = namn + '-' + i++; o.matrixAutoUpdate = false; o.receiveShadow = true; o.castShadow = skugga; grp.add(o);
+          yield;
+        }
+        g.dispose(); return grp;
+      }
+    }
     const o = new THREE.Mesh(g, mat); o.name = namn; o.matrixAutoUpdate = false; o.receiveShadow = true; o.castShadow = skugga;
     return o;
   }
@@ -2997,9 +3029,10 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     const { modell, PL } = KB, w = Math.round(modell.b), h = Math.round(modell.h), N = w * h, MP = PL.m;
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(DATA.bas, 0, 0, w, h);
-    const px = x.getImageData(0, 0, w, h).data;
     yield;
+    // bilden ritas och läses i band (ett per steg: ingen enskild bit över ~50 ms)
+    const px = new Uint8ClampedArray(N * 4), BAND0 = Math.ceil(h / 14);
+    for (let j0 = 0; j0 < h; j0 += BAND0) { const hh = Math.min(BAND0, h - j0); const SB = DATA.basBM || DATA.bas; x.drawImage(SB, 0, j0 * SB.height / h, SB.width, hh * SB.height / h, 0, j0, w, hh); px.set(x.getImageData(0, j0, w, hh).data, j0 * w * 4); yield; }
     // sand ur bilden (kartKlass gamla regel: inte gräs, inte grått)
     const sand = new Uint8Array(N);
     for (let k = 0, q = 0; k < N; k++, q += 4) {
@@ -3011,7 +3044,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     const V = DATA.vagar || { vagar: [], ytor: [] };
     // radens egen körbana (radhus-ute, z −9 … −6,2) räknas som asfalt: ingen kantsten mellan den och radens gata
     const ra = PL.karta(-2, -8.3), rb = PL.karta(W + 2, -8.3);
-    const vagar = V.vagar.slice();   // (radens gata ligger nu själv rätt: ingen extra virtuell körbana som breddade den)
+    const vagar = V.vagar.filter(v => !v.gang), gangar = V.vagar.filter(v => v.gang);   // gang: promenader (smala, plattlagda, ingen kantsten)   // (radens gata ligger nu själv rätt: ingen extra virtuell körbana som breddade den)
     for (let k = 0; k + 1 < (V.vand || []).length; k += 2) vagar.push({ b: 14, p: [V.vand[k], V.vand[k + 1], V.vand[k] + 0.01, V.vand[k + 1]], vand: 1 });   // vändplaner, 7 m radie
     // C: meter utanför närmaste körbana (− på den); E: meter till närmaste ytkant
     const C = new Float32Array(N).fill(1e3), E = new Float32Array(N).fill(1e3), BAND = 10;
@@ -3057,7 +3090,11 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     yield;
     for (const r of YT) { const n = r.length; for (let k = 0; k < n; k += 2) yield* seg(r[k], r[k + 1], r[(k + 2) % n], r[(k + 3) % n], (TROTT + 4) / MP, E, 0); }
     // ihop: s = max(gata, yta), ytan hålls ~6 m från körbanan (trottoar + gräsremsa), allt 4 m från stranden
+    // promenaderna: avstånd utanför gångbanans kant (− på den)
+    const Gd = new Float32Array(N).fill(1e3);
+    for (const v of gangar) { const p = v.p, hw = v.b / 2; for (let k = 0; k + 3 < p.length; k += 2) yield* seg(p[k], p[k + 1], p[k + 2], p[k + 3], (hw + 4) / MP, Gd, hw); }
     const S = new Float32Array(N);
+    const RB = (() => { const q = [[-31, -9.5], [W + 24, -9.5], [-31, -3], [W + 24, -3]].map(([x2, z2]) => PL.karta(x2, z2)); return [Math.min(...q.map(v => v[0])) - 1, Math.max(...q.map(v => v[0])) + 1, Math.min(...q.map(v => v[1])) - 1, Math.max(...q.map(v => v[1])) + 1]; })();
     for (let j = 0; j < h; j++) {
       for (let i = 0; i < w; i++) {
         const k = j * w + i, ytaIn = inn[k * 4 + 3] > 127;
@@ -3066,10 +3103,40 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         if (s > -TROTT - 1.5) s = Math.min(s, KB.strand(i + 0.5, j + 0.5) - 4.0);
         // trottoar vid stranden (mindre än 5 m kvar till vattnet): gräs i stället, så att det blir asfalt, kantsten, gräs, sand, vatten
         if (s < 0 && s > -TROTT && KB.strand(i + 0.5, j + 0.5) < 5) s = -TROTT - 0.1;
+        // radens gata: kantstenen mot radhus-utes plattor ligger rakt i z = ZG0, parallellt med husen (kartans linje böljade)
+        if (i >= RB[0] && i <= RB[1] && j >= RB[2] && j <= RB[3]) { const [lx, lz] = PL.lok(i + 0.5, j + 0.5); if (lx > -31 && lx < W + 24 && lz > -9.5 && lz < -3) { const zk = ZG0 - 0.15, sA = lz - zk > -2 && lz - zk < 3.2 ? zk - lz : lz < zk ? Math.max(s, zk - lz) : Math.min(s, zk - lz); const u = Math.min(1, (lx + 31) / 7), t = u * u * (3 - 2 * u); s += (sA - s) * t; } }   // (kantlinjen = radhus-utes kantstens framsida)   // (exakt nära kanten: annars drar kartans större s kurvan i sågtand)
+        if (Gd[k] < 3 && s < -0.5) s = Math.max(s, Math.min(-0.5, -2.5 - Gd[k]));   // promenaden: plattor (−2,5 < s < 0), mjuk linjär kant
         S[k] = s;
       }
-      if (!(j % 40)) yield;
+      if (performance.now() - t0 > 15) { yield; t0 = performance.now(); }
     }
+    // husen står aldrig i gatan: under varje fotavtryck (+0,6 m) hålls fältet under −0,8 (kantstenen går runt hörnet)
+    for (const e of modell.hus) {
+      if (e[9] && e[9].bort) continue;
+      { const [lx, lz] = PL.lok(e[0], e[1]); if (iUte(lx, lz, 4) || framfor(lx, lz)) continue; }   // (husen som raden ersätter)
+      const [cx, cy, l, b, v] = e, a = v * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), hl = l / 2 + 0.6 / MP, hb = b / 2 + 0.6 / MP, rr = Math.hypot(hl, hb);
+      for (let j = Math.max(0, Math.floor(cy - rr)); j <= Math.min(h - 1, Math.ceil(cy + rr)); j++) for (let i = Math.max(0, Math.floor(cx - rr)); i <= Math.min(w - 1, Math.ceil(cx + rr)); i++) {
+        const qx = i + 0.5 - cx, qy = j + 0.5 - cy, pu = qx * ux + qy * uy, pv = -qx * uy + qy * ux;
+        if (Math.abs(pu) < hl && Math.abs(pv) < hb) { const k = j * w + i; if (S[k] > -0.8) S[k] = -0.8; }
+      }
+    }
+    for (const bl of modell.block || []) {   // kvarteren likaså (block 28 gick 0,5 m ut i gatan)
+      if (bl.typ === 'mark') continue;
+      const P = bl.p, n = P.length / 2, mg = 0.6 / MP; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (let k = 0; k < P.length; k += 2) { x0 = Math.min(x0, P[k]); x1 = Math.max(x1, P[k]); y0 = Math.min(y0, P[k + 1]); y1 = Math.max(y1, P[k + 1]); }
+      { const [lx, lz] = PL.lok((x0 + x1) / 2, (y0 + y1) / 2); if (iUte(lx, lz, 4) || framfor(lx, lz)) continue; }
+      for (let j = Math.max(0, Math.floor(y0 - mg)); j <= Math.min(h - 1, Math.ceil(y1 + mg)); j++) for (let i = Math.max(0, Math.floor(x0 - mg)); i <= Math.min(w - 1, Math.ceil(x1 + mg)); i++) {
+        const qx = i + 0.5, qy = j + 0.5; let inne = false, d = 1e9;
+        for (let a = 0, b = n - 1; a < n; b = a++) {
+          const ax = P[2 * a], ay = P[2 * a + 1], bx = P[2 * b], by = P[2 * b + 1];
+          if ((ay > qy) !== (by > qy) && qx < ax + (qy - ay) * (bx - ax) / (by - ay)) inne = !inne;
+          const ex = bx - ax, ey = by - ay, t = Math.max(0, Math.min(1, ((qx - ax) * ex + (qy - ay) * ey) / (ex * ex + ey * ey || 1)));
+          d = Math.min(d, Math.hypot(qx - ax - t * ex, qy - ay - t * ey));
+        }
+        if (inne || d < mg) { const k = j * w + i; if (S[k] > -0.8) S[k] = -0.8; }
+      }
+    }
+    yield;
     // texturen: R gräs, G avståndsfältet, B strandavståndet ((m + 4)·16), A sand (3×3 mjukad)
     const data = new Uint8Array(N * 4);
     for (let j = 0; j < h; j++) {
@@ -3078,9 +3145,9 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) ss += sand[Math.min(h - 1, Math.max(0, j + dj)) * w + Math.min(w - 1, Math.max(0, i + di))];
         const q = k * 4, s = S[k];
         const nv = KB.strand(i + 0.5, j + 0.5), sv = 1 - Math.min(1, Math.max(0, (nv - 14) / 8));   // sand bara vid stranden (inga sandfläckar mitt i gräsmattorna)
-        data[q] = 255; data[q + 1] = Math.max(0, Math.min(255, Math.round(128 + s * 40))); data[q + 2] = Math.max(0, Math.min(255, Math.round((nv + 4) * 16))); data[q + 3] = ss / 9 * 255 * sv;
+        data[q] = Gd[k] < 1.5 ? Math.round(255 * Math.min(1, Math.max(0, (Gd[k] + 0.5) / 2))) : 255; data[q + 1] = Math.max(0, Math.min(255, Math.round(128 + s * 40))); data[q + 2] = Math.max(0, Math.min(255, Math.round((nv + 4) * 16))); data[q + 3] = ss / 9 * 255 * sv;
       }
-      if (!(j % 60)) yield;
+      if (performance.now() - t0 > 15) { yield; t0 = performance.now(); }
     }
     const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
     tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = ANISO; tex.needsUpdate = true;
@@ -3089,7 +3156,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       return (S[k] * (1 - fx) + S[k + 1] * fx) * (1 - fy) + (S[k + w] * (1 - fx) + S[k + w + 1] * fx) * fy;
     };
     const gata = (bx, by) => f(bx, by) > -TROTT;
-    KB.klass = { tex, f, gata, w, h, vagar: V.vagar };
+    KB.klass = { tex, f, gata, w, h, vagar: V.vagar.filter(v => !v.gang) };
     STAT.radProbe = [-5, -6, -7, -8, -8.5, -9, -10, -12, -14, -15, -16, -17.5].map(z => { const [px, py] = PL.karta(20, z); return [z, Math.round(f(px, py) * 10) / 10]; });
     STAT.vagnat = { vagar: V.vagar.length, ytor: V.ytor.length };
   }
@@ -3114,21 +3181,21 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     {
       const mpb = modell.meterPerBp || 0.767;
       const val = (r, L) => { let q = r * L.reduce((a, b2) => a + b2[1], 0); for (const [v, w2] of L) { q -= w2; if (q <= 0) return v; } return L[L.length - 1][0]; };
-      const VAGG = [['#7b2a21', 30], ['#eeece4', 26], ['#e0cc93', 15], ['#93a3ae', 12], ['#c5c1b5', 9], ['#9fa98c', 8]];
-      const TAK = [['#7a3627', 40], ['#3b3e41', 30], ['#25272a', 18], ['#555b5d', 12]], TAK_FALU = [['#3b3e41', 50], ['#25272a', 35], ['#555b5d', 15]];
-      const STORA = [['#e6e1d6', 35], ['#d6c9b2', 20], ['#9a5a45', 20], ['#b9bab5', 15], ['#e9dfc3', 10]];
+      const VAGG = [['#f4f2ec', 30], ['#ebe7de', 25], ['#e2ddd2', 18], ['#d9d4c8', 12], ['#cbc1b2', 8], ['#d3d5d2', 7]];   // projektets nordiskt moderna familj (inga röda stugor eller gula villor)
+      const TAK = [['#c9cdd0', 35], ['#b5babd', 30], ['#dfe2e3', 20], ['#a3a8ab', 15]], TAK_FALU = TAK;   // ljust gråa, släta sadeltak (bild12)
+      const STORA = [['#efece5', 35], ['#e3ded3', 25], ['#d8d2c6', 20], ['#f5f4f0', 12], ['#cbc1b2', 8]];
       modell.hus = modell.hus.map(e => {
         const st = (e[9] && typeof e[9] === 'object') ? e[9] : {}, m2 = e[2] * e[3] * mpb * mpb, h0 = e[0] * 0.731 + e[1] * 1.37;
         const villa = !e[5] && m2 < 260 && (st.vaningar || 1) <= 2, ny = e.slice(); while (ny.length < 9) ny.push(0);
         if (villa) {
           const vagg = val(slump(h0 + 1), VAGG);
-          ny[9] = { ...st, taktyp: 'sadel', nockRiktning: st.taktyp === 'sadel' ? st.nockRiktning : null, vagg, tak: val(slump(h0 + 2), vagg === '#7b2a21' ? TAK_FALU : TAK), valm: slump(h0 + 3) < 0.26, villa: true };
-        } else ny[9] = { ...st, taktyp: 'platt', vagg: val(slump(h0 + 4), STORA), tak: '#4a4e51', villa: false };
+          ny[9] = { ...st, taktyp: 'sadel', nockRiktning: st.taktyp === 'sadel' ? st.nockRiktning : null, vagg, tak: val(slump(h0 + 2), vagg === '#7b2a21' ? TAK_FALU : TAK), valm: false, villa: true };
+        } else ny[9] = { ...st, taktyp: 'platt', vagg: val(slump(h0 + 4), STORA), tak: '#c4c8ca', villa: false };
         return ny;
       });
       // villorna får aldrig gå ihop: minst 4 m mellan husen (krymp båda lite i taget, annars bort med det minsta)
       {
-        const G = 4 / mpb, H = modell.hus;
+        const G = 2 / mpb, H = modell.hus;   // (2 m: illustrationens täta husgrupper ska stå kvar)
         const horn = e => { const a = e[4] * Math.PI / 180, c = Math.cos(a), s2 = Math.sin(a), l = e[2] / 2, b = e[3] / 2; return [[-l, -b], [l, -b], [l, b], [-l, b]].map(([u, v]) => [e[0] + u * c - v * s2, e[1] + u * s2 + v * c]); };
         const sd = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
         const inne = (p, P) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) if ((P[i][1] > p[1]) !== (P[j][1] > p[1]) && p[0] < (P[j][0] - P[i][0]) * (p[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
@@ -3145,8 +3212,8 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       }
       // kvarter och hallar (illustrationens vitgrå lådor): flerbostadshus i puts och tegel, hallar i faluröd eller
       // mörkgrå plåt och tjärat trä, mörka tak (taket ritas inte längre med illustrationens vita pixlar)
-      const KVARTER = [['#d9cfbd', 24], ['#8a4a3a', 22], ['#b89a6e', 14], ['#e3ddd0', 14], ['#7a4234', 10], ['#a7aea3', 8], ['#94543f', 8]];   // tegel i rödbrunt (inte platt orange)
-      const HALL = [['#6e2a22', 45], ['#4f5559', 35], ['#4a3b2e', 20]];
+      const KVARTER = [['#efece5', 30], ['#e5e1d8', 24], ['#dad5ca', 18], ['#f5f4f0', 14], ['#cbc1b2', 7], ['#d4d6d3', 7]];   // projektets vita/benvita/gråbeige familj med lite ljust trä
+      const HALL = [['#e4e6e6', 45], ['#eceeed', 35], ['#dcdfe0', 20]];   // de stora industrihallarna: ljusgrå
       // hallarnas gårdsplan: grus framför den längsta sidan (portarna), byggs med hallen (kvarterDetalj)
       if (DATA.vagar) for (const bl of modell.block) {
         if (bl.typ !== 'hall' || !bl.p || bl.p.length < 6) continue;
@@ -3157,7 +3224,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         if ((a[0] + b[0]) / 2 * nx + (a[1] + b[1]) / 2 * ny < cx * nx + cy * ny) { nx = -nx; ny = -ny; }
         // hallens portsida flyttas bakåt (hallen blir grundare, minst 15 m djup) tills gårdsplanen framför får plats:
         // 16 m grus från porten till trottoarens ytterkant (gatans halva bredd + 2,5 m). Bakom hallarna går gatorna tätt, så hela hallen kan inte flyttas.
-        const VV = DATA.vagar.vagar || [];
+        const VV = (DATA.vagar.vagar || []).filter(v => !v.gang);
         const klar = (x, y) => { let m = 1e9; for (const v of VV) { const p = v.p; for (let k = 0; k + 3 < p.length; k += 2) { const dx = p[k + 2] - p[k], dy = p[k + 3] - p[k + 1], t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (y - p[k + 1]) * dy) / (dx * dx + dy * dy || 1e-9))); m = Math.min(m, Math.hypot(x - p[k] - t * dx, y - p[k + 1] - t * dy) * mpb - v.b / 2 - 2.5); } } return m; };
         const nMin = Math.min(...P.map(p => p[0] * nx + p[1] * ny)), nMax = Math.max(...P.map(p => p[0] * nx + p[1] * ny)), dj = nMax - nMin;
         let fram = 1e9;
@@ -3170,7 +3237,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       }
       // kvarteren som riktiga lamellhus: minst 2 våningar (3 för de långa), aldrig låga utdragna lådor med en fönsterrad
       const vaningar = (bl, i) => { if (bl.typ === 'hall' || bl.typ === 'symbol' || bl.typ === 'mark') return bl.vaningar; const n0 = bl.vaningar != null ? bl.vaningar : Math.max(1, Math.round((bl.h || 1) * 1.6)); let L = 0; for (let k = 0; k + 3 < bl.p.length; k += 2) L = Math.max(L, Math.hypot(bl.p[k + 2] - bl.p[k], bl.p[k + 3] - bl.p[k + 1]) * mpb); return Math.max(n0, L > 30 ? 3 : 2 + (slump(i * 5.1 + 3) > 0.5 ? 1 : 0)); };
-      modell.block = modell.block.map((bl, i) => bl.typ === 'mark' ? bl : { ...bl, vaningar: vaningar(bl, i), vagg: val(slump(i * 7.3 + 11), bl.typ === 'hall' ? HALL : KVARTER), tak: bl.typ === 'hall' ? ['#3c4043', '#5b3a31', '#4d5256'][i % 3] : ['#45494c', '#3a3d40', '#5a4a44', '#55595c', '#6b3b30', '#4a4f47'][Math.floor(slump(i * 3.7 + 2) * 6)] });
+      modell.block = modell.block.map((bl, i) => bl.typ === 'mark' ? bl : { ...bl, vaningar: vaningar(bl, i), vagg: val(slump(i * 7.3 + 11), bl.typ === 'hall' ? HALL : KVARTER), tak: bl.typ === 'hall' ? ['#f2f4f5', '#e6e9ea', '#ffffff'][i % 3] : ['#d8dcde', '#c9cdd0', '#e6e8e9', '#bfc3c6', '#d2d4d5', '#b2b6b9'][Math.floor(slump(i * 3.7 + 2) * 6)]   /* (grustexturen mörkar: ljusa tak i bilden) */ });
     }
     const PL = kartPlats(modell);
     if (!PL) { console.warn('radhus-miljo: kartan saknar radens plats (modell.radhus / __radhusPlats)'); return; }
@@ -3212,13 +3279,13 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     PAAND.land = (x2, z) => { const [px, py] = PL.karta(x2, z); return !vatten(px, py); };
     Object.assign(KB, { modell, PL, vm, vatten, ram: { lok: PL.lok, m: PL.m, meter: PL.m / (modell.meterPerBp || PL.m), vrid: PL.vrid, y0: MARK_Y, b: modell.b, h: modell.h } });
     // kartans stil (karta-stil.js) med luftperspektiv
-    KB.stil = skapaKartStil(THREE, { renderer, illustration: DATA.ill });
+    KB.stil = skapaKartStil(THREE, { renderer, illustration: DATA.ill, prov: DATA.illBM });
     KB.stil.material.forEach((m, k) => luft(m, 'stil' + k));
     natt(NATT);
     yield;
     // texturer: kartans bild (marken), fotona för marken nära (delade med radhus-ute via radhus-material)
     const tx = (im, srgb) => { const t = new THREE.Texture(im); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; t.needsUpdate = true; return t; };
-    KB.basTex = tx(DATA.bas, true);
+    KB.basTex = DATA.basTexBM ? (() => { const t = tx(DATA.basTexBM, true); t.flipY = false; return t; })() : tx(DATA.bas, true);
     KB.foto = n => texMaterial(THREE, n, { renderer }).map;
     KB.g = new THREE.Group(); KB.g.name = 'bakgrund'; KB.g.userData.miljo = 'bakgrund'; grupp.add(KB.g);
     KB.lagg = o => { if (o) KB.g.add(o); return o; };
@@ -3287,6 +3354,8 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     if (idx.length) { const a = idx[0], c = idx[1], b2 = idx[2]; const ux = pos[c * 3] - pos[a * 3], uz = pos[c * 3 + 2] - pos[a * 3 + 2], vx = pos[b2 * 3] - pos[a * 3], vz = pos[b2 * 3 + 2] - pos[a * 3 + 2]; if (uz * vx - ux * vz < 0) for (let k = 0; k < idx.length; k += 3) { const t = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = t; } }
     geo.setIndex(idx); geo.computeVertexNormals(); geo.computeBoundingSphere();
+    // på land nästan uppåt: rutnätets små höjdsteg (centimeter) gav ljusa diagonala ränder och rutor i gräset i låg sol
+    { const nr = geo.attributes.normal.array; for (let k = 0; k < nr.length; k += 3) { if (pos[k + 1] < VY + 0.02) continue; nr[k] *= 0.25; nr[k + 2] *= 0.25; const l = Math.hypot(nr[k], nr[k + 1], nr[k + 2]) || 1; nr[k] /= l; nr[k + 1] /= l; nr[k + 2] /= l; } }
     yield;
     // kartbildens uv per meter (avbildningen är affin): för kantstenarnas grannprov
     const u0 = PL.karta(0, 0), ux = PL.karta(1, 0), uz = PL.karta(0, 1), du = (p, q) => [(q[0] - p[0]) / modell.b, -(q[1] - p[1]) / modell.h];
@@ -3305,9 +3374,10 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         float satF( vec3 c ) { return max( c.r, max( c.g, c.b ) ) - min( c.r, min( c.g, c.b ) ); }
         float vagF( vec3 c ) { float l = dot( c, LUM ); return ( 1.0 - smoothstep( 0.03, 0.06, satF( c ) ) ) * smoothstep( 0.05, 0.09, l ) * ( 1.0 - smoothstep( 0.26, 0.33, l ) ) * ( 1.0 - smoothstep( 0.0, 0.03, c.g - max( c.r, c.b ) ) ); }
         float gRough = -1.0;
-        float lada2( vec2 p, vec2 a, vec2 b ) { vec2 d = min( p - a, b - p ); return smoothstep( -1.5, 1.5, min( d.x, d.y ) ); }
+        float brusK( vec2 p ) { return fract( sin( dot( floor( p ), vec2( 12.9898, 78.233 ) ) ) * 43758.5 ); }
+        float lada2( vec2 p, vec2 a, vec2 b ) { vec2 d = min( p - a, b - p ); vec2 f = fract( p / 6.0 ), q = f * f * ( 3.0 - 2.0 * f ); vec2 c = floor( p / 6.0 ); float n = mix( mix( brusK( c ), brusK( c + vec2( 1, 0 ) ), q.x ), mix( brusK( c + vec2( 0, 1 ) ), brusK( c + vec2( 1, 1 ) ), q.x ), q.y ); return smoothstep( -4.0, 4.0, min( d.x, d.y ) + ( n - 0.5 ) * 5.0 ); }   // mjuk, oregelbunden kant (ingen rak linje i gräset)
         float kajGras( vec2 p ) { return max( max( lada2( p, vec2( ${(W + 18).toFixed(2)}, ${(ZK1 - 12).toFixed(2)} ), vec2( ${(W + 50).toFixed(2)}, ${(D + 4.3).toFixed(2)} ) ), lada2( p, vec2( -50.0, ${(ZK1 - 12).toFixed(2)} ), vec2( -18.0, ${(D + 4.3).toFixed(2)} ) ) ),
-          max( lada2( p, vec2( ${(W + 8).toFixed(2)}, ${(D - 1.7).toFixed(2)} ), vec2( ${(W + 18).toFixed(2)}, ${(D + 4.3).toFixed(2)} ) ), lada2( p, vec2( -18.0, ${(D - 1.7).toFixed(2)} ), vec2( -8.0, ${(D + 4.3).toFixed(2)} ) ) ) ); }   // (och remsan bakom promenadens ändar)
+          max( lada2( p, vec2( ${(W - 3).toFixed(2)}, ${(D - 1.7).toFixed(2)} ), vec2( ${(W + 18).toFixed(2)}, ${(D + 4.3).toFixed(2)} ) ), lada2( p, vec2( -18.0, ${(D - 1.7).toFixed(2)} ), vec2( 3.0, ${(D + 4.3).toFixed(2)} ) ) ) ); }   // (och remsan bakom promenadens ändar)
         vec3 fotoN( sampler2D t, vec2 p ) { return texture2D( t, p ).rgb / max( vec3( 0.01 ), texture2D( t, vec2( 0.5 ), 16.0 ).rgb ); }   // fotot delat med sitt medel
         ` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           {
@@ -3325,11 +3395,11 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
               float rest = 1.0 - asf - pa;
               float bg = smoothstep( 1.2, 1.45, kb.b / max( kb.r, 1e-3 ) ) * ( 1.0 - smoothstep( 2.6, 3.2, kb.b / max( kb.r, 1e-3 ) ) ) * step( kb.r, kb.g ) * ( 1.0 - smoothstep( 0.2, 0.3, dot( kb, LUM ) ) );   // blågrå stråk
               kb = mix( kb, vec3( 0.09, 0.125, 0.045 ) * ( 0.85 + 0.3 * brus( vVarld.xz / 17.0 ) ), max( vagF( kb ), bg ) * rest );
-              diffuseColor.rgb = kb * rest + vec3( 0.075, 0.077, 0.08 ) * asf + vec3( 0.19, 0.188, 0.18 ) * pa;
+              diffuseColor.rgb = kb * rest + vec3( 0.075, 0.077, 0.08 ) * asf + mix( vec3( 0.19, 0.188, 0.18 ), vec3( 0.42, 0.4, 0.36 ), 1.0 - Kl.r ) * pa;   // (R < 1: promenadens ljusa plattor)
             }
             if ( nara > 0.001 ) {
               vec3 kb = diffuseColor.rgb;
-              float sn = ( 1.0 - asf - pa ) * Kl.a, gr = 1.0 - asf - pa - sn;
+              float sn = ( 1.0 - asf - pa ) * Kl.a * smoothstep( 80.0, 120.0, avM ), gr = 1.0 - asf - pa - sn;   // (nära raden: gräsmatta ända fram till strandkanten, ingen sandplätt ur bilden)
               // radens egen mark (radhus-ute): gräs innanför (radhus-ute ritar sin mark ovanpå)
               vec2 w = vVarld.xz;
               vec2 dq = max( max( uRekt.xz - w, w - uRekt.yw ), 0.0 );
@@ -3356,15 +3426,17 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
               A = mix( A, vec3( 0.025, 0.026, 0.028 ), 0.85 * fog );
               gRough = mix( 0.95, 0.75, fog ) * asf + 0.95 * ( 1.0 - asf );
               vec3 P = mix( vec3( 0.2, 0.198, 0.19 ), min( texture2D( tPlatt, w / 1.0 ).rgb, vec3( 0.8 ) ) * 0.5, 0.7 );   // trottoarens betongplattor
+              P = mix( P, vec3( 0.44, 0.42, 0.38 ) * mix( vec3( 1.0 ), min( texture2D( tPlatt, w / 0.8 ).rgb, vec3( 0.9 ) ) * 1.6, 0.5 ), 1.0 - Kl.r );   // promenaden: ljus, varm plattsättning
               vec3 N = vec3( 0.26, 0.225, 0.165 ) * mix( vec3( 1.0 ), S, 0.35 );
               vec3 ut = G * gr + A * asf + P * pa + N * sn;
               // målad kantsten där den riktiga (kartKantsten, inom 150 m) inte finns
               float kant = ( 1.0 - smoothstep( 0.008, 0.02, abs( Kl.g - 0.5 ) ) ) * smoothstep( 220.0, 235.0, avM ) * ( 1.0 - om );
               ut = mix( ut, vec3( 0.3, 0.3, 0.29 ) * mix( vec3( 1.0 ), S, 0.3 ), kant );
-              // strandkanten: de sista 3–4 m land mot vattnet är sand (våt närmast vattnet), aldrig grå sten eller gräsflikar ur rutnätet
-              float sdT = Kl.b * 15.9375 - 4.0;
-              float strK = ( 1.0 - smoothstep( 3.0, 4.5, sdT ) ) * ( 1.0 - asf - pa );
-              vec3 Nv = mix( vec3( 0.21, 0.155, 0.09 ), vec3( 0.34, 0.265, 0.155 ), smoothstep( 0.0, 1.5, sdT ) ) * mix( vec3( 1.0 ), S, 0.12 );   // varm sand, våt närmast vattnet
+              // strandkanten (som illustrationen): gräset går ända ner, bara en smal, oregelbunden stenkant med mörka, våta
+              // stenar närmast vattnet (sjöns strandremsa lägger sin egen stenkant ovanpå); sand bara där kartbilden har sand
+              float sdT = Kl.b * 15.9375 - 4.0, kvS = brus( vVarld.xz / 2.7 + 7.0 );
+              float strK = 0.0 * kvS * sdT;   // (inga egna stenar vid strandkanten: sjöns smala stenkant ligger där; gräset går ner till den)
+              vec3 Nv = mix( vec3( 0.045, 0.044, 0.04 ), vec3( 0.12, 0.115, 0.1 ), smoothstep( 0.0, 0.6, sdT ) ) * mix( vec3( 1.0 ), S, 0.6 );   // våta, mörka stenar
               ut = mix( ut, Nv, strK );
               // vid kajens ändar (bakom sjöns svängda stränder): alltid gräs, ingen ljus sandremsa eller grå kil
               float gz = kajGras( vVarld.xz );
@@ -3375,7 +3447,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
             {
               float sdB = Kl.b * 15.9375 - 4.0, under = ( 1.0 - smoothstep( -0.6, 0.2, sdB ) ) * ( 1.0 - kajGras( vVarld.xz ) );   // vatten enligt kartans mask (inte höjden: rutnätets sluttningar på land blir aldrig sten)
               float bank = smoothstep( ${(VY - 0.12).toFixed(2)}, ${(VY - 0.4).toFixed(2)}, vVarld.y ) * under * ( 1.0 - asf - pa );   // bara under vattenytan
-              vec3 Sb = mix( vec3( 1.0 ), fotoN( tSten, vVarld.xz / 2.2 ), 0.25 ) * vec3( 0.2, 0.155, 0.1 );   // våt sandbotten (syns den där vattnet inte ritas är den sand, inte grå sten)
+              vec3 Sb = mix( vec3( 1.0 ), fotoN( tSten, vVarld.xz / 2.2 ), 0.25 ) * vec3( 0.12, 0.115, 0.085 );   // våt sandbotten (syns den där vattnet inte ritas är den sand, inte grå sten)
               diffuseColor.rgb = mix( diffuseColor.rgb, Sb, bank * max( nara, 0.6 ) );
               diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.72, 0.7, 0.62 ), smoothstep( ${(VY - 0.12).toFixed(2)}, ${(VY - 0.45).toFixed(2)}, vVarld.y ) * under );
             }
@@ -3392,7 +3464,11 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     // husens former och vilka som står i vattnet, i raden eller framför den (samma urval för instanserna)
     KB.former = modell.hus.map((e, i) => { const f = husForm(THREE, e, ram, i); f.dist = avst(f.x, f.z);
       { const st = e[9] || {}; if (f.taktyp === 'platt' && !st.villa && f.w * f.d > 180) { const n = Math.max(f.vaningar, Math.max(f.w, f.d) > 30 ? 3 : 2); if (n !== f.vaningar) { const ov = /^#(?:c|d|b)[0-9a-f]{5}$/i.test(st.vagg || '') && parseInt((st.vagg || '#000000').slice(1, 3), 16) > parseInt((st.vagg || '#000000').slice(3, 5), 16) * 1.25; e[9] = { ...st, vaningar: n, ...(ov ? { vagg: ['#8a4a3a', '#7f4434', '#94543f'][f.i % 3] } : {}) }; if (ov) f.vagg = new THREE.Color(e[9].vagg); f.vaningar = n;   /* (även de instansade husen längre bort, byggKartHus läser e[9]) */ f.vH = (STIL.sockel + n * STIL.vaningHus + STIL.bjalklag) * ram.meter; (STAT.husHojda = STAT.husHojda || []).push([Math.round(f.x), Math.round(f.z), n, Math.round(f.w), Math.round(f.d), Math.round(f.dist)]); } } }   // stora platta hus är lamellhus i 2–3 våningar, aldrig låga utdragna lådor
-      f.bort = iUte(f.x, f.z, Math.max(f.w, f.d) / 2) || framfor(f.x, f.z) || vatten(e[0], e[1]); return f; });
+      // (bort bara där huset faktiskt går in i radhus-utes mark: x −25 … W + 25,5, z från gatans bortre trottoar −15 till kajen;
+      //  husen på andra sidan radens gata och vid gavlarna står kvar som i illustrationen)
+      { const c = Math.abs(Math.cos(f.rot)), s2 = Math.abs(Math.sin(f.rot)), hx = c * f.w / 2 + s2 * f.d / 2, hz = s2 * f.w / 2 + c * f.d / 2;
+        f.bort = (f.x + hx > -25 && f.x - hx < W + 25.5 && f.z + hz > -15 && f.z - hz < ZK1 + 2) || framfor(f.x, f.z) || vatten(e[0], e[1]) || !!(e[9] && e[9].bort); }   // (bort i kartdatan: står i en gata, krock.py)
+      return f; });
     const nara = KB.former.filter(f => !f.bort && f.dist < 340).sort((a, b2) => a.dist - b2.dist).slice(0, NARA_HUS);
     // de stora platta lamellhusen inom 220 m ritas alltid i detalj (tegel, fönster per våning), inte som enkla instanser
     for (const f of KB.former) if (!f.bort && f.dist < 220 && f.taktyp === 'platt' && f.w * f.d > 180 && !nara.includes(f)) nara.push(f);
@@ -3407,8 +3483,10 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     KB.paviljong = pav ? [pav.x, pav.z] : null;
     STAT.paviljong = KB.paviljong && KB.paviljong.map(v => +v.toFixed(1));
     yield;
-    const M = ram.meter, B = { vagg: buf(), panel: buf(), glas: buf(), detalj: buf(), tak: buf() };
-    const BAGFARG = new THREE.Color('#e9e8e3'), KARM0 = new THREE.Color('#3c4247'), VITKARM = new THREE.Color('#eeede8'), HACK = [new THREE.Color('#2c4421'), new THREE.Color('#34502a'), new THREE.Color('#283d1f')], STAKET = new THREE.Color('#e9e7e0'), BLECK = new THREE.Color('#b8bcbe'), ROR = new THREE.Color('#5b6064'), SOCKEL = new THREE.Color(STIL.sockelFarg), Cv = new THREE.Color();
+    const M = ram.meter, B = { vagg: buf(), panel: buf(), glas: buf(), detalj: buf(), tak: buf(), rack: buf() };
+    // uddens tre lamellhus (platta tak, väster om raden) får takterrass, det närmaste också balkonger (bild12)
+    { const T = nara.filter(f => f.taktyp === 'platt' && !(modell.hus[f.i][9] || {}).villa && f.w * f.d > 180 && f.x < -40 && f.w >= f.d); KB.terrass = new Set(T.map(f => f.i)); KB.terrassNarmast = T.length ? T.reduce((a, f) => (f.dist < a.dist ? f : a)).i : -1; }
+    const TRALL = new THREE.Color('#a98a66'), BAGFARG = new THREE.Color('#e9e8e3'), KARM0 = new THREE.Color('#3c4247'), VITKARM = new THREE.Color('#eeede8'), HACK = [new THREE.Color('#2c4421'), new THREE.Color('#34502a'), new THREE.Color('#283d1f')], STAKET = new THREE.Color('#e9e7e0'), BLECK = new THREE.Color('#b8bcbe'), ROR = new THREE.Color('#5b6064'), SOCKEL = new THREE.Color(STIL.sockelFarg), Cv = new THREE.Color();
     for (const f of nara) {
       const c = Math.cos(f.rot), s = Math.sin(f.rot), y0 = MARK_Y, W2 = f.w / 2, D2 = f.d / 2, r = frö(1000 + f.i);
       const P = (lx, ly, lz) => [f.x + lx * c + lz * s, y0 + ly, f.z - lx * s + lz * c];
@@ -3439,6 +3517,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       if (f === pav) { paviljong(f, P, N, quad, lada, B); yield; continue; }
       const st = modell.hus[f.i][9] || {}, villa = !!st.villa, WB = villa ? B.panel : B.vagg, KARM = villa ? VITKARM : KARM0;   // villor: träpanel, vita foder
       const vagg = f.vagg, top = f.vH, sockH = f.sockelH, FH = STIL.vaningHus * M, n = f.vaningar;
+      const fin = !(f.dist > 110);   // bågar, bleck, lampor och husnummer bara där kameran kan komma nära (den håller sig inom 160 m från raden)
       // fasaderna: o = vänstra hörnet sett utifrån, t = åt höger, nr = utåt
       const FAS = [
         { o: [-W2, 0, D2], t: [1, 0, 0], nr: [0, 0, 1], L: f.w }, { o: [W2, 0, -D2], t: [-1, 0, 0], nr: [0, 0, -1], L: f.w },
@@ -3452,7 +3531,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         const fq = (Bk, u0, u1, ya, yb, ut, nr, uv, col) => quad(Bk, [pt(u0, ya, ut), pt(u1, ya, ut), pt(u1, yb, ut), pt(u0, yb, ut)], nr, uv, col);
         const vq = (u0, u1, ya, yb) => { if (u1 - u0 > 0.01 && yb - ya > 0.01) fq(WB, u0, u1, ya, yb, 0, F.nr, [[u0, ya], [u1, ya], [u1, yb], [u0, yb]], vagg); };
         // fönster per våning: ett per ~2,7 m; dörr(ar) i bottenvåningen på entrésidan (en per ~12 m)
-        const nw = Math.max(1, Math.floor((F.L - 0.6) / 2.7)), sp = F.L / nw, ww = Math.min(villa ? 1.35 : 1.25, sp * (villa ? 0.55 : 0.5));
+        const nw = Math.max(1, Math.floor((F.L - 0.6) / 2.7)), sp = F.L / nw, ww = Math.min(villa ? 1.9 : 1.25, sp * (villa ? 0.68 : 0.5));   // villorna: stora fönster
         const dorrar = new Set(); if (fi === dorrSida) { const nd = Math.max(1, Math.round(F.L / 12)); for (let k = 0; k < nd; k++) dorrar.add(Math.min(nw - 1, Math.floor((k + 0.5) * nw / nd))); }
         // sockeln: utstickande band runt huset
         fq(B.detalj, -0.06, F.L + 0.06, 0, sockH, 0.06, F.nr, null, SOCKEL);
@@ -3462,7 +3541,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
           for (let i = 0; i < nw; i++) {
             const uc = sp * (i + 0.5);
             if (!k && dorrar.has(i)) { op.push({ ua: uc - 0.55, ub: uc + 0.55, ya: sockH, yb: sockH + 2.15, dorr: true }); KB.dorrar.push({ p: P(...pt(uc, 0, 0.6)), n: N(...F.nr) }); }
-            else op.push({ ua: uc - ww / 2, ub: uc + ww / 2, ya: yA + 0.85, yb: Math.min(yB - 0.3, yA + 2.25), dorr: false });
+            else op.push({ ua: uc - ww / 2, ub: uc + ww / 2, ya: yA + (villa ? 0.5 : 0.85), yb: Math.min(yB - 0.3, yA + 2.25), dorr: false });
           }
           let cur = 0;
           for (const o of op) {
@@ -3471,7 +3550,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
             // glaset (atlas: 0 tänt fönster, 1 mörkt fönster, 2 dörr, 3 dörr med tänt glas) indraget i smygen
             const cell = o.dorr ? (slump(f.i * 7 + i0(fi, k)) < 0.5 ? 3 : 2) : (r() < 0.55 ? 0 : 1), U0 = cell / 4 + 0.004, U1 = (cell + 1) / 4 - 0.004;
             fq(B.glas, o.ua, o.ub, o.ya, o.yb, -dj, F.nr, [[U0, 0], [U1, 0], [U1, 1], [U0, 1]], Cv.setRGB(1, 1, 1));
-            {   // bågarna (fönster) eller dörrbladets ram, en bit framför glaset; mittpost i breda fönster; dörrhandtag
+            if (fin) {   // bågarna (fönster) eller dörrbladets ram, en bit framför glaset; mittpost i breda fönster; dörrhandtag
               const bb = o.dorr ? 0.09 : 0.055, ds = -dj + 0.035, BAGE = o.dorr ? KARM : BAGFARG;
               fq(B.detalj, o.ua, o.ub, o.ya, o.ya + bb, ds, F.nr, null, BAGE); fq(B.detalj, o.ua, o.ub, o.yb - bb, o.yb, ds, F.nr, null, BAGE);
               fq(B.detalj, o.ua, o.ua + bb, o.ya + bb, o.yb - bb, ds, F.nr, null, BAGE); fq(B.detalj, o.ub - bb, o.ub, o.ya + bb, o.yb - bb, ds, F.nr, null, BAGE);
@@ -3490,14 +3569,18 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
             fq(B.detalj, o.ua, o.ub, o.yb, o.yb + kb, 0.015, F.nr, null, KARM);
             if (!o.dorr) {
               // fönsterbleck
+              if (fin) {
               fq(B.detalj, o.ua - kb - 0.04, o.ub + kb + 0.04, o.ya - kb - 0.05, o.ya - kb, 0.08, F.nr, null, BLECK);
               quad(B.detalj, [pt(o.ua - kb - 0.04, o.ya - kb, 0), pt(o.ub + kb + 0.04, o.ya - kb, 0), pt(o.ub + kb + 0.04, o.ya - kb, 0.08), pt(o.ua - kb - 0.04, o.ya - kb, 0.08)], [0, 1, 0], null, BLECK);
+              }
             } else {
               // trappsteg framför dörren, vägglampa bredvid dörren och en husnummerskylt
               const a0 = o.ua - 0.25, a1 = o.ub + 0.25, sh = sockH;
+              if (fin) {
               fq(B.detalj, o.ub + kb + 0.18, o.ub + kb + 0.32, sh + 1.85, sh + 2.12, 0.1, F.nr, null, new THREE.Color('#2b2d30'));
               fq(B.detalj, o.ub + kb + 0.2, o.ub + kb + 0.3, sh + 1.9, sh + 2.06, 0.11, F.nr, null, new THREE.Color('#fff1cf'));
               fq(B.detalj, o.ua - kb - 0.5, o.ua - kb - 0.2, sh + 1.6, sh + 1.78, 0.03, F.nr, null, new THREE.Color('#1f3b63'));
+              }
               fq(B.detalj, a0, a1, 0, sh, 0.55, F.nr, null, SOCKEL);
               quad(B.detalj, [pt(a0, sh, 0), pt(a1, sh, 0), pt(a1, sh, 0.55), pt(a0, sh, 0.55)], [0, 1, 0], null, SOCKEL);
               quad(B.detalj, [pt(a0, 0, 0), pt(a0, sh, 0), pt(a0, sh, 0.55), pt(a0, 0, 0.55)], F.t.map(q => -q), null, SOCKEL);
@@ -3548,14 +3631,14 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         // nockpannor
         lada(B.tak, -xr - (valm ? 0 : 0.05), xr + (valm ? 0 : 0.05), top + tH - 0.04, top + tH + 0.1, -0.13, 0.13, Cv.copy(TAK).multiplyScalar(0.85).clone(), 'u');
         // skorsten (de flesta villor): murad eller svartplåt, strax bredvid nocken, med plåtkrön
-        if (slump(f.i + 41) < 0.75 && xr > 1.2) {
+        if (false) {   // (inga skorstenar: projektets moderna hus, bild12)
           const cx = (slump(f.i + 43) - 0.5) * xr * 1.2, sz = slump(f.i + 47) < 0.5 ? -1 : 1, SK = slump(f.i + 53) < 0.6 ? new THREE.Color('#8a4b3a') : new THREE.Color('#2f3133');
           lada(B.detalj, cx - 0.3, cx + 0.3, top + tH * 0.4, top + tH + 0.75, sz * 0.25, sz * 0.85, SK, 'u');
           lada(B.detalj, cx - 0.36, cx + 0.36, top + tH + 0.75, top + tH + 0.83, sz * 0.19, sz * 0.91, BLECK, 'u');
         }
       } else {
         // platt tak: sarg 0,5 m i fasadens färg, plåtkrön, takpapp innanför; stuprör i hörnen
-        const sa = 0.5, tj = 0.22, KRON = new THREE.Color('#6f7477'), PAPP = new THREE.Color('#34373a');
+        const sa = 0.5, tj = 0.22, KRON = new THREE.Color('#a7abad'), PAPP = new THREE.Color('#8a8e90');   // ljust tak som i illustrationen, inte svart papp
         for (const sd of [1, -1]) {
           const q = 0.012;   // sargens yttersida ligger strax innanför fasadens puts (som ritas nedan)
           lada(B.detalj, -W2 + q, W2 - q, top, top + sa, sd > 0 ? D2 - tj : -D2 + q, sd > 0 ? D2 - q : -D2 + tj, vagg, 'u');
@@ -3570,20 +3653,71 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         quad(WB, [[-W2, top - 0.01, -D2], [W2, top - 0.01, -D2], [W2, top + sa, -D2], [-W2, top + sa, -D2]], [0, 0, -1], [[0, top], [2 * W2, top], [2 * W2, top + sa], [0, top + sa]], vagg);
         quad(WB, [[W2, top - 0.01, -D2], [W2, top - 0.01, D2], [W2, top + sa, D2], [W2, top + sa, -D2]], [1, 0, 0], [[0, top], [2 * D2, top], [2 * D2, top + sa], [0, top + sa]], vagg);
         quad(WB, [[-W2, top - 0.01, -D2], [-W2, top - 0.01, D2], [-W2, top + sa, D2], [-W2, top + sa, -D2]], [-1, 0, 0], [[0, top], [2 * D2, top], [2 * D2, top + sa], [0, top + sa]], vagg);
+        // uddens lamellhus (bild12): indragen takvåning i trä och glas med takterrass mot vattnet, glasräcken,
+        // balkonger med glasräcke på vattensidan (det närmaste huset); billigt: några lådor och plan per hus
+        if (KB.terrass && KB.terrass.has(f.i)) {
+          const vid = s2 => { const p = P(0, 0, s2 * (D2 + 12)), [px, py] = KB.PL.karta(p[0], p[2]); return KB.strand(px, py); };
+          const sw = vid(1) < vid(-1) ? 1 : -1, TRA = new THREE.Color('#b08a62'), TRAM = new THREE.Color('#8f6c4a'), RAM = new THREE.Color('#d9dbdc'), MORK = new THREE.Color('#33404a');
+          const yT = top + 0.12, Hp = 3.0, inX = 2.2, ut = Math.min(3.6, D2 * 0.55);
+          const x0 = -W2 + inX, x1 = W2 - inX, zv = sw * (D2 - ut), zb = -sw * (D2 - 0.9);   // takvåningens fasad mot terrassen resp. baksidan
+          const zlo = Math.min(zv, zb), zhi = Math.max(zv, zb), uvW = (a0, a1, y0, y1) => [[a0, y0], [a1, y0], [a1, y1], [a0, y1]];
+          // väggar: stående träpanel (panelmaterialet med träets färg)
+          quad(B.panel, [[x0, yT, zv], [x1, yT, zv], [x1, yT + Hp, zv], [x0, yT + Hp, zv]], [0, 0, sw], uvW(x0, x1, yT, yT + Hp), TRA);
+          quad(B.panel, [[x0, yT, zb], [x1, yT, zb], [x1, yT + Hp, zb], [x0, yT + Hp, zb]], [0, 0, -sw], uvW(x0, x1, yT, yT + Hp), TRA);
+          for (const sx of [-1, 1]) { const xx = sx > 0 ? x1 : x0; quad(B.panel, [[xx, yT, zlo], [xx, yT, zhi], [xx, yT + Hp, zhi], [xx, yT + Hp, zlo]], [sx, 0, 0], uvW(zlo, zhi, yT, yT + Hp), TRA); }
+          // glaspartier mot terrassen: höga skjutdörrar (mörkt glas med ljus ram) var 2,4 m, och band på baksidan
+          for (let x = x0 + 0.6; x + 1.9 < x1 - 0.4; x += 2.4) {
+            quad(B.detalj, [[x, yT + 0.05, zv + sw * 0.02], [x + 1.9, yT + 0.05, zv + sw * 0.02], [x + 1.9, yT + 2.45, zv + sw * 0.02], [x, yT + 2.45, zv + sw * 0.02]], [0, 0, sw], null, MORK);
+            for (const [a0, a1, b0, b1] of [[x, x + 1.9, yT + 2.38, yT + 2.47], [x - 0.04, x + 0.05, yT + 0.05, yT + 2.47], [x + 1.85, x + 1.94, yT + 0.05, yT + 2.47], [x + 0.92, x + 0.98, yT + 0.05, yT + 2.4]])
+              quad(B.detalj, [[a0, b0, zv + sw * 0.04], [a1, b0, zv + sw * 0.04], [a1, b1, zv + sw * 0.04], [a0, b1, zv + sw * 0.04]], [0, 0, sw], null, RAM);
+          }
+          for (let x = x0 + 1.2; x + 1.4 < x1 - 0.8; x += 3.6) quad(B.detalj, [[x, yT + 1.0, zb - sw * 0.02], [x + 1.4, yT + 1.0, zb - sw * 0.02], [x + 1.4, yT + 2.3, zb - sw * 0.02], [x, yT + 2.3, zb - sw * 0.02]], [0, 0, -sw], null, MORK);
+          // tunt, ljust tak med utsprång över terrassen, och trätrall på terrassen
+          lada(B.detalj, x0 - 0.3, x1 + 0.3, yT + Hp, yT + Hp + 0.22, Math.min(zb, zv + sw * 1.2) - (sw < 0 ? 0 : 0.3), Math.max(zb, zv + sw * 1.2) + (sw > 0 ? 0 : 0.3), RAM);
+          const zt0 = Math.min(zv, sw * (D2 - 0.25)), zt1 = Math.max(zv, sw * (D2 - 0.25));
+          quad(B.detalj, [[-W2 + 0.3, yT + 0.06, zt0], [W2 - 0.3, yT + 0.06, zt0], [W2 - 0.3, yT + 0.06, zt1], [-W2 + 0.3, yT + 0.06, zt1]], [0, 1, 0], null, TRA);
+          for (let x = -W2 + 0.6; x < W2 - 0.5; x += 0.55) quad(B.detalj, [[x, yT + 0.065, zt0], [x + 0.025, yT + 0.065, zt0], [x + 0.025, yT + 0.065, zt1], [x, yT + 0.065, zt1]], [0, 1, 0], null, TRAM);
+          // glasräcke runt takets kant (ovanpå sargen) på terrassens tre sidor, med smal ledstång
+          const yr = top + sa + 0.05, zE = sw * (D2 - 0.1);
+          quad(B.rack, [[-W2 + 0.1, yr, zE], [W2 - 0.1, yr, zE], [W2 - 0.1, yr + 1.0, zE], [-W2 + 0.1, yr + 1.0, zE]], [0, 0, sw], null, Cv.setRGB(0.78, 0.86, 0.9));
+          lada(B.detalj, -W2 + 0.08, W2 - 0.08, yr + 1.0, yr + 1.05, zE - 0.03, zE + 0.03, RAM);
+          for (const sx of [-1, 1]) { const xx = sx * (W2 - 0.1); quad(B.rack, [[xx, yr, zt0], [xx, yr, zt1], [xx, yr + 1.0, zt1], [xx, yr + 1.0, zt0]], [sx, 0, 0], null, Cv.setRGB(0.78, 0.86, 0.9)); lada(B.detalj, xx - 0.03, xx + 0.03, yr + 1.0, yr + 1.05, zt0, zt1, RAM); }
+          // balkonger på vattensidan: platta 1,5 m ut, glasräcke, trägolv; två per våning ovanför bottenvåningen (bara det närmaste huset)
+          if (KB.terrassNarmast === f.i) {
+            const sockH2 = f.sockelH, FH2 = STIL.vaningHus * M;
+            for (let k = 1; k < n; k++) {
+              const yb = sockH2 + k * FH2 - 0.05;
+              for (let x = -W2 + 3; x + 4.2 < W2 - 2; x += 8.5) {
+                const za2 = sw * D2, zc = sw * (D2 + 1.5), zlo2 = Math.min(za2, zc), zhi2 = Math.max(za2, zc);
+                lada(B.detalj, x, x + 4.2, yb - 0.18, yb, zlo2, zhi2, RAM);
+                quad(B.detalj, [[x + 0.05, yb + 0.005, zlo2], [x + 4.15, yb + 0.005, zlo2], [x + 4.15, yb + 0.005, zhi2], [x + 0.05, yb + 0.005, zhi2]], [0, 1, 0], null, TRA);
+                quad(B.rack, [[x, yb, zc], [x + 4.2, yb, zc], [x + 4.2, yb + 1.0, zc], [x, yb + 1.0, zc]], [0, 0, sw], null, Cv.setRGB(0.78, 0.86, 0.9));
+                for (const xx of [x, x + 4.2]) quad(B.rack, [[xx, yb, zlo2], [xx, yb, zhi2], [xx, yb + 1.0, zhi2], [xx, yb + 1.0, zlo2]], [xx === x ? -1 : 1, 0, 0], null, Cv.setRGB(0.78, 0.86, 0.9));
+                lada(B.detalj, x, x + 4.2, yb + 1.0, yb + 1.04, zc - 0.03, zc + 0.03, RAM);
+              }
+            }
+          }
+          STAT.terrass = (STAT.terrass || 0) + 1;
+        }
       }
       // trädgården (villor): klippt häck eller vitt staket längs tomtgränsen bakom och vid sidorna, aldrig på gata,
       // trottoar, i vattnet eller i ett grannhus
       if (villa) {
-        const bak = [1, 0, 3, 2][dorrSida], Fb = FAS[bak], av = 4.5, hack = slump(f.i + 61) < 0.68, Ch = HACK[f.i % 3];
+        const bak = [1, 0, 3, 2][dorrSida], Fb = FAS[bak], av = 4.5, hack = true,   /* klippt häck, inga staket */ Ch = HACK[f.i % 3];
+        const GRANN = KB.former.filter(g2 => g2 !== f && !g2.bort && Math.abs(g2.x - f.x) < 50 && Math.abs(g2.z - f.z) < 50);   // (grannarna en gång per hus, inte per staketstolpe)
         const fri = (lx, lz) => {
           const q = P(lx, 0, lz); if (!PAAND.land(q[0], q[2])) return false;
           const [kx, ky] = KB.PL.karta(q[0], q[2]); if (KB.klass && KB.klass.f(kx, ky) > -TROTT - 0.6) return false;
-          for (const g2 of KB.former) { if (g2 === f || Math.abs(g2.x - q[0]) > 30 || Math.abs(g2.z - q[2]) > 30) continue; const c2 = Math.cos(g2.rot), s2 = Math.sin(g2.rot), dx = q[0] - g2.x, dz = q[2] - g2.z; if (Math.abs(dx * c2 - dz * s2) < g2.w / 2 + 1 && Math.abs(dx * s2 + dz * c2) < g2.d / 2 + 1) return false; }
+          for (const g2 of GRANN) { if (Math.abs(g2.x - q[0]) > 30 || Math.abs(g2.z - q[2]) > 30) continue; const c2 = Math.cos(g2.rot), s2 = Math.sin(g2.rot), dx = q[0] - g2.x, dz = q[2] - g2.z; if (Math.abs(dx * c2 - dz * s2) < g2.w / 2 + 1 && Math.abs(dx * s2 + dz * c2) < g2.d / 2 + 1) return false; }
           return true;
         };
         // tomtgränsen i husets lokala plan: bakom (fasaden Fb ut av m) och två sidor ut till fasadlinjen
         const ut = Fb.nr, tt = Fb.t, o0 = [Fb.o[0] + ut[0] * av - tt[0] * 2, Fb.o[2] + ut[2] * av - tt[2] * 2], L0 = Fb.L + 4;
         const strackor = [[o0, tt, L0], [o0, [-ut[0], 0, -ut[2]], av + 1.5], [[o0[0] + tt[0] * L0, o0[1] + tt[2] * L0], [-ut[0], 0, -ut[2]], av + 1.5]];
+        // liten trätrall mot trädgården (bild12): 2,4 m ut från baksidan längs husets mittersta 60 %, 0,18 m hög
+        { const u0 = Fb.L * 0.2, u1 = Fb.L * 0.8, q = [[Fb.o[0] + tt[0] * u0, Fb.o[2] + tt[2] * u0], [Fb.o[0] + tt[0] * u1 + ut[0] * 2.4, Fb.o[2] + tt[2] * u1 + ut[2] * 2.4]];
+          const xa = Math.min(q[0][0], q[1][0]), xb = Math.max(q[0][0], q[1][0]), za = Math.min(q[0][1], q[1][1]), zb = Math.max(q[0][1], q[1][1]);
+          if (fri((xa + xb) / 2 + ut[0] * 1.2, (za + zb) / 2 + ut[2] * 1.2)) lada(B.detalj, xa, xb, 0, 0.18, za, zb, TRALL, 'u'); }
         for (const [p0, r0, Ls] of strackor) {
           for (let u = 0; u < Ls - 0.05; u += 1.0) {
             const u1 = Math.min(Ls, u + 1.0), xa = p0[0] + r0[0] * u, za = p0[1] + r0[2] * u, xb = p0[0] + r0[0] * u1, zb = p0[1] + r0[2] * u1;
@@ -3640,7 +3774,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
           vec3 tg = diffuseColor.rgb * vec3( 0.82, 0.72, 0.7 ) * ( 0.84 + 0.3 * nn * fade + 0.15 * ( 1.0 - fade ) );   // rödbrunt, inte platt orange
           diffuseColor.rgb = mix( diffuseColor.rgb, mix( tg, vec3( 0.36, 0.34, 0.31 ), fogT * 0.8 ), tegel ); }`);
     });
-    const detM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.05, envMapIntensity: 0.5 });
+    const detM = luft(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.05, envMapIntensity: 0.5 }), 'nara-det');
     // villornas lockpanel (målad, hörnfärgen = husets färg) och takpannor: ritade dukar, 1,2 m per ruta
     const PANEL = duk(256, 256, (x, w, h) => {
       x.fillStyle = '#e4e4e2'; x.fillRect(0, 0, w, h);
@@ -3667,15 +3801,15 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       }
     });
     TEGEL.repeat.set(1 / 1.2, 1 / 1.2);
-    const panelM = new THREE.MeshStandardMaterial({ map: PANEL, bumpMap: PANEL, bumpScale: 1.2, vertexColors: true, roughness: 0.82, envMapIntensity: 0.45 });
-    const tegelM = new THREE.MeshStandardMaterial({ map: TEGEL, bumpMap: TEGEL, bumpScale: 1.5, vertexColors: true, roughness: 0.78, envMapIntensity: 0.4 });
+    const panelM = luft(new THREE.MeshStandardMaterial({ map: PANEL, bumpMap: PANEL, bumpScale: 1.2, vertexColors: true, roughness: 0.82, envMapIntensity: 0.45 }), 'panel');
+    const tegelM = luft(new THREE.MeshStandardMaterial({ map: TEGEL, bumpMap: TEGEL, bumpScale: 1.5, vertexColors: true, roughness: 0.78, envMapIntensity: 0.4 }), 'tegel');
     yield;
     GLAS = new THREE.MeshStandardMaterial({ map: glasAtlas(false), emissiveMap: glasAtlas(true), emissive: 0xffb86a, emissiveIntensity: 0, roughness: 0.12, metalness: 0.35, envMapIntensity: 1.1 });
     KB.naraMat = [putsM, panelM, tegelM, detM, GLAS];
     natt(NATT);
     yield;
     const g = new THREE.Group(); g.name = 'karta-nara-hus';
-    for (const [b2, m, nm] of [[B.vagg, putsM, 'nara-hus-vagg'], [B.panel, panelM, 'nara-hus-panel'], [B.tak, tegelM, 'nara-hus-tak'], [B.detalj, detM, 'nara-hus-detalj'], [B.glas, GLAS, 'nara-hus-glas']]) { const o = natAv(b2, m, nm, nm !== 'nara-hus-glas'); if (o) g.add(o); yield; }
+    for (const [b2, m, nm] of [[B.vagg, putsM, 'nara-hus-vagg'], [B.panel, panelM, 'nara-hus-panel'], [B.tak, tegelM, 'nara-hus-tak'], [B.detalj, detM, 'nara-hus-detalj'], [B.glas, GLAS, 'nara-hus-glas'], [B.rack, rackGlas(), 'nara-hus-rack']]) { const o = yield* natAvG(b2, m, nm, !/glas|rack/.test(nm)); if (o) g.add(o); yield; }
     KB.lagg(g);
   }
   // ---- paviljongen/kaféet ytterst på udden: sockel, glasfasad med poster och tvärposter, dörr med handtag,
@@ -3796,11 +3930,13 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
   function* kartKantsten() {
     if (!KB.klass || !KB.markY) return;
     const MY = KB.gridY || KB.markY;
+    const TRADN = (KB.modell.trad || []).map(t => { const [x, z] = KB.PL.lok(t[0], t[1]); return [x, z, Math.max(1.8, (t[2] || 3) * KB.PL.m)]; }).filter(([x, z]) => avst(x, z) < 260);   // kartans träd (växterna planteras ur dem)
     const { PL } = KB, { f, gata, w, h } = KB.klass, RK = 230, [cbx, cby] = PL.karta(MITT[0], MITT[1]), rbp = RK / PL.m + 4;
     const i0 = Math.max(0, Math.floor(cbx - rbp)), i1 = Math.min(w - 2, Math.ceil(cbx + rbp)), j0 = Math.max(0, Math.floor(cby - rbp)), j1 = Math.min(h - 2, Math.ceil(cby + rbp));
     const V = (i, j) => f(i + 0.5, j + 0.5);
     const pts = new Map(), adj = new Map(), seg = [];
     const pnt = (id, x, y) => { if (!pts.has(id)) pts.set(id, [x, y]); };
+    let tq = performance.now();   // (bitarna hålls korta: yield efter ~15 ms)
     const kant = (id, s2) => { if (!adj.has(id)) adj.set(id, []); adj.get(id).push(s2); };
     for (let j = j0; j < j1; j++) {
       for (let i = i0; i < i1; i++) {
@@ -3816,7 +3952,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         const par = ks.length === 2 ? [[ks[0], ks[1]]] : ((a + b + c + d) / 4 > 0) === (a > 0) ? [[0, 1], [2, 3]] : [[0, 3], [1, 2]];
         for (const [p1, p2] of par) { const sI = seg.length; seg.push([e[p1], e[p2]]); kant(e[p1], sI); kant(e[p2], sI); }
       }
-      if (!(j % 40)) yield;
+      if (performance.now() - tq > 15) { yield; tq = performance.now(); }
     }
     // kedjor
     const anv = new Uint8Array(seg.length), kedjor = [];
@@ -3832,14 +3968,17 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         }
       }
       kedjor.push(ked.map(id => pts.get(id)));
+      if (performance.now() - tq > 15) { yield; tq = performance.now(); }
     }
     yield;
     // Chaikin två gånger, till världen, omlagd var 1,4 m, delad där kurvan lämnar land eller kommer in i radens mark
     const radYta = (x, z) => x > -5 && x < W + 5 && z > ZG0 - 0.05 && z < ZK1 + 2;   // radhus-utes egen mark och körbana
-    const okP = (x, z) => avst(x, z) < RK && !radYta(x, z) && !framfor(x, z) && PAAND.land(x, z) && (() => { const [px, py] = PL.karta(x, z); return KB.strand(px, py) > 4; })();
+    const okP = (x, z) => avst(x, z) < RK && !radYta(x, z) && !(x > -2.05 && x < W + 2.05 && z > ZG0 - 0.4 && z < ZK1 + 2) &&   // (radhus-utes kantsten tar vid i x −2)
+       !framfor(x, z) && PAAND.land(x, z) && (() => { const [px, py] = PL.karta(x, z); return KB.strand(px, py) > 4; })();
     const linjer = [];
     for (let L0 of kedjor) {
       if (L0.length < 4) continue;
+      if (performance.now() - tq > 15) { yield; tq = performance.now(); }
       for (let it = 0; it < 2; it++) { const L1 = [L0[0]]; for (let k = 0; k < L0.length - 1; k++) { const [ax, ay] = L0[k], [bx, by] = L0[k + 1]; L1.push([ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25], [ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75]); } L1.push(L0[L0.length - 1]); L0 = L1; }
       const Wd = L0.map(([bx, by]) => PL.lok(bx, by));
       let acc = 0, cur = [];
@@ -3882,6 +4021,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       }
       if (!dr.paviljong) {   // brevlåda på stolpe vid infartens ände, på tomtsidan av trottoaren
         const mx = dx + nx * Math.max(0.3, s1 - 0.5) + tx * (bw + 0.45), mz = dz + nz * Math.max(0.3, s1 - 0.5) + tz * (bw + 0.45), my = MY(mx, mz), rot = Math.atan2(nx, nz);
+        if (fv(mx, mz) > -0.4) { /* (aldrig på körbanan) */ } else
         lador.push([mx, my, mz, rot, 0.07, 1.0, 0.07, STOLPE], [mx - nx * 0.12, my + 1.0, mz - nz * 0.12, rot, 0.32, 0.24, 0.45, BREV[Math.floor(slump(Math.round(dx * 7 + dz * 13)) * BREV.length)]]);
       }
     }
@@ -3912,7 +4052,8 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
           let kors = false; for (const d of [-8, 8]) { const tx = L[Math.max(0, Math.min(n - 1, k + Math.sign(d) * 4))]; if (fv(tx[0] + Np[k][0] * 3, tx[1] + Np[k][1] * 3) > -0.5) kors = true; } if (kors) continue;
         }
         const o = PWs[k] - 0.35, lx = L[k][0] + Np[k][0] * o, lz = L[k][1] + Np[k][1] * o, ly = Hs[k] + 0.12, rot = Math.atan2(-Np[k][0], -Np[k][1]);
-        if (radYta(lx, lz) || lador.length > 4000) continue;
+        if (radYta(lx, lz) || lador.length > 4000 || TRADN.some(([tx2, tz2, tr]) => Math.hypot(tx2 - lx, tz2 - lz) < tr + 0.6)) continue;   // (ingen lykta i en trädkrona)
+        (KB.lyktor = KB.lyktor || []).push([Math.round(lx * 100) / 100, Math.round(lz * 100) / 100]);   // (för växterna: inga träd i lyktornas ljus)
         lador.push([lx, ly, lz, rot, 0.13, 0.5, 0.13, LYKTA], [lx, ly, lz, rot, 0.09, 5.6, 0.09, LYKTA],
           [lx - Np[k][0] * 0.55, ly + 5.55, lz - Np[k][1] * 0.55, rot, 0.07, 0.07, 1.15, LYKTA],
           [lx - Np[k][0] * 1.05, ly + 5.42, lz - Np[k][1] * 1.05, rot, 0.26, 0.12, 0.55, LYKTA], [lx - Np[k][0] * 1.05, ly + 5.4, lz - Np[k][1] * 1.05, rot, 0.2, 0.03, 0.45, LJUS]);
@@ -3930,7 +4071,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
           quadW(A, Bq, C, D2, nor[q], uv, col[q]);
         });
       }
-      if (!(++nLin % 8)) yield;
+      ++nLin; if (performance.now() - tq > 15) { yield; tq = performance.now(); }
     }
     const mat = luft(texMaterial(THREE, 'marksten', { renderer, meter: 1.0, ton: '#ffffff', k: 0.55, nor: 0.5, vertexColors: true, roughness: 0.85, envMapIntensity: 0.3 }), 'kantsten');
     const o = natAv(B, mat, 'karta-kantsten', false); if (o) KB.lagg(o);
@@ -3953,6 +4094,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       }
       yield;
     }
+    KB.lador = lador;   // (granskning: krockkontroll)
     for (const [x0, y0, z0, r, sx, sy, sz, col] of lador) {   // lådor (vridna runt y) för brevlådorna
       const c = Math.cos(r), s_ = Math.sin(r), P = (lx, ly, lz) => [x0 + lx * c + lz * s_, y0 + ly, z0 - lx * s_ + lz * c], N = (nx, nz) => [nx * c + nz * s_, 0, -nx * s_ + nz * c];
       const a = sx / 2, b = sz / 2, f4 = (q, n) => { tri3(BL, q[0], q[1], q[2], n, [0, 0], [0, 0], [0, 0], col); tri3(BL, q[0], q[2], q[3], n, [0, 0], [0, 0], [0, 0], col); };
@@ -3994,14 +4136,16 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
         barn(w / 2 - 50, 330, 1.25); barn(w / 2 + 62, 350, 1.0); }),
       bak: tex(64, 64, (x) => { x.fillStyle = '#8d9196'; x.fillRect(0, 0, 64, 64); }),
     };
+    yield;   // (skyltarnas dukar är ritade; resten i egna steg)
     const namnTex = namn => tex(1024, 256, (x, w, h) => { x.fillStyle = '#fff'; RUND(x, w, h, 26); x.fill(); x.fillStyle = '#0a5bb5'; x.save(); x.translate(12, 12); RUND(x, w - 24, h - 24, 18); x.fill(); x.restore();
       x.fillStyle = '#fff'; x.font = 'bold 132px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = 132; while (x.measureText(namn).width > w - 90 && fs > 60) { fs -= 6; x.font = `bold ${fs}px Arial, Helvetica, sans-serif`; } x.fillText(namn, w / 2, h / 2 + 6); });
-    const STOLPE = new THREE.MeshStandardMaterial({ color: '#8a8e92', roughness: 0.45, metalness: 0.6 }), BAK = new THREE.MeshStandardMaterial({ color: '#8d9196', roughness: 0.6, metalness: 0.4 });
+    const STOLPE = luft(new THREE.MeshStandardMaterial({ color: '#8a8e92', roughness: 0.45, metalness: 0.6 }), 'stolpe'), BAK = luft(new THREE.MeshStandardMaterial({ color: '#8d9196', roughness: 0.6, metalness: 0.4 }), 'bak');
     const stolpG = new THREE.CylinderGeometry(0.03, 0.03, 1, 10), plan = new THREE.PlaneGeometry(1, 1);
     const grp = new THREE.Group(); grp.name = 'karta-vagmarken';
     const baksida = new Map(), bakFor = m => { if (!baksida.has(m)) { const src = m.image, c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#8d9196'; x.fillRect(0, 0, c.width, c.height);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; baksida.set(m, new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.6, metalness: 0.4 })); } return baksida.get(m); };
-    const platS = (m, w, h, y, x, z, ry, dy = 0) => { const fr = new THREE.Mesh(plan, new THREE.MeshStandardMaterial({ map: m, roughness: 0.42, metalness: 0.05, alphaTest: 0.5 }));
+    const framsida = new Map(), framFor = m => { if (!framsida.has(m)) framsida.set(m, new THREE.MeshStandardMaterial({ map: m, roughness: 0.42, metalness: 0.05, alphaTest: 0.5 })); return framsida.get(m); };
+    const platS = (m, w, h, y, x, z, ry, dy = 0) => { const fr = new THREE.Mesh(plan, framFor(m));
       fr.scale.set(w, h, 1); fr.position.set(x, y + dy, z); fr.rotation.y = ry; grp.add(fr);
       const bk = new THREE.Mesh(plan, bakFor(m)); bk.scale.set(w * 0.98, h * 0.98, 1); bk.position.set(x - Math.sin(ry) * 0.012, y + dy, z - Math.cos(ry) * 0.012); bk.rotation.y = ry + Math.PI; grp.add(bk); };
     // skylt vid (x, z) som möter trafik som färdas i riktning (tx, tz); typer uppifrån och ned
@@ -4025,14 +4169,16 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     const namnFor = new Map(); let nNamn = 0; const gatnamn = i => { if (V[i].rad) return 'Kajgatan'; if (!namnFor.has(i)) namnFor.set(i, NAMN[(nNamn++ + 2) % NAMN.length]); return namnFor.get(i); };
     // T-korsningar inom 220 m: den mindre gatans ände ligger i den större gatans mittlinje
     const korsn = [];
-    L.forEach((P, i) => {
+    for (let i = 0; i < L.length; i++) {
+      const P = L[i]; if (i % 6 === 5) yield;
+      if (V[i].b > 12) continue;   // (breda ytor som vändplatsen på udden får ingen väjningsskylt)
       for (const ande of [0, 1]) {
         const E = ande ? P[P.length - 1] : P[0]; if (avst(E[0], E[1]) > 220) continue;
         let bj = -1, bd = 1e9; L.forEach((Q, j) => { if (j === i) return; const d = avstLinje(E, Q); if (d < bd) { bd = d; bj = j; } });
         if (bj < 0 || bd > 2.5) continue;
         korsn.push({ i, j: bj, ande, d: avst(E[0], E[1]) });
       }
-    });
+    }
     korsn.sort((a, b) => a.d - b.d);
     for (const k of korsn.slice(0, 9)) {
       const P = L[k.i], Ln = langd(P), bi = V[k.i].b, bj = V[k.j].b;
@@ -4052,7 +4198,33 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     // Lekande barn: mitt på de två närmaste smala villagatorna (minst 60 m långa)
     const villa = L.map((P, i) => ({ i, P, Ln: langd(P) })).filter(o => !V[o.i].rad && V[o.i].b < 6.1 && o.Ln > 60).map(o => ({ ...o, d: (() => { const [x, z] = vid(o.P, o.Ln / 2); return avst(x, z); })() })).filter(o => o.d < 240).sort((a, b) => a.d - b.d).slice(0, 2);
     for (const o of villa) { const [x, z, tx, tz] = vid(o.P, o.Ln * 0.35); skylt(x - tz * (V[o.i].b / 2 + 0.5), z + tx * (V[o.i].b / 2 + 0.5), tx, tz, ['barn']); }
-    KB.lagg(grp); STAT.skyltar = antal;
+    // ett nät per material (skyltarna var ~70 egna ritanrop: stolpar, fram- och baksidor)
+    { const per = new Map(); grp.children.forEach(o => { o.updateMatrix(); if (!per.has(o.material)) per.set(o.material, []); per.get(o.material).push(o); });
+      const ny = new THREE.Group(); ny.name = 'karta-vagmarken';
+      // alla skyltbilder i en atlas (fram- och baksidor ett material var): uv läggs om till sin ruta
+      const texter = [...new Set([...framsida.keys()])], AW = 2048, AH = 1024, ruta = new Map();
+      { let x0 = 16, y0 = 16, radH = 0;
+        for (const t of texter) { const kv = t.image.width === t.image.height, w2 = kv ? 256 : 512, h2 = kv ? 256 : 128;
+          if (x0 + w2 > AW - 16) { x0 = 16; y0 += radH + 32; radH = 0; }
+          ruta.set(t, [x0, y0, w2, h2]); x0 += w2 + 32; radH = Math.max(radH, h2); } }
+      const atlasC = document.createElement('canvas'); atlasC.width = AW; atlasC.height = AH; { const x = atlasC.getContext('2d'); for (const [t, [x0, y0, w2, h2]] of ruta) x.drawImage(t.image, x0, y0, w2, h2); }
+      const bakC = document.createElement('canvas'); bakC.width = AW; bakC.height = AH; { const x = bakC.getContext('2d'); x.drawImage(atlasC, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#8d9196'; x.fillRect(0, 0, AW, AH); }
+      const atex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+      const FRAM = luft(new THREE.MeshStandardMaterial({ map: atex(atlasC), roughness: 0.42, metalness: 0.05, alphaTest: 0.5 }), 'fram'), BAKM = luft(new THREE.MeshStandardMaterial({ map: atex(bakC), roughness: 0.6, metalness: 0.4, alphaTest: 0.5 }), 'bakm');
+      const tillAtlas = new Map(); for (const [t, m] of framsida) tillAtlas.set(m, [FRAM, t]); for (const [t, m] of baksida) tillAtlas.set(m, [BAKM, t]);
+      const per2 = new Map();
+      for (const [mat, L] of per) { const [m2, t] = tillAtlas.get(mat) || [mat, null]; if (!per2.has(m2)) per2.set(m2, []); for (const o of L) per2.get(m2).push([o, t]); }
+      for (const [mat, L0] of per2) {
+        const L = L0.map(q => q[0]), T = L0.map(q => q[1]);
+        const P = [], Nn = [], U = [];
+        L.forEach((o, q) => { const g2 = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrix); P.push(...g2.attributes.position.array); Nn.push(...g2.attributes.normal.array);
+          if (g2.attributes.uv) { const uv = g2.attributes.uv.array, r = T[q] && ruta.get(T[q]); for (let k = 0; k < uv.length; k += 2) U.push(r ? (r[0] + uv[k] * r[2]) / AW : uv[k], r ? 1 - (r[1] + r[3] - uv[k + 1] * r[3]) / AH : uv[k + 1]); }
+          g2.dispose(); });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); if (U.length === P.length / 3 * 2) g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+        g.computeBoundingSphere(); const mm = new THREE.Mesh(g, mat); mm.name = 'karta-vagmarke'; mm.castShadow = true; mm.receiveShadow = true; mm.matrixAutoUpdate = false; ny.add(mm);
+      }
+      KB.lagg(ny); }
+    STAT.skyltar = antal;
   }
   function* kartBilar() {
     const L = KB.bilar || []; if (!L.length) return;
@@ -4060,12 +4232,12 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     fetch(new URL('./3d/bil-lod.bin', import.meta.url).href).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => { buf2 = b; }).catch(e => { fel = true; console.warn('radhus-miljo: bil-lod.bin', e); });
     while (!buf2 && !fel) yield;
     if (fel) return;
-    const jl = new DataView(buf2).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf2, 4, jl))), b0 = 4 + jl, d = J.volvo;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf2.slice(b0 + d.p, b0 + d.p + d.n * 12)), 3));
-    geo.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf2.slice(b0 + d.nr, b0 + d.nr + d.n * 3)), 3, true));
-    geo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buf2.slice(b0 + d.c, b0 + d.c + d.n * 4)), 4, true));
-    geo.setIndex(new THREE.BufferAttribute(new Uint16Array(buf2.slice(b0 + d.ix, b0 + d.ix + d.i * 2)), 1));
+    const jl = new DataView(buf2).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf2, 4, jl))), b0 = 4 + jl;
+    const geoAv = d => { const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf2.slice(b0 + d.p, b0 + d.p + d.n * 12)), 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf2.slice(b0 + d.nr, b0 + d.nr + d.n * 3)), 3, true));
+      geo.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buf2.slice(b0 + d.c, b0 + d.c + d.n * 4)), 4, true));
+      geo.setIndex(new THREE.BufferAttribute(new Uint16Array(buf2.slice(b0 + d.ix, b0 + d.ix + d.i * 2)), 1)); return geo; };
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.3, envMapIntensity: 1.0 });
     luft(m, 'villabil', sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
@@ -4073,12 +4245,19 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
  vColor = vec4( mix( color.rgb, instanceColor.rgb, color.a ), 1.0 );
 #endif`);
     });
-    const im = new THREE.InstancedMesh(geo, m, L.length); im.name = 'karta-villabilar';
-    const FARG = ['#e9e9e6', '#1d1f22', '#7d8288', '#9a2a24', '#2c3f5c', '#b9bcbf', '#3a4a3c', '#5b5f63'].map(c => new THREE.Color(c));
+    // få bilar (högst 8, de närmaste; den lätta Volvon, 3k trianglar), två modeller och varierade färger: inga rader av likadana bilar, och lätt att rita
+    const V2 = L.map(b => [b, avst(b[0], b[2])]).sort((a, b) => a[1] - b[1]).slice(0, 8).map(q => q[0]);
+    const FARG = ['#e9e9e6', '#1d1f22', '#7d8288', '#2c3f5c', '#b9bcbf', '#5b5f63', '#8a2f2a', '#3a4a3c'].map(c => new THREE.Color(c));
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), UPP = new THREE.Vector3(0, 1, 0);
-    L.forEach(([x, y, z, r], k) => { im.setMatrixAt(k, M4.compose(V.set(x, y, z), Q.setFromAxisAngle(UPP, r), S1)); im.setColorAt(k, FARG[Math.floor(slump(k * 7 + 3) * FARG.length)]); });
-    im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere();
-    KB.lagg(im); STAT.villabilar = L.length;
+    for (const [nyckel, del] of [[J['volvo-f'] ? 'volvo-f' : 'volvo', 0], ['tesla', 1]]) {
+      if (!J[nyckel]) continue;
+      const lista = V2.filter((_, k) => k % 2 === del); if (!lista.length) continue;
+      const im = new THREE.InstancedMesh(geoAv(J[nyckel]), m, lista.length); im.name = 'karta-villabilar-' + nyckel;
+      lista.forEach(([x, y, z, r], k) => { im.setMatrixAt(k, M4.compose(V.set(x, y, z), Q.setFromAxisAngle(UPP, r), S1)); im.setColorAt(k, FARG[Math.floor(slump(k * 7 + 3 + del * 11) * FARG.length)]); });
+      im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere();
+      KB.lagg(im);
+    }
+    STAT.villabilar = V2.length;
   }
 
   // ---- steg: kvarter och hallar, karta-stil.js; ihopslagna per material (ett ritanrop per material) ----
@@ -4094,7 +4273,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       sh.uniforms.uNattK = VU.uNatt;
       sh.vertexShader = 'varying vec2 vFas;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vFas = uv * vec2( 4.0, 1.0 );');
       sh.fragmentShader = 'uniform float uNattK;\nvarying vec2 vFas;\n' + sh.fragmentShader
-        .replace('#include <map_fragment>', `#include <map_fragment>
+        .replace('#include <color_fragment>', `
           vec2 cel = floor( vFas ), f = fract( vFas );
           float hs = fract( sin( dot( cel, vec2( 12.9898, 78.233 ) ) ) * 43758.5 );
           vec2 dw = fwidth( vFas ) * 0.75;
@@ -4113,7 +4292,8 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.32, 0.33, 0.34 ), bleck );
           diffuseColor.rgb = mix( diffuseColor.rgb, gardin, glas );
           diffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( 0.0, 0.45, vFas.y ) );   // skugga vid marken
-          float kvGlas = glas;`)
+          float kvGlas = glas;
+          #include <color_fragment>`)   // texMaterial har redan bytt ut map_fragment, därför här
         .replace('#include <color_fragment>', `#include <color_fragment>
           {   // tegel (rödbruna väggar): stenar 25 × 7,5 cm i förband med ljusgrå fogar och tonvariation; vita fönsterkarmar
             vec2 mm = vec2( vFas.x * 2.75, vFas.y * 3.1 ); float rad = floor( mm.y / 0.075 ), bxx = mm.x / 0.25 + 0.5 * mod( rad, 2.0 );
@@ -4152,13 +4332,14 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       }
       yield;
     }
-    let k = 0; for (const [m, B] of per) KB.lagg(natAv(B, m, 'karta-kvarter-' + k++));
+    let k = 0; for (const [m, B] of per) { KB.lagg(yield* natAvG(B, m, 'karta-kvarter-' + k++)); yield; }
     yield* kvarterDetalj(former);
   }
   // detaljer på kvarter och hallar: balkonger med räcken, entréer med tak och lampa, stuprör, takfotsplåt och
   // takhuvar; hallarna får sockel, portar, gångdörr, fönsterband, hängränna och (vid vattnet) en skylt
   function* kvarterDetalj(former) {
     const D = buf(), GL = buf(), y0 = KB.ram.y0, r = frö(913);
+    { let bast = 0; for (const { f } of former) { if (f.typ !== 'hall' || !f.pts) continue; let A = 0; f.pts.forEach(([x0, z0], q) => { const [x1, z1] = f.pts[(q + 1) % f.pts.length]; A += x0 * z1 - x1 * z0; }); if (Math.abs(A) > bast) { bast = Math.abs(A); KB.storstaHall = f; } } }
     const PLAT = new THREE.Color('#3a3e42'), RACK = new THREE.Color('#2b2f33'), BETONG = new THREE.Color('#9c9b96'), SOCKEL = new THREE.Color('#5d5f5e');
     const PORT = new THREE.Color('#5b6166'), DORR = new THREE.Color('#2e3a44'), TRA = new THREE.Color('#6b4a32'), VIT = new THREE.Color('#e8e6e0'), LAMPA = new THREE.Color('#f3e7c8'), GLASF = new THREE.Color('#9fb3c0');
     // låda med godtycklig riktning: mitt (x,y,z), halva mått längs t (tangent), n (normal), höjd, färg
@@ -4178,7 +4359,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     for (const { f, bi } of former) {
       let A = 0; const P0 = f.pts; P0.forEach(([x0, z0], q) => { const [x1, z1] = P0[(q + 1) % P0.length]; A += x0 * z1 - x1 * z0; });
       const P = A > 0 ? P0 : P0.slice().reverse(), top = y0 + f.hojd, hall = f.typ === 'hall', rr = frö(bi * 31 + 7);
-      if (avst(f.cx, f.cz) > 700) continue;
+      if (avst(f.cx, f.cz) > 320) continue;   // (kameran är aldrig längre än 160 m från raden: detaljer längre bort syns inte)
       if (hall) (KB.hallLista = KB.hallLista || []).push([Math.round(f.cx), Math.round(f.cz), Math.round(avst(f.cx, f.cz))]);
       const kanter = P.map((p, q) => { const b2 = P[(q + 1) % P.length], L = Math.hypot(b2[0] - p[0], b2[1] - p[1]) || 1e-6, tx = (b2[0] - p[0]) / L, tz = (b2[1] - p[1]) / L; return { a: p, b: b2, L, tx, tz, nx: tz, nz: -tx }; });
       const langst = kanter.reduce((m, e) => e.L > m.L ? e : m, kanter[0]);
@@ -4204,6 +4385,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
           }
           nP++;
         }
+        const TAKLJUS = new THREE.Color('#5f7686'), SOL = new THREE.Color('#1c2838');
         // låglutande sadeltak (12°) över hallens rektangel längs den längsta sidan, 0,5 m takfot, gavelspetsar i väggfärg
         {
           let t0 = 1e9, t1 = -1e9, n0 = 1e9, n1 = -1e9; for (const [x, z] of P) { const t = x * e.tx + z * e.tz, nn = x * e.nx + z * e.nz; t0 = Math.min(t0, t); t1 = Math.max(t1, t); n0 = Math.min(n0, nn); n1 = Math.max(n1, nn); }
@@ -4218,11 +4400,16 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
           for (const [tg, sg] of [[t0, -1], [t1, 1]]) { const A = pt(tg, n0, top), Bq = pt(tg, n1, top), C = pt(tg, nm, top + rise), nn = [e.tx * sg, 0, e.tz * sg]; tri3(D, A, Bq, C, nn, [0, 0], [0, 0], [0, 0], f.vagg); tri3(D, A, C, Bq, nn, [0, 0], [0, 0], [0, 0], f.vagg); }
           lada(D, ...(() => { const c = pt((t0 + t1) / 2, nm, 0); return [c[0], top + rise - 0.02, c[2]]; })(), e.tx, e.tz, (t1 - t0) / 2 + ov, 0.18, 0.12, PLAT);   // nockplåt
           // falsat plåttak: mörka falsar var 1,2 m nerför båda takfallen, så att takfallen läses som tak på håll
-          const FALS = new THREE.Color('#25282b');
+          const FALS = new THREE.Color('#a4a9ac');   // (ljust tak: falsarna bara lite mörkare)
           for (const sd of [1, -1]) for (let t = t0 - ov + 0.6; t < t1 + ov - 0.3; t += 1.2) {
             const ne = nm + sd * (hd + ov), ye = top - ov * 0.21 + 0.03, yr = top + rise + 0.01;
             kvad(D, pt(t, ne, ye), pt(t + 0.07, ne, ye), pt(t + 0.07, nm, yr), pt(t, nm, yr), [e.nx * sd * 0.2, 0.98, e.nz * sd * 0.2], FALS);
           }
+          // takljus: glasade band nerför takfallen var ~9 m; solpaneler (illustrationen) på den största hallens ena takfall
+          const yAv = (sd, nn, lyft) => top + rise + (top - ov * 0.21 - top - rise) * Math.abs(nn - nm) / (hd + ov) + lyft;
+          const band = (sd, ta, tb, fa, fb, lyft, C, BB = GL) => { const na = nm + sd * (hd + ov) * fa, nb = nm + sd * (hd + ov) * fb; kvad(BB, pt(ta, nb, yAv(sd, nb, lyft)), pt(tb, nb, yAv(sd, nb, lyft)), pt(tb, na, yAv(sd, na, lyft)), pt(ta, na, yAv(sd, na, lyft)), [e.nx * sd * 0.2, 0.98, e.nz * sd * 0.2], C); };
+          for (const sd of [1, -1]) for (let t = t0 + 4.5; t < t1 - 4; t += 9) band(sd, t, t + 1.4, 0.12, 0.78, 0.06, TAKLJUS);
+          if (f === KB.storstaHall) for (let r2 = 0; r2 < 4; r2++) { const fa = 0.18 + r2 * 0.17; for (let t = t0 + (t1 - t0) * 0.2; t < t0 + (t1 - t0) * 0.8 - 1; t += 1.75) band(1, t, t + 1.7, fa, fa + 0.15, 0.1, SOL, D); }
         }
         // livet på gården: båtar på trailer och bockar, en truck, lastpallar, bilar
         {
@@ -4352,9 +4539,9 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
       if (!(++nB % 6)) yield;
     }
     const dm = luft(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2, envMapIntensity: 0.5 }), 'kvarter-detalj');
-    const o = natAv(D, dm, 'karta-kvarter-detalj'); if (o) KB.lagg(o);
+    const o = yield* natAvG(D, dm, 'karta-kvarter-detalj'); if (o) KB.lagg(o); yield;
     const gm = luft(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.4, envMapIntensity: 1.2, transparent: true, opacity: 0.55, emissive: 0xffd9a0, emissiveIntensity: 0 }), 'kvarter-glas');
-    const og = natAv(GL, gm, 'karta-kvarter-glas', false); if (og) KB.lagg(og);
+    const og = yield* natAvG(GL, gm, 'karta-kvarter-glas', false); if (og) KB.lagg(og);
     KB.kvGlas = gm;
     if ((KB.skyltar || []).length) {   // båthallens skylt: vit text på mörkt trä, en planka 6 × 1 m
       const tex = (duk(512, 96, (x) => { x.fillStyle = '#2c2a27'; x.fillRect(0, 0, 512, 96); x.strokeStyle = '#d9d4c7'; x.lineWidth = 4; x.strokeRect(6, 6, 500, 84); x.fillStyle = '#efe9da'; x.font = 'bold 54px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('KARLHOLMS BÅTHALL', 256, 51); }));
@@ -4529,8 +4716,8 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
   const steg = (namn, fn) => [namn, function* () { yield; const o = fn(); if (o) { o.userData.miljo = namn; grupp.add(o); } }];
   const KO = [
     ['bebott', bebottG], ['blommor', blommornaG], steg('rekvisita', rekvisita), steg('markvaxter', markvaxter), steg('folk', folket),
-    steg('skum', skum), steg('eka', () => { const o = FAB.eka(44, VY + 0.02, ZK1 + 1.9, Math.PI / 2); o.visible = false; o.userData.visaMedStrand = true; return o; })   /* ekan visas först när stranden (radhus-sjo) visas */, steg('segelbat', segelbat), steg('motorbat', motorbat),
-    ['karta', kartaForbered], ['klass', kartKlass], ['mark', kartMark], ['nara-hus', naraHus], ['kantsten', kartKantsten], ['skyltar', kartSkyltar], ['nara-trad', kartTrad], ['hus', kartHus], ['kvarter', kartKvarter], ['bilar', kartBilar], ['batar', kartBatar],
+    /* (inget skum längs kajen: inga skumlinjer) */ steg('eka', () => { const o = FAB.eka(44, VY + 0.02, ZK1 + 1.9, Math.PI / 2); o.visible = false; o.userData.visaMedStrand = true; return o; })   /* ekan visas först när stranden (radhus-sjo) visas */, steg('segelbat', segelbat), steg('motorbat', motorbat),
+    ['karta', kartaForbered], ['klass', kartKlass], ['mark', kartMark], ['nara-hus', naraHus], ['kantsten', kartKantsten], ['skyltar', kartSkyltar], ['nara-trad', kartTrad], ['grasprov', function* () { const g = KB.stil && KB.stil.gras; if (g && g.forbered) yield* g.forbered(); }], ['hus', kartHus], ['kvarter', kartKvarter], ['bilar', kartBilar], ['batar', kartBatar],
     ['uppladdning', () => uppladdning(() => [KB.basTex, KB.lovTex, KB.stil && KB.stil.mat.bildTak.map, GLAS && GLAS.map, GLAS && GLAS.emissiveMap])],
     ['vass', vassG], ['bojar', bojarG], ['kompilera', kompilera],
   ];
@@ -4549,12 +4736,13 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
     do {
       if (!aktiv) {
         if (kIdx >= KO.length) { STAT.slut = performance.now(); grupp.userData.klar = true; grupp.userData.tider = tider; klarOk(grupp); return; }
-        const [namn, gen] = KO[kIdx++]; aktiv = { namn, it: gen(), ms: 0 }; (STAT.tidlinje || (STAT.tidlinje = [])).push([namn, Math.round(performance.now())]);
+        const [namn, gen] = KO[kIdx++]; aktiv = { namn, it: gen(), ms: 0, n: 0 }; (STAT.tidlinje || (STAT.tidlinje = [])).push([namn, Math.round(performance.now())]);
       }
       const s0 = performance.now(); let r;
       try { r = aktiv.it.next(); } catch (e) { console.warn('radhus-miljo:', aktiv.namn, e); r = { done: true }; }
       const dt = performance.now() - s0; aktiv.ms += dt;
-      if (dt > 8) STAT.langsta.push([aktiv.namn, Math.round(dt)]);
+      if (dt > 8) STAT.langsta.push([aktiv.namn, Math.round(dt), aktiv.n]);   // (n: vilken bit i steget)
+      aktiv.n++;
       if (r.done) { tider[aktiv.namn] = Math.round(aktiv.ms); aktiv = null; }
       else if (r.value && typeof r.value.then === 'function') { vantar = true; r.value.then(() => 0, () => 0).then(() => { vantar = false; ledig(kor); }); break; }
     } while (performance.now() - t0 < budget);
@@ -4571,7 +4759,8 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
   const KOMP = []; let SC = null, VAKT_TILL = Infinity;
   const nyttMat = o => (Array.isArray(o.material) ? o.material : [o.material]).some(m => m && !renderer.properties.get(m).currentProgram);
   function vaktDolj() {
-    if (performance.now() > VAKT_TILL) return;
+    // dold grupp: värden (hus3d) lägger sin tillsats och kompilerar själv innan den visas, ett program per material i stället för två
+    if (performance.now() > VAKT_TILL || !grupp.visible) return;
     grupp.traverse(o => {
       if (!(o.isMesh || o.isPoints || o.isLine) || o.userData.__vantar || !o.visible || !nyttMat(o)) return;
       o.visible = false; o.userData.__vantar = true; KOMP.push(o); STAT.vaktat = (STAT.vaktat || 0) + 1;
@@ -4601,7 +4790,7 @@ export function byggRadhusMiljo(THREE, { renderer = null, ute = null } = {}) {
 
   // skuggarna kompileras i förväg (parallellt där drivrutinen kan: KHR_parallel_shader_compile), med scenens ljus
   function* kompilera() {
-    if (!renderer || !renderer.compileAsync) return;
+    if (!renderer || !renderer.compileAsync || !grupp.visible) return;
     let s = grupp; while (s.parent) s = s.parent;
     const kam = new THREE.PerspectiveCamera(); kam.position.set(MITT[0], 40, MITT[1] + 80); kam.updateMatrixWorld();
     yield renderer.compileAsync(grupp, kam, s.isScene ? s : null).catch(e => console.warn('radhus-miljo: kompilering', e));

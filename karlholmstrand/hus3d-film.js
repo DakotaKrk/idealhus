@@ -3,7 +3,7 @@
    från översikten: ner till Hus 5, genom terrassdörren, rum för rum över alla tre våningarna längs gångvägarna
    (inne.nav via rutt(): aldrig genom väggar), ut på takterrassen, upp över räcket och ett långsamt varv runt
    området. Banan är en centripetal Catmull–Rom längs båglängden; tiden styrs av en monoton Hermite (takt) som
-   saktar in i varje rum utan att stanna. Dagen går från morgon till skymning under visningen.
+   saktar in i varje rum utan att stanna. Dagen går från förmiddag till gyllene kväll (19.30) under visningen.
 
    Styrning: paus/spela (mjuk inbromsning), nästa kapitel (en kort tonad övergång), Esc/stäng: tillbaka dit man var.
    Reducerad rörelse: stillbilder per rum med tonade övergångar i stället för åkningen.
@@ -68,16 +68,22 @@ export function skapaFilm(A) {
       d.querySelector('b').style.transform = `scaleX(${j < i ? 1 : j === i ? Math.min(1, Math.max(0, k)).toFixed(4) : 0})`;
     });
   }
-  let textId = 0;
+  let textId = 0, textNy = null;
   function text(kap, rubrik, under) {
+    const nyckel = rubrik === null ? null : kap + '|' + rubrik + '|' + under;
+    if (nyckel === textNy) return;   // samma skylt är redan på väg in (eller ute): inget nytt
+    textNy = nyckel;
     const id = ++textId, t = $('.ksfilm__text');
-    if ($('.ksfilm__rubrik').textContent === rubrik && $('.ksfilm__under').textContent === under) return;
+    if (rubrik === null) {   // mellan rummen: ingen skylt (den följer aldrig med in i nästa rum)
+      t.classList.remove('syns'); setTimeout(() => { if (id === textId) $('.ksfilm__rubrik').textContent = $('.ksfilm__under').textContent = ''; }, 650); return;
+    }
+    if ($('.ksfilm__rubrik').textContent === rubrik && $('.ksfilm__under').textContent === under && t.classList.contains('syns')) return;
     t.classList.remove('syns');
     setTimeout(() => { if (id !== textId) return; $('.ksfilm__kap').textContent = kap; $('.ksfilm__rubrik').textContent = rubrik; $('.ksfilm__under').textContent = under; t.classList.add('syns'); }, lugn ? 0 : 420);
   }
   const hand = (lage) => dispatchEvent(new CustomEvent('hus3d:film', { detail: { lage } }));
 
-  /* ---------- tiden på dygnet: morgon → gyllene timmen → skymning ---------- */
+  /* ---------- tiden på dygnet: förmiddag → eftermiddag → gyllene kväll 19:30 ---------- */
   const tidInp = v.rot.querySelector('.hus3d__tid input');
   let tidForra = -1;
   function satTid(min) {
@@ -169,9 +175,9 @@ export function skapaFilm(A) {
     const fu = A.fovUte(v), fi = A.fovInne(v);
     const tidAv = (t) => {
       const ti = stopp.length ? stopp[stopp.length - 1].fram : Bn.tU3;
-      if (t < ti) return 500 + (1090 - 500) * (t / ti);                 // 08:20 → 18:10 genom huset
-      if (t < Bn.tU3) return 1090 + (1170 - 1090) * del(t, ti, Bn.tU3);   // gyllene timmen på terrassen
-      return 1170 + (1310 - 1170) * mj(Bn.tU3, T - 4, t);                 // skymning under varvet
+      if (t < ti) return 600 + (1050 - 600) * (t / ti);                 // 10:00 → 17:30 genom huset
+      if (t < Bn.tU3) return 1050 + (1125 - 1050) * del(t, ti, Bn.tU3);   // eftermiddagssol på terrassen
+      return 1125 + (1170 - 1125) * mj(Bn.tU3, T - 4, t);                 // gyllene kväll (19:30) under varvet
     };
     const inneAr = (p) => {
       const e = v.ute.enheter[HUS - 1];
@@ -266,7 +272,10 @@ export function skapaFilm(A) {
   function filmText(t, fore, nasta, Bn) {
     const st = Bn.stopp;
     let kap = 2, k = t / Math.max(.1, Bn.tD + 1);
-    const s = fore && t < fore.lamna + .3 ? fore : null;
+    // skylten hör till rummet kameran är i: den tonas in strax före stoppet (texten väntar 0,42 s) och ut
+    // när kameran lämnar det – på vägen mellan två rum syns ingen skylt
+    const iRum = (q) => q && t >= q.fram - .9 && t <= q.lamna + .1;
+    const s = iRum(nasta) ? nasta : iRum(fore) ? fore : null;
     if (t > Bn.tD + .5) {
       const nu = s || nasta || st[st.length - 1];
       kap = nu && nu.kap === 'Övre plan' ? 4 : nu && nu.kap === 'Takvåningen' ? 5 : 3;
@@ -280,6 +289,7 @@ export function skapaFilm(A) {
     if (kap === 2) text(KAP[2], `Hus ${HUS}`, `5 rum · 140 m² · 3 plan · ${A.kr(A.PRIS[HUS - 1])}`);
     else if (kap === 6) text('Karlholm Strand', 'Terasshusen vid kajen', t > F.anim.T - 9 ? 'Nio radhus i första raden mot fjärden · Intresseanmälan är öppen' : 'Nio radhus i första raden mot fjärden, nära marinan');
     else if (s) text(s.kap, s.rub, s.under);
+    else text(null, null, null);
   }
 
   /* ---------- visningen ---------- */
@@ -347,7 +357,7 @@ export function skapaFilm(A) {
     A.styrInne(v, false); A.flyger(v, false);
     el.classList.remove('pa', 'paus'); document.documentElement.classList.remove('ksfilm-pa');
     setTimeout(() => { if (!F || F === f) el.hidden = true; }, 600);
-    $('.ksfilm__text').classList.remove('syns');
+    $('.ksfilm__text').classList.remove('syns'); textNy = null; textId++;
     F = null;
     hand('slut');
     if (klart) {

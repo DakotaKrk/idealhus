@@ -5,13 +5,18 @@
    Ta isär: radhus-sprang.js. Gången, guiden och verktygen är tagna från Bygg online (idealhus/husritare*.js, guide3d.js). */
 import * as THREE from './lib/three.module.min.js';
 import { OrbitControls } from './lib/addons/controls/OrbitControls.js';
-import * as RD from './radhus-data.js';
+import * as RD from './radhus-data.js?v=2';
+import { skapaUrval } from './hus3d-urval.js?v=1';
 import { vattenFilm } from './vattenfilm.js';
-import { sjoVatten, byggStrand } from './radhus-sjo.js?v=15';
-import { skapaHimmel } from './radhus-himmel.js?v=2';
-import { skapaVerktyg, planKlippMat, planSnitt } from './radhus-verktyg.js?v=6';
+import { sjoVatten, byggStrand } from './radhus-sjo.js?v=22';
+import { skapaHimmel } from './radhus-himmel.js?v=10';
+import { skapaVerktyg, planKlippMat, planSnitt, planDolda } from './radhus-verktyg.js?v=13';
 import { skapaKort } from './hus3d-kort.js?v=2';
-import { skapaFilm } from './hus3d-film.js?v=4';
+import { skapaFilm } from './hus3d-film.js?v=5';
+import { forladda as bakatForladda, bygg as bakatBygg } from './radhus-bakat.js?v=2';
+// den bakade omgivningen (verktyg/baka): hämtas och avkodas i en arbetare från det att modulen laddas; saknas den,
+// är den inaktuell eller ?procedurell: byggs omgivningen i sidan som förut
+const BAKAT = (typeof window !== 'undefined' && (window.__bakaUtanBakat || /[?&]procedurell/.test(location.search))) ? null : bakatForladda();
 
 const PRIS = [3240000, 2880000, 2880000, 2880000, 2880000, 2880000, 2880000, 2880000, 2925000];
 // status per hus: så som sajten visar dem i dag (alla nio bokade). 'ledig' | 'bokad' | 'sald'
@@ -73,13 +78,13 @@ function byggUi() {
           <button type="button" class="hus3d__in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg><span>Gå in</span></button>
           <button type="button" class="hus3d__in-mer" aria-haspopup="menu" aria-expanded="false" aria-label="Välj väg in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
           <div class="hus3d__inmeny glas" role="menu" hidden>
-            <button type="button" role="menuitemradio" aria-checked="true" data-via="terrass"><b>Från terrassen</b><span>Genom skjutdörren mot vattnet</span></button>
+            <button type="button" role="menuitemradio" aria-checked="true" data-via="terrass"><b>Från terrassen</b><span>Genom altandörren mot vattnet</span></button>
             <button type="button" role="menuitemradio" aria-checked="false" data-via="entre"><b>Via entrén</b><span>Genom ytterdörren på gatusidan</span></button>
           </div>
         </div>
       </div>
       <label class="hus3d__tid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <input type="range" min="360" max="1380" step="5" value="1020" aria-label="Tid på dygnet"><output>17:00</output></label>
+        <input type="range" min="360" max="1380" step="5" value="960" aria-label="Tid på dygnet"><output>16:00</output></label>
     </footer>`;
   document.body.appendChild(rot);
   return rot;
@@ -107,6 +112,23 @@ function byggVatten(renderer, scen) {
     const fs = mat.fragmentShader, rad = 'vec4 sp = texture2D(uSpegel, clamp(su, vec2(.001), vec2(.999)));';
     if (fs.includes(rad)) mat.fragmentShader = fs.replace('uniform sampler2D uSpegel,', 'uniform float uSpegelK; uniform sampler2D uSpegel,').replace(rad, rad + ' sp.a *= uSpegelK;');
   }
+  // Spegelmålet tonas och kodas som duken: då delar spegeln alla sina program med duken (annars länkas varje
+  // material en gång till), och vattnet räknar tillbaka färgen till ljus där den läses.
+  let delad = false;
+  {
+    const FS = mat.fragmentShader, TA = /textureLod\(uSpegel, (.+?), 0\.\)/g;
+    if (TA.test(FS) && FS.includes('void main()')) {
+      let f = FS.replace(TA, 'spegelTa($1)'); const i = f.lastIndexOf('\n', f.indexOf('void main()')) + 1;
+      f = f.slice(0, i) + `uniform float uExpo;
+// spegelbilden ritas med samma program som duken (tonad och kodad); här räknas den tillbaka till ljus
+vec3 otona(vec3 c){ c = clamp(c, 0., 1.); c = mix(pow(c * .9478672986 + .0521327014, vec3(2.4)), c * .0773993808, vec3(lessThanEqual(c, vec3(.04045))));
+  vec3 y = clamp(mat3(0.643038, 0.059269, 0.005962, 0.311187, 0.931436, 0.063929, 0.045775, 0.009295, 0.930118) * c, 0., .93), p = .0245786 - y * .4329510, q = 1. - y * .983729;
+  return max(mat3(1.764741, -0.147028, -0.036337, -0.675778, 1.160252, -0.162436, -0.088963, -0.013224, 1.198773) * ((sqrt(p * p + 4. * q * (.000090537 + y * .238081)) - p) / (2. * q)), 0.) * .6 / uExpo; }
+vec4 spegelTa(vec2 u){ vec4 s = textureLod(uSpegel, u, 0.); return vec4(otona(s.a > .004 ? s.rgb / s.a : s.rgb) * s.a, s.a); }
+` + f.slice(i);
+      mat.fragmentShader = f; uni.uExpo = mat.uniforms.uExpo = { value: renderer.toneMappingExposure }; delad = true;
+    }
+  }
   const film = vattenFilm(THREE);   // spelas och pausas med visaren (delas med kartan)
   const geo = new THREE.PlaneGeometry(2400, 2400, 1, 1); geo.rotateX(-Math.PI / 2);
   const vatten = new THREE.Mesh(geo, mat); vatten.position.y = VATTEN_Y; vatten.receiveShadow = false;
@@ -114,13 +136,14 @@ function byggVatten(renderer, scen) {
   // spegling som three.js Reflector, i lägre upplösning
   const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType });
   uni.uSpegel.value = rt.texture;
+  if (delad) { rt.isXRRenderTarget = true; rt.texture.colorSpace = THREE.SRGBColorSpace; }
   const kam = new THREE.PerspectiveCamera(), rotM = new THREE.Matrix4(), vy0 = new THREE.Vector3(), mal = new THREE.Vector3();
   const plan = new THREE.Plane(), k = new THREE.Vector4(), q = new THREE.Vector4(), st = new THREE.Vector2(), UPPV = new THREE.Vector3(0, 1, 0), YP = new THREE.Vector3();
   let rensad = false;
   // styrka 0…1 tonar speglingen (ingen plötslig ändring när kvaliteten sänks); upplösningen är fast,
   // så målet skapas en gång och aldrig mitt i en åkning
   function spegla(kamera, styrka = 1) {
-    uni.uSpegelK.value = styrka;
+    uni.uSpegelK.value = styrka; if (delad) uni.uExpo.value = renderer.toneMappingExposure;
     if (styrka <= 0) {   // ingen spegling: töm målet en gång så att ingen gammal spegelbild ligger kvar och smetas ut
       if (!rensad) { const fore = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.setRenderTarget(fore); rensad = true; }
       return;
@@ -151,7 +174,7 @@ function byggVatten(renderer, scen) {
     renderer.clippingPlanes = cp;
     scen.background = bg; renderer.setRenderTarget(fore); vatten.visible = true;
   }
-  return { vatten, uni, spegla, film, rt, sjo };
+  return { vatten, uni, spegla, film, rt, sjo, delad };
 }
 
 /* ---------- Kamerans flygningar ---------- */
@@ -205,7 +228,9 @@ function flygBage(v, pos, mal, ms = 2600, opt = {}) {
     const kurva = new THREE.CatmullRomCurve3([p0, mitt, pos], false, 'centripetal'); kurva.arcLengthDivisions = 300;
     const tid = lugn ? 1 : ms, B = bar(v, tid);
     // med fart in: takten börjar i vila och farten bärs av h(t); utan: en mjuk start i vila
-    const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10) * .35 + jamn(t) * .65;
+    // kartans kamera stod still (ingen fart att bära in): helt mjuk start från vila, inget ryck till full fart
+    const vila = !v.kfart || v.kfart.length() < .3;
+    const ease = vila ? (t) => t * t * t * (t * (t * 6 - 15) + 10) * .55 + t * t * (3 - 2 * t) * .45 : (t) => t * t * t * (t * (t * 6 - 15) + 10) * .35 + jamn(t) * .65;
     let t = 0, forra = klocka(), fart = 1, extra = 0;
     const f = (nu) => {
       const dt = Math.min(.1, Math.max(0, (nu - forra) / 1000)); forra = nu;
@@ -230,7 +255,10 @@ function flygBage(v, pos, mal, ms = 2600, opt = {}) {
    texturer, skuggkartan, spegelmålet) görs här i förväg. Programmen länkas parallellt i drivrutinen
    (KHR_parallel_shader_compile) och används först när de är klara, så huvudtråden väntar aldrig på dem.
    Varje variant kompileras: duken, spegelmålet, planvyns snitt och sprängvyns egna klipplan. */
-const ledigt = (fn, timeout = 2000) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout }) : setTimeout(() => fn({ timeRemaining: () => 10, didTimeout: false }), 30));
+// väntar någon på visaren (klickat innan den hunnit bli klar: laddar) går stegen direkt i stället för på ledig tid
+// (kartan tar annars all ledig tid, och varje steg väntade sin maxtid)
+const ledigt = (fn, timeout = 2000) => (laddar ? setTimeout(() => fn({ timeRemaining: () => 8, didTimeout: true }), 0)
+  : typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout }) : setTimeout(() => fn({ timeRemaining: () => 10, didTimeout: false }), 30));
 let senastInput = 0, brad = false;   // brad: man har redan bett om visaren
 ['pointerdown', 'wheel', 'touchstart', 'keydown', 'scroll'].forEach((t) => addEventListener(t, () => { senastInput = performance.now(); }, { passive: true, capture: true }));
 // en lugn stund för ett tungt steg: ledig tid, ingen inmatning på 350 ms (ett steg mitt i en rullning
@@ -243,7 +271,7 @@ function lugnStund(v, max = 8000) {
       const rorelse = v && v.oppen ? (v.flygning || v.anim) : nu - senastInput < 350;
       if ((!v && brad) || (v && v.bradska) || !rorelse || nu - t0 > max) r(); else setTimeout(() => ledigt(f, 600), 120);
     };
-    ledigt(f, 1200);
+    if ((!v && brad) || (v && v.bradska)) r(); else ledigt(f, 1200);
   });
 }
 // väntar tills alla program är länkade (utan parallell länkning: en länkning per ledig stund) och hämtar
@@ -253,19 +281,21 @@ function programKlara(r) {
   const P = r.info.programs || [], gl = r.getContext(), par = r.extensions.has('KHR_parallel_shader_compile');
   return new Promise((ok) => {
     const hamta = (d) => {
+      const t0 = performance.now();
       for (const p of P) {
         if (p.__hamtad || !p.__klar) continue;
-        if (d && !d.didTimeout && d.timeRemaining() < 3) { ledigt(hamta, 300); return; }
+        if ((d && !d.didTimeout && d.timeRemaining() < 3) || performance.now() - t0 > 10) { ledigt(hamta, 300); return; }
         try { p.getUniforms(); p.getAttributes(); } catch (e) { /* görs vid första användningen */ }
         p.__hamtad = true;
       }
       ok();
     };
     const f = (d) => {
-      let kvar = 0;
+      let kvar = 0; const t0 = performance.now();
       for (const p of P) {
         if (p.__klar) continue;
-        if (par) { if (p.isReady()) p.__klar = true; else kvar++; }
+        // högst ~8 ms frågor per varv: en fråga kan vänta på drivrutinen när många länkas samtidigt
+        if (par) { if (performance.now() - t0 < 8 && p.isReady()) p.__klar = true; else kvar++; }
         else if (!kvar && (!d || d.didTimeout || d.timeRemaining() > 3)) { gl.getProgramParameter(p.program, gl.LINK_STATUS); p.__klar = true; }
         else kvar++;
       }
@@ -293,6 +323,20 @@ function klippLage(v, globala, lokal = null) {
   r.setRenderTarget(fore); r.clippingPlanes = cp;
 }
 // startar länkningen av alla program som objekten behöver, för duken och för spegelmålet
+const DJUP = new Map(), SKUGG_SIDA = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+function djupVariant(m) {
+  const alfa = !!(m.alphaMap || m.alphaTest > 0 || (m.map && m.alphaTest > 0)), sida = m.shadowSide ?? SKUGG_SIDA[m.side];
+  const k = (alfa ? 'a' + (m.map ? 'm' : '') + (m.alphaMap ? 'A' : '') : '') + '|' + sida;
+  let d = DJUP.get(k);
+  if (!d) {
+    d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.side = sida;
+    if (alfa) { d.map = m.map; d.alphaMap = m.alphaMap; d.alphaTest = m.alphaTest; }
+    DJUP.set(k, d);
+  }
+  return d;
+}
+let skuggMalRt = null;
+function skuggMal() { return (skuggMalRt ||= new THREE.WebGLRenderTarget(1, 1)); }
 function kompilera(v, objekt = v.scen, { globala = [], spegel = true } = {}) {
   const r = v.renderer, fore = r.getRenderTarget();
   const rot = objekt.isObject3D ? objekt : { traverse: (f) => objekt.forEach((o) => o.traverse(f)), traverseVisible() {} };
@@ -300,20 +344,52 @@ function kompilera(v, objekt = v.scen, { globala = [], spegel = true } = {}) {
   try {
     klippLage(v, globala);
     r.setRenderTarget(null); r.compile(rot, v.kamera, v.scen);
-    if (spegel) { r.setRenderTarget(v.vatten.rt); r.compile(rot, v.kamera, v.scen); }
+    if (spegel) {
+      // spegelns variant bara för det spegeln faktiskt ritar: lager 0, inte inne, inte isärvyn (spegelUrval
+      // klassar först) – inredningen och allt som spegeln hoppar över får ingen andra programuppsättning
+      spegelUrval(v, true);
+      const inne = v.inneMod && v.inneMod.grupp, sp = v.sprangObj && v.sprangObj.grupp;
+      const iSpegeln = (o) => { if (o.userData.__spg === 1 || !(o.layers.mask & 3)) return false; for (let x = o; x; x = x.parent) if (x === inne || x === sp) return false; return true; };
+      const srot = { traverse: (f) => rot.traverse((o) => { if (iSpegeln(o)) f(o); }), traverseVisible() {} };
+      if (!v.vatten.delad) { r.setRenderTarget(v.vatten.rt); r.compile(srot, v.kamera, v.scen); }   // (delade program: inget att kompilera)
+    }
+    // skuggans djupprogram: three.js skuggpass ritar med egna djupmaterial (RGBA-packat, sidan vänd) som
+    // compile() aldrig ser – annars länkas de synkront i första skuggritningen. Samma nyckel = samma program,
+    // så ett eget djupmaterial med samma inställningar länkar exakt det program skuggpasset sedan använder.
+    {
+      const proxy = [];
+      rot.traverse((o) => {
+        if (!o.castShadow || !(o.isMesh) || !o.material || !o.geometry) return;
+        [].concat(o.material).forEach((m) => { if (!m) return; const d = o.customDepthMaterial || djupVariant(m); const x = Object.create(o); x.material = d; proxy.push(x); });
+      });
+      if (proxy.length) { r.setRenderTarget(skuggMal()); r.compile({ traverse: (f) => proxy.forEach(f), traverseVisible() {} }, v.sol.shadow.camera, v.scen); }
+    }
     // material med egna klipplan (sprängvyn): ett läge per sorts plan
     const grupper = new Map();
     rot.traverse((o) => { if (!o.material) return; [].concat(o.material).forEach((m) => { if (m.clippingPlanes && m.clippingPlanes.length) { const k = m.clippingPlanes.length + '|' + !!m.clipIntersection; if (!grupper.has(k)) grupper.set(k, { planes: m.clippingPlanes, ci: !!m.clipIntersection, o: new Set() }); grupper.get(k).o.add(o); } }); });
     grupper.forEach((g) => {
       const del = { traverse: (f) => g.o.forEach(f), traverseVisible() {} };
       klippLage(v, globala, g);
-      r.setRenderTarget(null); r.compile(del, v.kamera, v.scen);
-      if (spegel) { r.setRenderTarget(v.vatten.rt); r.compile(del, v.kamera, v.scen); }
+      r.setRenderTarget(null); r.compile(del, v.kamera, v.scen);   // spegeln ritas aldrig med klipplanen (planen, isär)
     });
     const P = r.properties;
     rot.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { if (m) P.get(m).__h3d = true; }); });
   } catch (e) { console.warn('hus3d kompilera', e); }
   finally { r.setRenderTarget(fore); klippLage(v, []); }
+}
+// samma kompilering i små bitar (ingen lång uppgift på huvudtråden): några nät i taget, storleken anpassas så att
+// varje bit tar högst ~25 ms (programmens text byggs i JS; länkningen sker parallellt i drivrutinen)
+async function kompileraStegvis(v, grupper, budget = 25) {
+  const lista = [];
+  [].concat(grupper).filter(Boolean).forEach((g) => g.traverse((o) => { if (o.material && o.geometry) lista.push({ traverse: (f) => f(o) }); }));
+  let i = 0, n = 2;
+  while (i < lista.length) {
+    const t0 = performance.now(), del = lista.slice(i, i + n);
+    kompilera(v, del); i += del.length;
+    const dt = performance.now() - t0;
+    n = dt < budget * .5 ? Math.min(64, n * 2) : dt > budget ? Math.max(1, n >> 1) : n;
+    await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+  }
 }
 function texturer(objekt) {
   const s = new Set(), ta = (t) => { if (t && t.isTexture) s.add(t); };
@@ -331,8 +407,10 @@ function laddaUpp(v, lista) {
   const ladda = async (t) => {
     const img = t.image;
     if (img && typeof img.decode === 'function') { try { await img.decode(); } catch (e) { /* laddas ändå */ } }
-    await new Promise((r) => ledigt(r, 600));
+    await new Promise((r) => ledigt(r, 60));   // (600 ms per textur blev sekunder när kartan tar all ledig tid)
     if (!t.image || t.version === 0) return;
+    // skärpan i sned vinkel (mark, tak, fasader): full anisotropi på allt som har mipmappar (före uppladdningen)
+    if (t.generateMipmaps !== false && t.minFilter >= THREE.NearestMipmapNearestFilter && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter) t.anisotropy = Math.max(t.anisotropy || 1, Math.min(16, v.renderer.capabilities.getMaxAnisotropy()));
     try { v.renderer.initTexture(t); uppladdad.add(t); } catch (e) { /* laddas vid första bilden */ }
   };
   return (async () => {
@@ -368,6 +446,55 @@ function varmRitning(v, stall) {
     };
     if (v.oppen && v.ramId) (v.foreKo ||= []).push(gor); else gor();
   });
+}
+// Förvärmningen i små delar: första ritningen av ett nät laddar upp dess buffertar, länkar skuggans
+// djupprogram och spegelns – gjort på en gång tog det över en sekund i en enda uppgift. Här ritas scenen
+// del för del (högst ~60 000 hörn eller 24 nät per bildruta, på en 16 × 16-yta), med skuggan och spegeln,
+// och delarna krymps om en del ändå tar för lång tid. Medan visaren syns görs det som en vanlig varmRitning.
+async function varmDelvis(v, stall = null, delar = null) {
+  if (v.oppen && v.ramId) return varmRitning(v, stall);
+  const iDelar = delar ? (o) => { for (let x = o; x; x = x.parent) if (delar.includes(x)) return true; return false; } : () => true;
+  const r = v.renderer;
+  // bara det som redan har sina program (nyss inlästa nät – bilen, miljöns delar – väntar i skanna() på sin
+  // egen kompilering; att rita dem här länkade programmen synkront, 200–400 ms per nät)
+  const PR = r.properties, harProg = (m) => { const x = m && PR.get(m); return !!(x && x.programs && x.programs.size); };
+  const ALLA = [], L = [];
+  { const tb = stall ? stall() : null;
+    v.scen.traverseVisible((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o !== klippAtrapp) { ALLA.push(o); if ((o.layers.mask & 5) && [].concat(o.material).every(harProg) && iDelar(o)) L.push(o); } });
+    if (tb) tb(); }
+  const ror = (o) => (o.geometry && o.geometry.attributes && o.geometry.attributes.position ? o.geometry.attributes.position.count : 100) * (o.isInstancedMesh ? Math.min(o.count, 40) : 1);
+  const vatten = v.vatten.vatten;
+  // ett steg i taget, helt inom en uppgift: läget (stall), allt annat dolt, delen ritas, allt tillbaka –
+  // mellan stegen är scenen orörd (visaren kan öppnas när som helst utan en tom bild)
+  const steg = (del, spegel = true) => {
+    const tb = stall ? stall() : null, syn = ALLA.map((o) => o.visible), vs = vatten.visible;
+    ALLA.forEach((o) => { o.visible = false; }); del.forEach((o) => { o.visible = true; });
+    try {
+      r.getViewport(vp0); r.setViewport(0, 0, 16, 16);
+      r.shadowMap.needsUpdate = true; r.render(v.scen, v.kamera);
+      r.setViewport(vp0);
+      if (spegel) v.vatten.spegla(v.kamera, 1);
+    } catch (e) { console.warn('hus3d förvärmning', e); }
+    finally { ALLA.forEach((o, k) => { o.visible = syn[k]; }); vatten.visible = vs; if (tb) tb(); }
+  };
+  const nasta = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0)));
+  // tomma ritningar först, var för sig: skuggkartans och spegelns mål och bakgrunden, utan något nät
+  await nasta(); if (!(v.oppen && v.ramId)) steg([], false);
+  await nasta(); if (!(v.oppen && v.ramId)) steg([], true);
+  let maxH = 60000, maxN = 24, i = 0;
+  while (i < L.length) {
+    await nasta();
+    if (v.oppen && v.ramId) break;   // visaren öppnades under tiden: resten i en vanlig ritning nedan
+    const del = []; let h = 0;
+    while (i < L.length && del.length < maxN && (h < maxH || !del.length)) { const o = L[i++]; del.push(o); h += ror(o); }
+    const t0 = performance.now();
+    steg(del);
+    const dt = performance.now() - t0;
+    if (dt > 45) { maxH = Math.max(8000, maxH / 2); maxN = Math.max(4, maxN >> 1); }
+    else if (dt < 12) { maxH = Math.min(240000, maxH * 1.5); maxN = Math.min(80, maxN + 8); }
+  }
+  r.shadowMap.needsUpdate = true;
+  if (i < L.length) return varmRitning(v, stall);
 }
 // Nya objekt (miljön fylls stegvis) och material som inte gått igenom kompilera(): helt nya döljs tills
 // deras program är länkade och texturerna uppladdade; har de redan ett program för duken hålls de bara
@@ -412,24 +539,42 @@ function skanna(v) {
 // planteringar och stadens fönsterglas flyttas till lager 2 – duken och skuggan ser lager 2,
 // spegelkameran (bara lager 0) gör det inte. Raden och inredningen rörs inte (deras klicklådor plockas i lager 0).
 // Små ting långt från raden kastar ingen skugga (de hamnar ändå utanför skuggrutan).
-const UTAN_SPEGEL = /^(volvo|laddkabel|karta-villabilar|karta-smadelar|karta-kvarter-glas|markvaxter|miljo-blomma|vaxt-gras|ph-(?!ocean))/;
+const UTAN_SPEGEL = /^(volvo|laddkabel|karta-villabilar|karta-smadelar|karta-kvarter-glas|markvaxter|miljo-blomma|vaxt-gras|ute-sak-|strand-ting|strand-beslag|ph-(?!ocean))/;
 const SPG_S = new THREE.Sphere(), SPG_R = new THREE.Vector3();
-function spegelUrval(v) {
-  if (v.skannar) return;
+function spegelUrval(v, tvinga = false) {
+  if (v.skannar && !tvinga) return;
   const inne = v.inneMod && v.inneMod.grupp, ute = v.ute && v.ute.grupp, sp = v.sprangObj && v.sprangObj.grupp;
   SPG_R.set(MITT_X, 0, RD.D / 2);
   v.scen.traverse((o) => {
     if (!(o.isMesh || o.isPoints) || o.userData.__spg !== undefined || o.layers.mask !== 1 || o.userData.__dold || !o.geometry) return;
+    // växternas skuggnät (antalet är noll i duken och spegeln) och det osynliga växtnätet: bara i skuggkartan
+    // respektive ingenstans – annars binds deras program i varje pass för inga trianglar
+    if (/^vaxt-.+-skugga$/.test(o.name)) { o.userData.__spg = 1; o.layers.set(3); return; }
+    if (o.name === 'vaxt-vaxer') { o.userData.__spg = 1; o.layers.set(5); return; }
     let rad = false; for (let x = o.parent; x; x = x.parent) if (x === inne || x === sp) { o.userData.__spg = 0; return; } else if (x === ute) rad = true;
     const namn = o.name || (o.parent && o.parent.name) || '';
-    let liten = false;
-    if (!o.isInstancedMesh && !rad) {
-      const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
-      SPG_S.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
-      liten = SPG_S.radius < 1.2;
-      if (o.castShadow && SPG_S.radius < 2 && SPG_S.center.distanceTo(SPG_R) > 60) o.castShadow = false;
+    // vad vattnet aldrig visar (spegelpasset ≤ 70 anrop): det som står bakom raden (gatusidan, staden bakom),
+    // marken (ligger platt, speglas inte synligt), småsaker, och det långt bort som inte står vid vattnet
+    let liten = false, osynlig = false;
+    {
+      let bs = null;
+      if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); bs = o.boundingSphere; }
+      else { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); bs = g.boundingSphere; }
+      if (bs) {
+        SPG_S.copy(bs).applyMatrix4(o.matrixWorld);
+        const c = SPG_S.center, r = SPG_S.radius, topp = c.y + r, havet = c.z - r > RD.D + 2;
+        if (!o.isInstancedMesh) liten = r < (rad ? .9 : 2.5);
+        if (!rad && !o.isInstancedMesh && o.castShadow && r < 2 && c.distanceTo(SPG_R) > 60) o.castShadow = false;
+        if (rad) osynlig = /^ute-mark-(?!kajkant|brygga)/.test(namn) || /^(skymmare|entredorr|ute-sak-|brevlad|soptunn|cykel|ute-vaxt-|ute-gardin|ute-krans|ute-kajribbor)/.test(namn) || (c.z + r < RD.D * .45 && r < 8);
+        else if (!/^himmel/.test(namn) && !havet) {
+          const bakom = c.z + r < -2 && topp < 22;                    // bakom raden och inte högre än den
+          const fjarr = c.distanceTo(SPG_R) > 220 && topp < 30;       // staden långt bort (inte vid stranden)
+          const platt = topp < 1.2 && r > 3;                          // mark, vägar, gräsmattor
+          osynlig = bakom || fjarr || platt;
+        }
+      }
     }
-    const ut = UTAN_SPEGEL.test(namn) || liten;
+    const ut = UTAN_SPEGEL.test(namn) || liten || osynlig;
     o.userData.__spg = ut ? 1 : 0;
     if (ut) o.layers.set(2);
   });
@@ -479,6 +624,7 @@ function reserSig(v, grupper = [v.ute.grupp], grans = 1.25) {
 // omgivningens uppbyggnad förbereds när miljön och stranden är klara: materialen som reser sig får sin
 // klippvariant kompilerad (också skuggans), innan något av det någonsin syns
 async function varmMiljoBygg(v) {
+  if (!UPPBYGGNAD) { v.byggMatM = []; return; }   // ingen uppbyggnad: inga klippvarianter (2 av 5 program per material)
   const G = [v.miljo && v.miljo.grupp, v.strand && v.strand.grupp].filter(Boolean);
   if (!G.length) return;
   const reser = reserSig(v, G, 1.0), s = new Set();
@@ -490,6 +636,7 @@ async function varmMiljoBygg(v) {
   await varmRitning(v, () => { const syn = G.map((g) => g.visible); G.forEach((g) => { g.visible = true; }); byggKlippM(v, true); return () => { byggKlippM(v, false); G.forEach((g, i) => { g.visible = syn[i]; }); }; });
 }
 async function varmBygg(v) {
+  if (!UPPBYGGNAD) { v.byggMat = []; v.byggKlar = true; return; }
   const reser = reserSig(v);
   v.byggMat = [...uteMaterial(v)].filter((m) => !(m.clippingPlanes && m.clippingPlanes.length) && reser(m));
   byggHojd(100);
@@ -499,8 +646,20 @@ async function varmBygg(v) {
   v.byggKlar = true;
 }
 // styrd: resan sätter v.bygg.k (0…1) varje bild; annars egen tid
+// allt i sin slutliga form direkt: pågående uppbyggnad (husen, omgivningen, växterna, båtarna) avslutas
+function klarByggt(v) {
+  v.byggd = true;
+  if (v.bygg) { byggHojd(1e4); byggKlipp(v, false); v.bygg = null; }
+  if (v.byggM) { byggHojdM(1e4); byggKlippM(v, false); v.byggM = null; }
+  if (v.vxv) vaxtSteg(v, 1);
+  if (v.batUpp && !v.batUpp.klar && v.batar) { v.batar.forEach((o) => { o.visible = true; o.position.y = o.userData.y0; }); v.batUpp.klar = true; }
+  v.renderer.shadowMap.needsUpdate = true;
+}
+// Uppbyggnaden (husen reser sig, omgivningen stiger, träden växer) visas inte längre: platsen står färdig
+// från visarens första bild, så att kartans svep fortsätter utan att något försvinner och kommer tillbaka.
+const UPPBYGGNAD = false;
 function startaBygg(v, flygMs, styrd = false) {
-  if (v.byggd || !v.byggKlar || lugn) { v.byggd = true; return false; }
+  if (!UPPBYGGNAD || v.byggd || !v.byggKlar || lugn) { v.byggd = true; return false; }
   v.byggd = true;
   const T = 2300, t0 = klocka() + Math.max(0, flygMs - T - 250);
   v.bygg = { t0, T, styrd, k: 0 };
@@ -523,7 +682,7 @@ function stegBatar(v, nu) {
     if (!v.portKlar || (v.byggM && (v.byggM.styrd ? v.byggM.k : (nu - v.byggM.t0) / v.byggM.T) < .3)) return;
     B.t0 = nu; v.batar.forEach((o) => { o.visible = true; });
   }
-  const k = lugn ? 1 : Math.min(1, (nu - B.t0) / 1500), e = 1 - Math.pow(1 - k, 3);
+  const k = lugn || !UPPBYGGNAD ? 1 : Math.min(1, (nu - B.t0) / 1500), e = 1 - Math.pow(1 - k, 3);
   v.batar.forEach((o) => { o.position.y = o.userData.y0 - 1.6 * (1 - e); });
   v.renderer.shadowMap.needsUpdate = true;
   if (k >= 1) B.klar = true;
@@ -534,7 +693,7 @@ function batarNer(v) {
   v.batUpp = { t0: 0, klar: false };
 }
 function startaByggM(v, styrd, T = 2200) {
-  if (lugn || !v.byggMatM || !v.byggMatM.length) return false;
+  if (!UPPBYGGNAD || lugn || !v.byggMatM || !v.byggMatM.length) return false;
   batarNer(v);
   v.byggM = { styrd, k: 0, t0: klocka(), T };
   byggHojdM(.12); byggKlippM(v, true);
@@ -555,7 +714,7 @@ function stegBygg(v, nu) {
    instansmatrisen), så en skala på matrisens tre första kolumner växer trädet ur marken. Inget program byts. */
 const VAXT_R = 75;
 function vaxtStart(v, styrd) {
-  const vx = v.vaxt; if (lugn || !vx || !vx.grupp || !vx.grupp.visible) return false;
+  const vx = v.vaxt; if (!UPPBYGGNAD || lugn || !vx || !vx.grupp || !vx.grupp.visible) return false;
   const L = [], p = V3(), bred = RD.B * RD.ANTAL / 2;
   vx.grupp.updateMatrixWorld(true);
   vx.grupp.traverse((o) => {
@@ -586,6 +745,7 @@ function vaxtSteg(v, k) {
     }
     o.instanceMatrix.needsUpdate = true;
   }
+  if (!(v.ritat & 3) || k >= 1) v.renderer.shadowMap.needsUpdate = true;   // träden som växer: skuggan följer med
   if (k >= 1) v.vxv = null;
 }
 
@@ -603,6 +763,28 @@ const FOK_GLSL = `
       bool fInn = vFokW.x > uFokC.z - .02 && vFokW.x < uFokC.w + .02 && vFokW.z > uFokD.x && vFokW.z < uFokD.y;
       if ( fInn && dot( uFokS.xyz, vFokW ) + uFokS.w < 0.0 ) discard;
       if ( !fInn && uFokL < .5 && vFokW.y > uFokC.x ) discard;`;
+// solens skugga: three.js PCF med stor radie har 17 glesa prov, så en smal ljusglipa ritas som fem streck och en
+// kant i släpljus som ett tegelmönster. Här 4 × 4 täta prov med B-spline-vikter i stället (ett prov färre): jämn, mjuk kant.
+let SKUGG_PCF = null;
+function mjukSkugga(fs) {
+  if (SKUGG_PCF === null) {
+    const ch = THREE.ShaderChunk.shadowmap_pars_fragment, a = ch.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'), b = ch.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');
+    SKUGG_PCF = a > 0 && b > a ? ch.slice(0, a) + `#if defined( SHADOWMAP_TYPE_PCF )
+      vec2 sP = shadowCoord.xy * shadowMapSize - 0.5, sF = fract( sP ), sG = 1.0 - sF, sF2 = sF * sF, sG2 = sG * sG;
+      vec2 sB = ( floor( sP ) + 0.5 ) / shadowMapSize, sT = 1.0 / shadowMapSize;
+      vec4 wX = vec4( sG2.x * sG.x, 3.0 * sF2.x * sF.x - 6.0 * sF2.x + 4.0, 3.0 * sG2.x * sG.x - 6.0 * sG2.x + 4.0, sF2.x * sF.x ) / 6.0;
+      vec4 wY = vec4( sG2.y * sG.y, 3.0 * sF2.y * sF.y - 6.0 * sF2.y + 4.0, 3.0 * sG2.y * sG.y - 6.0 * sG2.y + 4.0, sF2.y * sF.y ) / 6.0;
+      shadow = 0.0;
+      for ( int sy = 0; sy < 4; sy ++ ) {
+        float rY = ( float( sy ) - 1.0 ) * sT.y;
+        shadow += wY[ sy ] * dot( wX, vec4(
+          texture2DCompare( shadowMap, sB + vec2( - sT.x, rY ), shadowCoord.z ), texture2DCompare( shadowMap, sB + vec2( 0.0, rY ), shadowCoord.z ),
+          texture2DCompare( shadowMap, sB + vec2( sT.x, rY ), shadowCoord.z ), texture2DCompare( shadowMap, sB + vec2( 2.0 * sT.x, rY ), shadowCoord.z ) ) );
+      }
+    ` + ch.slice(b) : '';
+  }
+  return SKUGG_PCF ? fs.replace('#include <shadowmap_pars_fragment>', SKUGG_PCF) : fs;
+}
 // himlens reflexljus (IBL) följer solskuggan: utan detta lyser radens material (Standard, med himlen som
 // omgivning) nästan lika ljust i skugga som i sol, medan miljöns mark (Lambert, ingen IBL) blir mörk – en söm
 // mellan kajens plattor och gatan. Skuggvärdet från solens skuggkarta dämpar IBL i skuggan.
@@ -615,12 +797,29 @@ function skuggaIbl(fs) {
   }
   if (!SKUGG_RAD) return fs;
   return fs.replace('#include <lights_fragment_begin>', 'float fSkugg = 1.0;\n' + SKUGG_RAD)
-    .replace('#include <lights_fragment_end>', '#if defined( RE_IndirectSpecular )\n iblIrradiance *= mix( 1.0, fSkugg, .6 ); radiance *= mix( 1.0, fSkugg, .4 );\n#endif\n#include <lights_fragment_end>');
+    .replace('#include <lights_fragment_end>', '#if defined( RE_IndirectSpecular )\n iblIrradiance *= mix( 1.0, fSkugg, .3 ); radiance *= mix( 1.0, fSkugg, .3 );\n#endif\n#include <lights_fragment_end>');
 }
+// tillsatsens kod som nyckel: materialets egen onBeforeCompile körs på three.js egen källtext för materialets
+// sort, och resultatet (källtext + defines) hashas. null = kunde inte avgöras (då gäller modulens egen nyckel).
+const SORT_LIB = { MeshStandardMaterial: 'standard', MeshPhysicalMaterial: 'physical', MeshLambertMaterial: 'lambert', MeshBasicMaterial: 'basic', MeshPhongMaterial: 'phong', MeshToonMaterial: 'toon', MeshMatcapMaterial: 'matcap' };
+function fnv(str, h = 2166136261) { for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+function tillsatsNyckel(m, f0) {
+  if (!f0 || f0 === THREE.Material.prototype.onBeforeCompile) return '';
+  const lib = THREE.ShaderLib[SORT_LIB[m.type]]; if (!lib) return null;
+  try {
+    const s = { vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader, uniforms: {}, defines: {} };
+    f0.call(m, s, vy ? vy.renderer : undefined);
+    const t = s.vertexShader + '\u0000' + s.fragmentShader + '\u0000' + JSON.stringify(s.defines || {});
+    return 'h' + fnv(t) + fnv(t, 5381) + t.length.toString(36);
+  } catch (e) { return null; }
+}
+const FOK_FORE = new WeakMap();
+window.__hus3dFore = (m) => FOK_FORE.get(m) || null;
 function fokusMaterial(m) {
   if (!m || m.userData.__fok || m.isShaderMaterial || m.isRawShaderMaterial || m.isPointsMaterial || m.isLineBasicMaterial || m.isSpriteMaterial) return;
   m.userData.__fok = true;
   const f0 = m.onBeforeCompile, k0 = m.customProgramCacheKey;
+  FOK_FORE.set(m, { f0, k0 });   // materialets egen krok och nyckel (bakningen, verktyg/baka, tar dem utan tillsatsen)
   // nyckeln: materialets egen (eller dess egen onBeforeCompile), aldrig omslagets text (då delade olika tillsatser program)
   const egenNyckel = k0 !== THREE.Material.prototype.customProgramCacheKey;
   const fText = f0 && f0 !== THREE.Material.prototype.onBeforeCompile ? f0.toString() : '';
@@ -637,13 +836,15 @@ function fokusMaterial(m) {
       #endif
         vFokW = ( modelMatrix * fw ).xyz; }`);
     const kant = fs.includes('vViewPosition') && fs.includes('normal_fragment_begin') ? 'pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 2.5 )' : '0.3';
+    // kantljuset hör till husen: marken i gatuplan (låg och vågrät) får inget, annars syns en rak färgsöm i asfalten vid radens ände
+    const mark = kant === '0.3' ? '1.0' : 'smoothstep( .7, .95, abs( dot( normalize( normal ), normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ) ) )';
     s.fragmentShader = 'varying vec3 vFokW; uniform vec4 uFokA; uniform vec4 uFokB; uniform vec3 uFokFarg; uniform vec4 uFokC; uniform vec4 uFokD; uniform vec4 uFokS; uniform float uFokL;\n' + fs.replace('#include <tonemapping_fragment>', `{${FOK_GLSL}
       float fA = smoothstep( uFokA.x - .3, uFokA.x + .08, vFokW.x ) * ( 1.0 - smoothstep( uFokA.y - .08, uFokA.y + .3, vFokW.x ) );
       float fB = smoothstep( uFokB.x - .3, uFokB.x + .08, vFokW.x ) * ( 1.0 - smoothstep( uFokB.y - .08, uFokB.y + .3, vFokW.x ) );
       float fI = max( fA, fB ), fU = ( 1.0 - fI ) * uFokA.z;
       vec3 fc = gl_FragColor.rgb; float fl = dot( fc, vec3( .2126, .7152, .0722 ) );
       fc = mix( fc, mix( vec3( fl ), uFokFarg * fl * 1.5, .2 ) * .84, fU * .6 );
-      fc += fI * uFokA.w * ( ( .08 + .92 * ${kant} ) * vec3( 1.0, .80, .52 ) * .14 + fc * .03 );
+      fc += fI * uFokA.w * ( 1.0 - ${mark} * ( 1.0 - smoothstep( .3, .42, vFokW.y ) ) ) * ( ( .08 + .92 * ${kant} ) * vec3( 1.0, .80, .52 ) * .14 + fc * .03 );
       // dis utanför rutan: marken runt huset blir en ren, ljus skiva
       // planen och isär: utanför huset en lugn, ljus sandgrå mark; bara kajen och gatan närmast huset anas
       if ( !fInn && uFokC.y > 0.0 ) {
@@ -651,15 +852,22 @@ function fokusMaterial(m) {
         float fbd = length( vec2( fbx, fbz ) ), hz = smoothstep( 0.3, 5.0, fbd );
         // platt ljus mark ur materialets egen färg (inga skuggor från grannarna, inget mörkt gräs): bara en aning av kajen och gatan
         float fla = dot( diffuseColor.rgb, vec3( .2126, .7152, .0722 ) );
-        vec3 fplatt = vec3( .93, .91, .87 ) * ( .86 + .14 * clamp( fla * 3.0, 0.0, 1.0 ) ) * mix( vec3( 1.0 ), diffuseColor.rgb / max( fla, .02 ), .1 * ( 1.0 - hz ) );
-        fc = mix( fc, fplatt, uFokC.y * ( .72 + .28 * hz ) * smoothstep( 0.0, 0.6, fbd ) );
+        // längre bort helt jämn (inga mönster ur markens textur), närmast huset en aning av kajen och gatan
+        vec3 fplatt = vec3( .93, .91, .87 ) * mix( .86 + .14 * clamp( fla * 3.0, 0.0, 1.0 ), .95, hz ) * mix( vec3( 1.0 ), diffuseColor.rgb / max( fla, .02 ), .1 * ( 1.0 - hz ) );
+        fc = mix( fc, fplatt, uFokC.y * smoothstep( 0.0, vFokW.y < .4 ? ( vFokW.z > 16.4 ? .03 : .22 ) : .6, fbd ) );   // inga skuggstrimmor utanför huset
       }
       gl_FragColor.rgb = fc;
     }
     #include <tonemapping_fragment>`);
-    s.fragmentShader = skuggaIbl(s.fragmentShader);
+    s.fragmentShader = mjukSkugga(skuggaIbl(s.fragmentShader));
   };
-  m.customProgramCacheKey = function () { return (egenNyckel ? k0.call(this) : fText) + '|fok3'; };
+  // nyckeln är tillsatsens faktiska text: två material vars tillsatser ger samma skuggarkod delar program,
+  // också när modulen gett var sitt namn i nyckeln (t.ex. luftperspektivet, ett namn per material)
+  let nyckel = null;
+  m.customProgramCacheKey = function () {
+    if (nyckel === null) nyckel = tillsatsNyckel(this, f0) ?? (egenNyckel ? k0.call(this) : fText);
+    return nyckel + '|fok11';
+  };
   m.needsUpdate = true;
 }
 // fokusets läge varje bild: mål ur visarens tillstånd, glid med en tidskonstant (inga hopp mellan husen)
@@ -684,6 +892,34 @@ function fokusDjup() {
 // planen och isär: allt utom den valda enheten sjunker bort (ett vågrätt snitt som går ned till marken, utan
 // prickar), marken runt huset tonas till en ljus skiva; tillbaka när man lämnar. Inget program byts: tillsatsen
 // finns i alla material från början, bara uniformerna ändras. Skuggorna från det som försvinner släcks mitt i.
+// ACES (samma som three.js ACESFilmicToneMapping): markens ljusa skiva efter tonmappningen, så att dimman och
+// bakgrunden i plan- och isärvyn får exakt samma färg som marken – ingen horisont, ingen blå kant
+function acesTm(c, exp) {
+  const x = [c.r * exp / .6, c.g * exp / .6, c.b * exp / .6];
+  const I = [[.59719, .35458, .04823], [.07600, .90834, .01566], [.02840, .13383, .83777]], O = [[1.60475, -.53108, -.07367], [-.10208, 1.10813, -.00605], [-.00327, -.07276, 1.07602]];
+  const m = (M, a) => M.map((r) => r[0] * a[0] + r[1] * a[1] + r[2] * a[2]);
+  const f = (a) => a.map((v) => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .4329510) + .238081));
+  const o = m(O, f(m(I, x))).map((v) => Math.min(1, Math.max(0, v)));
+  return new THREE.Color(o[0], o[1], o[2]);
+}
+const ISO_MARK = new THREE.Color(.93 * .95, .91 * .95, .87 * .95);
+function isoBakgrund(v, e) {
+  const I = v.iso, f = v.scen.fog; if (!f) return;
+  if (e > 0) {
+    if (!I.fog) I.fog = f.color.clone();
+    I.tm = acesTm(ISO_MARK, v.renderer.toneMappingExposure);
+    f.color.copy(I.fog).lerp(I.tm, e);
+    const pa = e >= .5;
+    if (pa !== !!I.himlaPa) {
+      I.himlaPa = pa;
+      if (pa) { I.bg = v.scen.background; v.scen.background = I.tm.clone(); I.himlar = []; v.scen.traverse((o) => { if (/^himmel/.test(o.name) && o.visible) { o.visible = false; I.himlar.push(o); } }); }
+      else { v.scen.background = I.bg; (I.himlar || []).forEach((o) => { o.visible = true; }); I.himlar = null; }
+    } else if (pa && v.scen.background && v.scen.background.isColor) v.scen.background.copy(I.tm);
+  } else if (I.fog) {
+    f.color.copy(I.fog); I.fog = null;
+    if (I.himlaPa) { I.himlaPa = false; v.scen.background = I.bg; (I.himlar || []).forEach((o) => { o.visible = true; }); I.himlar = null; }
+  }
+}
 function stegIso(v, dt) {
   const I = v.iso || (v.iso = { k: 0, dolda: null });
   const vk = v.verktyg, mal = !v.inne && !!vk && (vk.mal === 'plan' || vk.mal === 'sprang' || (vk.lage === 'plan' && !!v.planVy)) ? 1 : 0;
@@ -698,6 +934,7 @@ function stegIso(v, dt) {
   } else { FOK.c.value.set(1e4, 0, 1e4, -1e4); FOK.d.value.set(1e4, -1e4, 0, 0); }
   const pl = planSnitt();
   if (pl) FOK.s.value.set(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant); else FOK.s.value.set(0, 0, 0, 1);
+  isoBakgrund(v, e);
   if (I.k !== fore) {
     v.renderer.shadowMap.needsUpdate = true;
     // skuggorna: av när hälften har sjunkit, på igen när hälften är tillbaka
@@ -707,7 +944,14 @@ function stegIso(v, dt) {
     if (fore < .5 && I.k >= .5) solTat(v, true); else if (fore >= .5 && I.k < .5) solTat(v, false);
     if (fore < .5 && I.k >= .5 && I.dolj && !I.doljPa) { I.dolj.forEach((o) => { o.visible = false; }); I.doljPa = true; }
     if (fore >= .5 && I.k < .5 && I.dolj && I.doljPa) { I.dolj.forEach((o) => { o.visible = true; }); I.doljPa = false; }
+    if (I.k >= 1 && I.gom && !I.gomPa) { I.gom.forEach((o) => { o.visible = false; }); I.gomPa = true; }
+    if (I.k < 1 && I.gom && I.gomPa) { I.gom.forEach((o) => { o.visible = true; }); I.gomPa = false; }
   }
+  // planens snittlåda visar sina gömda nät igen när planen lämnas; står huset kvar ensamt (plan → isär) ska de förbli gömda
+  if (I.doljPa && !v.planVy) for (const o of I.dolj) if (o.visible) o.visible = false;
+  const gp = I.k >= .5 && !!v.planVy;
+  if (gp && I.gata && !I.gataPa) { I.gata.forEach((o) => { o.visible = false; }); I.gataPa = true; }
+  if (!gp && I.gata && I.gataPa) { I.gata.forEach((o) => { o.visible = true; }); I.gataPa = false; }
 }
 // skuggkameran följer blicken: en tät ruta kring det man tittar på (storleken i steg efter avståndet), mitten
 // låst till skuggkartans rutnät så att kanterna inte kryper när kameran glider. Ritas om bara när rutan flyttar sig.
@@ -716,10 +960,15 @@ function stegSol(v) {
   const S = v.sol, C = S.shadow.camera, t = v.styr && v.styr.target;
   if (!S || !t || (v.iso && v.iso.sol)) return;
   const avst = v.kamera.position.distanceTo(t);
-  const halv = Math.min(64, Math.max(mobil ? 18 : 14, Math.ceil(avst * .8 / 6) * 6));
-  // mittpunkten: lite framför målet mot kameran (förgrunden får mest upplösning), på marken
-  SOL_M.copy(v.kamera.position).sub(t).setY(0); const l = SOL_M.length(); if (l > 1e-3) SOL_M.multiplyScalar(Math.min(halv * .25, l * .3) / l);
-  SOL_M.add(t).setY(0);
+  // låg kamera som ser längs marken (gatan, kajen): rutan täcker långt framåt, annars slutar skuggorna i en rak kant
+  v.kamera.getWorldDirection(SOL_U); const lag = !v.inne && Math.abs(SOL_U.y) < .3 && v.kamera.position.y < 12;
+  const halv = lag ? 48 : Math.min(64, Math.max(mobil ? 18 : 14, Math.ceil(avst * .8 / 6) * 6));
+  if (lag) { SOL_M.copy(SOL_U).setY(0).normalize().multiplyScalar(halv * .7).add(v.kamera.position).setY(0); SOL_M.x = Math.round(SOL_M.x / 4) * 4; SOL_M.z = Math.round(SOL_M.z / 4) * 4; }
+  else {
+    // mittpunkten: lite framför målet mot kameran (förgrunden får mest upplösning), på marken
+    SOL_M.copy(v.kamera.position).sub(t).setY(0); const l = SOL_M.length(); if (l > 1e-3) SOL_M.multiplyScalar(Math.min(halv * .25, l * .3) / l);
+    SOL_M.add(t).setY(0);
+  }
   // ljusets riktning och dess plan (höger/upp) för att låsa mitten till en texel
   SOL_H.copy(S.position).sub(S.target.position); const hl = SOL_H.length() || 120; SOL_H.divideScalar(hl);
   SOL_R.set(0, 1, 0).cross(SOL_H); if (SOL_R.lengthSq() < 1e-6) SOL_R.set(1, 0, 0); SOL_R.normalize(); SOL_U.copy(SOL_H).cross(SOL_R).normalize();
@@ -753,9 +1002,12 @@ function solTat(v, pa) {
 // vilka material som är mark (står kvar, tonas) och vilka utanför-objekt som kastar skugga
 function isoKlassa(v) {
   const enh = enhet(v), bb = new THREE.Box3(), ruta = new THREE.Box3(V3(enh.x0 - .05, -50, -ISO_Z), V3(enh.x1 + .05, 200, RD.D + ISO_Z));
-  const hog = new Set(), alla = new Set(), skugga = [], dolj = [];
+  const hog = new Set(), alla = new Set(), skugga = [], dolj = [], gom = [], gata = [];
+  if (v.iso.gata && v.iso.gataPa) { v.iso.gata.forEach((o) => { o.visible = true; }); v.iso.gataPa = false; }
+  if (v.iso.gom && v.iso.gomPa) { v.iso.gom.forEach((o) => { o.visible = true; }); v.iso.gomPa = false; }
   if (v.iso.dolj && v.iso.doljPa) { v.iso.dolj.forEach((o) => { o.visible = true; }); v.iso.doljPa = false; }
   const inne = v.inneMod && v.inneMod.grupp, sp = v.sprangObj && v.sprangObj.grupp;
+  const plan = planDolda();   // gömda av planens snittlåda just nu: räknas som synliga här
   v.scen.updateMatrixWorld(true);
   v.scen.traverse((o) => {
     if (!o.isMesh || !o.material || !o.geometry) return;
@@ -767,13 +1019,16 @@ function isoKlassa(v) {
     [].concat(o.material).forEach((m) => { if (m && m.userData.__fokL) { alla.add(m); if (!lag) hog.add(m); } });
     if (o.castShadow && !lag && !bb.intersectsBox(ruta)) skugga.push(o);
     // det som shadern inte kan tona (vatten, skum, avlägsna trädkort, sent laddade bilar): göms när huset står ensamt
-    const vatten = vidd > 200 && hojd < 1 && [].concat(o.material).some((m) => m && m.isShaderMaterial);
+    const vatten = /masar/.test(o.name) || vidd > 200 && hojd < 1 && [].concat(o.material).some((m) => m && m.isShaderMaterial);
     const bil = /^(volvo|laddkabel|bil)/.test(o.name) || (o.parent && /^(volvo|bil)/.test(o.parent.name));
-    if (o.visible && !/^himmel/.test(o.name) && (vatten || bil || ((o.isInstancedMesh || !bb.intersectsBox(ruta)) && [].concat(o.material).some((m) => m && !harFokus(v, m))))) dolj.push(o);
+    if ((o.visible || plan.has(o)) && !/^himmel/.test(o.name) && (vatten || bil || ((o.isInstancedMesh || !bb.intersectsBox(ruta)) && [].concat(o.material).some((m) => m && !harFokus(v, m))))) dolj.push(o);
+    // helt utanför rutan och inte mark: shadern tar bort det helt när huset står ensamt (snitt −50 m) – då ritas det inte alls
+    else if (o.visible && !lag && bb.max.z < .6 && vidd < 10 && bb.intersectsBox(ruta) && !(inne && o.parent === inne)) gata.push(o);   // gatusidans saker (bil, kärra, cykel, kärl): inte halvt snittade i planen
+    else if (o.visible && !lag && !o.isInstancedMesh && !bb.intersectsBox(ruta) && !/^himmel/.test(o.name) && [].concat(o.material).every((m) => m && m.userData.__fokL)) gom.push(o);
   });
   alla.forEach((m) => { m.userData.__fokL.value = hog.has(m) ? 0 : 1; });
   if (v.iso.skugga && v.iso.k >= .5) v.iso.skugga.forEach((o) => { o.castShadow = true; });
-  v.iso.skugga = skugga; v.iso.dolj = dolj;
+  v.iso.skugga = skugga; v.iso.dolj = dolj; v.iso.gom = gom; v.iso.gata = gata;
 }
 // har materialets program fokusets tillsats? (läses ur shaderkällan en gång per program)
 const FOK_HAR = new WeakMap();
@@ -821,13 +1076,22 @@ function stegFokus(v, dt) {
 }
 
 /* ---------- Bygg scenen: raden ute först, sedan miljön, inne, sprängvyn och planvyns snitt ---------- */
+// upplösningen i vila: skärmens pixeltäthet, högst 2 och högst 3840×2160 bildpunkter ut (sänks bara under snabb rörelse)
+function dprMal(w = innerWidth, h = innerHeight) {
+  const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3840 * 2160 / Math.max(1, w * h)));
+  return Math.max(1, Math.round(d * 100) / 100);
+}
+const TIDER = window.__hus3dTider = {};   // laddningens steg (ms sedan sidans start), för mätningar
+const tid = (k) => { TIDER[k] = Math.round(performance.now()); };
 async function bygg(rot) {
+  tid('bygg');
   const duk = rot.querySelector('.hus3d__duk');
   const renderer = new THREE.WebGLRenderer({ canvas: duk, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));   // tak 1,5: över det syns ingen skillnad, men kostar
+  renderer.setPixelRatio(dprMal());   // skärpan: skärmens egna pixeltäthet (högst 2, och högst 4K-utdata)
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  // PCF följer shadow.radius (PCFSoft gör det inte): mjuk kant utan trappsteg där låg sol drar ut texlarna
   renderer.localClippingEnabled = true;   // sprängvyn klipper sina egna material
   renderer.getContext().getExtension('KHR_parallel_shader_compile');
   // utan felkontroll: tre synkrona anrop färre per nytt program (och inga D3D-varningar i konsolen); ?debug slår på
@@ -852,7 +1116,7 @@ async function bygg(rot) {
     himScen.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), himMat));
     env = pm.fromScene(himScen, .02).texture; pm.dispose();
   }
-  scen.environment = env;
+  scen.environment = env; tid('himmel');
   // dis för fokuset på raden (avstånden sätts per bild); finns från början så att inget program byts
   scen.fog = new THREE.Fog(0xdfe9f2, 1e4, 2e4);
   // platshållare för inredningens fyra poolade punktljus (radhus-inne inne.ljus): antalet ljus ingår i varje
@@ -863,20 +1127,29 @@ async function bygg(rot) {
 
   const hem = new THREE.HemisphereLight(0xdfe8f2, 0x6b7350, .55); scen.add(hem);
   const sol = new THREE.DirectionalLight(0xfff2e2, 3.2);
-  sol.castShadow = true; sol.shadow.camera.layers.enable(2); sol.shadow.mapSize.set(mobil ? 2048 : 4096, mobil ? 2048 : 4096);
+  sol.castShadow = true; sol.shadow.camera.layers.enable(2); sol.shadow.camera.layers.enable(3); sol.shadow.mapSize.set(mobil ? 2048 : 4096, mobil ? 2048 : 4096);
   Object.assign(sol.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 220 });
-  sol.shadow.bias = -.0003; sol.shadow.normalBias = .03; sol.shadow.radius = 2.5;
+  // bias: gavlar och innerväggar nästan parallella med ljuset fick fina lodräta ränder (skuggakne) med .03
+  sol.shadow.bias = -.0004; sol.shadow.normalBias = .035; sol.shadow.radius = 3.4;   // 3,4: bladens texlar i planteringarna blev tegelmönster med 2,5
   sol.target.position.set(MITT_X, 0, RD.D * .5); scen.add(sol, sol.target);
+  // himmelsljus mot gatusidan: fasaden i skugga ska vara samma varma ljusa greige, inte mörkt gråbrun.
+  // Ingen skugga, ingen ny ljustyp att kompilera om; släcks inne (styrkan, aldrig synligheten).
+  const fyll = new THREE.DirectionalLight(0xf3e9dc, 0);
+  fyll.position.set(MITT_X, 26, -70); fyll.target.position.set(MITT_X, 2, RD.D * .5); scen.add(fyll, fyll.target);
 
-  const v = { rot, renderer, scen, kamera, styr, sol, hem, nr: 1, inne: false, plan: 0, flygning: null, kvalitet: 2, spegelK: 1, natt: 0, lampor: [], nattMat: [],
+  const v = { rot, renderer, scen, kamera, styr, sol, hem, fyll, fyllI: 0, nr: 1, inne: false, plan: 0, flygning: null, kvalitet: 2, spegelK: 1, natt: 0, lampor: [], nattMat: [],
     kfart: V3(), mfart: V3(), fokus: 1, forraP: V3(), forraM: V3(), W: 1, H: 1, ritat: 0 };
   const vatten = byggVatten(renderer, scen); v.vatten = vatten;
   v.himmelMod = skapaHimmel(THREE, { scen });
+  // den bakade omgivningen byggs och kompileras redan nu, samtidigt som raden (radhus-ute) byggs
+  v.bakatP = BAKAT ? BAKAT.then((D) => (D ? bakatTidigt(v, D) : null)).catch((e) => { console.warn('radhus-bakat', e); return null; }) : null;
 
   // raden ute (radhus-ute.js; reservform om modulen saknas)
   let ute = null;
-  await lugnStund(null);
-  try { const m = await import('./radhus-ute.js?v=7'); ute = m.byggRadhusUte(THREE, { renderer }); } catch (e) { console.warn('radhus-ute', e); }
+  await lugnStund(null, 1500);   // (radens bygge går i bitar om 12 ms: en kort lugn stund räcker)
+  tid('lugn');
+  try { const m = await import('./radhus-ute.js?v=12'); ute = await m.byggRadhusUteLugnt(THREE, { renderer, budget: 7 }); } catch (e) { console.warn('radhus-ute', e); }
+  tid('ute');
   if (!ute) {
     const g = new THREE.Group();
     const kropp = new THREE.Mesh(new THREE.BoxGeometry(RD.B * RD.ANTAL, RD.PLAN[2].golv, RD.D), new THREE.MeshStandardMaterial({ color: 0xf1efea }));
@@ -886,9 +1159,10 @@ async function bygg(rot) {
     ute = { grupp: g, enheter: PRIS.map((_, i) => ({ nr: i + 1, x0: i * RD.B, x1: (i + 1) * RD.B, framfor: new THREE.Vector3((i + .5) * RD.B, 1.6, RD.D + 6), entre: new THREE.Vector3((i + .15) * RD.B, 1.6, -3) })), nattMaterial: [] };
   }
   vaktaGamla(ute.grupp); scen.add(ute.grupp); v.ute = ute;
+  try { v.urval = skapaUrval(THREE, v, RD); } catch (e) { console.warn('hus3d-urval', e); }
   // husets egna båtar vid kajen väntar under ytan och kommer fram med stranden (porten, sedan omgivningens uppbyggnad)
   v.batar = []; ute.grupp.traverse((o) => { if (o.name === 'ute-bat') { o.userData.y0 = o.position.y; o.visible = false; v.batar.push(o); } });
-  v.batUpp = { t0: 0, klar: false }; v.nattMat = ute.nattMaterial || [];
+  v.batUpp = { t0: 0, klar: false }; v.nattMat = ute.nattMaterial || []; v.ljusPoler = ute.ljusPoler || null; v.fonsterGlas = ute.fonsterGlas || null;
   v.inneMod = null;
   v.inneKlar = new Promise((ok) => { v.inneOk = ok; });
 
@@ -926,6 +1200,7 @@ const KARTA_ERSATT = ['karta-bryggor', 'karta-batar', 'karta-batar-langt', 'kart
 async function oppnaPort(v, maxMs = 90000) {
   const vanta = (p) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, maxMs))]);
   await vanta(Promise.all([v.miljo && v.miljo.klar, v.strand && v.strand.klar, v.vaxtKlar]));
+  tid('portVantat');
   const strandOk = !!(v.strand && v.miljo);
   if (strandOk && typeof v.strand.ersattKarta === 'function') { try { v.strand.ersattKarta(v.miljo.grupp); } catch (e) { console.warn(e); } }
   else if (v.miljo) v.miljo.grupp.traverse((o) => { if (KARTA_ERSATT.includes(o.name)) o.visible = false; });
@@ -936,10 +1211,11 @@ async function oppnaPort(v, maxMs = 90000) {
     const G = [v.miljo && v.miljo.grupp, v.strand && v.strand.grupp, v.vaxt && v.vaxtRedo && v.vaxt.grupp].filter(Boolean);
     if (G.length) {
       fokusAlla(v, { traverse: (f) => G.forEach((g) => g.traverse(f)) }, true);
-      kompilera(v, G);
-      kompilera(v, G, { globala: snitt(0), spegel: false });
+      await kompileraStegvis(v, G);
+      tid('portKompilerat');
       await programKlara(v.renderer);
-      await varmRitning(v, () => { const syn = G.map((g) => g.visible); G.forEach((g) => { g.visible = true; }); return () => G.forEach((g, i) => { g.visible = syn[i]; }); });
+      tid('portProgram');
+      await varmDelvis(v, () => { const syn = G.map((g) => g.visible); G.forEach((g) => { g.visible = true; }); return () => G.forEach((g, i) => { g.visible = syn[i]; }); }, G);
     }
   } catch (e) { console.warn('hus3d fokus', e); }
   try { await varmMiljoBygg(v); } catch (e) { console.warn('hus3d omgivningen', e); }
@@ -955,6 +1231,8 @@ async function oppnaPort(v, maxMs = 90000) {
   if (synlig && v.resaPagar) { startaByggM(v, false, 1800); if (vaxtStart(v, false)) v.vxv.t0 += 700; }
   v.renderer.shadowMap.needsUpdate = true;
   v.portKlar = true;
+  // kartan kan förlänga sin flygning tills visaren är redo (window.__hus3dRedo / händelsen hus3d:redo)
+  if (karnaKlar(v)) dispatchEvent(new Event('hus3d:redo'));
   // det som inte hann (bara på mycket långsamma datorer): visas när det är klart, och växer då fram
   if (!v.vaxtRedo && v.vaxtKlar) v.vaxtKlar.then(() => {
     if (!v.vaxtRedo || !v.vaxt) return;
@@ -980,15 +1258,101 @@ function visaKrediter(v) {
   rader.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
   ul.closest('details').hidden = !rader.length;
 }
+// tidigt (medan raden byggs): grupperna skapas och deras program kompileras i bitar, länkas parallellt i drivrutinen
+async function bakatTidigt(v, D) {
+  const t0 = performance.now();
+  const B = await bakatBygg(THREE, D, { vatten: v.vatten.sjo });
+  const G = ['miljo', 'strand', 'vaxt'].map((k) => B[k] && B[k].grupp).filter(Boolean);
+  for (const k of ['miljo', 'strand', 'vaxt']) { const a = B[k]; if (a) try { a.natt(v.natt || 0); a.uppdatera(klocka() / 1000); } catch (e) { /* */ } }
+  if (B.miljo) vaktaGamla(B.miljo.grupp);
+  // spegelns urval (vad vattnet speglar) görs med grupperna i scenen, dolda; sedan ut igen tills porten
+  G.forEach((g) => { g.visible = false; v.scen.add(g); }); spegelUrval(v, true); G.forEach((g) => v.scen.remove(g));
+  fokusAlla(v, { traverse: (f) => G.forEach((g) => g.traverse(f)) }, true);
+  tid('bakatByggt');
+  const p0 = (v.renderer.info.programs || []).length;
+  await kompileraStegvis(v, G);
+  tid('bakatKompilerat');
+  B.tid = { avkodat: D.tider, byggt: performance.now() - t0, program: (v.renderer.info.programs || []).length - p0 };
+  return B;
+}
+// den bakade omgivningen in i scenen: samma grupper, namn, lager och material som modulernas (radhus-bakat.js)
+function byggBakat(v, B) {
+  for (const k of ['miljo', 'strand', 'vaxt']) { const a = B[k]; if (a) { a.grupp.visible = false; v.scen.add(a.grupp); try { a.natt(v.natt || 0); } catch (e) { /* */ } } }
+  v.miljo = B.miljo || null; v.vaxt = B.vaxt || null; v.bakat = B; v.bakatTid = B.tid;
+  // kartans bryggor och båtar syns tills stranden (byggs i sidan, strandLevande) tar över dem
+  if (v.miljo) v.miljo.grupp.traverse((o) => { if (KARTA_ERSATT.includes(o.name)) o.visible = true; });
+  strandLevande(v);
+  if (v.vaxt) {
+    const vx = v.vaxt;
+    v.vaxtKlar = (async () => {
+      await kompileraStegvis(v, vx.grupp);   // (redan kompilerat: bara kontrollen)
+      await programKlara(v.renderer);
+      await laddaUpp(v, texturer(vx.grupp));
+      await varmDelvis(v, () => { vx.grupp.visible = true; return () => { vx.grupp.visible = false; }; }, [vx.grupp]);
+      gomGamlaTrad(v);
+      v.vaxtRedo = true;
+    })().catch((e) => { v.vaxtFel = true; console.warn('radhus-bakat växter', e); });
+  } else v.vaxtFel = true;
+}
+// stranden med den bakade omgivningen: byggs i sidan (radhus-sjo.js, flyter på havets våg) utan att porten väntar
+// på den; när den är klar och kompilerad ersätter den kartans bryggor och båtar
+async function strandLevande(v) {
+  try {
+    const strand = await byggStrand(THREE, { renderer: v.renderer, vatten: v.vatten.sjo, scen: v.scen, kamera: v.kamera });
+    if (!strand || !strand.grupp) return;
+    strand.grupp.visible = false; v.scen.add(strand.grupp);
+    if (typeof strand.natt === 'function') strand.natt(v.natt || 0);
+    await strand.klar;
+    fokusAlla(v, { traverse: (f) => strand.grupp.traverse(f) }, true);
+    await kompileraStegvis(v, strand.grupp);
+    await programKlara(v.renderer);
+    await laddaUpp(v, texturer(strand.grupp));
+    if (typeof strand.uppdatera === 'function') strand.uppdatera(klocka() / 1000);
+    if (typeof strand.natt === 'function') strand.natt(v.natt || 0);
+    v.strand = strand;
+    if (v.miljo && typeof strand.ersattKarta === 'function') strand.ersattKarta(v.miljo.grupp);
+    strand.grupp.visible = true;
+    v.renderer.shadowMap.needsUpdate = true;
+  } catch (e) { console.warn('radhus-sjo (med bakningen)', e); }
+}
+// de bakade växterna har detaljnivån (nära modeller, glesa, kort) från översikten; de levande (radhus-vaxt.js)
+// väljer den efter kameran. De byggs dolda på ledig tid efter allt annat och tar över när de är förvärmda
+// (samma plantering: i översikten samma bild).
+async function levandeVaxt(v) {
+  try {
+    await lugnStund(v);
+    const { byggVaxt } = await import('./radhus-vaxt.js?v=9');
+    const vx = byggVaxt(THREE, { renderer: v.renderer, scen: v.scen, kamera: v.kamera, radhus: v.ute });
+    if (!vx || !vx.grupp) return;
+    vx.grupp.visible = false; v.scen.add(vx.grupp);
+    if (typeof vx.natt === 'function') vx.natt(v.natt || 0);
+    await vx.klar;
+    await lugnStund(v);
+    fokusAlla(v, { traverse: (f) => vx.grupp.traverse(f) }, true);
+    await kompileraStegvis(v, vx.grupp);
+    await programKlara(v.renderer);
+    await laddaUpp(v, texturer(vx.grupp));
+    await varmDelvis(v, () => { vx.grupp.visible = true; return () => { vx.grupp.visible = false; }; }, [vx.grupp]);
+    const gammal = v.vaxt;
+    vx.grupp.visible = !!(gammal && gammal.grupp.visible);
+    if (gammal && gammal.grupp) { gammal.grupp.visible = false; v.scen.remove(gammal.grupp); }
+    v.vaxt = vx; v.vaxtLevande = true;
+    v.renderer.shadowMap.needsUpdate = true;
+  } catch (e) { console.warn('radhus-vaxt (efter bakningen)', e); }
+}
 async function byggResten(v) {
   const { renderer } = v;
   await lugnStund(v);
   try { await varmBygg(v); } catch (e) { console.warn('hus3d uppbyggnad', e); }
+  // den bakade omgivningen: miljön, växterna och stranden färdiga (inga lugna stunder att vänta på, byggs i korta bitar)
+  const bak = v.bakatP ? await v.bakatP : null;
+  if (bak) { try { byggBakat(v, bak); } catch (e) { console.warn('radhus-bakat', e); } }
+  if (!v.bakat) {
   // närmaste miljön (radhus-miljo.js fyller själv stegvis på ledig tid; skanna() håller nya delar dolda
   // tills de är kompilerade)
   await lugnStund(v);
   try {
-    const m = await import('./radhus-miljo.js?v=10');
+    const m = await import('./radhus-miljo.js?v=16');
     if (typeof m.byggRadhusMiljo === 'function') {
       const r = m.byggRadhusMiljo(THREE, { renderer, ute: v.ute });
       if (r && r.grupp) { r.grupp.visible = false; vaktaGamla(r.grupp); v.scen.add(r.grupp); v.miljo = r; if (typeof r.natt === 'function') r.natt(v.natt || 0); }
@@ -999,7 +1363,7 @@ async function byggResten(v) {
   // så att det aldrig finns en stund helt utan träd.
   await lugnStund(v);
   try {
-    const { byggVaxt } = await import('./radhus-vaxt.js?v=5');
+    const { byggVaxt } = await import('./radhus-vaxt.js?v=9');
     const vx = byggVaxt(THREE, { renderer, scen: v.scen, kamera: v.kamera, radhus: v.ute });
     if (vx && vx.grupp) {
       // dold tills miljöns mark finns (annars står träden på bar beige mark en stund)
@@ -1010,10 +1374,9 @@ async function byggResten(v) {
       v.vaxtKlar = Promise.all([vx.klar, vMiljo]).then(async () => {
         await lugnStund(v);
         kompilera(v, vx.grupp);              // duken, spegeln och planvyns snitt (radhus-vaxt gör bara duken)
-        kompilera(v, vx.grupp, { globala: snitt(0), spegel: false });
         await programKlara(renderer);
         await laddaUpp(v, texturer(vx.grupp));
-        await varmRitning(v, () => { vx.grupp.visible = true; return () => { vx.grupp.visible = false; }; });   // skuggans djupvarianter
+        await varmDelvis(v, () => { vx.grupp.visible = true; return () => { vx.grupp.visible = false; }; }, [vx.grupp]);   // skuggans djupvarianter
         gomGamlaTrad(v);
         v.vaxtRedo = true;
         // miljön kan fortfarande lägga till lager efter sin klar: göm de gamla träden när de dyker upp
@@ -1021,10 +1384,12 @@ async function byggResten(v) {
       }).catch((e) => { v.vaxtFel = true; console.warn('radhus-vaxt', e); });
     } else v.vaxtFel = true;
   } catch (e) { v.vaxtFel = true; console.warn('radhus-vaxt', e); }
+  }
   visaKrediter(v);
   // stranden och sjön (radhus-sjo.js): bryggor, stenar, vass; fylls själv i små lediga bitar. Kartans plats,
   // vattenmask och radens läge tas som i radhus-miljo (modell.radhus / window.__radhusPlats). Nya delar
   // kompileras i förväg av skanna() innan de syns.
+  if (!v.bakat) {
   await lugnStund(v);
   try {
     const strand = await byggStrand(THREE, { renderer, vatten: v.vatten.sjo, scen: v.scen, kamera: v.kamera });
@@ -1034,12 +1399,13 @@ async function byggResten(v) {
       if (typeof strand.natt === 'function') strand.natt(v.natt || 0);
     }
   } catch (e) { console.warn('radhus-sjo', e); }
+  }
   // porten: omgivningen visas först när allt den ska visa är i sin slutliga form (se oppnaPort)
   v.port = oppnaPort(v);
   // inne
   await lugnStund(v);
   let inne = null;
-  try { const m = await import('./radhus-inne.js'); inne = m.byggRadhusInne(THREE, { renderer, idle: true }); await inne.klar; satNav(inne); } catch (e) { console.warn('radhus-inne', e); }
+  try { const m = await import('./radhus-inne.js?v=5'); inne = m.byggRadhusInne(THREE, { renderer, idle: true }); await inne.klar; satNav(inne); } catch (e) { console.warn('radhus-inne', e); }
   if (inne) {
     inne.grupp.visible = false; v.scen.add(inne.grupp); v.lampor = inne.lampor || null;
     // de poolade ljusen alltid i scenen (samma antal som platshållarna: inga program byts in/ut)
@@ -1051,12 +1417,12 @@ async function byggResten(v) {
     v.inneMod = inne;
     if (v.natt) satTid(v, (+v.rot.querySelector('.hus3d__tid input').value) / 60);
     // djupprogrammen och skuggan med inne synligt, från en plats inne
-    await varmRitning(v, () => {
+    await varmDelvis(v, () => {
       const s = inne.grupp.visible, p = v.kamera.position.clone(), q = v.kamera.quaternion.clone();
       inne.grupp.position.x = enhet(v).x0; inne.grupp.visible = true;
       v.kamera.position.set(enhet(v).x0 + 3.5, GOLV[0] + OGA, 10.4); v.kamera.lookAt(enhet(v).x0 + 3.7, 1, 4.6); v.kamera.updateMatrixWorld();
       return () => { inne.grupp.visible = s; v.kamera.position.copy(p); v.kamera.quaternion.copy(q); v.kamera.updateMatrixWorld(); };
-    });
+    }, [inne.grupp]);
   }
   v.inneOk(inne);
   // sprängvyn och planvyns snitt
@@ -1068,10 +1434,12 @@ async function byggResten(v) {
   // varianter (globalt klipplan) för deras material också, annars länkas de mitt i planvyns första bild
   const vanta = (p) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, 20000))]);
   await vanta(Promise.all([v.strand && v.strand.klar, v.miljo && v.miljo.klar, v.vaxtKlar]));
+  // (planvyns snitt är snittlådan i materialen – varmPlan – inte ett globalt klipplan: ingen tredje variant
+  // av varje program behövs längre)
   await lugnStund(v);
-  kompilera(v, v.scen, { globala: snitt(0), spegel: false });
   await programKlara(v.renderer);
   v.varm = true;
+  if (v.bakat && v.vaxt && v.vaxt.bakad && !/[?&]bakatbara/.test(location.search)) levandeVaxt(v);
 }
 /* ---------- Dag och natt (samma motor som kartan och Bygg online) ---------- */
 const mjuk = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
@@ -1108,19 +1476,42 @@ function satTid(v, tid) {
   v.scen.environmentIntensity = 1 - mjuk(kvall, .2, .9) * .82;   // dagshimlens reflexer släcks på kvällen
   v.nattMat.forEach((m, i) => { if (m && m.userData.natt === undefined) m.userData.natt = i === 0 ? 3 : 4.2; });
   v.nattMat.forEach((m) => { if (m) m.emissiveIntensity = (m.userData.dag ?? 0) + sken * (m.userData.natt ?? 2); });
+  if (v.fonsterGlas) { const g = v.fonsterGlas; g.userData.env0 ??= g.envMapIntensity; g.userData.op0 ??= g.opacity; g.envMapIntensity = g.userData.env0 * (1 - .75 * sken); g.opacity = g.userData.op0 * (1 - .82 * sken); }   // kväll: rummens ljus syns genom glaset
+  if (v.ljusPoler) { v.ljusPoler.visible = sken > .01; v.ljusPoler.material.opacity = .38 * sken; }   // lyktornas varma pölar på kaj och terrasser
   if (v.lampor && typeof v.lampor.tand === 'function') v.lampor.tand(sken);
   if (Array.isArray(v.lampor)) v.lampor.forEach((m) => { if (m && m.isMaterial) m.emissiveIntensity = (m.userData.dag ?? .1) + sken * (m.userData.natt ?? 2.5); else if (m && m.isLight) m.intensity = (m.userData.max ?? 1) * sken; });
   if (v.miljo && typeof v.miljo.natt === 'function') { try { v.miljo.natt(sken); } catch (e) { console.warn(e); } }
   if (v.strand && typeof v.strand.natt === 'function') { try { v.strand.natt(sken); } catch (e) { console.warn(e); } }
   if (v.vaxt && typeof v.vaxt.natt === 'function') { try { v.vaxt.natt(sken); } catch (e) { console.warn(e); } }
   if (v.himmelMod) v.himmelMod.satt(v, tid);   // radhus-himmel.js: himmel, horisont, sol, ljus och dis efter klockan
+  if (v.iso && v.iso.fog) v.iso.fog = v.scen.fog.color.clone();   // tiden ändrad i planvyn: ny bas att återgå till
+  v.spegelNu = true;   // ny tid: spegelbilden ritas om direkt
+  v.ljusBas = { hem: v.hem.color.clone(), hemG: v.hem.groundColor.clone(), hemI: v.hem.intensity, exp: v.renderer.toneMappingExposure, env: v.scen.environmentIntensity };
+  v.ljusK = -1;   // ljusInne() lägger på inomhusljuset igen
+  // gatusidans himmelsljus följer dagen (solens styrka); på kvällen ger lamporna ljuset
+  if (v.fyll) { v.fyllI = Math.min(1.1, v.sol.intensity * .3) * (1 - (v.natt || 0)); v.fyll.color.copy(v.hem.color).lerp(C(0xffdcb6), .85); v.fyll.intensity = v.inneLage ? 0 : v.fyllI; }
   v.renderer.shadowMap.needsUpdate = true;
+}
+
+// Inomhus: rummen varmvita och ljusa men med djup – himmelsljuset blir varmare (studs från ekgolv och vita
+// väggar), lite mer av det och en aning högre exponering; dagshimlens kalla reflexer dämpas. Glider in och ut.
+const INNE_HIM = C(0xfff0de), INNE_MARK = C(0xdcbc98);
+function ljusInne(v, dt) {
+  const B = v.ljusBas; if (!B) return;
+  const mal = v.inneLage ? 1 : 0, k0 = v.inneK || 0;
+  v.inneK = Math.abs(mal - k0) < .002 ? mal : k0 + (mal - k0) * (1 - Math.exp(-dt / .35));
+  if (v.inneK === v.ljusK) return;
+  const k = v.ljusK = v.inneK, dag = 1 - (v.natt || 0) * .7;
+  v.hem.color.copy(B.hem).lerp(INNE_HIM, .45 * k); v.hem.groundColor.copy(B.hemG).lerp(INNE_MARK, .55 * k);
+  v.hem.intensity = B.hemI * (1 + .4 * k * dag);
+  v.renderer.toneMappingExposure = B.exp + .08 * k * dag;
+  v.scen.environmentIntensity = B.env * (1 - .2 * k);
 }
 
 /* ---------- Hus, gå in, våningar ---------- */
 function visaHusInfo(v) {
   // vald knapp bara när ett hus är i fokus (översikten: raden, inget valt); kortet visar resten (hus3d-kort.js)
-  const fokus = v.lage === 'hus' || v.lage === 'jamfor' || v.lage === 'utsikt' || v.inne || v.planVy || v.sprang;
+  const fokus = !!(v.lage === 'hus' || v.lage === 'jamfor' || v.lage === 'utsikt' || v.inne || v.planVy || v.sprang);
   v.rot.querySelectorAll('.hus3d__husval button').forEach((b) => { const pa = fokus && +b.dataset.hus === v.nr; b.classList.toggle('vald', pa); b.setAttribute('aria-pressed', String(pa)); });
   droppe(v);
   if (v.kort) v.kort.visa();
@@ -1287,7 +1678,7 @@ const TRAPPA = trappa();
 
 function iLada(R, x, z, r) { return x > R[0] - r && x < R[1] + r && z > R[2] - r && z < R[3] + r; }
 // Gånghindren kommer från radhus-inne.js (inne.nav: väggar med dörrluckor OCH möblerna, rutnät + A*).
-// Tabellerna ovan är bara reserven tills interiören är byggd; satNav() byter till nav och uppdaterar
+// Tabellerna ovan (VAGG från en äldre ritning) är bara reserven tills interiören är byggd; planvyn räknas om när de byts; satNav() byter till nav och uppdaterar
 // VAGG (väggarna, för planvyn) och VY_PLAN på plats så att verktygen ser samma sak.
 let NAV = null;
 function satNav(inne) {
@@ -1510,7 +1901,7 @@ function doljInne(v) {
   if (v.ute.dolj) for (let n = 1; n <= RD.ANTAL; n++) v.ute.dolj(n, true);
 }
 
-/* ---------- Gå in: genom skjutdörren från terrassen eller ytterdörren från gatan ---------- */
+/* ---------- Gå in: genom altandörren från terrassen eller ytterdörren från gatan ---------- */
 async function gaIn(v, via = v.via || 'terrass') {
   if (!v.inneMod) {
     // inne byggs fortfarande (man klickade mycket tidigt): det går före allt annat, sedan går man in
@@ -1738,8 +2129,14 @@ function glid(v, plan, mal, malBlick, opt = {}) {
 async function gaTillVy(v, namn) {
   const inne = v.inneMod; if (!inne || !inne.vyer || !inne.vyer[namn]) return;
   if (!v.inne) return;
-  const { pos, mal } = inne.vyer[namn];
-  v.rot.querySelectorAll('.hus3d__rum button').forEach((b) => b.classList.toggle('vald', b.dataset.vy === namn));
+  let { pos } = inne.vyer[namn], smalMal = null;
+  // stående skärm: köket ses längs bänken från matplatsen, inte rakt på bänkskivan
+  if (namn === 'kok' && v.W < v.H * .8 && pos.clone) { pos = pos.clone(); pos.x = 3.3; pos.z = 4.6; smalMal = pos.clone(); smalMal.set(4.8, GOLV[0] + .95, 7.0); }
+  // blicken högst 20° nedåt (badrummen och tvätten tittade 27–39° ner i golvet): målet lyfts längs samma riktning
+  const mal = smalMal || (inne.vyer[namn].mal.clone ? inne.vyer[namn].mal.clone() : { ...inne.vyer[namn].mal });
+  { const dx = mal.x - pos.x, dz = mal.z - pos.z, h = Math.hypot(dx, dz), y0 = pos.y ?? (GOLV[inne.vyer[namn].plan ?? 0] + OGA), min = y0 - h * Math.tan(20 * Math.PI / 180);
+    if (h > .05 && mal.y < min) mal.y = min; }
+  markeraRum(v, namn);
   await glid(v, inne.vyer[namn].plan ?? VY_PLAN[namn] ?? 0, pos, mal);
 }
 
@@ -1766,14 +2163,25 @@ function stegGang(v, dt) {
   let x = P.x - e.x0, z = P.z;
   for (let i = 0; i < n; i++) {
     const sx = dx / n, sz = dz / n;
-    if (fri(v.plan, x + sx, z + sz)) { x += sx; z += sz; } else if (fri(v.plan, x + sx, z)) { x += sx; g.vz *= .5; } else if (fri(v.plan, x, z + sz)) { z += sz; g.vx *= .5; } else { g.vx = g.vz = 0; break; }
+    if (fri(v.plan, x + sx, z + sz)) { x += sx; z += sz; continue; }
+    // glid längs hindret: axlarna först, sedan vridet ±35°/±65° (sneda väggar och de diagonala dörrarna)
+    if (fri(v.plan, x + sx, z)) { x += sx; g.vz *= .5; continue; }
+    if (fri(v.plan, x, z + sz)) { z += sz; g.vx *= .5; continue; }
+    let gick = false;
+    for (const a of [.61, -.61, 1.13, -1.13]) {
+      const c = Math.cos(a) * Math.cos(a), sn = Math.sin(a) * Math.cos(a), rx = sx * c - sz * sn, rz = sx * sn + sz * c;
+      if (fri(v.plan, x + rx, z + rz)) { x += rx; z += rz; g.vx *= .85; g.vz *= .85; gick = true; break; }
+    }
+    if (!gick) { g.vx = g.vz = 0; break; }
   }
   P.x = x + e.x0; P.z = z;
   v.styr.target.copy(P).add(bl);
   // trappan: går man in mot den följer man U-trappan upp eller ned
-  const mot = Math.hypot(g.vx, g.vz) > .3 && g.vx < -.15;
-  if (mot && v.plan < 2 && Math.hypot(x - FOT.x, z - FOT.z) < .5) { g.vx = g.vz = 0; T.clear(); glid(v, v.plan + 1, { x: 3.1, z: 6.0 }, null); }
-  else if (mot && v.plan > 0 && Math.hypot(x - ANK.x, z - ANK.z) < .5) { g.vx = g.vz = 0; T.clear(); glid(v, v.plan - 1, { x: 3.1, z: 8.0 }, null); }
+  // bara när man går framåt (pil upp, W, hjulet) och rakt mot trappan: backar, sidsteg och glid längs möbler byter aldrig våning
+  const gfart = Math.hypot(g.vx, g.vz), fram = (T.has('f') && !T.has('b')) || g.hjul > .05;
+  const mot = (S) => { const dx = S.x - x, dz = S.z - z, d = Math.hypot(dx, dz); return fram && gfart > .3 && d < .5 && (d < .08 || (g.vx * dx + g.vz * dz) > .6 * gfart * d); };
+  if (v.plan < 2 && mot(FOT)) { g.vx = g.vz = 0; T.clear(); glid(v, v.plan + 1, { x: 3.1, z: 6.0 }, null); }
+  else if (v.plan > 0 && mot(ANK)) { g.vx = g.vz = 0; T.clear(); glid(v, v.plan - 1, { x: 3.1, z: 8.0 }, null); }
 }
 
 /* ---------- Golvringen: visar var man hamnar, glider mjukt efter pekaren ---------- */
@@ -1860,7 +2268,7 @@ function byggKarta(v) {
       pkt.setAttribute('cx', x.toFixed(3)); pkt.setAttribute('cy', y(z).toFixed(3));
       // svg: y nedåt = mot gatan; blickens vinkel mot vattnet (−z i världen är +y i kartan)
       kon.setAttribute('transform', `translate(${x.toFixed(3)} ${y(z).toFixed(3)}) rotate(${a.toFixed(1)})`);
-      for (const q of rumEl) { const R = q.R, har = x > R.u0 && x < R.u1 && z > R.z0 && z < R.z1; if (har !== q.har) { q.har = har; q.e.classList.toggle('har', har); } }
+      for (const q of rumEl) { const R = q.R, har = x > R.u0 && x < R.u1 && z > R.z0 && z < R.z1; if (har !== q.har) { q.har = har; q.e.classList.toggle('har', har); if (har && !v.anim) { const id = rumHar(v); if (id && id !== v.vyNu) markeraRum(v, id); } } }
     },
   };
 }
@@ -1878,6 +2286,26 @@ function byggRumKnappar(v) {
   const nu = lista.map(([k]) => k).join();
   if (ruta.dataset.nu !== nu) { ruta.dataset.nu = nu; ruta.innerHTML = lista.map(([k, n], i) => `<button type="button" data-vy="${k}" style="--i:${i}">${n}</button>`).join(''); }
   ruta.hidden = !lista.length;
+  markeraRum(v, rumHar(v), true);
+}
+// rummet man är i: knappen vald och rullad till mitten av raden (på mobilen går raden att dra i sidled)
+function markeraRum(v, id, direkt = false) {
+  v.vyNu = id;
+  const ruta = v.rot.querySelector('.hus3d__rum'); let vald = null;
+  ruta.querySelectorAll('button').forEach((b) => { const pa = b.dataset.vy === id; b.classList.toggle('vald', pa); if (pa) vald = b; });
+  if (vald && !ruta.hidden && ruta.scrollWidth > ruta.clientWidth + 2) {
+    const l = vald.offsetLeft + vald.offsetWidth / 2 - ruta.clientWidth / 2;
+    ruta.scrollTo({ left: l, behavior: direkt || lugn ? 'auto' : 'smooth' });
+  }
+}
+// rumsmålet i det rum där kameran står (null i trappan)
+function rumHar(v) {
+  const I = v.inneMod; if (!I || !I.rum) return null;
+  const { x, z } = lokal(v, v.kamera.position), i = (r, q) => q.x > r.u0 && q.x < r.u1 && q.z > r.z0 && q.z < r.z1;
+  const R = RD.RUM.find((r) => r.plan === v.plan && r.namn !== 'Trappa' && i(r, { x, z }));
+  // hallen uppe och terrasserna har ingen egen ruta i RUM: närmaste mål, högst 2 m bort
+  const L = R ? I.rum.filter((m) => m.plan === v.plan && i(R, m.pos)) : I.rum.filter((m) => m.plan === v.plan && Math.hypot(m.pos.x - x, m.pos.z - z) < 2 && !RD.RUM.some((r) => r.plan === v.plan && i(r, m.pos)));
+  return L.length ? (L.find((m) => m.id === v.vyNu) || L[0]).id : null;
 }
 async function valjPlan(v, p) {
   if (v.planVy) { satPlanVy(v, p); return; }
@@ -1927,7 +2355,8 @@ async function planTillRum(v, p, r) {
       riktMellan(r0, rSlut, kvint(del(t, .5, T)), rr);
       satKamera(v, pos, rr, fu + (fi - fu) * mj(.6, T, t), t > T * .7);
       const klipp = t < T * .62;
-      if (klipp !== v.renderer.clippingPlanes.length > 0) v.renderer.clippingPlanes = klipp ? snitt(p) : [];
+      // snittlådan från planen är kvar och klipper redan; ett globalt plan ovanpå gav en ny programvariant
+      if (!planSnitt() && klipp !== v.renderer.clippingPlanes.length > 0) v.renderer.clippingPlanes = klipp ? snitt(p) : [];
       if (t > T * .62) v.inneMod.vaningar?.forEach((vn) => { vn.grupp.visible = true; });
     },
     slut() { if (v.inneMod.yttak) v.inneMod.yttak.visible = true; bliInne(v, p); satKamera(v, mal, rSlut, fi, true); },
@@ -1939,7 +2368,7 @@ async function planTillRum(v, p, r) {
 /* ---------- Ta isär (radhus-sprang.js) ---------- */
 let sprangMod = null;
 function laddaSprang() {
-  if (!sprangMod) sprangMod = import('./radhus-sprang.js?v=2').then((m) => (typeof m.byggSprang === 'function' ? m : null)).catch(() => { sprangMod = null; return null; });
+  if (!sprangMod) sprangMod = import('./radhus-sprang.js?v=5').then((m) => (typeof m.byggSprang === 'function' ? m : null)).catch(() => { sprangMod = null; return null; });
   return sprangMod;
 }
 // sprängvyns program (egna klipplan, också i skuggan) i förväg: starta, kompilera och stoppa i samma
@@ -2023,6 +2452,12 @@ function visaGuide3d(ram, steg, duk) {
   el.style.setProperty('--g3d-tid', (steg.length * STEG_TID) + 'ms');
   el.innerHTML = '<span class="g3d__ikon" aria-hidden="true"></span><span class="g3d__text" aria-hidden="true"></span><span class="g3d__prickar" aria-hidden="true">' + steg.map(() => '<i></i>').join('') + '</span><button type="button" class="g3d__stang" aria-label="Stäng guiden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="g3d__tid" aria-hidden="true"></span>';
   ram.appendChild(el);
+  // aldrig ovanpå huskortet: krockar de flyttas guiden ner under kortet
+  const kort = ram.querySelector('.hus3d__info .hi__glas') || ram.querySelector('.hus3d__info'), kc = kort && getComputedStyle(kort.closest('.hus3d__info'));
+  if (kort && kort.offsetParent && kc.visibility !== 'hidden' && +kc.opacity > .1) {
+    const a = el.getBoundingClientRect(), k = kort.getBoundingClientRect(), r = ram.getBoundingClientRect();
+    if (a.left < k.right && a.right > k.left && a.top < k.bottom && a.bottom > k.top) el.style.top = Math.round(k.bottom - r.top + 12) + 'px';
+  }
   const ikon = el.querySelector('.g3d__ikon'), text = el.querySelector('.g3d__text'), prickar = [...el.querySelectorAll('.g3d__prickar i')];
   const knapp = el.querySelector('.g3d__stang');
   ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'dblclick'].forEach((t) => knapp.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
@@ -2054,18 +2489,40 @@ function visaGuide3d(ram, steg, duk) {
   g.stang = stang;
   return g;
 }
+// Guiden visas bara vid första besöket, aldrig under resan, visningen eller i ?film=-läge, och först när
+// besökaren stått still en stund (8 s) utan att röra duken. Den som redan dragit eller zoomat behöver den inte.
+const FILMLAGE = /[?&]film=/.test(location.search);
+const sett = (n) => { try { return !!localStorage.getItem(n); } catch (e) { return false; } };
+const markSett = (n) => { try { localStorage.setItem(n, '1'); } catch (e) { /* */ } };
+const upptagen = (v) => !!(v.flygning || v.anim || v.planVy || v.sprang || document.hidden || document.documentElement.classList.contains('ksfilm-pa'));
+function planeraGuideUte(v) {
+  if (v.guideUte || v.guidePlan || FILMLAGE || sett('kh-guide3d-ute')) return;
+  v.guidePlan = true;
+  const duk = v.renderer.domElement;
+  let senast = performance.now(), timer = 0;
+  const rord = () => { markSett('kh-guide3d-ute'); stopp(); };
+  const stopp = () => { clearTimeout(timer); v.guidePlan = false; ['pointerdown', 'wheel'].forEach((t) => duk.removeEventListener(t, rord)); };
+  ['pointerdown', 'wheel'].forEach((t) => duk.addEventListener(t, rord, { passive: true }));
+  const koll = () => {
+    if (!v.oppen || v.inne) { stopp(); return; }
+    if (upptagen(v)) senast = performance.now();
+    if (performance.now() - senast > 8000) { stopp(); markSett('kh-guide3d-ute'); visaGuideUte(v); return; }
+    timer = setTimeout(koll, 500);
+  };
+  timer = setTimeout(koll, 500);
+}
 function visaGuideUte(v) {
-  if (v.guideUte) return; v.guideUte = true;
+  if (v.guideUte || FILMLAGE || upptagen(v)) return; v.guideUte = true;
   const steg = PEK ? [['dra', 'Dra för att vrida runt husen'], ['nyp', 'Nyp med två fingrar för att zooma'], ['dorr', 'Tryck på Gå in för att kliva in']]
     : [['dra', 'Håll in musknappen och dra för att vrida'], ['mus', 'Scrolla med hjulet för att zooma'], ['dorr', 'Klicka på Gå in för att kliva in']];
   v.guide = visaGuide3d(v.rot, steg, v.renderer.domElement);
 }
 function visaGuideInne(v) {
-  if (v.guideInne) return; v.guideInne = true;
+  if (v.guideInne || FILMLAGE || document.documentElement.classList.contains('ksfilm-pa') || sett('kh-guide3d-inne')) return; v.guideInne = true; markSett('kh-guide3d-inne');
   if (v.guide) v.guide.stang();
   const steg = PEK ? [['dra', 'Dra för att se dig om'], ['tryck', 'Tryck på golvet för att gå dit'], ['tryck', 'Tryck i kartan för att byta rum']]
     : [['dra', 'Håll in och dra för att se dig om'], ['tryck', 'Klicka på golvet för att gå dit'], ['tangent', 'Gå med W A S D eller pilarna']];
-  setTimeout(() => { if (v.inne) v.guide = visaGuide3d(v.rot, steg, v.renderer.domElement); }, 500);
+  setTimeout(() => { if (v.inne && !upptagen(v)) v.guide = visaGuide3d(v.rot, steg, v.renderer.domElement); }, 1500);
 }
 const G3D_CSS = `
 .g3d { position: absolute; z-index: 4; top: 16px; left: 50%; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 24px); padding: 8px; border-radius: 999px; overflow: hidden; pointer-events: none; box-sizing: border-box; font: 600 0.875rem/1.2 var(--sans, "Manrope", system-ui, sans-serif); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); translate: -50% 0; opacity: 1; animation: g3d-in 420ms cubic-bezier(0.23, 1, 0.32, 1) 300ms backwards; transition: opacity 360ms ease-out, translate 360ms cubic-bezier(0.23, 1, 0.32, 1), filter 360ms ease-out; }
@@ -2111,6 +2568,7 @@ function starta(v) {
     // måtten läses här (vid storleksändring), aldrig i bildrutan: ingen tvingad layout per bild
     const w = v.rot.clientWidth || innerWidth, h = v.rot.clientHeight || innerHeight;
     v.W = w; v.H = h;
+    if (v.kamM) { const d = dprMal(w, h); if (d !== v.dprBas) { v.dprBas = d; v.renderer.setPixelRatio(d * v.skala); } }
     v.renderer.setSize(w, h, false); v.kamera.aspect = w / h;
     if (!v.anim && !v.flygning) v.kamera.fov = v.inne ? fovInne(v) : v.planVy || v.sprang ? v.kamera.fov : fovUte(v);
     v.kamera.updateProjectionMatrix();
@@ -2191,6 +2649,7 @@ function starta(v) {
     v.rorSak = false;
     utOppet(v);
     if (v.gamlaTradBorta && (v.ritat % 90) === 45) gomGamlaTrad(v);   // nya lager från miljön (sällan, billigt)
+    if (v.ute.gangDorr) v.ute.gangDorr(v.inne && !v.planVy ? v.nr : 0, k.position);
     if (v.ute.uppdatera) { try { if (v.ute.uppdatera(dt)) v.rorSak = true; } catch (e) { console.warn(e); v.ute.uppdatera = null; } }
     if (v.inneMod && v.inneMod.uppdatera) {   // också när inne är dolt: då släcks ljuspoolen
        try { if (v.inneMod.uppdatera(dt, k)) v.rorSak = true; } catch (e) { console.warn(e); v.inneMod.uppdatera = null; } }
@@ -2198,12 +2657,12 @@ function starta(v) {
     if (v.strand && v.strand.uppdatera) { try { v.strand.uppdatera(sek); } catch (e) { console.warn(e); v.strand.uppdatera = null; } }
     if (v.vaxt && v.vaxt.uppdatera) { try { v.vaxt.uppdatera(sek); } catch (e) { console.warn(e); v.vaxt.uppdatera = null; } }
     // automatisk kvalitet, mildast först: rör sig kameran och tar bilderna över 33 ms i 2 s sänks upplösningen
-    // i steg (högst till 70 %) – bara medan något rör sig; står bilden still i 0,5 s ritas den åter i full
+    // i steg (högst till 70 %) – bara medan något rör sig; står bilden still i 0,3 s ritas den åter i full
     // upplösning (stillbilder och filmning är alltid skarpa). Först om det ändå går under 24 bilder/s två
     // mätningar i rad tonas speglingen till varannan bild, sedan bort (0,7 s).
-    if (!v.kamM) { v.kamM = new THREE.Matrix4(); v.dprBas = v.renderer.getPixelRatio(); v.skala = 1; v.stillT = nu; }
+    if (!v.kamM) { v.kamM = new THREE.Matrix4(); v.dprBas = dprMal(v.W, v.H); v.skala = 1; v.stillT = nu; }
     if (!v.kamM.equals(k.matrixWorld)) { v.kamM.copy(k.matrixWorld); v.stillT = nu; }
-    const still = nu - v.stillT > 500, filmas = typeof window.__hus3dKlocka === 'number';
+    const still = nu - v.stillT > 300, filmas = typeof window.__hus3dKlocka === 'number';
     const satSkala = (x) => { if (x === v.skala) return; v.skala = x; v.renderer.setPixelRatio(v.dprBas * x); };
     if ((still || filmas) && v.skala < 1) satSkala(1);
     if (!v.fpsT) { v.fpsT = nu; fpsN = 0; }
@@ -2235,9 +2694,39 @@ function starta(v) {
     if (v.foreKo && v.foreKo.length) v.foreKo.shift()();
     // skuggkartan (4096² med mjuka kanter, över en miljon trianglar) ritas bara om när något ändrats: ljuset,
     // skuggrutan (stegSol), uppbyggnaden och sprängvyn sätter needsUpdate själva; dörrar och gående var tredje
-    // bild; i övrigt var åttonde (gungande båtar, vajande träd). Förr varannan bild – det halverade bildtakten.
-    if ((v.sprang && v.sprang.t0 !== undefined) || (v.anim && v.anim.typ !== 'glid') || (v.rorSak && v.ritat % 3 === 0) || v.ritat % 8 === 0) v.renderer.shadowMap.needsUpdate = true;
-    if (!v.inneLage && !(v.kvalitet === 1 && (v.ritat & 1))) v.vatten.spegla(k, v.spegelK);
+    // bild; annars aldrig (solen, skuggrutan och huset sätter den själva). Förr var åttonde bild.
+    if ((v.sprang && v.sprang.t0 !== undefined) || (v.anim && v.anim.typ !== 'glid') || (v.rorSak && v.ritat % 3 === 0)) v.renderer.shadowMap.needsUpdate = true;
+    if (v.fyll) v.fyll.intensity = v.inneLage ? 0 : v.fyllI;
+    ljusInne(v, dt);
+    // inne på en våning: våningen två steg bort (plan 2 från entréplan och tvärtom) syns inte genom bjälklagen
+    // – 30 k trianglar och 10–50 anrop mindre; trappan visar bara närmaste våning
+    {
+      const I = v.inneMod, pa = !!(I && I.vaningar && v.inne && !v.planVy && !(v.film && v.film.spelar()) && (!v.anim || v.anim.typ === 'glid'));
+      const trp = pa && k.position.z > 6 && k.position.z < 8.35 && k.position.x - enhet(v).x0 < 2.75;   // i trappan syns alla tre
+      if (pa) { I.vaningar.forEach((vn, i) => { const s = trp || Math.abs(i - v.plan) <= 1; if (vn.grupp.visible !== s) vn.grupp.visible = s; }); v.vanDold = true; }
+      else if (v.vanDold) { v.vanDold = false; if (I && I.vaningar && !v.planVy) I.vaningar.forEach((vn) => { vn.grupp.visible = true; }); }
+    }
+    // inne i husets havshalva syns inte gatan: bilarna (21 anrop) ritas inte där
+    if (v.ute && v.ute.grupp) {
+      if (!v.bilar || (!v.bilar.length && !v.bilarDolda && v.ritat % 240 === 0)) { v.bilar = []; v.ute.grupp.traverse((o) => { if (/^volvo/.test(o.name) && o.parent && !/^volvo/.test(o.parent.name)) v.bilar.push(o); }); }
+      const d = !!(v.inneLage && v.kamera.position.z > RD.D * .5);
+      if (d !== !!v.bilarDolda) { v.bilarDolda = d; v.bilar.forEach((o) => { if (d) { o.userData.__bilSyns = o.visible; o.visible = false; } else if (o.userData.__bilSyns !== undefined) { o.visible = o.userData.__bilSyns; } }); }
+    }
+    // inne: stadens småsaker (bilar, fönsterglas, planteringar, gräs – spegelurvalets lager 2 utanför raden) syns
+    // knappt genom fönstren och ritas inte; ute tillbaka
+    if (!!v.inneLage !== !!v.smaDolda) {
+      v.smaDolda = !!v.inneLage;
+      const ute = v.ute && v.ute.grupp;
+      v.scen.traverse((o) => { if (o.userData.__spg !== 1 || o.layers.mask === 0 && !o.userData.__inneDold) return; let rad = false; for (let x = o.parent; x; x = x.parent) if (x === ute) { rad = true; break; } if (rad) return;
+        if (v.smaDolda && o.layers.mask === 4) { o.layers.mask = 0; o.userData.__inneDold = true; } else if (!v.smaDolda && o.userData.__inneDold) { o.layers.mask = 4; o.userData.__inneDold = false; } });
+    }
+    // spegeln: inte inne och inte när huset står ensamt (vattnet är då gömt)
+    // stilla kamera (en halv sekund utan rörelse): spegelbilden ändras bara av båtarnas gung och träden, så den
+    // ritas var tredje bild (samma projektion – inget hack i vattnet); i rörelse varje bild
+    const spStill = v.stillT !== undefined && nu - v.stillT > 500 && !v.spegelNu && typeof window.__hus3dKlocka !== 'number';
+    v.spegelNu = false;
+    if (v.urval) v.urval.ram();   // vad duken, skuggan och spegeln ska rita (hus3d-urval.js)
+    if (!v.inneLage && !(v.iso && v.iso.k >= 1) && !(v.iso && v.iso.doljPa) && !(v.kvalitet === 1 && (v.ritat & 1)) && !(spStill && v.ritat % 3)) v.vatten.spegla(k, v.spegelK);
     v.renderer.render(v.scen, k);
     v.ritat++;
     // inredningens dörrar ändrar gånghindren: minikartan ritas om och en pågående gång planeras om
@@ -2264,7 +2753,7 @@ function starta(v) {
       for (const et of E) {
         tmp.copy(et.p).project(k);
         const vand = !et.n || vandV.copy(k.position).sub(et.p).dot(et.n) > 0;
-        et.vill = tmp.z < 1 && vand && st >= (et.fran || 0) - 1e-3;
+        et.vill = tmp.z < 1 && vand && st >= (et.fran || 0) - 1e-3 && !(et.steg && W < 760 && st > .74 && et.steg !== 'vaningar');   // smal skärm: helt isär visas bara våningarnas namn
         et.mx = et.ax = (tmp.x * .5 + .5) * W; et.my = et.ay = (-tmp.y * .5 + .5) * H;
         if (!et.w) { et.w = et.el.offsetWidth || 90; et.h = et.el.offsetHeight || 26; }
         if (et.led === undefined) et.led = et.el.classList.contains('hus3d__lapp--sprang');
@@ -2274,9 +2763,50 @@ function starta(v) {
       const LS = S.filter((et) => et.led);
       if (LS.length) {
         const cx = LS.reduce((a, et) => a + et.ax, 0) / LS.length, ut = W < 760 ? 30 : 46;
-        for (const et of LS) { const sx = et.ax >= cx ? 1 : -1; et.sida = sx; et.mx = et.ax + sx * (ut + et.w / 2); et.my = et.ay - (W < 760 ? 14 : 20); }
+        // smal skärm: alla lappar i en spalt till vänster (stapeln står till höger om den), aldrig över huset
+        if (W < 760) {
+          // smal skärm: taket får sin lapp strax ovanför huset, väggar och fönster strax under det, och våningarna
+          // var sin lapp till vänster, i luften ovanför våningens framkant
+          const e = enhet(v), pY = (x, y, z) => (-LEDP.set(x, y, z).project(k).y * .5 + .5) * H, takE = LS.find((q) => q.steg === 'tak');
+          const under = Math.max(pY(e.x0, 0, RD.D + 3), pY(e.x1, 0, RD.D + 3)) + 26, over = takE ? Math.min(...[e.x0, e.x1].map((x) => pY(x, takE.p.y + .5, RD.Z3A - .4))) - 20 : 0;
+          for (const et of LS) {
+            et.sida = -1; et.vert = true;
+            if (et.steg === 'tak') { et.mx = et.ax; et.my = over; }
+            else if (et.steg === 'fonster') { et.mx = 10 + et.w / 2; et.my = under; }
+            else if (et.steg === 'fasad') { et.mx = et.ax + 40; et.my = under; }
+            else if (et.n && Math.abs(et.p.z - (RD.D - 2.4)) < .1 || /vägg/.test(et.el.textContent)) { et.mx = W; et.my = under; }
+            else { et.vert = false; et.mx = 10 + et.w / 2; et.my = /terrass/.test(et.el.textContent) ? pY(et.p.x, et.p.y - 1.3, RD.D) + 18 : pY(et.p.x, et.p.y + 1.75, et.p.z) - 20; }
+          }
+        }
+        else {
+          // lapparna står utanför husets kontur i höjd med sin punkt, aldrig över det
+          const e = enhet(v);
+          for (const et of LS) {
+            const sx = et.ax >= cx ? 1 : -1, y = et.p.y, lag = y < 3; let kant = sx > 0 ? -1e9 : 1e9;
+            for (const x of [e.x0, e.x1]) for (const z of [-.6, RD.D + (lag ? 3.4 : 2.2)]) for (const dy of [-1.4, 1.2]) { LEDP.set(x, y + dy, z).project(k); const px = (LEDP.x * .5 + .5) * W; kant = sx > 0 ? Math.max(kant, px) : Math.min(kant, px); }
+            et.sida = sx; et.mx = (sx > 0 ? Math.max(kant, et.ax) : Math.min(kant, et.ax)) + sx * (18 + et.w / 2); et.my = et.ay - 14;
+          }
+        }
       }
-      for (let varv = 0; varv < 10; varv++) {
+      // sprängvyns lappar håller sig fria från verktygsraden, kortet uppe till vänster och panelen nedtill;
+      // gränserna gäller i varje varv, så att knuffen aldrig trycker in en lapp under panelen igen
+      let hg = W - 8, ng = H - 8, vg = 8, tg = 8;
+      if (LS.length) {
+        const nu = performance.now();
+        if (!v.ledKant || nu - v.ledKant.t > 400) {
+          const rr = v.rot.getBoundingClientRect(), vr = v.rot.querySelector('.hus3d__verktyg'), pn = v.rot.querySelector('.hus3d__sprang'), kt = v.rot.querySelector('.hus3d__info');
+          const rv = vr && vr.getBoundingClientRect(), rp = pn && !pn.hidden ? pn.getBoundingClientRect() : null, rk0 = kt && kt.offsetWidth ? kt.getBoundingClientRect() : null, rk = rk0 && rk0.bottom - rr.top < H * .4 ? rk0 : W < 760 ? (v.rot.querySelector('.hus3d__topp') || v.rot).getBoundingClientRect() : null;   // bara kortet uppe (mobilens nedre ark räknas inte)
+          v.ledKant = { t: nu, h: rv && rv.width ? rv.left - rr.left - 10 : W - 8, n: rp && rp.height ? rp.top - rr.top - 10 : H - 8, k: rk ? rk.bottom - rr.top + 8 : 8, kh: rk ? rk.right - rr.left + 8 : 0 };
+        }
+        hg = v.ledKant.h; ng = v.ledKant.n; tg = v.ledKant.k;
+      }
+      const kortH = (v.ledKant && v.ledKant.kh) || 0;
+      const klamra = (et) => {
+        const hk = et.led ? hg : W - 8, nk = et.led ? ng : H - 8, tk = et.led && et.mx - et.w / 2 < kortH ? tg : 8;
+        et.mx = Math.min(hk - et.w / 2, Math.max(et.w / 2 + vg, et.mx)); et.my = Math.min(nk - et.h / 2, Math.max(et.h / 2 + tk, et.my));
+      };
+      for (let varv = 0; varv < 14; varv++) {
+        S.forEach(klamra);
         let krock = false;
         for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
           const a = S[i], b = S[j], ox = (a.w + b.w) / 2 + 6 - Math.abs(a.mx - b.mx), oy = (a.h + b.h) / 2 + 5 - Math.abs(a.my - b.my);
@@ -2288,20 +2818,8 @@ function starta(v) {
         if (!krock) break;
       }
       const kk = 1 - Math.exp(-dt / .12);
-      // sprängvyns lappar håller sig fria från verktygsraden till höger och panelen nedtill
-      let hg = W - 8, ng = H - 8;
-      if (LS.length) {
-        const nu = performance.now();
-        if (!v.ledKant || nu - v.ledKant.t > 400) {
-          const vr = v.rot.querySelector('.hus3d__verktyg'), pn = v.rot.querySelector('.hus3d__sprang');
-          const rv = vr && vr.getBoundingClientRect(), rp = pn && !pn.hidden ? pn.getBoundingClientRect() : null;
-          v.ledKant = { t: nu, h: rv && rv.width ? rv.left - 10 : W - 8, n: rp && rp.height ? rp.top - 10 : H - 8 };
-        }
-        hg = v.ledKant.h; ng = v.ledKant.n;
-      }
       for (const et of E) {
-        const hk = et.led ? hg : W - 8, nk = et.led ? ng : H - 8;
-        et.mx = Math.min(hk - et.w / 2, Math.max(et.w / 2 + 8, et.mx)); et.my = Math.min(nk - et.h / 2, Math.max(et.h / 2 + 8, et.my));
+        klamra(et);
         if (et.sx === undefined || !et.syns) { et.sx = et.mx; et.sy = et.my; } else { et.sx += (et.mx - et.sx) * kk; et.sy += (et.my - et.sy) * kk; }
         if (et.vill) et.el.style.transform = `translate3d(${et.sx.toFixed(1)}px, ${et.sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
         if (et.syns !== et.vill) { et.syns = et.vill; et.el.classList.toggle('dold', !et.vill); }
@@ -2315,6 +2833,7 @@ function starta(v) {
 }
 
 // sprängvyn: en mjuk kontaktskugga under varje lyft våning, på golvet under (följer fjädern; tätast nära)
+const LEDP = new THREE.Vector3();
 function kontaktSkuggor(v) {
   const S = v.sprangObj, pa = !!(v.sprang && S && S.lyft);
   if (!pa && !v.kontakt) return;
@@ -2350,7 +2869,7 @@ function ledLinjer(v, E) {
     svg = v.ledSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'hus3d__ledare'); svg.setAttribute('aria-hidden', 'true');
     lag.prepend(svg);
-  }
+  } else if (!svg.isConnected) { svg.textContent = ''; const lag = v.rot.querySelector('.hus3d__etiketter'); if (lag) lag.prepend(svg); }   // (lapparna byts för varje hus)
   for (const et of E) {
     if (!et.led) continue;
     if (!et.linje) {
@@ -2362,6 +2881,11 @@ function ledLinjer(v, E) {
     if (pa !== et.linjePa) { et.linjePa = pa; et.linje.classList.toggle('syns', pa); }
     if (!pa) continue;
     // till lappens närmaste kant (mot punkten), med en liten knyck i lappens höjd
+    if (et.vert && v.W < 760) {   // lappen rakt ovanför eller under huset
+      const y = et.sy + (et.ay > et.sy ? 1 : -1) * et.h / 2, x = Math.min(et.sx + et.w / 2 - 14, Math.max(et.sx - et.w / 2 + 14, et.ax));
+      et.linjeP.setAttribute('d', `M${et.ax.toFixed(1)} ${et.ay.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`);
+      et.linjeC.setAttribute('cx', et.ax.toFixed(1)); et.linjeC.setAttribute('cy', et.ay.toFixed(1)); continue;
+    }
     const ex = et.sx - (et.sida || 1) * et.w / 2, ey = et.sy, kx = ex - (et.sida || 1) * 10;
     et.linjeP.setAttribute('d', `M${et.ax.toFixed(1)} ${et.ay.toFixed(1)}L${kx.toFixed(1)} ${ey.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`);
     et.linjeC.setAttribute('cx', et.ax.toFixed(1)); et.linjeC.setAttribute('cy', et.ay.toFixed(1));
@@ -2372,10 +2896,37 @@ function ledLinjer(v, E) {
 // Visaren byggs i förväg (osynlig) så snart sidan är ledig efter laddningen: raden ute först, sedan
 // miljön, inne, sprängvyn och planvyns snitt (byggResten). Handen från kartan väntar därför aldrig.
 let rotEl = null;
+// Stäng, Esc och webbläsarens bakåt fungerar alltid, också medan visaren laddar ("Bygger upp …"): öppnandet
+// har ett nummer, och avbryts det slutar oppnaHus3d tyst vid nästa väntan. Visaren lägger en rad i historiken
+// när den öppnas, så att bakåt stänger den i stället för att lämna sidan.
+let oppnaNr = 0, laddar = null, egenBack = false;
+function avbrytOppna() {
+  if (!laddar) return false;
+  const L = laddar; laddar = null; oppnaNr++;
+  clearTimeout(L.vT); clearInterval(L.vI);
+  const rot = rotEl;
+  rot.classList.remove('oppen', 'klar', 'vantar', 'fran', 'frankarta');
+  document.documentElement.classList.remove('hus3d-oppen');
+  if (vy) vy.bradska = false;
+  dispatchEvent(new Event('hus3d:stang'));
+  setTimeout(() => { if (!laddar && !(vy && vy.oppen)) rot.hidden = true; }, 520);
+  if (L.fokus && L.fokus.focus) L.fokus.focus({ preventScroll: true });
+  lamnaHistorik();
+  return true;
+}
+function lamnaHistorik() { if (history.state && history.state.hus3d) { egenBack = true; history.back(); } }
 function forbered() {
   if (bygger) return bygger;
   laggInG3dCss();
   rotEl = byggUi(); rotEl.classList.add('vilar');
+  rotEl.querySelector('.hus3d__stang').addEventListener('click', () => { avbrytOppna(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && laddar) { e.preventDefault(); avbrytOppna(); } });
+  addEventListener('popstate', () => {
+    if (history.state && history.state.hus3d) return;
+    if (egenBack) { egenBack = false; return; }
+    if (laddar) avbrytOppna();
+    else if (vy && vy.oppen) { if (vy.film && vy.film.spelar()) vy.film.stopp(); stang(vy, true); }
+  });
   bygger = (async () => {
     const rot = rotEl;
     const v = await bygg(rot);
@@ -2392,15 +2943,19 @@ function forbered() {
     v.film = skapaFilm({ v, THREE, RD, lugn, OGA, rutt, bana, takt, lokal, riktMellan, satKamera, satDorr, dorrInfo, visaInne, doljInne, styrInne, flyger, dippa,
       spela, inUtSin, fovUte, fovInne, kr, PRIS, tillHus, visaHusInfo, stang: (x) => stang(x), oppna: (n) => oppnaHus3d(n, {}) });
     kopplaUi(v);
-    satTid(v, 17);
+    satTid(v, 16);
     starta(v);
     // raden ute: alla program (duken och spegeln) länkas parallellt, texturerna laddas upp, sedan en dold
     // ritning för skuggkartan, spegelmålet och det som inte går att kompilera i förväg
-    kompilera(v);
+    tid('forberett');
+    await kompileraStegvis(v, v.scen);
+    tid('kompilerat');
     await programKlara(v.renderer);
+    tid('programKlara');
     await laddaUpp(v, texturer(v.scen));
-    if (!v.oppen) { v.vatten.spegla(v.kamera, 1); }
-    await varmRitning(v);
+    tid('uppladdat');
+    await varmDelvis(v);
+    tid('varmDelvis');
     vy = v;
     vakta(v);
     byggResten(v).catch((e) => console.warn('hus3d', e));
@@ -2424,6 +2979,7 @@ function framsteg(v) {
 // det resan bygger upp ska finnas när den börjar: uppbyggnadens program och växterna (de växer fram under
 // resan). Högst maxMs – det som inte hunnit dyker upp mjukt när det är klart.
 function karnaKlar(v) { return !!v.byggKlar && !!v.portKlar; }
+window.__hus3dRedo = () => ({ redo: !!(vy && karnaKlar(vy)), framsteg: framsteg(vy || null) });
 async function vantaKarna(v, maxMs) {
   const t0 = performance.now();
   while (!karnaKlar(v) && performance.now() - t0 < maxMs) await new Promise((r) => setTimeout(r, 60));
@@ -2434,25 +2990,19 @@ async function vantaKarna(v, maxMs) {
 // sig husen från hus 1 till hus 9, sedan växer träden fram från raden och utåt, och sist tänds raden.
 // Saknas något saktar resan in (flygBage regi) i stället för att stanna.
 async function resa(v, nr) {
-  v.nr = nr; v.lage = 'rad'; v.jamfor = 0; v.radLjus = false; v.hovNr = 0;
+  // raden, omgivningen och växterna står färdiga från första bilden (ingen uppbyggnad vid ankomsten): kartans
+  // sista bild och visarens första är samma plats – en enda sammanhängande svep
+  v.nr = nr; v.lage = 'rad'; v.jamfor = 0; v.radLjus = true; v.hovNr = 0;
   visaHusInfo(v);
   const [pos, mal] = overVy(v);
   flyger(v, true); v.iFramVy = false;
-  v.byggd = false; startaBygg(v, 0, true);
-  if (v.portKlar) startaByggM(v, true);
-  if (v.vxv) vaxtSteg(v, 1);
-  vaxtStart(v, true);
+  klarByggt(v);
   v.resaPagar = true;
   const id = v.husId = (v.husId || 0) + 1;
   // svingen: banans mitt läggs åt sidan, så att kameran svänger in mot raden i stället för att glida rakt
   const d = pos.clone().sub(v.kamera.position); d.y = 0;
   const sving = V3(d.z, 0, -d.x).normalize().multiplyScalar(Math.min(14, d.length() * .16)).setY(-Math.min(6, d.length() * .05));
-  const mjukT = (t, a, b) => { const x = del(t, a, b); return x * x * (3 - 2 * x); };
   await flygBage(v, pos, mal, lugn ? 1 : 3400, { sving, regi: (t) => {
-    if (v.byggM && v.byggM.styrd) v.byggM.k = lugn ? 1 : mjukT(t, .02, .5);
-    if (v.bygg && v.bygg.styrd) v.bygg.k = lugn ? 1 : mjukT(t, .12, .66);
-    if (v.vxv && v.vxv.styrd) vaxtSteg(v, lugn ? 1 : del(t, .42, .96));
-    if (t > .8) v.radLjus = true;
     // porten är inte öppen (långsam dator, maxtiden nådd): resan saktar in före omgivningens del
     return !v.portKlar && t > .3 && t < .5;
   } });
@@ -2482,13 +3032,19 @@ export async function oppnaHus3d(nr = 1, { inne = false, via, fran = null, fokus
   requestAnimationFrame(() => rot.classList.add('oppen'));
   // väntan (bara om man klickat innan bygget hunnit): en liten glasruta med hur långt det kommit
   const vEl = rot.querySelector('.hus3d__vantar'), vBar = vEl && vEl.querySelector('i');
-  const vT = setTimeout(() => rot.classList.add('vantar'), 350);
+  const vT = setTimeout(() => rot.classList.add('vantar'), 6000);   // rutan bara om det dröjer (kartan svävar vidare under tiden)
   const vI = setInterval(() => { if (vBar) vBar.style.transform = `scaleX(${framsteg(vy || null).toFixed(3)})`; }, 120);
+  const mitt = ++oppnaNr;
+  if (!(vy && vy.oppen)) laddar = { vT, vI, fokus: document.activeElement };
+  if (!(history.state && history.state.hus3d)) { try { history.pushState({ ...(history.state || {}), hus3d: 1 }, ''); } catch (e) { /* */ } }
   const v = await bygger;
+  if (mitt !== oppnaNr) return null;
   v.stangId = (v.stangId || 0) + 1;   // ett pågående stängande avbryts
   const varOppen = v.oppen;
   // ingenting visas förrän porten är öppen (raden, miljön, växterna och stranden i sin slutliga form)
   if (!varOppen) { v.bradska = true; await vantaKarna(v, 120000); }
+  if (mitt !== oppnaNr) return null;
+  laddar = null;
   clearTimeout(vT); clearInterval(vI); rot.classList.remove('vantar');
   v.bradska = !!v.gaInVantar;   // resten (inne, isär, planen) på lugna stunder igen: ingen tung uppgift mitt i resan
   v.oppen = true; v.fokusFore = varOppen ? v.fokusFore : document.activeElement;
@@ -2508,6 +3064,8 @@ export async function oppnaHus3d(nr = 1, { inne = false, via, fran = null, fokus
     v.kfart.set(...(Array.isArray(L.fart) ? L.fart : [0, 0, 0]));
     v.mfart.set(...(Array.isArray(L.malFart) ? L.malFart : [0, 0, 0]));
     v.forraP.copy(v.kamera.position); v.forraM.copy(v.styr.target);
+    // samma klockslag (sol, himmel, exponering) som kartans sista bild
+    if (typeof L.tid === 'number' && v.tidInp && Math.abs(L.tid * 60 - v.tidInp.value) > 2) { v.tidInp.value = Math.round(L.tid * 60); v.tidInp.dispatchEvent(new Event('input')); }
   }
   const forsta = !v.harFlugit; v.harFlugit = true;
   if (forsta) { v.kamera.position.set(MITT_X + 70, 55, RD.D + 120); v.styr.target.set(MITT_X, 2, RD.D); v.kfart.set(0, 0, 0); v.mfart.set(0, 0, 0); v.forraP.copy(v.kamera.position); v.forraM.copy(v.styr.target); }
@@ -2537,15 +3095,17 @@ export async function oppnaHus3d(nr = 1, { inne = false, via, fran = null, fokus
   if (inne) await gaIn(v, via || v.via);
   else {
     if (fokus && v.oppen && v.lage === 'rad') { await new Promise((r) => setTimeout(r, lugn ? 0 : 380)); if (v.oppen && v.lage === 'rad' && !v.anim) tillHus(v, nr); }
-    visaGuideUte(v);
+    planeraGuideUte(v);
   }
   return v;
 }
 
-function stang(v) {
+function stang(v, franBakat = false) {
+  if (avbrytOppna()) return;
   if (v.film && v.film.spelar()) { v.film.stopp(); return; }
   stoppaTur(v);
   if (!v.oppen || v.rot.classList.contains('stanger')) return;
+  if (!franBakat) lamnaHistorik();
   if (document.fullscreenElement) document.exitFullscreen?.();
   if (v.guide) v.guide.stang();
   const id = v.stangId = (v.stangId || 0) + 1;
@@ -2622,7 +3182,7 @@ function hovraSak(v, t) {
 const HL_SKALA = new THREE.Vector3(1.02, 1.02, .25);
 // inne syns genom ett öppnat fönster eller en öppnad dörr också utifrån (bara valt hus); räknas i paVaxla
 function utOppet(v) {
-  if (v.inne || v.anim || v.planVy || !v.inneMod || !v.utOppna) return;   // planvyn styr inne själv
+  if (v.inne || v.anim || v.planVy || v.sprang || !v.inneMod || !v.utOppna) return;   // planvyn och isär styr inne själva (våningarna ska vara möblerade)
   const nagot = (v.utOppna[v.nr] || 0) > 0;
   if (nagot && (!v.inneMod.grupp.visible || v.inneVisNr !== v.nr)) { visaInne(v); v.inneVisNr = v.nr; }
   else if (!nagot && v.inneMod.grupp.visible) { doljInne(v); v.inneVisNr = 0; }

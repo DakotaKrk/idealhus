@@ -96,7 +96,7 @@
     if (pa && !html.classList.contains('ks-sc-karta')) {
       const top = karta.getBoundingClientRect().top + scrollY, h = karta.offsetHeight - innerHeight;
       // sidan är låst (overflow: hidden) medan showcasen är öppen – låset släpps under själva rullningen
-      html.classList.remove('ks-sc-las'); scrollTo({ top: top + h * .72, behavior: 'instant' }); html.classList.add('ks-sc-las');
+      html.classList.remove('ks-sc-las'); scrollTo({ top: top + h * .95, behavior: 'instant' }); html.classList.add('ks-sc-las');
       kartFast.setAttribute('data-lenis-prevent', '');
       html.classList.add('ks-sc-karta');
     } else if (!pa) { html.classList.remove('ks-sc-karta'); kartFast.removeAttribute('data-lenis-prevent'); }
@@ -105,6 +105,7 @@
   const giltig = (id) => id === jobb && rot.hasAttribute('data-oppen');
   async function oppnaVisaren(n = nr, opt = {}) {
     nr = n; const id = jobb;
+    if (!window.__hus3dOppna && window.__lasHus3d) { await window.__lasHus3d().catch(() => {}); if (!giltig(id) || !window.__hus3dOppna) return; }   // laddaren i index.html
     if (visarOppen()) { await window.__hus3dOppna(n, opt); return; }
     if (harKarta() && window.__kartaOppnaRadhus && !opt.inne) { await window.__kartaOppnaRadhus(n); if (giltig(id) && opt.fokus) await window.__hus3dOppna(n, { fokus: true }); }
     else if (harKarta()) {
@@ -159,6 +160,7 @@
   async function intro() {
     if (filmSpelar()) { window.__hus3dUpplevelse('paus'); return; }
     if (harKarta()) kartaFram(true);
+    if (!window.__hus3dUpplevelse && window.__lasHus3d) await window.__lasHus3d();
     await window.__hus3dUpplevelse('spela');
   }
   addEventListener('hus3d:film', (e) => {

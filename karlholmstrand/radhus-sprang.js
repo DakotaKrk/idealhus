@@ -13,7 +13,7 @@
      { grupp, starta(nr), satT(t), stoppa(), steg, etiketter, statistik }
    Koordinater: x längs raden (enhet k i [kB, (k+1)B]), y upp, z från gatan (0) till vattnet (D). */
 
-import * as DATA from './radhus-data.js';
+import * as DATA from './radhus-data.js?v=2';
 
 // ---- tidslinjen (andel av t) ----
 const inUt = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -137,6 +137,15 @@ export function byggSprang(THREE, { renderer, scen, ute, inne, RD = DATA } = {})
       const gl = new THREE.CircleGeometry(r - KARM, 40); gl.translate(cu, cv, KN); gl.applyMatrix4(M); lagg('glas', gl, d, '#ffffff');
       return;
     }
+    if (typ === 'sk' && o.fonster && o.dorr && !o.__del) {
+      // glaspartiet mot terrassen: tvådelat fönster på bröstning, mörk bred post och en altandörr (radhus-data)
+      const fo = o.fonster, dr = o.dorr, off = u0 - o.u, fu = fo.u + off, du = dr.u + off;
+      oppning(M, { ...fo, u0: fu, v0: v0 + fo.sill, typ: 'f', __del: 1 }, d);
+      L('metall', FARG.karm, fo.b, fo.sill, KDJ, fu + fo.b / 2, v0 + fo.sill / 2, KN);   // bröstningen
+      const p0 = fu + fo.b, p1 = du; if (p1 - p0 > 0.01) L('metall', FARG.karm, p1 - p0, h, KDJ, (p0 + p1) / 2, cv, KN);   // posten
+      oppning(M, { u0: du, v0, b: dr.b, h, sill: 0, typ: 'dg', __del: 1 }, d);
+      return;
+    }
     L('metall', FARG.karm, b, KARM, KDJ, cu, v0 + h - KARM / 2, KN);
     L('metall', FARG.karm, KARM, h, KDJ, u0 + KARM / 2, cv, KN);
     L('metall', FARG.karm, KARM, h, KDJ, u0 + b - KARM / 2, cv, KN);
@@ -234,7 +243,7 @@ export function byggSprang(THREE, { renderer, scen, ute, inne, RD = DATA } = {})
     if (gavel) {
       const dg = del('gavel', (t, v) => v.set(gavel * UT * lok(t, TID.fasadTopp), 0, 0)), xu = gavel < 0 ? -0.002 : B + 0.002;
       const kontur = [[0.002, 0], [D - 0.002, 0], [D - 0.002, DT], [Z3B, DT], [Z3B, takUnder(Z3B) + 0.04], [Z3A, takUnder(Z3A) + 0.04], [Z3A, DT], [0.002, DT]];
-      const hal = OPPNINGAR.gavel.map(o => ({ ...o, x0: o.u, y0: G[o.plan] + o.sill }));
+      const hal = ((gavel < 0 && OPPNINGAR.gavel1) || OPPNINGAR.gavel).map(o => ({ ...o, x0: o.u, y0: G[o.plan] + o.sill }));   // Hus 1: gavel1
       [[ZI, 0.15, FARG.betong], [0.15, 0.02, FARG.iso], [0.02, 0, FARG.puts]].forEach(([a, b2, f]) => {
         const xa = gavel < 0 ? xu + b2 : xu - a, xb = gavel < 0 ? xu + a : xu - b2;
         const sh = new THREE.Shape(kontur.map(p => new THREE.Vector2(p[0], p[1])));
@@ -276,7 +285,7 @@ export function byggSprang(THREE, { renderer, scen, ute, inne, RD = DATA } = {})
       const prof = [[z0, 0], [z1, 0], [z1, VT - e], [zi1, VT - e], [zi1, DT - e], [Z3B - 0.01, DT - e], [Z3B - 0.01, takUnder(Z3B) - 0.005],
         [Z3A + 0.01, takUnder(Z3A) - 0.005], [Z3A + 0.01, DT - e], [zi0, DT - e], [zi0, VT - e], [z0, VT - e]];
       const tj = 0.135;
-      [0, B - tj].forEach(x => {
+      [0, B - tj].filter((x, i) => gavel !== (i ? 1 : -1)).forEach(x => {   // ändhusen: gaveln är ytterväggen där (annars står en hel vägg i vägen för gavelfönstren)
         const g = new THREE.ExtrudeGeometry(new THREE.Shape(prof.map(p => new THREE.Vector2(p[0], p[1]))), { depth: tj, bevelEnabled: false });
         g.rotateY(-Math.PI / 2); g.translate(x + tj, 0, 0);   // (s, y, w) → (−w, y, s)
         lagg('skal', g, STILL, FARG.vagg);
@@ -322,7 +331,7 @@ export function byggSprang(THREE, { renderer, scen, ute, inne, RD = DATA } = {})
     E('Tak · bandtäckt plåt', V(B * 0.72, takOver((ZT0 + ZT1) / 2) + 0.05, (ZT0 + ZT1) / 2), TAKD, 0.14, 'tak');
     E('Puts · isolering · betong', V(B, G[1] - 0.02, D - 0.09), putsDel[1] - 1, 0.36, 'fasad', V(1, 0, 1).normalize());
     E('Fönster & dörrar', V(sk.u + sk.b * 0.75, G[0] + sk.h * 0.62, D + KN), delar.findIndex(x => x.namn === 'fonster'), 0.52, 'fonster', VAT);
-    E('Lägenhetsskiljande vägg', V(B - 0.07, takUnder((Z3A + Z3B) / 2) - 0.01, (Z3A + Z3B) / 2), STILL, 0.72, 'vaningar');
+    E('Lägenhetsskiljande vägg', gavel > 0 ? V(0.14, 4.4, D - 2.4) : V(B - 0.07, takUnder((Z3A + Z3B) / 2) - 0.01, (Z3A + Z3B) / 2), STILL, 0.72, 'vaningar');
     E(PLAN[2].namn + ' med terrasser', V(B * 0.5, DT + 1.2, (Z3B + D) / 2 + 0.6), P2, 0.76, 'vaningar');
     E(PLAN[1].namn, V(0.6, G[1] + 1.25, D - ZI - 0.3), P1, 0.82, 'vaningar', VAT);
     E(PLAN[0].namn, V(0.6, G[0] + 1.25, D - ZI - 0.3), STILL, 0.86, 'vaningar', VAT);

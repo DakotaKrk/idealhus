@@ -42,6 +42,7 @@ function klippLada(THREE) {
 }
 // snittets plan medan lådan är på (hus3d.js lägger samma snitt i fokusets tillsats: allt som inte kan klippas
 // med materialens klipplan – vatten, partiklar, lampors sken – tas ändå bort ovanför snittet)
+export function planDolda() { return new Set((KL && KL.dolda) || []); }
 export function planSnitt() { return KL && KL.pa ? KL.pl[0] : null; }
 export function planKlippMat(v, pa, THREE, RD, nr = v.nr) {
   const K = klippLada(THREE);
@@ -108,9 +109,9 @@ function planlager(fore, hinderVal, vidRum) {
   rot.setAttribute('role', 'group'); rot.setAttribute('aria-label', 'Planlösning');
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'kplanvy__ritning');
-  const gVagg = document.createElementNS(NS, 'g'), gGlas = document.createElementNS(NS, 'g'), gMatt = document.createElementNS(NS, 'g'), gTrappa = document.createElementNS(NS, 'g');
-  gVagg.setAttribute('class', 'kplanvy__vaggar'); gGlas.setAttribute('class', 'kplanvy__glas'); gMatt.setAttribute('class', 'kplanvy__matt'); gTrappa.setAttribute('class', 'kplanvy__trappa');
-  svg.append(gTrappa, gVagg, gGlas, gMatt);
+  const gVagg = document.createElementNS(NS, 'g'), gGlas = document.createElementNS(NS, 'g'), gMatt = document.createElementNS(NS, 'g'), gTrappa = document.createElementNS(NS, 'g'), gDorr = document.createElementNS(NS, 'g');
+  gVagg.setAttribute('class', 'kplanvy__vaggar'); gGlas.setAttribute('class', 'kplanvy__glas'); gMatt.setAttribute('class', 'kplanvy__matt'); gTrappa.setAttribute('class', 'kplanvy__trappa'); gDorr.setAttribute('class', 'kplanvy__dorrar');
+  svg.append(gTrappa, gDorr, gVagg, gGlas, gMatt);
   const lappar = document.createElement('div');
   lappar.className = 'kplanvy__lappar';
   rot.append(svg, lappar);
@@ -129,10 +130,11 @@ function planlager(fore, hinderVal, vidRum) {
 
   function satt(data) {
     D = data; matB = 0;
-    gVagg.textContent = ''; gGlas.textContent = ''; gMatt.textContent = ''; gTrappa.textContent = ''; lappar.textContent = '';
+    gVagg.textContent = ''; gGlas.textContent = ''; gMatt.textContent = ''; gTrappa.textContent = ''; gDorr.textContent = ''; lappar.textContent = '';
     el.vagg = [bana('path', gVagg), bana('path', gVagg)];
     el.vagg[0].setAttribute('class', 'kplanvy__kontur'); el.vagg[1].setAttribute('class', 'kplanvy__snitt');
     el.glas = D.glas.map(() => bana('path', gGlas));
+    el.dorr = (D.dorrar || []).length ? bana('path', gDorr) : null;
     el.trappa = D.trappa ? bana('path', gTrappa) : null;
     el.matt = D.matt.map((m) => {
       const g = bana('g', gMatt), linje = bana('path', g);
@@ -177,9 +179,15 @@ function planlager(fore, hinderVal, vidRum) {
     }
     el.vagg[0].setAttribute('d', vd); el.vagg[1].setAttribute('d', vd);
     const kg = utKub(del(t, 0.6, 0.85));
-    gGlas.style.opacity = kg; gTrappa.style.opacity = kg * 0.9;
+    gGlas.style.opacity = kg; gTrappa.style.opacity = kg * 0.9; gDorr.style.opacity = kg;
     if (kg > 0) {
       for (let i = 0; i < el.glas.length; i++) el.glas[i].setAttribute('d', rekt(proj, D.glas[i], 1));
+      // de öppna dörrbladen (snittet går rakt igenom dem, så 3D-bladen syns inte uppifrån)
+      if (el.dorr) {
+        let dd = '';
+        for (const [a, b, c, d] of D.dorrar) { proj(a[0], a[1], p); proj(b[0], b[1], q); proj(c[0], c[1], r); proj(d[0], d[1], s); dd += 'M' + [p, q, r, s].map((x) => x[0].toFixed(1) + ' ' + x[1].toFixed(1)).join('L') + 'Z'; }
+        el.dorr.setAttribute('d', dd);
+      }
       if (el.trappa) {
         // trappans steg som tunna linjer (U-trappan: två lopp och vändplanet)
         let td = rekt(proj, D.trappa.yta, 1);
@@ -201,7 +209,7 @@ function planlager(fore, hinderVal, vidRum) {
       const lw = (mattMatt[i] || [44, 22])[0] * skala, lh = (mattMatt[i] || [44, 22])[1] * skala;
       let lx = r[0], ly = r[1];
       if (!fri(lx, ly, lw, lh, B, H)) {
-        proj(mx - m.ut[0] * 0.75, mz - m.ut[1] * 0.75, s);
+        proj(mx - m.ut[0] * 0.75, mz - m.ut[1] * 0.75, s);   // (på linjen: samma punkt, lappen glider längs linjen)
         let hitt = false;
         for (const [bx, by] of [[r[0], r[1]], [s[0], s[1]]]) {
           for (const f of [0, 0.18, -0.18, 0.32, -0.32, 0.44, -0.44]) { if (fri(bx + dx * f, by + dy * f, lw, lh, B, H)) { lx = bx + dx * f; ly = by + dy * f; hitt = true; break; } }
@@ -311,7 +319,7 @@ export function skapaVerktyg(A) {
   const P = { t: 0, fart: 0, rikt: 0, kv: [0.06, 0.5], A: null, B: null, plan: 0, retur: null, ritT: new Glid(1, 1.4, 4, 0.06), klipp: new Glid(0, 9, 30, 0.06), data: [], fov: 18 };
   const PLAN_IN = 1.05, PLAN_UT = 0.85;   // in och ut på knappt en sekund, med inUt-takt (användarens önskan 0,6–0,9 s för själva bytet)
   const SNITT_H = 1.25;
-  const lager = planlager(rot.querySelector('.hus3d__duk'), '.hus3d__verktyg, .hus3d__kort, .hus3d__stang, .hus3d__fot > :not([hidden]), .hus3d__tur:not([hidden]), .g3d', (i) => {
+  const lager = planlager(rot.querySelector('.hus3d__duk'), '.hus3d__verktyg, .hus3d__kort, .hus3d__stang, .hus3d__plan:not([hidden]), .hus3d__tur:not([hidden]), .g3d', (i) => {
     const R = P.data[P.plan] && P.data[P.plan].rum[i];
     if (!R || !R.R || S.lage !== 'plan' || P.t < 0.6) return;
     A.planTillRum(v, P.plan, R.R);
@@ -323,18 +331,19 @@ export function skapaVerktyg(A) {
   }
   // ritningens data per våning, i enhetens lokala system (u, z)
   function planData(p) {
-    if (P.data[p]) return P.data[p];
+    if (P.data[p] && P.data[p].__v === A.VAGG[p]) return P.data[p];   // ny tabell (interiörens gånghinder kom) → räkna om
     const { B, D, T, Z3A, Z3B, OPPNINGAR } = RD;
     const vaggar = [], glas = [];
     const L = (x0, x1, z0, z1) => vaggar.push({ x0, x1, z0, z1, i: vaggar.length });
     if (p < 2) {
       L(0, 0.15, 0, D); L(B - 0.15, B, 0, D);
       const fasad = (z0, z1, opp) => {
-        const luckor = opp.filter((o) => o.typ === 'd').map((o) => [o.u, o.u + o.b]).sort((a, b) => a[0] - b[0]);
+        // glaspartiet mot terrassen ('sk'): altandörren är en lucka i väggen, fönsterdelen glas (radhus-data)
+        const luckor = opp.filter((o) => o.typ === 'd' || (o.typ === 'sk' && o.dorr)).map((o) => (o.typ === 'sk' ? [o.dorr.u, o.dorr.u + o.dorr.b] : [o.u, o.u + o.b])).sort((a, b) => a[0] - b[0]);
         let u = 0.15;
         luckor.forEach(([a, b]) => { if (a > u) L(u, a, z0, z1); u = Math.max(u, b); });
         if (u < B - 0.15) L(u, B - 0.15, z0, z1);
-        opp.filter((o) => o.typ !== 'd').forEach((o) => glas.push({ x0: o.u, x1: o.u + o.b, z0: z0 + 0.09, z1: z1 - 0.09 }));
+        opp.filter((o) => o.typ !== 'd').forEach((o) => { const g = o.typ === 'sk' && o.fonster ? o.fonster : o; glas.push({ x0: g.u, x1: g.u + g.b, z0: z0 + 0.09, z1: z1 - 0.09 }); });
       };
       fasad(0, T, OPPNINGAR.gata.filter((o) => o.plan === p));
       fasad(D - T, D, OPPNINGAR.vatten.filter((o) => o.plan === p));
@@ -365,13 +374,28 @@ export function skapaVerktyg(A) {
       linjer.push([[tr.u0 + 0.7, zm], [tr.u1 - 0.05, zm]]);
       trappa = { yta: { x0: tr.u0 + 0.05, x1: tr.u1 - 0.05, z0: tr.z0 + 0.05, z1: tr.z1 - 0.05 }, linjer };
     }
+    const dorrar = [];
+    ((v.inneMod && v.inneMod.interaktiva) || []).forEach((d) => {
+      if (d.plan !== p || d.namn !== 'Dörr' || !d.lador) return;
+      const L = d.lador[d.mal > 0.5 ? 1 : 0]; if (!L || !L.length) return;
+      let a, b;
+      if (L.length === 1) { const R = L[0], lx = R.u1 - R.u0, lz = R.z1 - R.z0, mx = (R.u0 + R.u1) / 2, mz = (R.z0 + R.z1) / 2; [a, b] = lx > lz ? [[R.u0, mz], [R.u1, mz]] : [[mx, R.z0], [mx, R.z1]]; }
+      else { const m = (R) => [(R.u0 + R.u1) / 2, (R.z0 + R.z1) / 2]; a = m(L[0]); b = m(L[L.length - 1]); }
+      const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / n * 0.025, nz = (b[0] - a[0]) / n * 0.025;
+      dorrar.push([[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]]);
+    });
     const ut = 0.85;
     const matt = [
-      { a: [0, -ut], b: [B, -ut], text: sv(B, 2) + ' m', ut: [0, -0.55] },
-      { a: [B + ut, 0], b: [B + ut, D], text: sv(D, 2) + ' m', ut: [0.75, 0] },
+      // måttalet står på sin linje (linjen bryts bakom lappen), inte en bit utanför
+      { a: [0, -ut], b: [B, -ut], text: sv(B, 2) + ' m', ut: [0, 0] },
+      { a: [B + ut, 0], b: [B + ut, D], text: sv(D, 2) + ' m', ut: [0, 0] },
     ];
-    return (P.data[p] = { vaggar, nOrdning: vaggar.length, glas, rum, matt, trappa });
+    const ny = (P.data[p] = { vaggar, nOrdning: vaggar.length, glas, dorrar, rum, matt, trappa, __v: A.VAGG[p] });
+    satMatt(ny);
+    return ny;
   }
+  // måttet längs huset ritas på den sida av huset som P.matt anger (1: u = B, -1: u = 0)
+  function satMatt(d) { const m = d && d.matt[1], u = P.matt < 0 ? -0.85 : RD.B + 0.85; if (m) { m.a[0] = u; m.b[0] = u; } }
   // läget rakt ovanifrån: huset mitt i den fria ytan (bilden minus korten, verktygsraden och foten);
   // på en liggande skärm vrids huset ett kvarts varv om det blir tydligt större så
   function planTopp(p) {
@@ -381,11 +405,16 @@ export function skapaVerktyg(A) {
     const vk = fyrk('.hus3d__verktyg'), kort = fyrk('.hus3d__topp'), fot = fyrk('.hus3d__fot');
     if (vk) mR = Math.max(mR, r0.right - vk.left + 10);
     if (kort) mT = Math.max(mT, kort.bottom - r0.top + 10);
-    if (fot) mB = Math.max(mB, r0.bottom - fot.top + 10);
-    if (W < 560) mL = Math.max(mL, mR * 0.35);
+    // våningsflikarna står längst ned i foten medan planen visas (stil.css glider ned dem med --plan-ned)
+    const flik = rot.querySelector('.hus3d__plan'), fe = rot.querySelector('.hus3d__fot');
+    if (fot && flik && flik.offsetHeight) {
+      rot.style.setProperty('--plan-ned', Math.max(0, fe.offsetHeight - flik.offsetTop - flik.offsetHeight) + 'px');
+      mB = Math.max(mB, r0.bottom - fot.bottom + flik.offsetHeight + 12);
+    } else if (fot) mB = Math.max(mB, r0.bottom - fot.top + 10);
     const fW = Math.max(120, W - mL - mR), fH = Math.max(120, H - mT - mB);
-    const { B, D } = RD, M = 2.3;
-    const sP = Math.min(fW / (B + M), fH / (D + M)), sL = Math.min(fW / (D + M), fH / (B + M));
+    // det som ska synas i den fria ytan: huset, måttlinjerna (0,85 m utanför, med plats för lappen) och uteplatsen med sin plantering mot vattnet
+    const { B, D } = RD, ML = 0.85, UT = 4.55, LB = 24, LH = 12;
+    const sP = Math.min((fW - LB) / (B + ML), (fH - LH) / (D + ML + UT)), sL = Math.min((fW - LB) / (D + ML + UT), (fH - LH) / (B + ML));
     const ligg = sL > sP * 1.12, s = Math.max(3, ligg ? sL : sP);
     const halv = H / (2 * s);
     // vridningen närmast kamerans nuvarande (inget onödigt varv); vattnet uppåt eller åt höger
@@ -394,8 +423,13 @@ export function skapaVerktyg(A) {
     const avst = (a) => { let d = a - pS.theta; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return Math.abs(d); };
     const theta = avst(kand[0]) <= avst(kand[1]) + 0.35 ? kand[0] : kand[1];
     const e = A.enhet(v), upp = V3(-Math.sin(theta), 0, -Math.cos(theta)), hoger = V3(Math.cos(theta), 0, -Math.sin(theta));
+    // måttlinjen längs huset: till vänster på stående skärm (verktygsraden står till höger), annars ovanför
+    P.matt = ligg ? (theta < 0 ? 1 : -1) : (theta === 0 ? -1 : 1);
+    P.data.forEach(satMatt);
+    const vatten = ligg ? hoger.z : upp.z, g = (ML - UT) / 2 * (vatten > 0 ? -1 : 1);   // innehållets mitt räknat från husets, längs bildens långsida
     const cx = mL + fW / 2 - W / 2, cy = mT + fH / 2 - H / 2;
-    const mal = V3(e.x0 + B / 2, GOLV[p] + SNITT_H, D / 2).addScaledVector(hoger, -cx / s).addScaledVector(upp, cy / s);
+    const mx = ligg ? g - (vatten > 0 ? LB / 2 / s : -LB / 2 / s) : -(ML + LB / s) / 2, my = ligg ? (ML + LH / s) / 2 : g + (vatten > 0 ? -LH / 2 / s : LH / 2 / s);
+    const mal = V3(e.x0 + B / 2, GOLV[p] + SNITT_H, D / 2).addScaledVector(hoger, mx - cx / s).addScaledVector(upp, my + cy / s);
     return { mal, theta, phi: 0.0007, halv, fov: P.fov };
   }
   function planKam(e) {
@@ -489,10 +523,13 @@ export function skapaVerktyg(A) {
       const T = lugn ? 0.2 : (P.fart >= 0 ? PLAN_IN : PLAN_UT);
       const fore = P.t;
       P.t = klam(P.t + P.fart * dt / T, 0, 1);
+      // snitthöjden glider mellan våningarna, och kameran med den (samma glid: också när man byter snabbt)
+      P.klipp.steg(dt);
+      if (rikt > 0 && P.B) P.B.mal.y = P.klipp.x;
       const rör = P.t !== fore || (P.t > 0 && P.t < 1);
       if (rör) planKam(inUt(del(P.t, 0, 0.6)));
       // snittet: från toppen ned till våningens snitthöjd (som glider vid byte av våning)
-      P.klipp.steg(dt);
+      if (!rör && rikt > 0 && !v.flygning) { const d = P.klipp.x - v.styr.target.y; if (Math.abs(d) > 1e-5) { v.styr.target.y += d; k.position.y += d; k.updateMatrixWorld(); } }
       const kv = inUt(del(P.t, P.kv[0], P.kv[1]));
       satKlipp(P.topp + (P.klipp.x - P.topp) * kv, 1 - kv);
       if (P.t >= 1 && rikt > 0 && !v.styr.enabled) {
@@ -520,15 +557,10 @@ export function skapaVerktyg(A) {
   // våningsbyte i planen: snittet glider, kameran följer med i höjd och ritningen ritas om
   function vaning(p) {
     if (!v.planVy || p === P.plan) return;
-    const fore = P.plan;
     P.plan = p; v.plan = p; v.planVy.plan = p; A.satPlanKnappar(v, p);
     A.snitt(p);   // samma plan, ny höjd sätts av satKlipp
-    P.klipp.fart = 9; P.klipp.m = GOLV[p] + SNITT_H;
-    if (p > fore) P.klipp.satt(P.klipp.x);   // uppåt: våningarna ovanför syns innan snittet når dem
+    P.klipp.m = GOLV[p] + SNITT_H;   // bara målet: höjden glider dit (steg), uppåt syns våningen ovanför innan snittet når den
     lager.satt(planData(p)); P.ritT.satt(0.34); P.ritT.m = 1;
-    const dy = GOLV[p] - GOLV[fore];
-    if (P.B) P.B.mal.y += dy;
-    if (P.t >= 1 && P.rikt > 0) A.flyg(v, k.position.clone().setY(k.position.y + dy), v.styr.target.clone().setY(v.styr.target.y + dy), 700);
   }
   function planRam() {
     if (!v.planVy) return;
@@ -539,23 +571,82 @@ export function skapaVerktyg(A) {
 
   /* ================= Ta isär ================= */
   const SP = { glid: new Glid(0, 0.55, 0.9, 0.1), mal: 1, nr: 0, laddar: false, flog: 0 };
-  function sprangVy() {
-    const e = A.enhet(v), mx = (e.x0 + e.x1) / 2, kk = Math.max(1, Math.pow(0.95 / k.aspect, 0.6)), mal = V3(mx, k.aspect < 1 ? 6.2 : 9.4, RD.D / 2);
-    return [mal.clone().add(V3(0.52, 0.36, 0.77).normalize().multiplyScalar(36 * kk)), mal];
+  // Hela den isärtagna stapeln (grund till lyft tak) ryms i den fria rutan: under kortet och raden av
+  // knappar uppe, ovanför panelen nere och innanför verktygsraden – avståndet och målpunkten räknas fram
+  // genom att projicera stapelns hörn med samma synfält som åkningen landar i.
+  const fitKam = new THREE.PerspectiveCamera(), fitP = V3();
+  function friRuta(t = 1) {
+    const W = v.W || innerWidth, H = v.H || innerHeight, r = v.rot.getBoundingClientRect();
+    const pan = v.rot.querySelector('.hus3d__sprang'), skena = v.rot.querySelector('.hus3d__verktyg');
+    const pr = pan && pan.offsetHeight ? pan.getBoundingClientRect() : null;
+    const botten = pr ? pr.top - r.top - (W < 760 ? 52 : 16) : H - 160;
+    // plats för etiketterna på båda sidor (de står ut från stapeln), lika mycket till vänster som till höger
+    const sr = skena && skena.offsetWidth ? skena.getBoundingClientRect() : null, smal = W < 760;
+    // smal skärm: etiketterna står ovanför och under huset och i luften mellan våningarna (hus3d.js)
+    const hoger = sr && sr.top - r.top < botten ? sr.left - r.left - (smal ? 10 : 150) : W - (smal ? 12 : 190);
+    const topp = smal ? 128 + 44 * klam(t / .2, 0, 1) * klam((.95 - t) / .2, 0, 1) : 40, vanster = smal ? 12 : Math.max(170, W - hoger);
+    return [vanster / W * 2 - 1, hoger / W * 2 - 1, 1 - botten / H * 2, 1 - topp / H * 2];   // ndc: x0, x1, y0, y1
+  }
+  // inramningen för läget t (0 helt … 1 isär): huset fyller den fria höjden i varje steg
+  function sprangVy(t = SP.mal || 0) {
+    const Sm = v.sprang && v.sprang.S, ly = (n) => (Sm && Sm.lyft ? Sm.lyft(n, t) : [0, 6.4, 9][n] * t), takl = 2 * Math.min(1, t / 0.3);
+    const e = A.enhet(v), mx = (e.x0 + e.x1) / 2, dir = (k.aspect < .8 ? V3(0.34, 0.36, 0.86) : V3(0.52, 0.36, 0.77)).normalize();
+    const hojd = RD.TAK.nock + ly(2) + takl + 0.2, ut = 2.2 * klam((t - 0.15) / 0.3, 0, 1);
+    // hörnen för passningen (med marginal för det som skjuts ut) och för centreringen (bara huskroppen):
+    // stapeln står i mitten av den fria rutan, marginalerna får sticka ut åt sidorna lika
+    const horn = [], karna = [];
+    for (const x of [e.x0, e.x1]) {
+      for (const y of [-0.3, 1.1]) horn.push(V3(x, y, -0.8), V3(x, y, RD.D + 3.6));                                                  // marken och uteplatsen
+      for (const y of [0, GOLV[2] + 0.9 + ly(1)]) for (const z of [-ut, RD.D + ut]) { horn.push(V3(x, y, z)); karna.push(V3(x, y, z)); }
+      for (const z of [RD.Z3A - 0.35, RD.Z3B + 0.35]) { horn.push(V3(x, hojd, z)); karna.push(V3(x, hojd, z)); }
+      for (const z of [0, RD.D]) horn.push(V3(x, GOLV[2] + 1.1 + ly(2), z));                                                          // takterrasserna
+    }
+    const [nx0, nx1, ny0, ny1] = friRuta(t), cx = (nx0 + nx1) / 2, cy = (ny0 + ny1) / 2;
+    fitKam.fov = A.fovUte(v); fitKam.aspect = k.aspect; fitKam.near = 0.1; fitKam.far = 2000; fitKam.updateProjectionMatrix();
+    const mal = V3(mx, hojd * 0.45, RD.D / 2);
+    const pruva = (d, m, H = horn) => {
+      fitKam.position.copy(m).addScaledVector(dir, d); fitKam.lookAt(m); fitKam.updateMatrixWorld();
+      let a = 9, b = -9, c = 9, f = -9;
+      H.forEach((h) => { fitP.copy(h).project(fitKam); a = Math.min(a, fitP.x); b = Math.max(b, fitP.x); c = Math.min(c, fitP.y); f = Math.max(f, fitP.y); });
+      return [a, b, c, f];
+    };
+    let d = 30;
+    for (let it = 0; it < 4; it++) {
+      // flytta målpunkten så att stapelns mitt hamnar mitt i den fria rutan
+      for (let j = 0; j < 3; j++) {
+        const [a, b] = pruva(d, mal, k.aspect < .8 ? horn : karna), [, , c, f] = pruva(d, mal), hh = Math.tan(fitKam.fov * Math.PI / 360) * d, ww = hh * fitKam.aspect;
+        const hx = V3().setFromMatrixColumn(fitKam.matrixWorld, 0), uy = V3().setFromMatrixColumn(fitKam.matrixWorld, 1);
+        mal.addScaledVector(hx, ((a + b) / 2 - cx) * ww).addScaledVector(uy, ((c + f) / 2 - cy) * hh);
+      }
+      const [a, b, c, f] = pruva(d, mal);
+      const s = Math.max((b - a) / (nx1 - nx0), (f - c) / (ny1 - ny0));
+      d = Math.min(140, Math.max(10, d * s));
+    }
+    return [mal.clone().addScaledVector(dir, d), mal];
+  }
+  // kameran följer med när huset öppnas: avståndet och målet ändras lika mycket som inramningen gör, så att
+  // den vinkel och närhet man själv valt blir kvar
+  function foljSprang(dt) {
+    if (v.flygning || SP.flog !== 1 || SP.ft === undefined) return;
+    const m = SP.glid.m; if (Math.abs(m - SP.ft) < 1e-4) return;
+    const f0 = SP.ft, f1 = lugn ? m : f0 + (m - f0) * (1 - Math.exp(-dt / 0.42)), [p0, m0] = sprangVy(f0), [p1, m1] = sprangVy(f1);
+    SP.ft = Math.abs(m - f1) < 1e-3 ? m : f1;
+    const q = p1.distanceTo(m1) / Math.max(1, p0.distanceTo(m0)), arm = k.position.clone().sub(v.styr.target).multiplyScalar(q);
+    v.styr.target.add(m1.sub(m0)); k.position.copy(v.styr.target).add(arm);
   }
   const sprangGa = {
     kan() { if (!v.inneMod) { v.bradska = true; return false; } return !v.anim && !v.planVy; },
     ga() {
       if (v.sprang) {
-        SP.glid.m = SP.mal || 1;
-        if (SP.flog !== 1) { SP.flog = 1; const [pos, mal] = sprangVy(); A.flyg(v, pos, mal, 1400, 0, { fov: A.fovUte(v) }); }
+        SP.glid.m = SP.mal = SP.mal || 1;
+        if (SP.flog !== 1) { SP.flog = 1; const [pos, mal] = sprangVy(SP.ft = SP.mal ?? 1); A.flyg(v, pos, mal, 1400, 0, { fov: A.fovUte(v) }); }
         etikett('sprang', 'Sätt ihop');
         return;
       }
       if (v.inne) inom(() => A.gaUt(v, true));
       if (v.guide) v.guide.stang();
       SP.flog = 1; SP.mal = 1;
-      { const [pos, mal] = sprangVy(); A.flyg(v, pos, mal, 1500, 0, { fov: A.fovUte(v) }); }
+      { const [pos, mal] = sprangVy(SP.ft = SP.mal ?? 1); A.flyg(v, pos, mal, 1500, 0, { fov: A.fovUte(v) }); }
       if (SP.laddar) return;
       SP.laddar = true;
       A.varmSprang(v).then((Sm) => {
@@ -583,7 +674,7 @@ export function skapaVerktyg(A) {
       const s = v.sprang; if (!s) return;
       // reglaget (eller något annat) har satt t direkt: glidet tar över därifrån
       if (Math.abs(s.t - SP.glid.x) > 1e-6) { SP.glid.satt(s.t); SP.mal = s.t; }
-      const g = SP.glid;
+      const g = SP.glid; foljSprang(dt);
       if (lugn) g.satt(g.m);
       const rorde = g.steg(dt);
       s.t = g.x; s.mal = g.m;
@@ -597,10 +688,11 @@ export function skapaVerktyg(A) {
   };
   function startaSprang(Sm) {
     const e = A.enhet(v);
-    if (SP.nr && SP.nr !== v.nr) { const [pos, mal] = sprangVy(); A.flyg(v, pos, mal, 1200, 0, { fov: A.fovUte(v) }); }
+    if (SP.nr && SP.nr !== v.nr) { const [pos, mal] = sprangVy(SP.ft = SP.mal ?? 1); A.flyg(v, pos, mal, 1200, 0, { fov: A.fovUte(v) }); }
     SP.nr = v.nr; void e;
     v.sprang = { t: 0, mal: 1, S: Sm };
     SP.glid.satt(0); SP.glid.m = SP.mal || 1;
+    A.visaInne(v);   // inredningen på plats i valt hus: våningarna reser sig möblerade
     try { Sm.starta(v.nr); } catch (x) { console.warn(x); }
     const panel = rot.querySelector('.hus3d__sprang'), steg = panel.querySelector('.hus3d__sprang-steg');
     steg.innerHTML = (Sm.steg || []).map((s, i) => `<button type="button" data-t="${s.t}" style="--i:${i}" title="${s.text || ''}">${s.namn}</button>`).join('');
@@ -611,7 +703,7 @@ export function skapaVerktyg(A) {
     const lapp = rot.querySelector('.hus3d__etiketter'); lapp.innerHTML = '';
     v.etiketter = (Sm.etiketter || []).map((et, i) => {
       const s = document.createElement('span'); s.className = 'hus3d__lapp hus3d__lapp--sprang dold'; s.textContent = et.text; s.style.setProperty('--i', i);
-      lapp.appendChild(s); return { el: s, p: et.punkt, n: et.normal, fran: et.fran ?? 0, syns: false };
+      lapp.appendChild(s); return { el: s, p: et.punkt, n: et.normal, fran: et.fran ?? 0, steg: et.steg, syns: false };
     });
     lapp.classList.add('syns');
   }
@@ -646,6 +738,9 @@ export function skapaVerktyg(A) {
     takvaning: ['Takvåning', 'Allrum under det låga taket'],
     terrass: ['Takterrass', 'Utsikt över kajen och vattnet'],
   };
+  // rundturens egna lägen: i övre hallen står man vid trappan med blicken mot sovrummen åt vattnet (ingen helomvändning)
+  const TUR_VY = { plan2: { x: 2.9, z: 5.6, mal: [2.85, 1.0, 11.2] } };
+  const TUR_DT = 0.1;
   const TU = { fas: '', t: 0, T: 0, fart: 0, paus: false, bana: null, stopp: [], namn: -1 };
   const turEl = document.createElement('div');
   turEl.className = 'hus3d__tur glas'; turEl.hidden = true; turEl.setAttribute('role', 'status'); turEl.setAttribute('aria-live', 'polite');
@@ -704,8 +799,10 @@ export function skapaVerktyg(A) {
       if (v.anim || !v.inne) { turGa.tvinga(); return; }
       TU.fart += ((TU.paus ? 0 : 1) - TU.fart) * (1 - Math.exp(-dt / 0.28));
       TU.t = Math.min(TU.T, TU.t + TU.fart * dt * (lugn ? 4 : 1));
+      for (const kl of TU.klipp) if (TU.t >= kl[0] && TU.t < kl[1]) { tonaOver(); TU.t = kl[1]; }
       evalTur(TU.t);
-      turTid.style.transform = `scaleX(${(TU.t / TU.T).toFixed(4)})`;
+      let gatt = TU.t, helt = TU.T - TU.bort; for (const [a, b] of TU.klipp) if (TU.t >= b) gatt -= b - a;
+      turTid.style.transform = `scaleX(${(gatt / helt).toFixed(4)})`;
       if (TU.t >= TU.T) { S.mal = 'fri'; turGa.tvinga(); }
     },
   };
@@ -717,56 +814,126 @@ export function skapaVerktyg(A) {
     let plan = v.plan, fran = A.lokal(v, P0);
     const pkt = [P0], stopp = [];
     namn.forEach((n, i) => {
-      const q = vy[n], pl = A.VY_PLAN[n] ?? 0, till = { x: q.pos.x, z: q.pos.z, y: q.pos.y ?? GOLV[pl] + A.OGA };
+      const pl = A.VY_PLAN[n] ?? 0, T = TUR_VY[n], q = vy[n], till = T ? { x: T.x, z: T.z, y: GOLV[pl] + A.OGA } : { x: q.pos.x, z: q.pos.z, y: q.pos.y ?? GOLV[pl] + A.OGA };
+      const mal = T ? [T.mal[0], GOLV[pl] + T.mal[1], T.mal[2]] : [q.mal.x, q.mal.y, q.mal.z];
       const R = A.rutt(plan, fran, pl, till);
       const varld = V3(till.x + e.x0, till.y, till.z);
-      if (i === 0 && varld.distanceTo(P0) < 1.2) { stopp.push({ n, p: P0, plan: pl, nara: true }); plan = pl; fran = till; return; }
+      if (i === 0 && varld.distanceTo(P0) < .12) { stopp.push({ n, p: P0, plan: pl, nara: true, mal }); plan = pl; fran = till; return; }
       const trapp = R.some((x) => x.trapp);
       R.slice(1, -1).forEach((x) => pkt.push(V3(x.x + e.x0, x.y, x.z)));
       pkt.push(varld);
-      stopp.push({ n, p: varld, plan: pl, trapp });
+      stopp.push({ n, p: varld, plan: pl, trapp, mal });
       plan = pl; fran = till;
     });
-    const B = A.bana(pkt);
-    const knut = [[0, 0]];
-    let t = 0, fForra = 0;
-    const r0 = v.styr.target.clone().sub(P0).normalize();
+    const B = A.bana(pkt), r0 = v.styr.target.clone().sub(P0).normalize();
     stopp.forEach((s, i) => {
-      const f = s.nara ? 0 : B.fVid(s.p);
-      const L = Math.max(0, f - fForra) * B.L;
-      const resa = s.nara ? 0 : Math.max(1.8, 0.9 + L / (s.trapp ? 0.5 : 0.8));
-      s.fram = t + resa; s.f = f;
-      const mal = vy[s.n].mal;
-      s.rikt = V3(mal.x + e.x0, mal.y, mal.z).sub(s.p).normalize();
-      s.lamna = s.fram + (i === stopp.length - 1 ? 2.2 : 2.8);
-      if (s.fram > t) knut.push([s.fram, f]);
-      knut.push([s.lamna, f + (i === stopp.length - 1 ? 0 : 1e-6)]);
-      t = s.lamna; fForra = f;
+      s.f = s.nara ? 0 : B.fVid(s.p);
+      const L = Math.max(0, s.f - (i ? stopp[i - 1].f : 0)) * B.L, m = s.mal;
+      s.resa = s.nara ? 0 : Math.max(1.8, 0.9 + L / (s.trapp ? 0.5 : 0.8));
+      s.rikt = V3(m[0] + e.x0, m[1], m[2]).sub(s.p).normalize();
+      s.kvar = i === stopp.length - 1 ? 2.2 : 2.8;
     });
-    TU.T = t; TU.t = 0; TU.fart = 1; TU.bana = B; TU.takt = A.takt(knut); TU.stopp = stopp; TU.r0 = r0; TU.namn = -1;
+    TU.stopp = stopp; TU.bana = B; TU.r0 = r0;
+    // blicken räknas ut för hela turen på en gång; en sträcka där den skulle vridas fortare än 65°/s får mer tid
+    for (let varv = 0; varv < 6; varv++) {
+      turSpar();
+      let ok = true;
+      stopp.forEach((s, i) => {
+        const a = i ? stopp[i - 1].lamna : 0; let h = 0;
+        for (let n = Math.max(1, Math.floor(a / TUR_DT)); n <= Math.min(TU.yaw.length - 1, Math.ceil(s.fram / TUR_DT)); n++) h = Math.max(h, Math.abs(TU.yaw[n] - TU.yaw[n - 1]) / TUR_DT);
+        if (h > 1.16 && s.resa > 0) { s.resa *= Math.min(1.5, Math.max(1.06, h / 1.13)); ok = false; }
+      });
+      if (ok) break;
+    }
+    trappKlipp();
+    TU.t = 0; TU.fart = 1; TU.namn = -1;
     TU.fas = 'kor';
     v.styr.enabled = true;
   }
-  const tPos = V3(), tFram = V3(), tR = V3(), tR2 = V3(), UPP = V3(0, 1, 0);
+  // utjämnande spline: minimera Σ w·(y − d)² + λ·Σ (y'')² (bandmatris, löses direkt). w = 0: fri
+  function jamna(d, w, lam) {
+    const n = d.length, a = new Float64Array(n), b = new Float64Array(n), c = new Float64Array(n), y = new Float64Array(n);
+    for (let i = 0; i < n; i++) { a[i] = w[i] + 1e-9; y[i] = w[i] * d[i] + 1e-9 * d[i]; }
+    for (let i = 0; i + 2 < n; i++) { a[i] += lam; a[i + 1] += 4 * lam; a[i + 2] += lam; b[i] -= 2 * lam; b[i + 1] -= 2 * lam; c[i] += lam; }
+    for (let i = 0; i < n; i++) {
+      if (i + 1 < n) { const m = b[i] / a[i]; a[i + 1] -= m * b[i]; if (i + 2 < n) b[i + 1] -= m * c[i]; y[i + 1] -= m * y[i]; }
+      if (i + 2 < n) { const m = c[i] / a[i]; a[i + 2] -= m * c[i]; y[i + 2] -= m * y[i]; }
+    }
+    for (let i = n - 1; i >= 0; i--) y[i] = (y[i] - (i + 1 < n ? b[i] * y[i + 1] : 0) - (i + 2 < n ? c[i] * y[i + 2] : 0)) / a[i];
+    return y;
+  }
+  // trapporna: mellan väggarna finns inget att se, så turen tonar mjukt över från foten till våningen ovanför
+  // (den sista bilden ligger kvar som en stillbild och löses upp medan kameran redan glider vidare där uppe)
+  function trappKlipp() {
+    TU.klipp = []; const Y = TU.lage[1], n = Y.length;
+    for (let p = 0; p < 2; p++) {
+      const a = GOLV[p] + A.OGA, b = GOLV[p + 1] + A.OGA; let i = 0, j = 0;
+      while (i < n && !(Y[i] > a + 0.06 && Y[i] < b)) i++; if (i >= n) continue;
+      j = i; while (j < n && Y[j] < b - 0.04) j++; if (j >= n) continue;
+      TU.klipp.push([Math.max(0, (i - 5) * TUR_DT), j * TUR_DT]);
+    }
+    TU.bort = TU.klipp.reduce((x, [a, b]) => x + b - a, 0);
+  }
+  const overtoning = document.createElement('canvas'); overtoning.className = 'hus3d__overtoning'; overtoning.setAttribute('aria-hidden', 'true');
+  overtoning.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;display:none;';
+  v.renderer.domElement.after(overtoning);
+  function tonaOver(ms = 900) {
+    const d = v.renderer.domElement, q = Math.min(1, 1920 / Math.max(1, d.width));
+    try {
+      overtoning.width = Math.round(d.width * q); overtoning.height = Math.round(d.height * q);
+      v.renderer.render(v.scen, k); overtoning.getContext('2d').drawImage(d, 0, 0, overtoning.width, overtoning.height);
+    } catch (e) { return; }
+    overtoning.style.display = 'block'; overtoning.getAnimations().forEach((x) => x.cancel());
+    const an = overtoning.animate([{ opacity: 1 }, { opacity: 0 }], { duration: lugn ? 1 : ms, easing: 'cubic-bezier(.45, 0, .3, 1)' });
+    an.onfinish = () => { overtoning.style.display = 'none'; overtoning.width = overtoning.height = 1; };
+  }
+  const tPos = V3(), tFram = V3(), tR = V3();
+  // turens spår, en knut var 0,1 s: läge, vridning och lutning. Vid stoppen följer blicken rummet, på vägen
+  // löst gångriktningen (aldrig förbi nästa stopp, där banan vänder); däremellan vrids den så mjukt det går.
+  function turSpar() {
+    const st = TU.stopp, B = TU.bana, knut = [[0, 0]]; let t = 0;
+    st.forEach((s) => {
+      s.fram = t + s.resa; s.lamna = s.fram + s.kvar;
+      if (s.fram > t) knut.push([s.fram, s.f]);
+      knut.push([s.lamna, s.f + (s === st[st.length - 1] ? 0 : 1e-6)]);
+      t = s.lamna;
+    });
+    TU.T = t;
+    const takt = A.takt(knut), n = Math.ceil(t / TUR_DT) + 1, X = [0, 1, 2].map(() => new Float64Array(n)), wp = new Float64Array(n).fill(1), yd = new Float64Array(n), pd = new Float64Array(n), w = new Float64Array(n);
+    let yf = Math.atan2(TU.r0.x, TU.r0.z), sista = 0; const pf = Math.asin(klam(TU.r0.y, -1, 1));
+    for (let k = 0; k < n; k++) {
+      const tk = Math.min(t, k * TUR_DT), f = takt(tk);
+      B.punkt(f, tPos); X[0][k] = tPos.x; X[1][k] = tPos.y; X[2][k] = tPos.z;
+      let i = 0; while (i < st.length - 1 && st[i].lamna < tk) i++;
+      const s = st[i], fran = i ? st[i - 1].lamna : 0;
+      let y, p, vikt;
+      if (tk >= s.fram - 0.1) {
+        y = Math.atan2(s.rikt.x, s.rikt.z) + 0.07 * Math.sin(Math.PI * del(tk, s.fram, s.lamna)); p = Math.asin(s.rikt.y); vikt = 1;
+      } else if (k < 3) { y = Math.atan2(TU.r0.x, TU.r0.z); p = pf; vikt = 20; } else {
+        const f2 = Math.min(s.f, f + 1.6 / B.L); B.punkt(f2, tFram); tFram.sub(tPos);
+        const kv = (s.f - f) * B.L, hor = Math.hypot(tFram.x, tFram.z);
+        vikt = hor < 0.25 ? 0 : 0.012 * mjuk(del(tk - fran, 0.8, 2.6)) * mjuk(del(s.fram - tk, 1.2, 3)) * mjuk(del(kv, 0.5, 1.4));
+        y = Math.atan2(tFram.x, tFram.z); p = klam(Math.atan2(tFram.y * 0.5, hor) - 0.07, -0.5, 0.36);
+      }
+      if (vikt > 0) { while (y - yf > Math.PI) y -= Math.PI * 2; while (y - yf < -Math.PI) y += Math.PI * 2; yf = y; sista = p; } else { y = yf; p = sista; }
+      yd[k] = y; pd[k] = p; w[k] = vikt;
+    }
+    wp[0] = wp[1] = wp[n - 1] = 1e3;
+    TU.lage = X.map((d) => jamna(d, wp, 60)); TU.yaw = jamna(yd, w, 40); TU.pitch = jamna(pd, w, 40);
+  }
+  // C1-kubik genom knutarna
+  function spar(T, u) {
+    const n = T.length, i = Math.min(n - 2, Math.max(0, Math.floor(u))), x = klam(u - i, 0, 1), a = T[i], b = T[i + 1], c = i > 0 ? T[i - 1] : 2 * a - b, d = i + 2 < n ? T[i + 2] : 2 * b - a;
+    return a + 0.5 * x * (b - c + x * (2 * c - 5 * a + 4 * b - d + x * (3 * (a - b) + d - c)));
+  }
   function evalTur(t) {
-    const B = TU.bana, st = TU.stopp, f = TU.takt(t);
-    B.punkt(f, tPos);
-    B.punkt(Math.min(1, f + 2.0 / B.L), tFram);
-    tFram.sub(tPos);
-    if (tFram.lengthSq() < 1e-6) tFram.copy(st[st.length - 1].rikt);
-    tFram.y *= 0.5; tFram.normalize(); tFram.y -= 0.07; tFram.normalize();
-    // stoppet före och efter: blicken vrids mot rummet nära stoppen (femtegradsform via mjuk)
+    const st = TU.stopp, u = t / TUR_DT;
+    tPos.set(spar(TU.lage[0], u), spar(TU.lage[1], u), spar(TU.lage[2], u));
+    const yw = spar(TU.yaw, u), pt = klam(spar(TU.pitch, u), -0.7, 0.5), c = Math.cos(pt);
+    tR.set(Math.sin(yw) * c, Math.sin(pt), Math.cos(yw) * c);
     let i = 0; while (i < st.length && st[i].fram <= t) i++;
-    const fore = i > 0 ? st[i - 1] : null, nasta = i < st.length ? st[i] : null;
-    const rForeT = fore ? fore.lamna : 0, rFore = fore ? fore.rikt : TU.r0;
-    let wF = 1 - mjuk(del(t, rForeT, rForeT + 1.3));
-    if (fore && t < fore.lamna) wF = 1;
-    const wN = nasta ? mjuk(del(t, nasta.fram - 1.5, nasta.fram)) : 0;
-    A.riktMellan(tFram, rFore, wF, tR);
-    if (nasta) A.riktMellan(tR, nasta.rikt, wN, tR2); else tR2.copy(tR);
-    // en lugn vridning medan man står kvar i rummet
-    if (fore && t < fore.lamna) { const a = 0.11 * Math.sin(Math.PI * del(t, fore.fram, fore.lamna)); tR2.applyAxisAngle(UPP, a); }
-    A.satKamera(v, tPos, tR2, A.fovInne(v), true);
+    const fore = i > 0 ? st[i - 1] : null;
+    A.satKamera(v, tPos, tR, A.fovInne(v), true);
     const y = tPos.y - A.OGA, p = y > (GOLV[1] + GOLV[2]) / 2 ? 2 : y > (GOLV[0] + GOLV[1]) / 2 ? 1 : 0;
     if (p !== v.plan) { v.plan = p; A.satPlanKnappar(v, p); }
     // texten: rummet man är på väg till eller står i

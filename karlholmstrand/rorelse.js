@@ -10,36 +10,44 @@
 
   /* ---------- Intro ---------- */
   const namn = $('[data-bokstaver]');
-  if (namn) namn.innerHTML = [...namn.textContent].map((c, i) => `<span style="animation-delay:${.15 + i * .04}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  if (namn) namn.innerHTML = [...namn.textContent].map((c, i) => `<span style="animation-delay:${.05 + i * .022}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   const intro = $('.intro');
-  const visa = () => { html.classList.add('visad'); intro && intro.classList.add('klar'); setTimeout(() => intro && intro.remove(), 1600); };
+  const visa = () => { html.classList.add('visad'); intro && intro.classList.add('klar'); setTimeout(() => intro && intro.remove(), 1100); };
   if (stilla || lugn || sessionStorage.getItem('ks-intro')) { intro && intro.remove(); requestAnimationFrame(() => html.classList.add('visad')); }
-  else { sessionStorage.setItem('ks-intro', '1'); setTimeout(visa, 1700); }
+  else { sessionStorage.setItem('ks-intro', '1'); 
+    // introt varar bara så länge namnet skrivs; är bilden bakom inte framme än väntar det in den (högst 1,4 s till)
+    const hb = $('#heroBild'), bildKlar = !hb || hb.complete ? Promise.resolve() : new Promise((ok) => { hb.addEventListener('load', ok, { once: true }); hb.addEventListener('error', ok, { once: true }); });
+    setTimeout(() => Promise.race([bildKlar, new Promise((ok) => setTimeout(ok, 1400))]).then(visa), 950); }
 
   /* ---------- Mjuk rullning ---------- */
   let lenis = null;
-  if (!stilla && !lugn && window.Lenis) {
-    lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
-  }
-  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  const startaLenis = () => { if (!lenis && !stilla && !lugn && window.Lenis) lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true }); };
+  window.__lenisKlar = startaLenis; startaLenis();   // biblioteket laddas asynkront: sidan fungerar direkt utan det
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
     const mal = $(a.getAttribute('href'));
     if (!mal) return;
     e.preventDefault();
     stangMeny();
     if (a.dataset.amne) valjAmne(a.dataset.amne);
     lenis ? lenis.scrollTo(mal, { offset: -10 }) : mal.scrollIntoView({ behavior: lugn ? 'auto' : 'smooth' });
-  }));
+    if (!mal.hasAttribute('tabindex')) mal.setAttribute('tabindex', '-1');
+    mal.focus({ preventScroll: true });                // tangentbord och skärmläsare följer med till avsnittet
+  });
 
   /* ---------- Meny ---------- */
   const meny = $('.meny');
   const mmeny = $('.mmeny');
   const ham = $('.hamburgare');
-  function stangMeny() { mmeny.classList.remove('oppen'); ham.setAttribute('aria-expanded', 'false'); }
+  function satMeny(o) {
+    mmeny.classList.toggle('oppen', o); mmeny.inert = !o; mmeny.setAttribute('aria-hidden', String(!o));
+    ham.setAttribute('aria-expanded', String(o)); ham.setAttribute('aria-label', o ? 'Stäng menyn' : 'Öppna menyn');
+  }
+  function stangMeny() { if (mmeny.classList.contains('oppen')) satMeny(false); }
   // tryck utanför arket stänger det (som på iPhone)
   document.addEventListener('click', (e) => { if (mmeny.classList.contains('oppen') && !mmeny.contains(e.target) && !ham.contains(e.target)) stangMeny(); });
   ham.addEventListener('click', () => {
-    const o = mmeny.classList.toggle('oppen');
-    ham.setAttribute('aria-expanded', String(o));
+    satMeny(!mmeny.classList.contains('oppen'));
     meny.classList.add('fast');
   });
 
@@ -86,19 +94,6 @@
   }), { threshold: .5 });
   $$('[data-tal]').forEach((el) => raknaIO.observe(el));
 
-  /* ---------- 3D-lutning på kort ---------- */
-  if (false) $$('[data-tilt]').forEach((k) => {
-    k.addEventListener('pointermove', (e) => {
-      const r = k.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      k.style.setProperty('--ry', `${(x - .5) * 12}deg`);
-      k.style.setProperty('--rx', `${(.5 - y) * 10}deg`);
-      k.style.setProperty('--px', x - .5); k.style.setProperty('--py', y - .5);
-      k.style.setProperty('--gx', `${x * 100}%`); k.style.setProperty('--gy', `${y * 100}%`);
-    });
-    k.addEventListener('pointerleave', () => ['--rx', '--ry', '--px', '--py'].forEach((p) => k.style.removeProperty(p)));
-  });
-
   /* ---------- Kartnålar (platt reserv tills 3D-modellen tar över) ---------- */
   const kartplan = $('#kartplan');
   $$('#kartnalar .nal').forEach((n) => {
@@ -108,36 +103,22 @@
   $$('.nal__knapp').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
     const n = b.parentElement, oppen = n.classList.contains('oppen');
-    $$('.nal').forEach((x) => x.classList.remove('oppen'));
-    if (!oppen) n.classList.add('oppen');
+    stangNalar();
+    if (!oppen) { n.classList.add('oppen'); b.setAttribute('aria-expanded', 'true'); }
   }));
-  document.addEventListener('click', () => $$('.nal').forEach((x) => x.classList.remove('oppen')));
+  function stangNalar() { $$('.nal.oppen').forEach((x) => { x.classList.remove('oppen'); }); $$('.nal__knapp').forEach((x) => x.setAttribute('aria-expanded', 'false')); }
+  stangNalar(); document.addEventListener('click', stangNalar);
 
   /* ---------- Bostadsfilter med glidande kula ---------- */
   const kula = $('.filter__kula');
-  const flyttaKula = () => { const v = $('.filter button.vald'); if (!v || !kula) return; kula.style.left = v.offsetLeft + 'px'; kula.style.width = v.offsetWidth + 'px'; kula.style.top = v.offsetTop + 'px'; kula.style.height = v.offsetHeight + 'px'; };
+  const flyttaKula = () => { const v = $('.filter button.vald'); if (!v || !kula) return; kula.style.transform = `translate3d(${v.offsetLeft}px, ${v.offsetTop}px, 0)`; kula.style.width = v.offsetWidth + 'px'; kula.style.height = v.offsetHeight + 'px'; };
   flyttaKula(); addEventListener('resize', flyttaKula); document.fonts && document.fonts.ready.then(flyttaKula);
   $$('.filter button').forEach((b) => b.addEventListener('click', () => {
-    $$('.filter button').forEach((x) => x.classList.toggle('vald', x === b));
+    $$('.filter button').forEach((x) => { x.classList.toggle('vald', x === b); x.setAttribute('aria-pressed', String(x === b)); });
     flyttaKula();
     const f = b.dataset.f;
     $$('.proj').forEach((p) => p.classList.toggle('borta', f !== 'alla' && !p.dataset.typ.split(' ').includes(f)));
   }));
-
-  /* ---------- Mjuk markör och magnetknappar ---------- */
-  const markor = $('.markor');
-  if (false && markor) {                               // muspekarringen är borttagen
-    let mx = -100, my = -100, cx = -100, cy = -100;
-    addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; markor.classList.add('pa'); }, { passive: true });
-    document.addEventListener('pointerleave', () => markor.classList.remove('pa'));
-    document.addEventListener('pointerover', (e) => { const t = e.target; markor.classList.toggle('stor', !!t.closest('a, button, [data-tilt]')); markor.classList.toggle('gom', !!t.closest('#karta3d, .film__ram')); });
-    const folj = () => { cx += (mx - cx) * .2; cy += (my - cy) * .2; markor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`; requestAnimationFrame(folj); };
-    requestAnimationFrame(folj);
-    $$('[data-magnet]').forEach((k) => {
-      k.addEventListener('pointermove', (e) => { const r = k.getBoundingClientRect(); k.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px, ${(e.clientY - r.top - r.height / 2) * .28}px)`; });
-      k.addEventListener('pointerleave', () => { k.style.transform = ''; });
-    });
-  } else if (markor) markor.style.display = 'none';
 
   /* ---------- Nyhetsbrev ---------- */
   const brev = $('#brev');
@@ -151,13 +132,14 @@
 
   /* ---------- Film ---------- */
   const modal = $('#filmmodal');
-  const stangFilm = () => { modal.classList.remove('oppen'); modal.setAttribute('aria-hidden', 'true'); setTimeout(() => { $('.modal__ram', modal).innerHTML = ''; }, 500); lenis && lenis.start(); };
+  let filmKnapp = null;
+  const stangFilm = () => { if (!modal.classList.contains('oppen')) return; modal.classList.remove('oppen'); modal.setAttribute('aria-hidden', 'true'); modal.inert = true; filmKnapp && filmKnapp.focus({ preventScroll: true }); setTimeout(() => { $('.modal__ram', modal).innerHTML = ''; }, 500); lenis && lenis.start(); };
   $$('[data-film]').forEach((b) => b.addEventListener('click', () => {
     $('.modal__ram', modal).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/jstC9gLR3-k?autoplay=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Film om Karlholm Strand"></iframe>';
-    modal.classList.add('oppen'); modal.setAttribute('aria-hidden', 'false'); lenis && lenis.stop();
+    filmKnapp = b; modal.inert = false; modal.classList.add('oppen'); modal.setAttribute('aria-hidden', 'false'); $('.modal__stang', modal).focus({ preventScroll: true }); lenis && lenis.stop();
   }));
   modal.addEventListener('click', (e) => { if (e.target === modal || e.target.classList.contains('modal__stang')) stangFilm(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { stangFilm(); stangMeny(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (mmeny.classList.contains('oppen')) { stangMeny(); ham.focus(); } stangFilm(); stangNalar(); } });
 
   /* ---------- Intresseguide ---------- */
   const guide = $('#guide');
@@ -179,7 +161,7 @@
     else if (steg === 3) nasta.disabled = !(guide.namn.value.trim() && /\S+@\S+\.\S+/.test(guide.epost.value));
   }
   function valjAmne(v) {
-    const map = { batplats: 'Båtplats' };
+    const map = { batplats: 'Båtplats', bostad: 'Bostad', lokal: 'Lokal' };
     const knapp = $(`[data-grupp="amne"] [data-v="${map[v] || v}"]`, guide);
     knapp && knapp.click();
   }
@@ -210,60 +192,74 @@
   const matare = $('.matare');
   const mobil = () => innerWidth < 820;
   let senast = -1, senastY = 0, hHojd = innerHeight;
-  addEventListener('resize', () => { hHojd = innerHeight; senast = -1; });
+  // Sidans mått läses en gång (och när något ändrar höjd), inte i varje bildruta: rullningen skriver bara
+  const mat = new Map(); let sidH = 0; const kartText = karta.querySelector('.karta__text');
+  const matUpp = () => {
+    hHojd = innerHeight; sidH = html.scrollHeight - hHojd;
+    karta.style.setProperty('--kt', kartText.offsetTop + kartText.offsetHeight + 28 + 'px');
+    [karta, triptyk, tidslinje, film, hist, citat].forEach((el) => { if (el) { const r = el.getBoundingClientRect(); mat.set(el, { topp: r.top + scrollY, hojd: r.height }); } });
+    histVag = spar.scrollWidth - innerWidth + Math.max(24, (innerWidth - 1240) / 2) * 2;
+    histSteg = spar.children.length > 1 ? spar.children[1].offsetLeft - spar.children[0].offsetLeft : 0;
+    senast = -1;
+  };
+  let histVag = 0, histSteg = 0, matVanta = 0;
+  const matSnart = () => { if (!matVanta) matVanta = requestAnimationFrame(() => { matVanta = 0; matUpp(); }); };
+  addEventListener('resize', matSnart); addEventListener('load', matSnart); new ResizeObserver(matSnart).observe(document.body);
+  matUpp();
+  const lage = (el) => { const q = mat.get(el); return { top: q.topp - scrollY, height: q.hojd }; };
+  const band = $('.band');
 
   const andel = (el, start = 1, slut = 0) => {
     // 0 när elementets topp är vid start*vh, 1 när botten är vid slut*vh
-    const r = el.getBoundingClientRect();
+    const r = lage(el);
     return klamp((hHojd * start - r.top) / (r.height + hHojd * (start - slut)));
   };
+  // skriver en variabel bara när värdet ändrats (utanför bild står den still: ingen omräkning)
+  const satt = (el, n, v) => { const k = '_' + n; if (el && el[k] !== v) { el[k] = v; el.style.setProperty(n, v); } };
 
   function uppdatera() {
     const y = scrollY;
     if (y === senast) return;
     const ned = y > senastY;
     senastY = y; senast = y;
-    const max = document.documentElement.scrollHeight - hHojd;
-    matare.style.setProperty('--s', (y / max).toFixed(4));
+    satt(matare, '--s', (y / sidH).toFixed(4));
     meny.classList.toggle('fast', y > 40 || mmeny.classList.contains('oppen'));
     meny.classList.toggle('dold', ned && y > hHojd * 1.2 && !mmeny.classList.contains('oppen'));
 
-    if (!stilla) document.documentElement.style.setProperty('--hk', Math.min(1, y / (hHojd * .9)).toFixed(4));
+    if (!stilla) { const hk = Math.min(1, y / (hHojd * .9)).toFixed(4); satt(hero, '--hk', hk); satt(band, '--hk', hk); }
     if (y < hHojd * 1.1 && !stilla) {
       heroBild.style.transform = `translate3d(0, ${y * .32}px, 0) scale(${1 + y / hHojd * .08})`;
     }
     if (ord.length) {
-      const r = citat.getBoundingClientRect();
+      const r = lage(citat);
       const k = klamp((hHojd * .85 - r.top) / (hHojd * .55));
       const n = Math.round(k * ord.length);
       ord.forEach((o, i) => o.classList.toggle('pa', i < n));
     }
     // Kartan: lägg ner planet medan avsnittet är fast
     {
-      const r = karta.getBoundingClientRect();
-      const k = klamp(-r.top / (r.height - hHojd) * 1.6);
-      plan.style.setProperty('--k', (stilla ? 1 : k).toFixed(4));
-      karta.querySelector('.karta__text').style.setProperty('--k', (stilla ? 0 : k).toFixed(4));
-      karta.style.setProperty('--k', (stilla ? 1 : k).toFixed(4));
+      const r = lage(karta);
+      const k = klamp(-r.top / (hHojd * 1.5));   // texten och den platta bilden: de första 1,5 skärmhöjderna, hur långt avsnittet än är
+      if (!html.classList.contains('tre-d')) satt(plan, '--k', (stilla ? 1 : k).toFixed(4));
+      satt(kartText, '--k', (stilla ? 0 : k).toFixed(4));
     }
-    if (triptyk) triptyk.style.setProperty('--p', andel(triptyk).toFixed(4));
-    if (tidslinje) tidslinje.style.setProperty('--t', klamp((hHojd * .7 - tidslinje.getBoundingClientRect().top) / tidslinje.offsetHeight).toFixed(4));
-    if (film) film.style.setProperty('--p', andel(film).toFixed(4));
+    if (triptyk) satt(triptyk, '--p', andel(triptyk).toFixed(4));
+    if (tidslinje) satt(tidslinje, '--t', klamp((hHojd * .7 - lage(tidslinje).top) / lage(tidslinje).height).toFixed(4));
+    if (film) satt(film, '--p', andel(film).toFixed(4));
     // Historik: vågrät rullning
     {
-      const r = hist.getBoundingClientRect();
+      const r = lage(hist);
       const k = klamp(-r.top / (r.height - hHojd));
       if (innerWidth <= 760 && spar.children.length > 1) {
         // mobil: stannar på ett helt kort i taget och glider mjukt till nästa
-        const n = spar.children.length, steg = spar.children[1].offsetLeft - spar.children[0].offsetLeft;
+        const n = spar.children.length, steg = histSteg;
         const pos = k * (n - 1), i = Math.min(n - 2, Math.floor(pos)), f = pos - i;
         const u = klamp((f - .2) / .6), e = u * u * (3 - 2 * u);
         spar.style.transform = `translate3d(${-(i + e) * steg}px, 0, 0)`;
       } else {
-        const vag = spar.scrollWidth - innerWidth + Math.max(24, (innerWidth - 1240) / 2) * 2;
-        spar.style.transform = `translate3d(${-k * Math.max(0, vag)}px, 0, 0)`;
+        spar.style.transform = `translate3d(${-k * Math.max(0, histVag)}px, 0, 0)`;
       }
-      histMat.style.setProperty('--h', k.toFixed(4));
+      satt(histMat, '--h', k.toFixed(4));
     }
   }
 
@@ -353,28 +349,6 @@
   const io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? synligaMal.add(e.target) : synligaMal.delete(e.target)); uppdatera(); }, { threshold: 0 });
   mal.forEach((m) => io.observe(m));
 })();
-
-// Kort som lutar mot muspekaren med en mjuk ljusglans (bara med mus, inte på mobil)
-(() => {
-  return;                                            // lutning och ljusglans borttagna: lugnare och renare
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || document.documentElement.classList.contains('stilla')) return;
-  document.querySelectorAll('.proj, .lok__ruta, .nyhet figure, .vag, .upplev__kort, .lok__stor').forEach((kort) => {
-    if (getComputedStyle(kort).position === 'static') kort.style.position = 'relative';
-    const g = document.createElement('span'); g.className = 'glans-lager'; kort.appendChild(g);
-    kort.classList.add('lutar');
-    let raf = 0;
-    kort.addEventListener('pointermove', (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = kort.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        kort.style.transform = `perspective(1100px) rotateX(${((.5 - y) * 6).toFixed(2)}deg) rotateY(${((x - .5) * 7).toFixed(2)}deg) translateY(-4px)`;
-        kort.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); kort.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
-      });
-    });
-    kort.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); kort.style.transform = ''; });
-  });
-})();
-
 
 // Bostadskorten får en tydlig knapp som tar kunden direkt till intresseanmälan för bostad
 document.querySelectorAll('.proj__inne').forEach((inne) => {

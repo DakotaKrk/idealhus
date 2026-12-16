@@ -56,7 +56,7 @@ function duk(w, h, rita) {
   rita(c.getContext('2d'), w, h); return c;
 }
 
-export function skapaKartStil(THREE, { renderer = null, illustration = null } = {}) {
+export function skapaKartStil(THREE, { renderer = null, illustration = null, prov = null } = {}) {   // prov: samma bild för gräsprovet (t.ex. en ImageBitmap)
   const aniso = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
   const tex = (c, srgb = true) => {
     const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -226,16 +226,27 @@ export function skapaKartStil(THREE, { renderer = null, illustration = null } = 
   }
   // gräsprov ur bilden: trädgårdarna (häck, staket, altan) läggs bara där illustrationen visar gräs
   let gras = () => false;
-  if (illustration && typeof document !== 'undefined') {
-    try {
-      const c = duk(illustration.width || 1640, illustration.height || 920, (x) => x.drawImage(illustration, 0, 0));
-      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, cw = c.width, ch = c.height;
-      gras = (px, py) => {
-        const i = Math.round(px), j = Math.round(py); if (i < 0 || j < 0 || i >= cw || j >= ch) return false;
-        const k = (j * cw + i) * 4, r = d[k], g = d[k + 1], b = d[k + 2];
-        return g > r + 8 && g > b + 4 && g > 60 && g < 200;
-      };
-    } catch (e) { /* korsdomän: inga trädgårdar */ }
+  const PB = prov || illustration;
+  if (PB && typeof document !== 'undefined') {
+    // (läses först när gras() anropas första gången: skapaKartStil blir kortare, ingen lång bit när visaren startar)
+    let d = null, cw = 0, ch = 0, fel = false;
+    gras = (px, py) => {
+      if (!d && !fel) { try { const c = duk(PB.width || 1640, PB.height || 920, (x) => x.drawImage(PB, 0, 0)); d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; cw = c.width; ch = c.height; } catch (e) { fel = true; /* korsdomän: inga trädgårdar */ } }
+      if (!d) return false;
+      const i = Math.round(px), j = Math.round(py); if (i < 0 || j < 0 || i >= cw || j >= ch) return false;
+      const k = (j * cw + i) * 4, r = d[k], g = d[k + 1], b = d[k + 2];
+      return g > r + 8 && g > b + 4 && g > 60 && g < 200;
+    };
+    // i band (generator, för den som bygger stegvis): bilden läses i åtta bitar i stället för en lång
+    gras.forbered = function* () {
+      if (d || fel) return;
+      try {
+        const W = PB.width || 1640, H = PB.height || 920, c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d', { willReadFrequently: true }), D = new Uint8ClampedArray(W * H * 4), BB = Math.ceil(H / 8);
+        for (let j0 = 0; j0 < H; j0 += BB) { const hh = Math.min(BB, H - j0); x.drawImage(PB, 0, j0, W, hh, 0, j0, W, hh); D.set(x.getImageData(0, j0, W, hh).data, j0 * W * 4); yield; }
+        if (!d) { d = D; cw = W; ch = H; }
+      } catch (e) { /* gras() läser då allt på en gång */ }
+    };
   }
   const mat = { husVagg, husTak, gavelMat, plattTak, fasciaMat, sockel, kvarterVagg, hallVagg, bildTak, fargTak, kron, dorr, plat2, trallMat, hackMat, stakMat, kontaktMat };
   const nattMat = [husVagg, kvarterVagg];
@@ -272,21 +283,21 @@ export function husForm(THREE, entry, ram, i = 0) {
 }
 
 // gaveltak: enhetsprisma (bredd 1 längs x, djup 1 längs z, höjd 1) med takfot över långsidorna och gavlarna
-function sadelGeo(THREE, utskjut = .54, gavel = .52) {
+function sadelGeo(THREE, utskjut = .54, gavel = .5) {
   const o = utskjut, gx = gavel;
   const v = [
-    -gx, 0, -o, gx, 0, -o, gx, 1, 0, -gx, 0, -o, gx, 1, 0, -gx, 1, 0,
-    gx, 0, o, -gx, 0, o, -gx, 1, 0, gx, 0, o, -gx, 1, 0, gx, 1, 0,
-  ];   // gavelspetsarna är en egen mesh (gavelGeo) i väggens färg
+    gx, 0, -o, -gx, 0, -o, gx, 1, 0, gx, 1, 0, -gx, 0, -o, -gx, 1, 0,
+    -gx, 0, o, gx, 0, o, -gx, 1, 0, -gx, 1, 0, gx, 0, o, gx, 1, 0,
+  ];   // (normalerna utåt och uppåt)   // gavelspetsarna är en egen mesh (gavelGeo) i väggens färg
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
-  const uv = [0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1];
+  const uv = [1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1];
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   return g;
 }
 
 // gavelspetsarna (x = ±0,5, under taket), samma enhetsmått som sadelGeo; panelen står lodrätt (uv i ~meter via instansen)
 function gavelGeo(THREE) {
-  const v = [-.5, 0, .5, -.5, 0, -.5, -.5, 1, 0, .5, 0, -.5, .5, 0, .5, .5, 1, 0];
+  const v = [-.5, 0, -.5, -.5, 0, .5, -.5, 1, 0, .5, 0, .5, .5, 0, -.5, .5, 1, 0];   // utåtvända (förr inåt: bortskurna utifrån, man såg takets undersida)
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
   g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 4, 0, 2, 1.5, 0, 0, 4, 0, 2, 1.5], 2));
   return g;
@@ -316,9 +327,11 @@ function valmGeo(THREE, utskjut = .54, gavel = .52, r = .2) {
 export function svenskaHus(modell) {
   const mpb = modell.meterPerBp || 0.767;
   const val = (r, L) => { let q = r * L.reduce((a, b2) => a + b2[1], 0); for (const [v, w2] of L) { q -= w2; if (q <= 0) return v; } return L[L.length - 1][0]; };
-  const VAGG = [['#7b2a21', 30], ['#eeece4', 26], ['#e0cc93', 15], ['#93a3ae', 12], ['#c5c1b5', 9], ['#9fa98c', 8]];
-  const TAK = [['#7a3627', 40], ['#3b3e41', 30], ['#25272a', 18], ['#555b5d', 12]], TAK_FALU = [['#3b3e41', 50], ['#25272a', 35], ['#555b5d', 15]];
-  const STORA = [['#e6e1d6', 35], ['#d6c9b2', 20], ['#9a5a45', 20], ['#b9bab5', 15], ['#e9dfc3', 10]];
+  // projektets nordiskt moderna familj (illustrationen och mäklarbilderna): vitt, benvitt och ljust gråbeige med lite ljust trä,
+  // ljust eller mellangrått tak – inga röda stugor, gula villor eller orange tegel
+  const VAGG = [['#f4f2ec', 30], ['#ebe7de', 25], ['#e2ddd2', 18], ['#d9d4c8', 12], ['#cbc1b2', 8], ['#d3d5d2', 7]];
+  const TAK = [['#c9cdd0', 35], ['#b5babd', 30], ['#dfe2e3', 20], ['#a3a8ab', 15]], TAK_FALU = TAK;   // ljust gråa, släta sadeltak (bild12)
+  const STORA = [['#efece5', 35], ['#e3ded3', 25], ['#d8d2c6', 20], ['#f5f4f0', 12], ['#cbc1b2', 8]];
   // långa, smala villalängor i underlaget (flera hus som ritats ihop) delas i en rad fristående villor
   const delade = [];
   for (const e of modell.hus) {
@@ -341,8 +354,8 @@ export function svenskaHus(modell) {
     const villa = !e[5] && m2 < 260 && (st.vaningar || 1) <= 2, ny = e.slice(); while (ny.length < 9) ny.push(0);
     if (villa) {
       const vagg = val(slump(h0 + 1), VAGG);
-      ny[9] = { ...st, taktyp: 'sadel', nockRiktning: st.taktyp === 'sadel' ? st.nockRiktning : null, vagg, tak: val(slump(h0 + 2), vagg === '#7b2a21' ? TAK_FALU : TAK), valm: slump(h0 + 3) < 0.26, villa: true };
-    } else ny[9] = { ...st, taktyp: 'platt', vagg: val(slump(h0 + 4), STORA), tak: '#4a4e51', villa: false };
+      ny[9] = { ...st, taktyp: 'sadel', nockRiktning: st.taktyp === 'sadel' ? st.nockRiktning : null, vagg, tak: val(slump(h0 + 2), vagg === '#7b2a21' ? TAK_FALU : TAK), valm: false, villa: true };
+    } else ny[9] = { ...st, taktyp: 'platt', vagg: val(slump(h0 + 4), STORA), tak: '#c4c8ca', villa: false };
     return ny;
   });
 }
@@ -351,7 +364,7 @@ export function byggKartHus(THREE, stil, lista, ram, { filter = null, tradgard =
   const M = ram.meter, y0 = ram.y0 || 0;
   stil.uni.uRuta.value = STIL.fonsterBredd * M; stil.uni.uVaning.value = STIL.vaningHus * M; stil.uni.uMeter.value = M;
   const former = [];
-  lista.forEach((e, i) => { const f = husForm(THREE, e, ram, i); if (!filter || filter(e, i, f) !== false) former.push(f); });
+  lista.forEach((e, i) => { if (e[9] && e[9].bort) return; const f = husForm(THREE, e, ram, i); if (!filter || filter(e, i, f) !== false) former.push(f); });   // bort: står i en gata/på en plan (verktyg: krock.py)
   const N = Math.max(1, former.length);
   const lada = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0);
   const platt = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -374,7 +387,7 @@ export function byggKartHus(THREE, stil, lista, ram, { filter = null, tradgard =
     const dm = f.d / M, wm = f.w / M, ute = dm / 2 + 1.6, grans = dm / 2 + 5.2;
     const ok = (lz, frac) => [-.45, 0, .45].every((u) => stil.gras(...bp(f, u * wm * frac, lz * f.sida)));
     f.altan = ok(ute, .7);
-    if (ok(grans, 1.1)) { if (slump(f.i + 41) < .62) f.hack = true; else f.staket = true; }
+    if (ok(grans, 1.1)) { f.hack = true;   /* klippt häck, inga staket (projektets moderna hus) */ }
   });
   const nA = former.filter((f) => f.altan).length, nH = former.filter((f) => f.hack).length, nS = former.filter((f) => f.staket).length;
   const kontakt = im(platt, M_.kontaktMat, former.length, 'karta-kontaktskugga', false); kontakt.receiveShadow = false; kontakt.renderOrder = -1;
@@ -403,7 +416,7 @@ export function byggKartHus(THREE, stil, lista, ram, { filter = null, tradgard =
       const j = idx.get(f), sl = (n) => slump(f.i * 1.7 + n);
       gavel.setColorAt(j, f.vagg); valmTak.setColorAt(j, f.tak);
       f.valm = !!(lista[f.i][9] && lista[f.i][9].valm);
-      f.farstu = sl(81) < .55; f.kupa = false; f.skorsten = sl(83) < .78;   // takkupor borttagna: lådan i takfallet såg ut som svarta hål bakifrån
+      f.farstu = sl(81) < .55; f.kupa = false; f.skorsten = false;   /* projektets hus: inga skorstenar */   // takkupor borttagna: lådan i takfallet såg ut som svarta hål bakifrån
       const vit = new THREE.Color(0xeeece6);
       const sk = sl(84) < .55 ? new THREE.Color(0x8a4535) : new THREE.Color(0x8d8f91);   // tegel eller plåtklädd (ljus nog att läsas som låda, inte hål)
       [vit, new THREE.Color(0x8e8c86), f.vagg, f.tak, sk, new THREE.Color(0x1c1f22)].forEach((c, n) => sma.setColorAt(j * SMA + n, c));
@@ -431,7 +444,7 @@ export function byggKartHus(THREE, stil, lista, ram, { filter = null, tradgard =
     if (f.taktyp === 'sadel') {
       const o = STIL.takfotSadel * M;
       const j = idx.get(f), sv = f.valm ? 0 : 1;
-      mtx.compose(p.set(f.x, y0 + f.vH * g, f.z), q, s.set((f.w + o) * sk * sv, f.tH * g * sv, f.d * sk * sv)); sadelTak.setMatrixAt(j, mtx);
+      mtx.compose(p.set(f.x, y0 + f.vH * g, f.z), q, s.set((f.w + .1 * M) * sk * sv, f.tH * g * sv, f.d * sk * sv)); sadelTak.setMatrixAt(j, mtx);   // (bara 5 cm utsprång över gavlarna: inget mörkt takundersida i gavelns spets)
       mtx.compose(p.set(f.x, y0 + f.vH * g, f.z), q, s.set((f.w + o) * sk * (1 - sv), f.tH * g * (1 - sv), f.d * sk * (1 - sv))); valmTak.setMatrixAt(j, mtx);
       mtx.compose(p.set(f.x, y0 + f.vH * g, f.z), q, s.set(f.w * sk * sv, f.tH * g * sv, f.d * sk * sv)); gavel.setMatrixAt(j, mtx);
       const tm = f.tH / M, sd = -f.sida, yt = (lz) => vm + tm * (1 - Math.abs(lz) / (.54 * dm)), noll = f.farstu ? 1 : 0;
@@ -446,9 +459,9 @@ export function byggKartHus(THREE, stil, lista, ram, { filter = null, tradgard =
       // skorsten nära nocken
       const sx = f.skorsten ? .62 : 0, slx = (slump(f.i + 91) - .5) * wm * (f.valm ? .25 : .55), slz = -sd * dm * .14;
       stall(sma, j * SMA + 4, f, slx, vm - .2, slz, sx, yt(slz) - vm + 1.25, sx, g);
-      stall(nock, j, f, 0, vm + tm - .05, 0, (wm + STIL.takfotSadel) * (f.valm ? .4 : 1) + .1, .16, .32, g);
-      stall(ranna, 2 * j, f, 0, vm - .08, dm * .54 + .06, wm + STIL.takfotSadel, .14, .16, g);
-      stall(ranna, 2 * j + 1, f, 0, vm - .08, -dm * .54 - .06, wm + STIL.takfotSadel, .14, .16, g);
+      stall(nock, j, f, 0, vm + tm - .05, 0, (wm + .1) * (f.valm ? .4 : 1) + .06, .16, .32, g);
+      stall(ranna, 2 * j, f, 0, vm - .08, dm * .54 + .06, wm + .1, .14, .16, g);
+      stall(ranna, 2 * j + 1, f, 0, vm - .08, -dm * .54 - .06, wm + .1, .14, .16, g);
     } else {
       // platt tak med uppstickande sargkant (bröstning) i plåt, jäms med fasaden: mörk takpapp innanför
       const o = .06, t = .62;

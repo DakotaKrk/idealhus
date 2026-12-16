@@ -29,8 +29,9 @@
    Bryggor, båtar, stenblock, vass, näckrosor, gräs och blommor är procedurella (ingen licens). */
 import { GLTFLoader } from './lib/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/addons/libs/meshopt_decoder.module.js';
-import { vagTextur } from './vattenfilm.js';
-import { B, D, ANTAL, PLAN, UTE } from './radhus-data.js';
+import { sjoVatten, HAV_VAG, HAV_KLOCKA, havKlocka } from './havet.js?v=3';
+export { sjoVatten };
+import { B, D, ANTAL, PLAN, UTE } from './radhus-data.js?v=2';
 
 const ROT = new URL('./', import.meta.url).href;
 const W = ANTAL * B, VY = UTE.kaj.vattenYta, KAJ = PLAN[0].golv - UTE.terrass.hojd, MARK_Y = KAJ - 0.05;
@@ -51,179 +52,37 @@ function fro(s) { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; le
 // mjukt, lågfrekvent fält för fläckvisa bestånd (summa av sinusvågor, inget brus)
 const falt = (x, z, k = 1) => 0.5 + 0.18 * (Math.sin(x * 0.043 * k + 1.3) * Math.cos(z * 0.037 * k - 0.7) + Math.sin((x * 0.6 + z * 0.8) * 0.071 * k + 2.1) + 0.7 * Math.cos((x * 0.8 - z * 0.6) * 0.113 * k + 0.4));
 
-/* ================= vattnet ================= */
-// mjuk, sömlös brustextur (summa av cosinusvågor med heltalsvågtal, fyra kanaler) med mipmaps – inget hashbrus
-let BRUS = null;
-function brusTex(THREE) {
-  if (BRUS) return BRUS;
-  const N = 128, d = new Uint8Array(N * N * 4), r = fro(4711);
-  const kan = [];
-  for (let c = 0; c < 4; c++) {
-    const V = [];
-    while (V.length < 16) { const kx = Math.round((r() * 2 - 1) * 10), ky = Math.round((r() * 2 - 1) * 10), kl = Math.hypot(kx, ky); if (kl < 1.5 || kl > 10.5) continue; V.push([kx, ky, 1 / Math.pow(kl, 0.8), r() * 6.283]); }
-    kan.push(V);
+/* ================= vattnet: havet.js (ett hav för kartan och visaren) ================= */
+
+// stora sammanslagna nät delas i rutor (S m) med egna avgränsningssfärer: det som är utanför bilden ritas inte
+// (högst 16 rutor, annars större rutor; små nät lämnas hela)
+function rutor(g, S) {
+  const I = g.index ? g.index.array : null, P = g.attributes.position; if (!I || I.length / 3 < 6000) return [g];
+  const grp = new Map();
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], c = I[t + 2], cx = (P.getX(a) + P.getX(b) + P.getX(c)) / 3, cz = (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3;
+    const k = Math.floor(cx / S) + ',' + Math.floor(cz / S); let L = grp.get(k); if (!L) grp.set(k, (L = [])); L.push(t);
   }
-  const f = new Float32Array(N * N);
-  for (let c = 0; c < 4; c++) {
-    let lo = 1e9, hi = -1e9;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      let s = 0; const u = x / N, v = y / N;
-      for (const [kx, ky, a, ph] of kan[c]) s += a * Math.cos(6.2832 * (kx * u + ky * v) + ph);
-      f[y * N + x] = s; lo = Math.min(lo, s); hi = Math.max(hi, s);
+  if (grp.size < 2) return [g];
+  if (grp.size > 16) return rutor(g, S * 1.5);
+  const ut = [];
+  for (const L of grp.values()) {
+    const map = new Map(), idx = new Uint32Array(L.length * 3); let n = 0;
+    for (let q = 0; q < L.length; q++) for (let e = 0; e < 3; e++) { const v = I[L[q] + e]; let m = map.get(v); if (m === undefined) map.set(v, (m = n++)); idx[q * 3 + e] = m; }
+    const ng = new THREE_REF.BufferGeometry();
+    for (const [namn, at] of Object.entries(g.attributes)) {
+      const k = at.itemSize, src = at.array, dst = new src.constructor(n * k);
+      for (const [v, m] of map) for (let j = 0; j < k; j++) dst[m * k + j] = src[v * k + j];
+      ng.setAttribute(namn, new THREE_REF.BufferAttribute(dst, k, at.normalized));
     }
-    for (let i = 0; i < N * N; i++) d[i * 4 + c] = 255 * (f[i] - lo) / (hi - lo);
+    ng.setIndex(new THREE_REF.BufferAttribute(n > 65535 ? idx : new Uint16Array(idx), 1)); ng.computeBoundingSphere(); ut.push(ng);
   }
-  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
-  return (BRUS = t);
+  g.dispose(); return ut;
 }
-// Bygg onlines (Vid sjön) vågkarta och brus, 256² RGBA (idealhus/husritare-sjo.js vagG och brusG, samma frön),
-// förberäknade till tex/sjo-vag.bin och tex/sjo-brus.bin: inget tungt jobb i webbläsaren. Texturen finns direkt
-// (plan yta, 128) och fylls när filen kommit – samma objekt, så inget program kompileras om.
-const BIN = new Map();
-function binTex(THREE, fil) {
-  if (BIN.has(fil)) return BIN.get(fil);
-  const N = 256, d = new Uint8Array(N * N * 4).fill(128);
-  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
-  fetch(new URL('./tex/' + fil + '?v=1', import.meta.url)).then(r => r.arrayBuffer()).then(b => { if (b.byteLength === d.length) { d.set(new Uint8Array(b)); t.needsUpdate = true; } }).catch(() => {});
-  BIN.set(fil, t); return t;
-}
-const tomTex = (THREE, v = 0) => { const t = new THREE.DataTexture(new Uint8Array([v, v, v, v]), 1, 1); t.needsUpdate = true; return t; };
-
-export function sjoVatten(THREE, { renderer = null, vagTex = null } = {}) {
-  const aniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 8;
-  const uniforms = {
-    uTid: { value: 0 }, uSol: { value: new THREE.Vector3(0.3, 0.5, 0.8).normalize() }, uSolFarg: { value: new THREE.Color(1, 0.9, 0.75) },
-    uHimTopp: { value: new THREE.Color(0x5d8fc4) }, uHimHor: { value: new THREE.Color(0xdfe9f2) }, uNatt: { value: 0 }, uGyllen: { value: 0 },
-    uSpegel: { value: tomTex(THREE) }, uSpegelM: { value: new THREE.Matrix4() },
-    uVag: { value: vagTex || binTex(THREE, 'sjo-vag.bin') }, uBrus: { value: brusTex(THREE) }, uBrusS: { value: binTex(THREE, 'sjo-brus.bin') },
-    uDjup: { value: tomTex(THREE, 255) }, uDjupM: { value: new THREE.Matrix3() }, uDjupPa: { value: 0 },
-    uKaj: { value: new THREE.Vector4(0, 0, 0, 0) },   // radens kaj: x0, x1, kajväggens z, på
-  };
-  const material = new THREE.ShaderMaterial({
-    uniforms, fog: false,
-    vertexShader: /* glsl */`
-      #include <common>
-      #include <logdepthbuf_pars_vertex>
-      uniform mat4 uSpegelM; varying vec3 vW; varying vec4 vSp;
-      void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vSp = uSpegelM * w; gl_Position = projectionMatrix * viewMatrix * w;
-        #include <logdepthbuf_vertex>
-      }`,
-    fragmentShader: /* glsl */`
-      #include <common>
-      #include <logdepthbuf_pars_fragment>
-      uniform float uTid, uNatt, uGyllen, uDjupPa; uniform vec4 uKaj; uniform vec3 uSol, uSolFarg, uHimTopp, uHimHor;
-      uniform sampler2D uSpegel, uVag, uBrus, uBrusS, uDjup; uniform mat3 uDjupM;
-      varying vec3 vW; varying vec4 vSp;
-      vec2 lut(vec2 uv){ return texture2D(uVag, uv).rg * 2. - 1.; }
-      void main(){
-        #include <logdepthbuf_fragment>
-        vec2 p = vW.xz; float t = uTid;
-        float avst = length(cameraPosition - vW);
-        // djupet: r = (djup + 1) / 7 (land under −1 m), g = skum kring hinder
-        float djup = 6., hind = 0.;
-        if (uDjupPa > .5) {
-          vec2 du = (uDjupM * vec3(p, 1.)).xy;
-          if (du.x > .001 && du.y > .001 && du.x < .999 && du.y < .999) { vec4 dt = texture2D(uDjup, du); djup = dt.r * 7. - 1.; hind = dt.g; }
-        }
-        // hamnvattnet vid radens kaj: avstånd till kajväggen
-        float kd = 1e3;
-        if (uKaj.w > .5) { float dx = max(max(uKaj.x - p.x, p.x - uKaj.y), 0.); kd = p.y < uKaj.z - .3 ? 1e3 : length(vec2(dx, max(p.y - uKaj.z, 0.))); }   // bakom kajväggen (land, eller öppet vatten långt bort): ingen hamn
-        float hamn = 1. - smoothstep(3., 26., kd);
-        // vÃ¥gor exakt som Bygg online, Vid sjÃ¶n (husritare-sjo.js): fyra skalor som driver Ã¥t olika hÃ¥ll â€“ lÃ¥ng dyning,
-        // vindvÃ¥gor, krusningar och (bara nÃ¤ra) fina krusningar; mipmapparna jÃ¤mnar ut lutningen mot horisonten
-        float vs = 1.055;                                                                         // Vid sjÃ¶ns vind 1,1
-        float nara = 1. / (1. + avst * .035), fin = smoothstep(40., 5., avst);
-        vec2 s0 = mat2(.6, .8, -.8, .6) * lut(mat2(.6, -.8, .8, .6) * p / 36. + t * vec2(.0055, -.0085));
-        vec2 s1 = lut(p / 8.5 + t * vec2(.026, .014));
-        vec2 s2 = mat2(.8, .6, -.6, .8) * lut(mat2(.8, -.6, .6, .8) * p / 2.9 + t * vec2(-.042, .057));
-        vec2 s3 = mat2(.28, .96, -.96, .28) * lut(mat2(.28, -.96, .96, .28) * p / .95 + t * vec2(.075, .048));
-        float by = smoothstep(.2, .85, texture2D(uBrusS, p / 150. + t * vec2(.0028, .0018)).r);   // stora, svaga vindbyar
-        float lugn = .3 + .7 * smoothstep(0., 1.4, djup);                                         // lugnare i det grunda
-        vec2 sl = (s0 * .45 + s1 * .55 + s2 * .42 * nara + s3 * .3 * fin) * (.7 + .45 * by) * .17 * vs * lugn;
-        // speglingen fÃ¶rskjuts bara av de lÃ¤ngre vÃ¥gorna (krusningarna nÃ¤ra kameran gav ett prickigt mÃ¶nster i den)
-        vec2 slR = (s0 * .45 + s1 * .55 + s2 * .1 * nara) * (.7 + .45 * by) * .17 * vs * lugn;
-        // vid radens kaj: krabbare smÃ¥krusning och svagare dyning (skyddat hamnvatten), spegelbilden darrar mer
-        sl = mix(sl, (s1 * .3 + s2 * .6 + s3 * .35 * fin) * (.8 + .4 * by) * .15 * vs, hamn * .6);
-        slR = mix(slR, (s1 * .4 + s2 * .45) * .2 * vs, hamn * .6);
-        sl *= mix(1., .6, smoothstep(60., 300., avst));                                           // det vida planet: lugnare mot horisonten
-        vec3 nn = normalize(vec3(-sl.x, 1., -sl.y));
-        vec3 v = normalize(cameraPosition - vW);
-        vec3 nF = normalize(vec3(-sl.x * .4, 1., -sl.y * .4));                                    // dÃ¤mpad normal fÃ¶r fresnel
-        float cv = clamp(dot(nF, v), 0., 1.);
-        float fres = .02 + .98 * pow(1. - cv, 5.);
-        vec3 r = reflect(-v, nn); r.y = abs(r.y);
-        vec3 himmel = mix(uHimHor * vec3(.86, .9, .96), uHimTopp, smoothstep(0., .35, r.y));
-        // speglingen (himlakupolen, holmarna, husen, bÃ¥tarna) fÃ¶rskjuten av vÃ¥gorna: sidled mer Ã¤n hÃ¶jdled
-        vec2 sv2 = (viewMatrix * vec4(slR.x, 0., slR.y, 0.)).xy;
-        vec2 su = vSp.xy / vSp.w + vec2(sv2.x * .7, sv2.y * .35 + (slR.x + slR.y) * .12) * (.035 + .05 * nara);
-        vec4 sp = texture2D(uSpegel, clamp(su, vec2(.001), vec2(.999)));
-        himmel = mix(himmel, sp.rgb, sp.a * .95);
-        // vattnets kropp: rÃ¶tt slÃ¤cks fÃ¶rst, sedan blÃ¥tt (grÃ¶nbrun skÃ¤rgÃ¥rdsvik); botten skymtar i det grunda
-        // (sand, grus, mÃ¶rka tÃ¥ngflÃ¤ckar, ljusnÃ¤t frÃ¥n vÃ¥gorna), djupt blir det mÃ¶rkt blÃ¥grÃ¶nt-grÃ¥tt
-        float dp = max(djup, 0.);
-        vec3 ext = exp(-dp * vec3(1.8, 1.15, 1.6));
-        vec3 bot = vec3(.44, .39, .29) * (.72 + .5 * texture2D(uBrusS, p / 1.3).g);
-        bot = mix(bot, vec3(.34, .32, .28), smoothstep(.5, .7, texture2D(uBrusS, p / .45).r) * .6);                         // smÃ¥sten
-        float tg = texture2D(uBrusS, p / 7.).b * .65 + texture2D(uBrusS, p / 1.7).r * .35;
-        bot = mix(bot, vec3(.2, .23, .12), smoothstep(.52, .72, tg) * smoothstep(.1, .6, dp) * .45);                       // tÃ¥ng och dy
-        float ka = texture2D(uBrusS, p / .8 + sl * 1.6 + t * vec2(.018, .012)).a;
-        bot *= .84 + .42 * smoothstep(.5, .72, ka) * (1. - smoothstep(.3, 1.4, dp));                                         // ljusnÃ¤t pÃ¥ botten
-        vec3 kropp = mix(vec3(.017, .04, .047), bot * vec3(.52, .6, .46), ext);
-        kropp = mix(kropp, kropp * vec3(.9, 1., 1.05), by * .3);
-        kropp = mix(kropp, kropp * vec3(.78, 1.04, .94), hamn);                                   // hamnbassÃ¤ngen: grÃ¶nare
-        // vÃ¥gornas skuggning i himmelsljuset: sett uppifrÃ¥n syns krusningarna som ljusare och mÃ¶rkare sidor
-        kropp *= 1. + clamp(dot(sl, vec2(.62, -.78)) * 3., -.3, .3) * (1. - smoothstep(.5, .95, 1. - cv));
-        float dagsljus = .35 + .65 * min(1., dot(uSolFarg, vec3(.3333)));                        // (Bygg online: kroppen lyses av solen och himlen)
-        kropp *= dagsljus * 2.4;
-        // skum (Bygg online): en smal, trasig rand mot stranden som andas med svallet; den oregelbundna vattenlinjen
-        // (smÃ¥sten och svackor) skÃ¤rs mot djupkartan. Randen Ã¤r bredare hÃ¤r: djupkartans rutor Ã¤r 1,2 m (Vid sjÃ¶n: finare).
-        float jag = (texture2D(uBrusS, p * .23).r - .5) * .16 + (texture2D(uBrusS, p * 1.1).b - .5) * .06;
-        if (uDjupPa > .5 && djup + jag < 0.) discard;
-        float kant = djup + jag;
-        float sv = texture2D(uBrusS, p * .9 + t * vec2(.03, -.02)).g;
-        float andas = .5 + .5 * sin(t * 1.1 + p.x * .6 + p.y * .4);
-        float lap = .06 + .05 * andas + .06 * texture2D(uBrusS, p * .045 + .3).g;
-        float rand = (1. - smoothstep(0., lap, kant)) * step(1.2, kd);
-        float skum = rand * smoothstep(.4, .68, sv + .3 * rand) * .75;
-        float nb = texture2D(uBrus, p * .23 + t * vec2(.010, -.007)).g, nb2 = texture2D(uBrus, mat2(.28, -.96, .96, .28) * p * .61 - t * vec2(.008, .005)).a;
-        skum = max(skum, hind * smoothstep(.4, .68, nb2 * .7 + nb * .3) * .7);                    // kring stolpar och stenar
-        skum = clamp(skum, 0., 1.) * (1. - .8 * uNatt) * smoothstep(170., 40., avst);
-        // strandkanten: det tunna vattnet visar botten nÃ¤stan rakt igenom och speglar mindre
-        fres *= .3 + .7 * smoothstep(0., .16, kant);
-        float glans = 1. - skum;
-        vec3 c = kropp * (1. - fres) + himmel * fres * glans;
-        c = mix(c, vec3(.74, .76, .74) * dagsljus * 1.1, skum);
-        // solens glittervÃ¤g (Bygg online): skarpa blÃ¤nk dÃ¤r vÃ¥gornas normaler speglar solen; i gyllene timmen en bredare, varm solgata
-        float k = max(dot(reflect(-v, nn), uSol), 0.);
-        c += uSolFarg * (1. + .6 * uGyllen) * (pow(k, 900.) * 9. + pow(k, 220.) * 1.1 + pow(k, 60.) * .18 + (pow(k, 14.) * .12 + pow(k, 40.) * .3) * uGyllen) * glans;
-        // kontaktlinjen mot kajvÃ¤ggen: skugga i vattnet nÃ¤rmast vÃ¤ggen och ett tunt, andande svall
-        float kon = 1. - smoothstep(0., .9, kd);
-        c *= 1. - .4 * kon;
-        float svk = (1. - smoothstep(.02, .08 + .06 * andas, kd)) * smoothstep(.35, .7, nb2 * .6 + nb * .4);
-        c = mix(c, vec3(.5, .55, .55) * dagsljus, svk * .18 * (1. - uNatt));
-        // natt: mörkt vatten, speglingarna (lampor, fönster) och en svag månstrimma
-        float gm = max(dot(r, uSol), 0.);
-        c = mix(c, kropp * vec3(.25, .32, .48) + sp.rgb * sp.a * .9 + vec3(.6, .7, .95) * pow(gm, 220.) * .45 + skum * vec3(.06, .07, .09), uNatt);
-        gl_FragColor = vec4(c, 1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  });
-  material.name = 'sjo-vatten';
-  return {
-    material, uniforms,
-    uppdatera(t) { uniforms.uTid.value = t; },
-    natt(sken) { uniforms.uNatt.value = Math.min(1, Math.max(0, sken)) * 0.9; },
-    satDjup(tex, M) { uniforms.uDjup.value = tex; uniforms.uDjupM.value.copy(M); uniforms.uDjupPa.value = 1; },
-  };
-}
-
+let THREE_REF = null;
 /* ================= stranden ================= */
 export function byggStrand(THREE, { renderer = null, vattenMask = null, transform = null, radhus = null, vatten = null, scen = null, kamera = null, kajBatar = false } = {}) {
+  THREE_REF = THREE;
   const grupp = new THREE.Group(); grupp.name = 'radhus-strand';
   if (transform) { grupp.matrixAutoUpdate = false; grupp.matrix.copy(transform); grupp.matrixWorldNeedsUpdate = true; }
   const ANISO = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
@@ -232,7 +91,7 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
   const tider = {};
   const ut = {
     grupp, tider, djup: null, hojd: () => null, bryggor: [], batar: [],
-    uppdatera(t) { TID.value = t; if (lodF) lodF(); },
+    uppdatera(t) { TID.value = t; havKlocka(); if (lodF) lodF(); },
     natt(sken) { NATT.value = Math.min(1, Math.max(0, sken)); if (MAT.lampa) MAT.lampa.emissiveIntensity = 0.04 + NATT.value * 3.2; },
     ersattKarta, klar: null,
   };
@@ -242,7 +101,7 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
   if (!transform) {
     const KX0 = -24, KX1 = W + 24, KZ = ZK1 + 0.08;
     if (vatten && vatten.uniforms && vatten.uniforms.uKaj) vatten.uniforms.uKaj.value.set(KX0, KX1, KZ, 1);
-    const vg = new THREE.PlaneGeometry(KX1 - KX0, 0.6, 1, 1).translate((KX0 + KX1) / 2, VY + 0.18, KZ + 0.004);
+    const vg = new THREE.PlaneGeometry(KX1 - KX0 - 7, 0.6, 1, 1).translate((KX0 + KX1) / 2, VY + 0.18, KZ + 0.004);   // (ändarna: där ligger kajhörnens sand framför väggen)
     const vm = new THREE.ShaderMaterial({
       uniforms: { uTid: TID, uNatt: NATT }, transparent: true, depthWrite: false, fog: false,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
@@ -255,12 +114,57 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
           float vat = 1. - smoothstep(topp - .08, topp + .02, h);
           float alg = 1. - smoothstep(.0, .045 + .02 * andas, h);                  // grönt alg- och slembälte närmast vattnet
           vec3 c = mix(vec3(.05, .045, .035), vec3(.06, .085, .045), alg);
-          gl_FragColor = vec4(c, vat * (.55 + .2 * alg) * step(-.12, h));
+          gl_FragColor = vec4(c, vat * (.55 + .2 * alg) * step(-.12, h) * smoothstep(${(KX0 + 3.5).toFixed(2)}, ${(KX0 + 6.5).toFixed(2)}, vW.x) * (1. - smoothstep(${(KX1 - 6.5).toFixed(2)}, ${(KX1 - 3.5).toFixed(2)}, vW.x)));
           #include <colorspace_fragment>
         }`,
     });
     const vband = new THREE.Mesh(vg, vm); vband.name = 'kaj-vat-rand'; vband.renderOrder = 2; vband.frustumCulled = true;
     grupp.add(vband);
+    // måsar: nio fiskmåsar som glider i vida cirklar över hamnen och kajen, ibland med några vingslag (ett anrop,
+    // ≈ 110 trianglar, allt i vertexskuggaren: ingen uppdatering per bild)
+    {
+      const P = [], F = [], C0 = [], P0 = [];
+      const vinge = (sx) => [[sx * 0.05, 0, 0.1, 0], [sx * 0.05, 0, -0.08, 0], [sx * 0.36, 0.07, 0.07, 0.5], [sx * 0.36, 0.07, -0.05, 0.5], [sx * 0.68, -0.02, -0.12, 1]];
+      const tri = [];
+      const kropp = [[0, 0, 0.32, 0], [-0.065, 0.01, 0, 0], [0, 0, -0.3, 0], [0.065, 0.01, 0, 0]];
+      tri.push([kropp[0], kropp[1], kropp[2]], [kropp[0], kropp[2], kropp[3]]);
+      for (const sx of [-1, 1]) { const w = vinge(sx); tri.push([w[0], w[1], w[2]], [w[1], w[3], w[2]], [w[2], w[3], w[4]]); }
+      let fr = 77; const rn = () => ((fr = (fr * 16807) % 2147483647) / 2147483647);
+      const MITTER = [[W / 2 + 8, ZK1 + 42], [W / 2 - 26, ZK1 + 95], [W / 2 + 40, ZK1 + 120]];
+      for (let g = 0; g < 9; g++) {
+        const m = MITTER[g % 3], R = 14 + rn() * 26, h = 14 + rn() * 22, fart = (7 + rn() * 4) * (rn() < 0.5 ? -1 : 1), fas = rn() * 6.283;
+        for (const t3 of tri) for (const v of t3) { P.push(v[0], v[1], v[2]); F.push(v[3]); C0.push(m[0] + (rn() - 0.5) * 0, m[1], R); P0.push(h, fart, fas); }
+        // (samma parametrar för alla hörn i en mås: slumpen ovan dras bara om per mås)
+        const n = tri.length * 3, b = C0.length - n * 3; for (let k = 1; k < n; k++) for (let q = 0; q < 3; q++) { C0[b + k * 3 + q] = C0[b + q]; P0[b + k * 3 + q] = P0[b + q]; }
+      }
+      const gg = new THREE.BufferGeometry();
+      gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setAttribute('aFlax', new THREE.Float32BufferAttribute(F, 1));
+      gg.setAttribute('aC', new THREE.Float32BufferAttribute(C0, 3)); gg.setAttribute('aP', new THREE.Float32BufferAttribute(P0, 3));
+      const gm = new THREE.ShaderMaterial({
+        uniforms: { uTid: TID, uNatt: NATT }, side: THREE.DoubleSide, fog: false,
+        vertexShader: `attribute float aFlax; attribute vec3 aC, aP; uniform float uTid; varying float vF;
+          void main(){
+            float a = aP.z + uTid * aP.y / aC.z, sg = sign(aP.y);
+            vec3 c = vec3(aC.x + cos(a) * aC.z, aP.x + 1.6 * sin(uTid * .23 + aP.z), aC.y + sin(a) * aC.z);
+            vec3 fw = normalize(vec3(-sin(a), 0., cos(a)) * sg), rt = vec3(fw.z, 0., -fw.x);
+            float slag = smoothstep(.35, .85, sin(uTid * .31 + aP.z * 2.3));
+            vec3 p = position; p.y += aFlax * (.06 + .26 * slag * sin(uTid * 7.5 + aP.z * 5.)) * abs(p.x) / .68 * 1.4;
+            p.y += p.x * .18 * sg;   // lutar in i svängen
+            vec3 w = c + rt * p.x + vec3(0., 1., 0.) * p.y + fw * p.z;
+            vF = aFlax;
+            gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
+          }`,
+        fragmentShader: `uniform float uNatt; varying float vF;
+          void main(){
+            vec3 c = mix(vec3(.93, .93, .91), vec3(.6, .63, .67), smoothstep(.3, .6, vF)) * mix(vec3(1.), vec3(.04), step(.95, vF));
+            gl_FragColor = vec4(c * (1. - .45 * uNatt), 1.);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`,
+      });
+      const mas = new THREE.Mesh(gg, gm); mas.name = 'strand-masar'; mas.frustumCulled = false; mas.matrixAutoUpdate = false;
+      grupp.add(mas);
+    }
   }
   let lodF = null;
 
@@ -278,10 +182,9 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
     tider[namn] = { arbete: Math.round(arbete), vagg: Math.round(performance.now() - t0), max: Math.round(maxS), start: Math.round(t0) };
     return it.value;
   }
-  async function lagg(o) {   // kompilera skuggarna parallellt innan nätet syns (inget långt jobb vid första bilden)
+  async function lagg(o) {   // visaren kompilerar själv (med fokusets tillsats) medan stranden är dold
     if (!o) return;
     o.updateMatrixWorld(true);
-    if (renderer && scen && kamera && renderer.compileAsync) { try { await renderer.compileAsync(o, kamera, scen); } catch (e) { /* kompileras vid första bilden */ } }
     grupp.add(o); await ledig();
   }
 
@@ -346,43 +249,50 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
     const fore = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {
       if (fore) fore.call(m, s, r);
-      s.uniforms.uTid = TID; if (tri) s.uniforms.tTri = { value: tri };
+      s.uniforms.uTid = TID; s.uniforms.uVatK = VK; if (tri) s.uniforms.tTri = { value: tri };
       s.vertexShader = 'varying vec3 vVw;\nvarying vec3 vNw;\n' + s.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
         { vec4 wq = vec4( transformed, 1.0 );
           #ifdef USE_INSTANCING
             wq = instanceMatrix * wq;
           #endif
           vVw = ( modelMatrix * wq ).xyz; vNw = normalize( mat3( modelMatrix ) * objectNormal ); }`);
-      s.fragmentShader = `uniform float uTid;\nvarying vec3 vVw;\nvarying vec3 vNw;\nfloat vatF;\n${tri ? 'uniform sampler2D tTri;\n' : ''}` + s.fragmentShader
+      s.fragmentShader = `uniform float uTid;\nuniform vec3 uVatK;\nvarying vec3 vVw;\nvarying vec3 vNw;\nfloat vatF;\n${tri ? 'uniform sampler2D tTri;\n' : ''}` + s.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
         {
           ${tri ? `vec3 bw = pow( abs( normalize( vNw ) ), vec3( 4.0 ) ); bw /= dot( bw, vec3( 1.0 ) );
-          vec3 tt = texture2D( tTri, vVw.zy * ${triSkala.toFixed(2)} ).rgb * bw.x + texture2D( tTri, vVw.xz * ${triSkala.toFixed(2)} + 0.3 ).rgb * bw.y + texture2D( tTri, vVw.xy * ${triSkala.toFixed(2)} + 0.6 ).rgb * bw.z;
+          vec3 tt = texture2D( tTri, vVw.zy * uVatK.z ).rgb * bw.x + texture2D( tTri, vVw.xz * uVatK.z + 0.3 ).rgb * bw.y + texture2D( tTri, vVw.xy * uVatK.z + 0.6 ).rgb * bw.z;
           vec3 tl = pow( tt, vec3( 2.2 ) ); diffuseColor.rgb *= clamp( tl / max( 0.02, dot( pow( textureLod( tTri, vec2( 0.5 ), 10.0 ).rgb, vec3( 2.2 ) ), vec3( 0.33 ) ) ), 0.3, 1.8 );` : ''}
           float hv = vVw.y - ( ${VY.toFixed(3)} ) - 0.022 * sin( uTid * 1.05 + vVw.x * 0.8 + vVw.z * 0.6 );
           vatF = ( 1.0 - smoothstep( 0.0, 0.15 + 0.07 * sin( vVw.x * 2.1 + vVw.z * 1.7 ), hv ) ) * step( -0.6, hv );
-          diffuseColor.rgb *= 1.0 - ${mork.toFixed(2)} * vatF;
+          diffuseColor.rgb *= 1.0 - uVatK.y * vatF;
           float al = 1.0 - smoothstep( 0.0, 0.085, abs( hv - 0.015 ) );
-          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.06, 0.08, 0.03 ), al * ${alg.toFixed(2)} );
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.06, 0.08, 0.03 ), al * uVatK.x );
           diffuseColor.rgb *= 1.0 - 0.45 * ( 1.0 - smoothstep( -0.5, 0.0, hv ) );   // under ytan: mörkare
         }`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix( roughnessFactor, 0.28, vatF * 0.75 );`);
       if (gung) gungV(s);
     };
-    m.customProgramCacheKey = () => 'radhus-sjo-vat-' + namn;
+    // konstanterna är uniformer: alla vat-material med samma slag (triplanär/gungande) delar program
+    const VK = { value: new THREE.Vector3(alg, mork, triSkala) };
+    m.customProgramCacheKey = () => 'radhus-sjo-vat' + (tri ? '-tri' : '') + (gung ? '-gung' : '');
     return m;
   }
   // båtar och bojar guppar (fas ur instansens läge); aHull: skrovsidan tar instansens färg; aLys: lanternor tänds på natten
+  // båtar, ekor, bojar och sjömärken flyter på havets egna vågor (havet.js HAV_VAG, samma klocka): höjden och
+  // lutningen under skrovet (vågor kortare än båten tonas ut), plus en liten egen rullning
   function gungV(s) {
-    s.uniforms.uTid = TID; s.uniforms.uNatt = NATT;
-    s.vertexShader = 'uniform float uTid;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.uTid = TID; s.uniforms.uNatt = NATT; s.uniforms.uKlocka = HAV_KLOCKA;
+    s.vertexShader = 'uniform float uTid;\nuniform float uKlocka;\n' + HAV_VAG + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
-      { float ph = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.17;
-        float rl = 0.022 * sin( uTid * 0.83 + ph ) + 0.01 * sin( uTid * 1.9 + ph * 2.3 ), pt = 0.010 * sin( uTid * 0.67 + ph * 1.3 );
-        float c = cos( rl ), sn = sin( rl ); transformed.yz = vec2( transformed.y * c - transformed.z * sn, transformed.y * sn + transformed.z * c );
-        c = cos( pt ); sn = sin( pt ); transformed.xy = vec2( transformed.x * c - transformed.y * sn, transformed.x * sn + transformed.y * c );
-        transformed.y += 0.03 * sin( uTid * 1.07 + ph * 0.7 ); }
+      { vec2 bp = ( modelMatrix * instanceMatrix[3] ).xz; float ph = bp.x * 0.31 + bp.y * 0.17;
+        float bs = length( instanceMatrix[0].xyz ), by = max( length( instanceMatrix[1].xyz ), 1e-4 );
+        vec3 hg = vec3( 0.0 ); float vr = 0.0;
+        havVag( bp, uKlocka, 1.6 + bs * 0.5, hg, vr );
+        float rl = 0.012 * sin( uTid * 0.83 + ph ), c = cos( rl ), sn = sin( rl );
+        transformed.yz = vec2( transformed.y * c - transformed.z * sn, transformed.y * sn + transformed.z * c );
+        vec3 wo = mat3( instanceMatrix ) * transformed;
+        transformed.y += ( hg.x + dot( hg.yz, wo.xz ) * 0.85 ) / by + 0.006 * sin( uTid * 2.3 + ph * 1.9 ); }
       #endif`);
   }
   function batMat(namn, opt = {}) {
@@ -759,7 +669,7 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
       const [x0, z0] = PL.lok(a0, b0), [x1, z1] = PL.lok(a1, b1), Lg = Math.hypot(x1 - x0, z1 - z0);
       const dmin = (() => { let m = 1e9; for (let t = 0; t <= 1; t += 0.05) m = Math.min(m, avMitt(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)); return m; })();
       if (dmin > RADIE_B || Lg < 3) return;   // (alla kartans bryggor ersätts, även de bortom radien: inga släta lådor kvar)
-      const ux = (x1 - x0) / Lg, uz = (z1 - z0) / Lg, bw = br * PL.m, Wd = bw > 4 ? 3.0 : Math.min(2.4, Math.max(1.8, bw));
+      const ux = (x1 - x0) / Lg, uz = (z1 - z0) / Lg, bw = br * PL.m, Wd = bw > 4 ? 6.5 : Math.min(2.4, Math.max(1.8, bw));   // huvudbryggan bred som i illustrationen
       BRY.push({ x0, z0, x1, z1, ux, uz, px: -uz, pz: ux, L: Lg, Wd, hb: Wd / 2, huvud: bw > 4 });
     });
     // fingrarna korsar huvudbryggan på kartan: dela dem så att varje del slutar rent mot huvudbryggans kant (T-skarv)
@@ -784,7 +694,7 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
       // kajplatser: var 4,2 m på båda sidor av varje brygga; båten ligger vinkelrätt med fören mot bryggan
       const avOvrig = (x, z, o) => { let m = 1e9; for (const b of BRY) { if (b === o) continue; const t = Math.max(0, Math.min(b.L, (x - b.x0) * b.ux + (z - b.z0) * b.uz)); m = Math.min(m, Math.hypot(b.x0 + b.ux * t - x, b.z0 + b.uz * t - z) - b.hb); } return m; };
       const platser = [];
-      for (const o of BRY) for (let t = 3.2; t <= o.L - 2.2; t += 4.2) for (const sd of [-1, 1]) platser.push({ o, t, sd, x: o.x0 + o.ux * t + o.px * sd * o.hb, z: o.z0 + o.uz * t + o.pz * sd * o.hb, ledig: true });
+      for (const o of BRY) for (let t = 3.6; t <= o.L - 2.6; t += 5.4) for (const sd of [-1, 1]) platser.push({ o, t, sd, x: o.x0 + o.ux * t + o.px * sd * o.hb, z: o.z0 + o.uz * t + o.pz * sd * o.hb, ledig: true });
       const passar = (pl, Lb) => {
         const { o, sd } = pl, bh = Lb * 0.17 + 0.35;
         for (const k of [0.05, 0.35, 0.65, 1.0]) { const d = 0.55 + k * Lb, x = pl.x + o.px * sd * d, z = pl.z + o.pz * sd * d; if (avOvrig(x, z, o) < bh + 0.6 || landVid(x, z) || djupVid(x, z) < 0.7 || avMitt(x, z) > RADIE_B) return false; }
@@ -796,7 +706,7 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
         if (!kajBatar && framfor(x, z) && z < ZK1 + 25) return;   // radens egen kaj: inte här (se kajBatar)
         if (landVid(x, z)) return;
         const typ = r() < 0.42 ? 1 : r() < 0.8 ? 0 : 2;                  // 0 motorbåt, 1 segelbåt, 2 öppen snipa
-        const Lb0 = len * PL.m * 2.2 * 0.86 * (typ === 2 ? 0.7 : 1), Lb = Math.min(Lb0, 10.5);
+        const Lb0 = len * PL.m * 2.2 * 0.86 * (typ === 2 ? 0.7 : 1) * (1.12 + r() * 0.3), Lb = Math.min(Lb0, 12.5);   // (färre, större båtar som i illustrationen)
         let bast = null, bd = 22;
         for (const pl of platser) { if (!pl.ledig) continue; const d = Math.hypot(pl.x - x, pl.z - z); if (d < bd && passar(pl, Lb)) { bd = d; bast = pl; } }
         if (bast) {
@@ -817,9 +727,9 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
     /* ---------- bryggorna: tvärlagda brädor, kantbrädor, bärlinor, ok, pålar, knapar, stegar, elstolpar, livbojar ---------- */
     MAT.tra = vat(new THREE.MeshStandardMaterial({ map: tTra, normalMap: tTraN, vertexColors: true, roughness: 0.9, metalness: 0, envMapIntensity: 0.5 }), 'tra', { alg: 0.7, mork: 0.35 });
     if (tTra) tTra.colorSpace = THREE.SRGBColorSpace;
-    MAT.metall = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.75, envMapIntensity: 1 });
+    MAT.metall = vat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.75, envMapIntensity: 1 }), 'metall', { alg: 0.4, mork: 0.3 });
     MAT.ting = vat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, envMapIntensity: 0.8 }), 'ting', { alg: 0.4, mork: 0.3 });
-    MAT.lampa = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, emissive: 0xffd9a0, emissiveIntensity: 0.04, roughness: 0.4 });
+    MAT.lampa = vat(new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xf4f1ea, emissive: 0xffd9a0, emissiveIntensity: 0.04, roughness: 0.4 }), 'lampa', { alg: 0, mork: 0 });
     const Bt = bygg(), Bm = bygg(), Bp = bygg(), Bl = bygg();
     const CYL6 = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true).translate(0, 0.5, 0), CYL8 = new THREE.CylinderGeometry(1, 1, 1, 8, 1).translate(0, 0.5, 0), LADA = new THREE.BoxGeometry(1, 1, 1);
     const TORUS = new THREE.TorusGeometry(1, 0.22, 5, 12), KLOT = new THREE.SphereGeometry(1, 8, 6);
@@ -829,14 +739,14 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
       for (let bi = 0; bi < BRY.length; bi++) { const b = BRY[bi];
         const A = [[b.px, 0, b.pz], [0, 1, 0], [-b.ux, 0, -b.uz]], pt = (s, t) => [b.x0 + b.ux * t + b.px * s, b.z0 + b.uz * t + b.pz * s];
         // däcket: tvärlagda brädor (fotots fem brädor över 0,725 m längs bryggan), kantbrädor och en ändbräda
-        const off = r() * 9, k = 1.6 + r() * 0.2, f = [k * 1.1, k * 0.97, k * 0.8];   // (varmare trä)
+        const off = r() * 9, k = (1.6 + r() * 0.2) * (b.huvud ? 1.28 : 1), f = [k * 1.1, k * 0.97, k * 0.8];   // (huvudbryggan ljusare)   // (varmare trä)
         const [ax, az] = pt(-b.hb, -0.03), [bx, bz] = pt(b.hb, -0.03), [cx, cz] = pt(b.hb, b.L + 0.03), [dx, dz] = pt(-b.hb, b.L + 0.03);
         Bt.quad([ax, YD, az], [bx, YD, bz], [cx, YD, cz], [dx, YD, dz], f, [off, 0, off, b.Wd / 0.725, off + (b.L + 0.06) / 0.725, b.Wd / 0.725, off + (b.L + 0.06) / 0.725, 0]);
         for (const s of [-1, 1]) { const [mx, mz] = pt(s * (b.hb + 0.016), b.L / 2); lada(Bt, [mx, YD - 0.1, mz], A, [0.05, 0.1, b.L / 2 + 0.03], [0.62, 0.5, 0.38], (bi * 7 + (s + 1)) | 0); }   // mörk kantbräda: kanten syns på avstånd
         for (const t of [-0.045, b.L + 0.045]) { const [mx, mz] = pt(0, t); lada(Bt, [mx, YD - 0.1, mz], A, [b.hb + 0.032, 0.1, 0.05], [0.62, 0.5, 0.38], bi + 3); }
         // bärlinor och pålar med ok (var 2,6 m), alger i vattenlinjen; pålarna ner i botten
         for (const s of [-1, 1]) { const [mx, mz] = pt(s * (b.hb - 0.3), b.L / 2); lada(Bt, [mx, YD - 0.13, mz], A, [0.05, 0.08, b.L / 2], [0.95, 0.9, 0.82], bi + 1); }
-        const n = Math.max(1, Math.round(b.L / 2.6));
+        const n = Math.max(1, Math.round(b.L / 3.4));
         for (let q = 0; q <= n; q++) {
           const t = q / n * b.L;
           for (const s of [-1, 1]) {
@@ -874,6 +784,21 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
           Bp.add(TORUS, M(x + b.px * 0.08, YD + 1.05, z + b.pz * 0.08, 0.36, 0.36, 0.36, ry + Math.PI / 2), (lx, ly) => (Math.floor((Math.atan2(ly, lx) + Math.PI) / (Math.PI / 2)) % 2 ? [0.95, 0.4, 0.12] : [0.96, 0.95, 0.92]));
         };
         if (b.huvud) for (let t = 12; t < b.L - 6; t += 45) livboj(t);
+        // huvudbryggan: svarta pollare längs kanterna var 10:e m och svarta lyktstolpar (≈ 3 m, lykta som tänds) var 24:e m
+        if (b.huvud) {
+          const ry = Math.atan2(b.ux, b.uz);
+          for (let t = 5; t < b.L - 2; t += 10) for (const s of [-1, 1]) {
+            const [x, z] = pt(s * (b.hb - 0.3), t + (s > 0 ? 5 : 0)); if (t + (s > 0 ? 5 : 0) > b.L - 2) continue;
+            Bm.add(CYL8, M(x, YD, z, 0.11, 0.38, 0.11), [0.12, 0.12, 0.13]); Bm.add(CYL8, M(x, YD + 0.38, z, 0.15, 0.06, 0.15), [0.12, 0.12, 0.13]);
+          }
+          for (let t = 9, q = 0; t < b.L - 3; t += 24, q++) {
+            const s = q % 2 ? 1 : -1, [x, z] = pt(s * (b.hb - 0.55), t);
+            Bm.add(CYL6, M(x, YD, z, 0.07, 2.9, 0.07), [0.1, 0.1, 0.11]);
+            Bm.add(LADA, M(x, YD + 2.86, z, 0.34, 0.05, 0.34, ry), [0.1, 0.1, 0.11]);
+            Bl.add(LADA, M(x, YD + 2.62, z, 0.24, 0.32, 0.24, ry), [1, 1, 1]);
+            Bm.add(LADA, M(x, YD + 2.44, z, 0.3, 0.05, 0.3, ry), [0.1, 0.1, 0.11]);
+          }
+        }
         else if (fri(b.L)) livboj(b.L - 1.2);
         yield;
       }
@@ -896,17 +821,23 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
         }
       }
     })());
-    const nat = (Bx, mat, namn, kast = true) => { if (!Bx.n) return null; const o = new THREE.Mesh(Bx.geo(), mat); o.name = namn; o.castShadow = kast; o.receiveShadow = true; o.matrixAutoUpdate = false; o.userData.spegla = true; return o; };
-    await lagg(nat(Bt, MAT.tra, 'strand-bryggor'));
-    await lagg(nat(Bm, MAT.metall, 'strand-beslag'));
-    await lagg(nat(Bp, MAT.ting, 'strand-ting'));
+    const nat = (Bx, mat, namn, kast = true) => {
+      if (!Bx.n) return null;
+      const delar = rutor(Bx.geo(), 150);
+      const gor = (g, n) => { const o = new THREE.Mesh(g, mat); o.name = n; o.castShadow = kast; o.receiveShadow = true; o.matrixAutoUpdate = false; o.userData.spegla = true; return o; };
+      if (delar.length === 1) return gor(delar[0], namn);
+      const gr = new THREE.Group(); gr.name = namn; gr.matrixAutoUpdate = false; delar.forEach((g, k) => gr.add(gor(g, namn + '-' + k))); return gr;
+    };
+    await lagg(nat(Bt, MAT.tra, 'strand-bryggor', false));   // (inga skuggor: vattnet tar inte emot skuggor, så de kostade trianglar utan att synas)
+    await lagg(nat(Bm, MAT.metall, 'strand-beslag', false));
+    await lagg(nat(Bp, MAT.ting, 'strand-ting', false));
     await lagg(nat(Bl, MAT.lampa, 'strand-lampor', false));
 
     /* ---------- båtarna: tre skrov (motorbåt, segelbåt, öppen snipa), instansade, guppar; master för segelbåtarna ---------- */
     await kor('batar', (function* () {
       // skrovet lofts upp ur spant: halva bredden, relingshöjden och kölen längs båten (för +x), referenslängd 7 m
       const skrov = (Bs, { L = 7, bmax = 1.25, rel = 0.78, kol = 0.42, dack = [0.94, 0.93, 0.9], teak = false, oppen = false }) => {
-        const NS = 12, K = 4, sek = [];
+        const NS = 9, K = 3, sek = [];   // (fjärrmodellen: lätt)
         for (let a = 0; a <= NS; a++) {
           const t = a / NS, x = -L / 2 + t * L;
           const bw = bmax * (t < 0.55 ? 0.86 + 0.14 * Math.sin(t / 0.55 * Math.PI / 2) : Math.pow(Math.max(0, Math.cos((t - 0.55) / 0.45 * Math.PI / 2)), 0.75)) + 0.015;
@@ -934,11 +865,9 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
       const Bmo = bygg(EX); skrov(Bmo, {}); boxB(Bmo, 0.3, 0.98, 0, 1.9, 0.42, 1.7, [0.95, 0.95, 0.94]); boxB(Bmo, -0.72, 1.3, 0, 0.16, 0.42, 1.55, [0.2, 0.26, 0.3], 0, -0.55);
       boxB(Bmo, 0.25, 1.21, 0, 1.6, 0.05, 1.5, [0.93, 0.93, 0.92]); boxB(Bmo, -1.75, 0.9, 0, 1.0, 0.28, 1.8, [0.62, 0.47, 0.32]); boxB(Bmo, -3.62, 0.75, 0, 0.32, 0.75, 0.36, [0.16, 0.16, 0.18]);
       boxB(Bmo, 0.95, 1.05, 0.5, 0.8, 0.06, 0.25, [0.22, 0.28, 0.33]); boxB(Bmo, 0.95, 1.05, -0.5, 0.8, 0.06, 0.25, [0.22, 0.28, 0.33]);
-      for (const s of [-1, 1]) for (const x of [2.2, 1.2]) Bmo.add(CYL6, M(x, 0.2, s * 1.2, 0.1, 0.5, 0.1), [0.95, 0.95, 0.96], [0, 0]);   // fendrar
       // segelbåt: ruff med fönsterlist, sittbrunn i aktern med rorkult
       const Bse = bygg(EX); skrov(Bse, { bmax: 1.2, rel: 0.82, kol: 0.55, teak: true }); boxB(Bse, 0.2, 1.0, 0, 2.6, 0.36, 1.5, [0.95, 0.95, 0.94]); boxB(Bse, 0.2, 1.05, 0, 2.2, 0.08, 1.52, [0.18, 0.22, 0.26]);
       boxB(Bse, -2.0, 0.84, 0, 1.8, 0.08, 1.3, [0.62, 0.47, 0.32]); boxB(Bse, -3.0, 1.05, 0, 0.9, 0.04, 0.05, [0.5, 0.36, 0.22]);
-      for (const s of [-1, 1]) for (const x of [2.2, 1.2]) Bse.add(CYL6, M(x, 0.2, s * 1.17, 0.1, 0.5, 0.1), [0.95, 0.95, 0.96], [0, 0]);
       // ======== närbåtarna (inom 60 m från kameran): riktiga skrovformer ========
       // Skrovet lofts ur spant: språng (relingen stiger mot fören), utfall i bogen (V-spant som vidgas uppåt), rak eller
       // omvänd akterspegel, lutande förstäv; snipan är dubbelstävad och klinkbyggd (bord som överlappar). aHull 2 = målat
@@ -997,6 +926,14 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
       const fendrar = (Bs, S, ts) => { for (const s of [-1, 1]) for (const t of ts) { const p = S.P(t, 1, s), q = S.P(t, 0.55, s), z = s * (Math.max(Math.abs(p[2]), Math.abs(q[2])) + 0.1), y0 = Math.max(0.08, p[1] - 0.78);
         Bs.add(CYL8, M(p[0], y0, z, 0.1, 0.46, 0.1), [0.95, 0.95, 0.96], [0, 0, 0]); reling(Bs, [p[0], y0 + 0.46, z], [p[0], p[1] + 0.02, p[2] * 0.97], 0.006, [0.9, 0.9, 0.88]); } };
       const lanternor = (Bs, s0, xb, yb, zb) => { boxN(Bs, xb, yb, zb, 0.07, 0.05, 0.04, [0.9, 0.12, 0.1], 0, 0, [0, 1, 0]); boxN(Bs, xb, yb, -zb, 0.07, 0.05, 0.04, [0.1, 0.85, 0.3], 0, 0, [0, 1, 0]); };
+      // akterflagga (svensk, 0,5 × 0,31 m) på en flaggstång i trä vid akterns hörn; flaggan hänger aktöver med ett mjukt veck
+      const flagga = (Bs, S, sida) => {
+        const p = S.P(0.015, 1, sida), b = [p[0] + 0.1, p[1] + 0.04, p[2] * 0.8], tp = [b[0] - 0.22, b[1] + 1.05, b[2]];
+        reling(Bs, b, tp, 0.012, [0.5, 0.36, 0.22]);
+        const L = 0.5, H = 0.31, Pf = (u, v) => [tp[0] - 0.02 - u * L * 0.95, tp[1] - 0.03 - u * L * 0.3 - v * H, tp[2] + Math.sin(u * 3.4) * 0.05 * u];
+        const UU = [0, 5 / 16, 7 / 16, 1], VV = [0, 0.4, 0.6, 1], BLA = [0.02, 0.3, 0.62], GUL = [1, 0.8, 0.05];
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) Bs.quad(Pf(UU[i], VV[j]), Pf(UU[i + 1], VV[j]), Pf(UU[i + 1], VV[j + 1]), Pf(UU[i], VV[j + 1]), i === 1 || j === 1 ? GUL : BLA, undefined, [0, 0, 0]);
+      };
 
       // --- motorbåt (bowrider med mittkonsol): vindruta, konsol med ratt, förarstol, akterbänk, solbädd, peke, utombordare ---
       const BmoN = bygg(EXN);
@@ -1033,6 +970,7 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
         { const p = S.P(0.9, 1, 1); lanternor(BmoN, 0, p[0], p[1] + 0.05, p[2] + 0.03); }
         reling(BmoN, [-3.3, yF + 0.5, 0.6], [-3.3, yF + 1.45, 0.6], 0.015, ROSTF); BmoN.add(KLOT, M(-3.3, yF + 1.48, 0.6, 0.04, 0.04, 0.04), [1, 0.97, 0.88], [0, 1, 0]);
         fendrar(BmoN, S, [0.72, 0.5, 0.28]);
+        flagga(BmoN, S, 1);
       }
       yield;
 
@@ -1102,6 +1040,7 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
           } }
         { const p = S.P(0.97, 1, 1); boxN(BseN, p[0], p[1] + 0.1, 0, 0.3, 0.12, 0.12, [0.3, 0.3, 0.32]); lanternor(BseN, 0, p[0] - 0.3, p[1] + 0.68, 0.18); }
         fendrar(BseN, S, [0.75, 0.55, 0.32]);
+        flagga(BseN, S, -1);
       }
       yield;
 
@@ -1126,8 +1065,8 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
       const typer = [[Bmo, 'motorbat'], [Bse, 'segelbat'], [BsnF, 'snipa']];
       const SK = [0xffffff, 0xffffff, 0xffffff, 0xf2efe6, 0xffffff, 0x1d3a5f, 0xffffff, 0x2d4a3a, 0xffffff, 0xd8dde3, 0x7a1f1f, 0xffffff];
       MAT.bat = batMat('skrov');
-      typer.forEach(([Bx, namn], typ) => {
-        const lista = BAT.filter(b => b.typ === typ); if (!lista.length) return;
+      for (let typ = 0; typ < typer.length; typ++) { const [Bx, namn] = typer[typ];   // (ett skrov per steg: inget långt jobb)
+        const lista = BAT.filter(b => b.typ === typ); if (!lista.length) continue;
         const im = new THREE.InstancedMesh(Bx.geo(), MAT.bat, lista.length);
         const r = fro(300 + typ);
         lista.forEach((b, k) => {
@@ -1137,7 +1076,7 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
           ringar.push([b.x, b.z, b.L * 0.42]);
         });
         im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.computeBoundingSphere();
-        im.name = 'strand-' + namn; im.castShadow = true; im.receiveShadow = true; im.matrixAutoUpdate = false; im.userData.spegla = true;
+        im.name = 'strand-' + namn; im.castShadow = false; im.receiveShadow = true; im.matrixAutoUpdate = false; im.userData.spegla = true;
         MAT['im' + typ] = im; MAT['lista' + typ] = lista;
         // närmodellen: samma instanser, visas för de närmaste båtarna (se lod())
         const nar = new THREE.InstancedMesh([BmoN, BseN, BsnN][typ].geo(), MAT.bat, lista.length);
@@ -1145,7 +1084,8 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
         nar.computeBoundingSphere(); nar.count = 0;
         nar.name = 'strand-' + namn + '-nara'; nar.castShadow = true; nar.receiveShadow = true; nar.matrixAutoUpdate = false; nar.userData.spegla = true;
         MAT['imN' + typ] = nar; tider['tri-nara-' + namn] = nar.geometry.index.count / 3;
-      });
+        yield;
+      }
       // master: mast, spridare, bom med blått segelkapell, förstag och akterstag, ankarlanterna i toppen (lyser på natten)
       const Bma = bygg(EX), mh = 10.2;
       Bma.add(CYL6, M(0.9, 1.0, 0, 0.06, mh, 0.08), [0.82, 0.83, 0.85], [0, 0]);
@@ -1155,13 +1095,13 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
       Bma.add(CYL6, MAB([0.9, 1.0 + mh, 0], [3.4, 0.95, 0], 0.012), [0.3, 0.3, 0.32], [0, 0]);
       Bma.add(CYL6, MAB([0.9, 1.0 + mh, 0], [-3.4, 1.0, 0], 0.012), [0.3, 0.3, 0.32], [0, 0]);
       for (const s of [-1, 1]) Bma.add(CYL6, MAB([0.9, 1.0 + mh * 0.88, 0], [0.75, 0.95, s * 1.12], 0.01), [0.3, 0.3, 0.32], [0, 0]);
-      Bma.add(KLOT, M(0.9, 1.06 + mh, 0, 0.06, 0.06, 0.06), [1, 0.97, 0.88], [0, 1]);
+      Bma.add(LADA, M(0.9, 1.06 + mh, 0, 0.1, 0.1, 0.1), [1, 0.97, 0.88], [0, 1]);   // (en låda, inte ett klot: 12 i stället för 96 trianglar per mast)
       const seg = BAT.filter(b => b.typ === 1);
       if (seg.length) {
         const mi = new THREE.InstancedMesh(Bma.geo(), MAT.bat, seg.length);
         seg.forEach((b, k) => mi.setMatrixAt(k, M(b.x, VY + 0.02, b.z, b.L / 7, b.L / 7, b.L / 7, b.rot)));
         mi.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(seg.length * 3).fill(1), 3);
-        mi.computeBoundingSphere(); mi.name = 'strand-master'; mi.castShadow = true; mi.matrixAutoUpdate = false; mi.userData.spegla = true;
+        mi.computeBoundingSphere(); mi.name = 'strand-master'; mi.castShadow = false; mi.matrixAutoUpdate = false; mi.userData.spegla = true;
         MAT.master = mi;
       }
     })());
@@ -1173,6 +1113,8 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
         if (!kamera) return;
         kamera.getWorldPosition(KP); if (invT) KP.applyMatrix4(invT);
         if (!tvinga && KP.distanceToSquared(sist) < 2.25) return; sist.copy(KP);
+        if (MAT.vaxtNat) MAT.vaxtNat.visible = KP.y < 48;
+        for (const o of [MAT.mark, MAT.boj]) if (o && o.boundingSphere) o.visible = o.boundingSphere.center.distanceTo(KP) < 190 + o.boundingSphere.radius;   // fotoskannade bojar och sjömärken (≈ 3 000 trianglar styck) bara nära   // strandens tuvor och blommor syns inte högt uppifrån (≈ 30k trianglar)
         const kand = [];
         for (const b of BAT) { const d = Math.hypot(b.x - KP.x, b.z - KP.z, KP.y - VY); if (d < (nara.has(b) ? 64 : 60)) kand.push([d, b]); }
         kand.sort((a, b) => a[0] - b[0]); nara.clear(); for (let q = 0; q < Math.min(NMAX, kand.length); q++) nara.add(kand[q][1]);
@@ -1203,9 +1145,9 @@ export function byggStrand(THREE, { renderer = null, vattenMask = null, transfor
         }
         if (pl.length) {
           const m = new THREE.MeshStandardMaterial({ map, roughness: 0.75, metalness: 0, side: THREE.DoubleSide });
-          m.onBeforeCompile = s => gungV(s); m.customProgramCacheKey = () => 'radhus-sjo-eka';
+          m.onBeforeCompile = s => gungV(s); m.customProgramCacheKey = () => 'radhus-sjo-gung';
           const im = new THREE.InstancedMesh(geo, m, pl.length); pl.forEach((q, k) => im.setMatrixAt(k, q)); im.computeBoundingSphere();
-          im.name = 'strand-ekor'; im.castShadow = true; im.receiveShadow = true; im.matrixAutoUpdate = false; im.userData.spegla = true;
+          im.name = 'strand-ekor'; im.castShadow = false; im.receiveShadow = true; im.matrixAutoUpdate = false; im.userData.spegla = true;
           tider.ekor = pl.length; await lagg(im);
         }
       }
@@ -1325,13 +1267,29 @@ varying vec3 vVw;
           vec2 pw = vVw.xz; float avst = length( cameraPosition - vVw );
           vec3 sa = pow( texture2D( tSand, pw * 0.31 ).rgb, vec3( 2.2 ) ), sb = pow( texture2D( tSand, mat2( 0.8, -0.6, 0.6, 0.8 ) * pw * 0.083 + 0.37 ).rgb, vec3( 2.2 ) );
           vec3 sand = mix( sa, sb, 0.4 ), grus = pow( texture2D( tGrus, pw * 0.42 ).rgb, vec3( 2.2 ) );
-          vec3 det = mix( sand * 1.55, grus * 1.25, vGrus );   // texturens egen färg (medel ≈ 0,23 0,18 0,11 linjärt)
+          float gS = clamp( vGrus, 0.0, 1.0 ), gG = clamp( vGrus - 1.0, 0.0, 1.0 );   // 0 sand, 1 sten och grus, 2 gräs (färgen i hörnen)
+          vec3 det = mix( mix( sand * 1.55, grus * 1.25, gS ), vec3( 0.8 + 1.6 * dot( sb - vec3( 0.18 ), vec3( 0.333 ) ) ), gG );   // texturens egen färg (medel ≈ 0,23 0,18 0,11 linjärt)
           float rip = sin( dot( pw, vec2( 0.83, 0.55 ) ) * 6.5 + 2.2 * sin( pw.x * 0.29 + pw.y * 0.41 ) + 1.3 * sin( pw.y * 0.73 - pw.x * 0.21 ) );
-          float ripF = ( 1.0 - vGrus ) * ( 1.0 - smoothstep( 25.0, 55.0, avst ) ) * smoothstep( 0.15, 0.6, 1.0 - vVat );
+          float ripF = ( 1.0 - clamp( vGrus, 0.0, 1.0 ) ) * ( 1.0 - smoothstep( 25.0, 55.0, avst ) ) * smoothstep( 0.15, 0.6, 1.0 - vVat );
           diffuseColor.rgb *= det * ( 1.0 + 0.05 * rip * ripF );
+          // sten och grus: rundade småstenar (cellbrus) i olika grå och bruna toner med mörka fogar, inte en slät yta
+          float kS = gS * ( 1.0 - gG ) * ( 1.0 - smoothstep( 22.0, 45.0, avst ) );
+          if ( kS > 0.01 ) {
+            vec2 cq = mat2( 0.8, -0.6, 0.6, 0.8 ) * pw / 0.075 + ( texture2D( tSand, pw * 0.11 ).rg - 0.5 ) * 2.4, ci = floor( cq ), cf = fract( cq ); float f1 = 9.0, f2 = 9.0, id = 0.0;
+            for ( int j = -1; j <= 1; j++ ) for ( int i = -1; i <= 1; i++ ) {
+              vec2 o = vec2( float( i ), float( j ) ), h = fract( sin( vec2( dot( ci + o, vec2( 127.1, 311.7 ) ), dot( ci + o, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 );
+              vec2 dd = o + 0.1 + h * 0.8 - cf; float l = dot( dd, dd );
+              if ( l < f1 ) { f2 = f1; f1 = l; id = h.x + h.y * 0.37; } else if ( l < f2 ) f2 = l;
+            }
+            f1 = sqrt( f1 ); f2 = sqrt( f2 );
+            float fog = smoothstep( 0.0, 0.22, f2 - f1 ), kup = 1.0 - f1 * 0.7;
+            vec3 ton = mix( vec3( 0.55, 0.56, 0.56 ), vec3( 1.15, 1.0, 0.8 ), fract( id * 7.13 ) ) * ( 0.7 + 0.55 * fract( id * 3.71 ) );
+            ton = mix( ton, vec3( 0.42, 0.38, 0.33 ), step( 0.86, fract( id * 5.3 ) ) );   // enstaka mörka stenar
+            diffuseColor.rgb *= mix( vec3( 1.0 ), ton * mix( 0.62, 1.0, fog ) * ( 0.85 + 0.25 * kup ), kS * 0.85 );
+          }
           diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.5, 0.5, 0.53 ), vVat );`)
           .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
- roughnessFactor = mix( roughnessFactor, 0.32, vVat );`)
+ roughnessFactor = mix( roughnessFactor, mix( 0.32, 0.58, clamp( vGrus, 0.0, 1.0 ) ), vVat );   // våt sten: matt, inte blank som betong`)
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           { vec2 g = vec2( 0.83, 0.55 ) * cos( dot( vVw.xz, vec2( 0.83, 0.55 ) ) * 6.5 + 2.2 * sin( vVw.x * 0.29 + vVw.z * 0.41 ) + 1.3 * sin( vVw.z * 0.73 - vVw.x * 0.21 ) ) * 0.16 * ripF;
             normal = normalize( normal + ( viewMatrix * vec4( -g.x, 0.0, -g.y, 0.0 ) ).xyz ); }`);
@@ -1382,13 +1340,17 @@ varying vec3 vVw;
           // omsampling var ~1,2 m
           const cum = [0]; for (let q = 1; q < P.length + (sluten ? 1 : 0); q++) { const a2 = P[q - 1], b2 = P[q % P.length]; cum.push(cum[q - 1] + Math.hypot(b2[0] - a2[0], b2[1] - a2[1])); }
           const Lt = cum[cum.length - 1]; if (Lt < 8) continue;
-          const n = Math.max(4, Math.round(Lt / 1.2)), R = []; let q = 0;
+          const n = Math.max(4, Math.round(Lt / 1.7)), R = []; let q = 0;
           for (let m = 0; m < (sluten ? n : n + 1); m++) { const d = Lt * m / n; while (q < cum.length - 2 && cum[q + 1] < d) q++; const a2 = P[q % P.length], b2 = P[(q + 1) % P.length], t = (d - cum[q]) / Math.max(1e-6, cum[q + 1] - cum[q]); R.push([a2[0] + (b2[0] - a2[0]) * t, a2[1] + (b2[1] - a2[1]) * t, d]); }
           kurvor.push({ P: R, sluten });
           yield;
         }
       })());
       const O = [-1.4, -0.3, 0.3, 1.2, 2.5, 4.2, 6.2, 8.0, 9.6], NC = O.length, A = [1, 1, 1, 1, 1, 1, 0.85, 0.4, 0];
+      // vanlig strand (som illustrationen): en smal, oregelbunden stenkant med mörka, våta stenar i vattenbrynet och gräs
+      // ända ner; sand bara vid riktiga badstränder (där kartbildens sand går minst 5–8 m in)
+      const SO = [-1.2, -0.3, 0.12, 0.45, 0.8, 1.15, 1.6, 2.1, 2.6], SA = [1, 1, 1, 1, 1, 1, 0.75, 0.3, 0];
+      const GRAS = [0.33, 0.4, 0.22], STEN = [0.92, 0.9, 0.86];
       await kor('remsa', (function* () {
         for (const { P, sluten } of kurvor) {
           const n = P.length, at = q => P[sluten ? (q + n) % n : Math.max(0, Math.min(n - 1, q))], Ltot = P[n - 1][2];
@@ -1429,12 +1391,14 @@ varying vec3 vVw;
             const wS = Math.min((0.55 + 0.45 * f1) * (0.78 + 0.44 * wn), maxIn[q] / O[NC - 1]), wU = Math.min(1, maxUt[q] / 1.4);
             const lut = 0.35 + (0.12 - 0.35) * f1;
             const core = Math.max(O[5] * wS, Math.min(karna[q] * f1, maxIn[q] - 5.6)), FADE = [0, 0, 0, 0, 0, 0, 2.0, 3.8, 5.4];
+            const bS = mjuk(5, 8, karna[q]), kv = 0.75 + 0.5 * falt(cx * 0.35 + 3, cz * 0.35, 1);   // badstrand? stenkantens bredd varierar
             for (let c = 0; c < NC; c++) {
               // vid en gata trycks hela bandet ihop (samma ordning och tona ut som annars) så att ytterkanten hamnar 0,3 m före trottoaren:
               // inga ihopklämda trianglar (sågtand) och ingen ogenomskinlig grågrön rand
               const oR = c2 => O[c2] < 0 ? O[c2] * wU : c2 >= 5 ? core + FADE[c2] : Math.min(O[c2] * wS, core * O[c2] / O[5]);
               const o0 = oR(c), oMx = oR(NC - 1), sk = oMx > tillVag[q] - 0.3 ? Math.max(0.02, tillVag[q] - 0.3) / oMx : 1, vagN = false;
-              const o = o0 > 0 ? o0 * sk : o0, x = cx + nx * o, z = cz + nz * o;
+              const oS = SO[c] < 0 ? SO[c] * wU : Math.min(SO[c] * kv, Math.max(0.02, tillVag[q] - 0.3));
+              const o = (o0 > 0 ? o0 * sk : o0) * bS + oS * (1 - bS), x = cx + nx * o, z = cz + nz * o;
               const pr = VY - 0.02 + lut * o, y = o <= 0 ? pr : Math.max(ytaH(x, z) + 0.035, Math.min(MARK_Y + 0.035, pr));
               pos.push(x, y, z);
               // nyans (texturen bär färgen): sanden ljusnar uppåt stranden, torrt strandgräs och grus i övergången mot marken,
@@ -1443,13 +1407,15 @@ varying vec3 vVw;
               const mx = (a2, b2, t) => a2.map((v, k) => v + (b2[k] - v) * t);
               let cn = mx([1.0, 0.91, 0.76], [1.08, 0.98, 0.82], mjuk(0.3, 2.5, o));   // varm sand (inte gråvit)
               cn = mx(cn, [0.86, 0.88, 0.64], mjuk(-1.5, 3.5, o - core) * (0.45 + 0.4 * f));
-              const col3 = cn;   // alltid sandens ton (den gråa kajremsan såg ut som en betongkil vid kajerna)
+              const gw = mjuk(0.55 * kv, 1.1 * kv, o);   // sten → gräs
+              const fs = falt(x * 1.3 + 11, z * 1.3, 1), stn = mx([0.5, 0.48, 0.43], STEN, mjuk(0.3, 0.75, fs));   // stenarna: fläckvis mörkare och ljusare
+              const col3 = mx(cn, mx(stn, GRAS, gw), 1 - bS);
               const al0 = sk < 1 ? 1 : A[c] < 1 ? Math.min(1, A[c] * (0.75 + 0.5 * falt(sArc * 0.08 + 3, cx * 0.02, 1))) : 1;
-              const al = al0 * (sluten ? 1 : mjuk(0, 7, Math.min(sArc, Ltot - sArc)));   // (sjö) öppna ändar (vid kajhörnen) tonar in, ingen rak kant   // vid gatan: sand ända fram, skarp kant mot kantstenen; annars mjuk, långvågig kant (ingen sågtand)
+              const al = (al0 * bS + SA[c] * (1 - bS)) * (sluten ? 1 : mjuk(0, 7, Math.min(sArc, Ltot - sArc)));   // (sjö) öppna ändar (vid kajhörnen) tonar in, ingen rak kant   // vid gatan: sand ända fram, skarp kant mot kantstenen; annars mjuk, långvågig kant (ingen sågtand)
               col.push(col3[0] ** 2.2, col3[1] ** 2.2, col3[2] ** 2.2, al);
-              aVat.push(1 - mjuk(0.15, 2.0 + 0.9 * wn, o));   // (sjö) våt sand: ett synligt band på 2–3 m
-              aGrus.push(0);   // (inget grått stenkross: fläckarna såg ut som smuts på gräset och sanden)
-              if (c === 6 && f1 > 0.6 && (q & 1) && r3() < 0.55 * fl + 0.15) DYN.push([x, y, z, nx, nz, wS]);
+              aVat.push((1 - mjuk(0.15, 2.0 + 0.9 * wn, o)) * bS + (1 - mjuk(0.05, 0.4, o)) * (1 - bS));   // våt sand 2–3 m, våta stenar bara i vattenbrynet
+              aGrus.push((1 - bS) * (1 + gw));   // (inget grått stenkross: fläckarna såg ut som smuts på gräset och sanden)
+              if (c === 6 && bS > 0.5 && f1 > 0.6 && (q & 1) && r3() < 0.55 * fl + 0.15) DYN.push([x, y, z, nx, nz, wS]);
             }
           }
           const segs = sluten ? n : n - 1;
@@ -1466,23 +1432,23 @@ varying vec3 vVw;
       if (idx.length) {
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('aVat', new THREE.Float32BufferAttribute(aVat, 1)); g.setAttribute('aGrus', new THREE.Float32BufferAttribute(aGrus, 1));
         g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); g.computeVertexNormals(); g.computeBoundingSphere();
-        const o = new THREE.Mesh(g, MAT.remsa); o.name = 'strand-remsa'; o.receiveShadow = true; o.matrixAutoUpdate = false; o.renderOrder = 1; o.userData.spegla = true;
         tider.remsa = idx.length / 3;
-        await lagg(o);
+        const delar = rutor(g, 150);
+        for (let k = 0; k < delar.length; k++) { const o = new THREE.Mesh(delar[k], MAT.remsa); o.name = 'strand-remsa' + (k ? '-' + k : ''); o.receiveShadow = true; o.matrixAutoUpdate = false; o.renderOrder = 1; o.userData.spegla = true; await lagg(o); }
       }
       // (sjö) kajhörnens sandstrand (se hornH): samma sand, våta band och mjuka kanter som remsan
       if (!transform) {
-        const P2 = [], C2 = [], V2 = [], G2 = [], I2 = [], DX = 0.5, NU = 64, NZ = 46;
+        const P2 = [], C2 = [], V2 = [], G2 = [], I2 = [], DX = 0.9, NU = 36, NZ = 26;
         for (const [xe, sgn] of XH) {
           const bas = P2.length / 3;
           for (let b2 = 0; b2 < NZ; b2++) for (let a2 = 0; a2 < NU; a2++) {
             const u = -5.5 + a2 * DX, z = ZK1 - 7 + b2 * DX, x = xe + sgn * u, hh = hornH(x, z);
             P2.push(x, hh.h + 0.012, z);
             const sv = hh.s, kant = 0.7 * Math.sin(x * 0.9 + z * 0.4) * Math.sin(x * 0.31 - z * 0.77 + 1.3) + 0.4 * Math.sin(x * 2.1 - z * 1.7);
-            let cn = [1.0, 0.91, 0.76].map((q, k) => q + ([1.08, 0.98, 0.82][k] - q) * mjuk(0.3, 2.5, sv));
+            const gw = mjuk(0.45, 1.0, sv + 0.25 * kant), cn = [0.92, 0.9, 0.86].map((q, k) => q + ([0.33, 0.4, 0.22][k] - q) * gw);   // stenkant i vattenbrynet, sedan gräs (som remsan)
             const al = (1 - mjuk(6.2, 8.2, sv + kant)) * (1 - mjuk(16, 24, u + kant * 2)) * (z > ZK1 + 0.1 ? 1 : mjuk(-0.4, 1.2, u + 0.5 * kant));   // bakom kajen (gräsmattan vid promenadens ände): ingen sand
             C2.push(cn[0] ** 2.2, cn[1] ** 2.2, cn[2] ** 2.2, al);
-            V2.push(1 - mjuk(0.15, 2.3, sv)); G2.push(0);
+            V2.push(1 - mjuk(0.05, 0.4, sv)); G2.push(1 + gw);
           }
           for (let b2 = 0; b2 < NZ - 1; b2++) for (let a2 = 0; a2 < NU - 1; a2++) {
             const i00 = bas + b2 * NU + a2, i10 = i00 + 1, i01 = i00 + NU, i11 = i01 + 1;
@@ -1498,7 +1464,11 @@ varying vec3 vVw;
     }
     for (let t = 0; t < 3; t++) {
       const ph = PHS[t], pl = phPlats[t]; if (!ph || !pl.length) continue;
-      const m = ph.m.clone(); m.envMapIntensity = 0.8; if (m.normalScale) m.normalScale.multiplyScalar(0.7); vat(m, 'ph' + t, { alg: 0.5, mork: 0.4 });
+      if (!ph.g.attributes.color) {   // vit hörnfärg med samma bredd som de andra fotostenarnas: alla delar ett program
+        const n = ph.g.attributes.position.count, w = (PHS.find(q => q && q.g.attributes.color) || { g: { attributes: { color: { itemSize: 4 } } } }).g.attributes.color.itemSize;
+        ph.g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * w).fill(1), w));
+      }
+      const m = ph.m.clone(); m.vertexColors = true; m.envMapIntensity = 0.8; if (m.normalScale) m.normalScale.multiplyScalar(0.7); vat(m, 'ph' + t, { alg: 0.5, mork: 0.4 });
       const im = new THREE.InstancedMesh(ph.g, m, pl.length);
       pl.forEach((s, k) => { const sk = s.s * 1.8, hh = ph.h * sk; im.setMatrixAt(k, M(s.x, Math.max(s.y - s.sy, ytaH(s.x, s.z) - hh * 0.3), s.z, sk, sk, sk, s.ry)); if (s.y - s.sy < VY && ute(s)) ringar.push([s.x, s.z, s.s * 0.9]); });
       im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.name = 'strand-phsten' + t; im.castShadow = true; im.receiveShadow = true; im.matrixAutoUpdate = false; im.userData.spegla = true;
@@ -1519,7 +1489,7 @@ varying vec3 vVw;
       const r = fro(5353), fro2 = fro(11);
       // bestånden: frön längs de naturliga stränderna, tätast i vikarna
       const fron = [];
-      for (const p of strand) if (p.nat && fro2() < 0.06 && (p.vik > 0.52 || falt(p.x, p.z, 0.8) > 0.62) && bryAv(p.x, p.z).d > 6 && !fron.some(f => Math.hypot(f.x - p.x, f.z - p.z) < 14)) fron.push(p);
+      { let nn = 0; for (const p of strand) { if (p.nat && fro2() < 0.06 && (p.vik > 0.52 || falt(p.x, p.z, 0.8) > 0.62) && bryAv(p.x, p.z).d > 12 && !fron.some(f => Math.hypot(f.x - p.x, f.z - p.z) < 14)) fron.push(p); if (!(++nn & 255)) yield; } }
       tider.vassbestand = fron.length;
       let stran = 0;
       for (const f of fron) {
@@ -1540,7 +1510,7 @@ varying vec3 vVw;
           }
           if (r() < (gammal ? 0.5 : 0.25)) { const vc = gammal ? [0.55, 0.48, 0.4] : lerp([0.33, 0.24, 0.22], [0.45, 0.36, 0.3], r()), vs = 0.16 + r() * 0.1, tp = new THREE.Vector3(0, 0.97, 0.056).applyMatrix4(Ms); Bv.add(VIPPA, M(tp.x, tp.y - vs * 0.1, tp.z, vs * 0.17, vs * 1.15, vs * 0.17, ry, lut + 0.55, lz), (lx, ly) => skala(vc, 0.8 + 0.3 * ly), [() => 0.11 * h], { uppN: 0.3 }); }
           if (r() < 0.035) Bv.add(CYL6, M(x + 0.02, VY + h * 0.72, z, 0.022, 0.18, 0.022), [0.3, 0.18, 0.1], [() => 0.1 * h]);   // kaveldun
-          if (++stran % 40 === 0) yield;
+          if (++stran % 15 === 0) yield;
         }
       }
       tider.vasstran = stran;
@@ -1564,7 +1534,7 @@ varying vec3 vVw;
       const r = fro(4242); let n = 0;
       const KON = new THREE.ConeGeometry(1, 1, 6).translate(0, 0.5, 0), BLAD2 = raw([-0.5, 0, 0, 0.5, 0, 0, 0.05, 1, 0.12]);   // ett avsmalnande grässtrå
       const tuva = (x, y, z, s, torr) => {
-        const nb = 5 + (r() * 4 | 0), bas = torr ? [0.66, 0.6, 0.38] : lerp([0.33, 0.45, 0.17], [0.46, 0.54, 0.24], r());
+        const nb = 4 + (r() * 3 | 0), bas = torr ? [0.66, 0.6, 0.38] : lerp([0.33, 0.45, 0.17], [0.46, 0.54, 0.24], r());
         for (let k = 0; k < nb; k++) { const a = r() * 6.283, h = s * (0.5 + r() * 0.6), lut = 0.15 + r() * 0.45, c = lerp(bas, [0.62, 0.6, 0.36], r() * 0.35);
           Bv.add(BLAD2, M(x + Math.cos(a) * 0.04, y - 0.02, z + Math.sin(a) * 0.04, 0.035 + r() * 0.02, h, h, a, lut, 0), (lx, ly) => skala(c, 0.55 + 0.55 * ly), [(lx, ly) => ly * ly * 0.12 * h], { uppN: 0.5 }); }
       };
@@ -1582,17 +1552,17 @@ varying vec3 vVw;
       for (const p of strand) {
         if (!p.nat || bryAv(p.x, p.z).d < 2) continue;
         const tat = falt(p.x * 1.7, p.z * 1.7, 1);
-        for (let q = 0, nq = 1 + (r() < 0.55 ? 1 : 0); q < nq; q++) {
+        for (let q = 0, nq = r() < 0.6 ? 1 : 0; q < nq; q++) {
           const u = -(0.2 + Math.pow(r(), 1.6) * 6), x = p.x + p.nx * u + p.nz * (r() - 0.5) * 1.2, z = p.z + p.nz * u - p.nx * (r() - 0.5) * 1.2, g = ytaH(x, z);
           if (g < VY + 0.04 || STEN.some(s => Math.abs(s.x - x) < s.s && Math.abs(s.z - z) < s.s)) continue;
           if (r() < 0.6) tuva(x, g, z, 0.35 + r() * 0.4 * (0.6 + tat), r() < 0.18);
           else if (r() < 0.85) blomma(x, g, z, r() < 0.4 ? 0 : r() < 0.5 ? 1 : r() < 0.6 ? 2 : 3);
         }
-        if (++n % 50 === 0) yield;
+        if (++n % 12 === 0) yield;
       }
       // strandråg (blågröna, styva strån) i glesa tuvor där sanden går över i gräs
       const rag = [[0.5, 0.62, 0.55], [0.58, 0.66, 0.56], [0.66, 0.68, 0.5]];
-      for (let q = 0; q < DYN.length && q < 320; q++) {
+      for (let q = 0; q < DYN.length && q < 200; q++) {
         const [x0, y0, z0, nx, nz] = DYN[q];
         for (let t = 0, nt = 1 + (r() < 0.6 ? 1 : 0) + (r() < 0.3 ? 1 : 0); t < nt; t++) {
           const u = (r() - 0.5) * 3, v = (r() - 0.5) * 2.5, x = x0 + nx * u - nz * v, z = z0 + nz * u + nx * v, g = ytaH(x, z) + 0.03;
@@ -1601,9 +1571,9 @@ varying vec3 vVw;
           for (let k = 0, nb = 6 + (r() * 4 | 0); k < nb; k++) { const a = r() * 6.283, h = s2 * (0.6 + r() * 0.5), lut = 0.08 + r() * 0.35, c = lerp(c0, [0.72, 0.7, 0.52], r() * 0.3);
             Bv.add(BLAD2, M(x + Math.cos(a) * 0.05, g - 0.02, z + Math.sin(a) * 0.05, 0.022 + r() * 0.012, h, h, a, lut, 0), (lx, ly) => skala(c, 0.6 + 0.5 * ly), [(lx, ly) => ly * ly * 0.1 * h], { uppN: 0.45 }); }
         }
-        if (!(q & 31)) yield;
+        if (!(q & 7)) yield;
       }
-      tider.strandrag = Math.min(320, DYN.length);
+      tider.strandrag = Math.min(200, DYN.length);
     })());
     MAT.vaxtNat = nat(Bv, MAT.vaxt, 'strand-vaxter', false);
     if (MAT.vaxtNat) MAT.vaxtNat.userData.spegla = true;
@@ -1625,11 +1595,12 @@ varying vec3 vVw;
       if (forton.length) { const im = new THREE.InstancedMesh(Bb.geo(), MAT.bat, forton.length); forton.forEach(([x, z], k) => { im.setMatrixAt(k, M(x, VY, z, 1, 1, 1)); im.setColorAt(k, C(0xffffff)); ringar.push([x, z, 0.4]); }); im.computeBoundingSphere(); im.name = 'strand-fortoningsbojar'; im.matrixAutoUpdate = false; im.userData.spegla = true; MAT.forton = im; }
       const phIm = (gl, lista, namn, sk, y0, farg) => {
         const p = phGeo(gl); if (!p || !lista.length) return null;
-        const m = p.m.clone(); m.onBeforeCompile = s => gungV(s); m.customProgramCacheKey = () => 'radhus-sjo-gung-' + namn;
+        const m = p.m.clone(); m.onBeforeCompile = s => gungV(s); m.customProgramCacheKey = () => 'radhus-sjo-gung';
         const im = new THREE.InstancedMesh(p.g, m, lista.length);
         lista.forEach(([x, z, gr], k) => { im.setMatrixAt(k, M(x, VY + y0, z, sk, sk, sk, (k * 2.1) % 6.28)); ringar.push([x, z, sk * 0.45]); });
-        if (farg) { im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(lista.flatMap(([, , gr]) => (gr ? [0.35, 1.25, 0.45] : [1, 1, 1]))), 3); }
-        im.computeBoundingSphere(); im.name = 'strand-' + namn; im.castShadow = true; im.matrixAutoUpdate = false; im.userData.spegla = true; return im;
+        im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(lista.flatMap(([, , gr]) => (farg && gr ? [0.35, 1.25, 0.45] : [1, 1, 1]))), 3);
+        if (!m.emissiveMap && m.map && m.emissive && !m.emissive.getHex()) m.emissiveMap = m.map;   // svart sken: ingen skillnad, samma program som bojen
+        im.computeBoundingSphere(); im.name = 'strand-' + namn; im.castShadow = false; im.matrixAutoUpdate = false; im.userData.spegla = true; return im;
       };
       MAT.boj = phIm(gBoj, bojar, 'boj', 0.85, -0.4, false);
       MAT.mark = phIm(gMark, marken, 'sjomarke', 1.8, -0.55, true);

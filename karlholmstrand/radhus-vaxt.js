@@ -1,57 +1,40 @@
-/* radhus-vaxt.js – träd, buskar, häckar, gräs och blommor kring Terasshusen (Karlholm Strand), lugnt och verklighetstroget.
+/* radhus-vaxt.js – träd, buskar, häckar, gräs, blommor och strandsten kring Terasshusen (Karlholm Strand).
 
-   GENERERAD FIL: byggs av scratchpad-verktyget vaxt/bygg.mjs. Trädens och buskarnas kod är kopior ur Bygg online
-   (idealhus/husritare-miljo.js: barktextur, lövatlas med fotograferade gran- och tallkvistar, förgrenade träd med
-   lövkort – björk, tall, gran, ek och lönn – samt impostorbakningen från 8 håll). Kopiorna står i en markerad del
-   nedan; placeringen kring raden, materialen och byggkön är skrivna för den här sajten.
+   GENERERAD FIL: byggs av verktyg/vaxt/bygg.mjs ur verktyg/vaxt/mall.js (och mark.json: markens höjd nära raden).
+   Texturen tex/vaxt-atlas.webp byggs av verktyg/vaxt/atlas.py.
 
    API:
      import { byggVaxt } from './radhus-vaxt.js';
      const vaxt = byggVaxt(THREE, { renderer, scen, kamera, radhus, karta });
-     scene.add(vaxt.grupp);     // tom först: fylls stegvis i lediga stunder (bitar om ~6 ms), närmast först
-     vaxt.uppdatera(tSek)       // varje bildruta: tiden i sekunder (vinden i hörnskuggaren; inget räknas per träd i JS)
+     scene.add(vaxt.grupp);     // tom först: fylls stegvis i lediga stunder
+     vaxt.uppdatera(tSek)       // varje bildruta: vinden (skuggaren) och vilka träd som är nära (listorna)
      vaxt.natt(sken)            // 0 = dag … 1 = natt
-     vaxt.klar                  // Promise: allt utplacerat, kompilerat (compileAsync) och texturerna uppladdade
+     vaxt.klar                  // Promise: allt utplacerat och kompilerat
      vaxt.framsteg              // 0..1
      vaxt.kredit                // krediteringstexter
-   Valfritt: radhus = byggRadhusUte(...) (nivåerna), karta = { modell, vattenBild } (annars hämtas foto/karta-modell.json
-   och foto/karta-vatten.png), markY = kartmarkens höjd (standard: kajen − 0,05 som radhus-miljo).
 
-   NIVÅER: träd inom ~50 m från radens mitt är fulla 3D-träd (bark + lövkort, ~1,5–6 k trianglar), 50–120 m glesade
-   3D-träd (40–65 % av korten, större), 120 m och bort impostorkort bakade ur samma träd (8 vinklar, ett
-   ritanrop); bortom ~300 m tonas korten mjukt mot kartans kronfärg (tradFarg) och blir mjukare, som kartan.
-   Granarna inom 90 m från udden (det lilla huset ytterst, radhus-miljos kafé) är alltid 3D (granUArtG: grenvåningar
-   med hängande barrklumpar), även bortom 120 m: kameran åker dit och impostorkorten lästes som platta kartonger.
-   Placeringen följer kartans träd (foto/karta-modell.json trad, kartans plats för raden), glesad nära raden till
-   ~45–55 % i naturliga klungor; inga träd framför radens vattensida, på kajen, i vattnet eller i drönarvyns blick.
-   Ritanrop: bark, löv, impostorer + 7 instansade växtnät (buskar, gräs, blommor) = 10.
+   SÅ FUNGERAR DET
+   * Sex trädslag (lind, lönn, björk, gran, tall, litet trädgårdsträd) och en buske modelleras här: en krona av lober,
+     varje lob en mörk kärna och ett skal av lövkort. Normalerna följer kronan (inte korten), så att ljuset läses som
+     en rund, mjuk kropp, med mörkare undersida och insida i hörnfärgen och solen som lyser genom löven.
+   * Nivåer efter avståndet till KAMERAN: full modell (< ~34 m), gles modell (< ~110 m), sedan kort bakade ur samma
+     modell från 4 riktningar × 3 höjdvinklar (träden ser rätt ut också uppifrån). Övergången tonas bildpunkt för
+     bildpunkt. Gränserna dras in av sig själva när det blir för många trianglar i bild (BUDGET).
+   * Allt är instansat: ett ritanrop per modell och nivå och en enda textur.
+   * Skuggorna kastas av egna osynliga nät (bara träden i solens skuggruta, utan vind): skuggkartan behöver aldrig
+     ritas om för att det blåser eller för att kameran byter nivå. Utanför skuggrutan ritas en mjuk markskugga.
+   * 'vaxt-vaxer' är ett osynligt InstancedMesh som visaren skalar när växterna växer fram (hus3d.js vaxtSteg);
+     skalan läses härifrån till alla nät.
+   Koordinater: som radhus-ute.js (x längs raden 0 … 9·B, z = 0 gatufasaden, z = D vattenfasaden, y uppåt).
 
-   LICENSER (kopierade filer):
-     tex/grankvist.webp, tex/tallkvist.webp   Poly Haven fir_tree_01 / pine_tree_01 (kvistar), CC0
-     3d/ph/ph-shrub_02/03/04.glb               Poly Haven shrub_02, shrub_03, shrub_04, CC0
-     tex/vaxt-lovfoto.webp, tex/vaxt-barkfoto.webp  ambientCG LeafSet016, LeafSet027, Bark012, Bark011 (CC0), byggda med
-                                               verktyg/vaxt/foto.py (eklöv och omfärgade lönnlöv som kvistar; grånad bark)
-     3d/ph/ph-grass_medium_01-lod.glb, ph-celandine_01-lod.glb, ph-periwinkle_plant-lod.glb (redan i 3d/ph) Poly Haven, CC0
-   Träden, barken och lövatlasen är procedurella (Bygg online). vaxt-paket.bin används inte (licensen tillåter inte
-   att innehållet plockas ut; Poly Haven-gräset ersätter det).
-   Koordinater: som radhus-ute.js (x längs raden 0 … 9·B, z = 0 gatufasaden, z = D vattenfasaden, y uppåt). */
-import { GLTFLoader } from './lib/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from './lib/addons/libs/meshopt_decoder.module.js';
-import { B as BREDD, D as DJUP, ANTAL, PLAN, UTE } from './radhus-data.js';
-import { tradFarg } from './karta-stil.js';
+   LICENSER: allt är eget utom stambarken i atlasen (ambientCG Bark012, CC0). */
+import { B as BREDD, D as DJUP, ANTAL, PLAN, UTE } from './radhus-data.js?v=2';
 
 const BAS = new URL('./', import.meta.url).href;
-const DIR3 = BAS + '3d/', TEXDIR = BAS + 'tex/', FOTO = BAS + 'foto/';
+const TEXDIR = BAS + 'tex/', FOTO = BAS + 'foto/';
+export const KREDIT_VAXT = ['Trädbark: ambientCG Bark012 (CC0, ambientcg.com)'];
 
-export const KREDIT_VAXT = [
-  'Buskar, gräs och blommor: Poly Haven (CC0)',
-  'Gran- och tallkvistar: Poly Haven fir_tree_01 / pine_tree_01 (CC0)',
-  'Björkar nära: "Five Birch Trees Pack" av LOLIPOP (Fab, CC BY 4.0)',
-  'Ek- och lönnlöv: ambientCG LeafSet016 och LeafSet027 (CC0, ambientcg.com)',
-  'Ek- och lönnbark: ambientCG Bark012 och Bark011 (CC0, ambientcg.com)',
-];
-
-// ---- små hjälpare (ur husritare-miljo.js) ----
+// ---- små hjälpare ----
 function slump(fro) {
   let a = fro >>> 0;
   return () => {
@@ -62,14 +45,9 @@ function slump(fro) {
   };
 }
 const mjuk = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-function duk(n, m = n, las = false) { const c = document.createElement('canvas'); c.width = n; c.height = m; return [c, c.getContext('2d', las ? { willReadFrequently: true } : undefined)]; }
 const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const perp = n => Math.abs(n[1]) < 0.9 ? norm(cross(n, [0, 1, 0])) : norm(cross(n, [1, 0, 0]));
-const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const hsl = (h, s, l, a = 1) => `hsla(${h | 0},${s | 0}%,${l | 0}%,${a})`;
-const ETT = [1, 1, 1];
+const klamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // platsbundet slumptal och mjukt värdebrus (klungor, arter)
 const h2 = (i, j, k = 0) => { let h = Math.imul(i | 0, 374761393) ^ Math.imul(j | 0, 668265263) ^ Math.imul(k | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function brus(x, z, skala, k) {
@@ -77,1210 +55,436 @@ function brus(x, z, skala, k) {
   const a = h2(i, j, k), b = h2(i + 1, j, k), c = h2(i, j + 1, k), d = h2(i + 1, j + 1, k);
   return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
 }
+// markens höjd (cm över −2 m, 0 = inte planterbart) i ett 1 m-nät nära raden: mätt i visaren (verktyg/vaxt/mark.json)
+const MARKNAT = {"X0":-50,"Z0":-30,"NX":155,"NZ":62,"b64":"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AAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKQAAAAAAAAAACwAAAAAAAAAAAAAAAAAAADw9RU1SVVZWVFBKPRsAAAAAADIyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyAAAAAAAAAAAyMjIyMjIyO0BCQj0xIxcRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBMdKjdAQkE+NTgMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjIyMjIMFBUVEAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChMVFREGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjIyMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","lyktor":[[248.8,-6.6],[245.3,3.1],[240.3,-23.7],[237.2,-55.2],[206,-55.1],[175.3,-56.5],[143.9,-56.5],[112.7,-57.4],[81.7,-57],[21.6,-64.4],[12.1,-38],[18.3,-17],[48.4,-17],[79.7,-17],[136.6,-9.9],[165.5,-1.1],[195.6,0.5],[217,20.1],[230.6,69.8],[215.6,92],[213.5,123],[201.7,137.5],[204.5,107.3],[207.3,76.3],[206.8,45.4],[203.9,15.8],[177.5,9.7],[154.7,20.1],[151.8,82],[156.3,142.3],[183.6,153.4],[180.3,163.9],[152.3,153.1],[86.7,-0.9],[61,-4.2],[-11.9,-4.2],[-42.1,-13.1],[-10.5,-17],[1.8,-34.7],[9.6,-65.7],[-5.5,-83.9],[-35.8,-92.2],[-37.8,-72.8],[-55.6,-57.7],[-65.4,-117.8],[-44,-123],[27.1,-75.8],[55.8,-68.9],[86.7,-68.2],[118.1,-68.2],[149,-67.8],[180,-67.5],[210.7,-66.1],[28.2,-158.7],[55.5,-146.4],[86.7,-143.8],[115.1,-152.1],[142.5,-141.5],[173.3,-144.4],[144.6,-169.6],[127.5,-154.6],[111.3,-201.9],[82.2,-194.4],[53.6,-183.1],[36.6,-164.1],[61.4,-156.1],[88.6,-154.7],[116.5,-166.1],[144.6,-179.9]],"bilar":[[-2.7,-30.3],[-24.4,-26.4],[-6.3,-43.4],[-48.4,-27.9],[338.8,-33.9],[338.7,-30.9],[158.1,126],[158.2,123]]};
 
 export function byggVaxt(THREE, { renderer = null, scen = null, kamera = null, radhus = null, karta = null, markY = null } = {}) {
   const grupp = new THREE.Group(); grupp.name = 'radhus-vaxt';
-  const spara = o => o;
   const MSAA = (() => { try { const a = renderer.getContext().getContextAttributes(); return !!(a && a.antialias); } catch (e) { return false; } })();
   const ANISO = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
-  const VU = {
-    uTid: { value: 0 }, uVind: { value: new THREE.Vector2(0.94, 0.33).multiplyScalar(0.7) },
-    uSSS: { value: new THREE.Color(0.12, 0.15, 0.07) }, uNatt: { value: 0 }, uSol: { value: new THREE.Vector3(-0.4, 0.6, 0.7).normalize() },
+  const MOBIL = (() => { try { return matchMedia('(pointer: coarse)').matches || innerWidth < 760; } catch (e) { return false; } })();
+  const BUDGET = MOBIL ? 42000 : 66000;   // trianglar i de nära och glesa träden tillsammans
+  const U = {
+    uTid: { value: 0 }, uVind: { value: new THREE.Vector2(0.94, 0.33).multiplyScalar(0.7) }, uNatt: { value: 0 },
+    uLod: { value: new THREE.Vector4(34, 7, 108, 14) },   // gräns 1, bredd, gräns 2, bredd (m, gånger zoomen)
+    uZoom: { value: 1 }, uSkR: { value: new THREE.Vector4(1, 0, 0, 0) }, uSkU: { value: new THREE.Vector4(0, 0, 1, 0) }, uSkH: { value: 1 },
+    uSolR: { value: new THREE.Vector3(-0.4, 0.6, 0.7).normalize() }, uMark: { value: 0.4 },
   };
-  const LJUS = { value: new THREE.Color(0.05, 0.055, 0.05) }, LJUS_DAG = LJUS.value.clone(), LJUS_NATT = new THREE.Color(0.012, 0.016, 0.03);
-  const STAT = { start: performance.now(), bitar: 0, maxBit: 0, over50: 0, langa: [], etikett: '', steg: {}, trad: {}, vaxter: {} };
+  const STAT = { start: performance.now(), bitar: 0, maxBit: 0, over50: 0, langa: [], etikett: '', steg: {}, trad: {}, vaxter: {}, lod: {} };
   grupp.userData.stat = STAT;
 
-  // ======== kopior ur Bygg online (idealhus/husritare-miljo.js) ========
-  // ---- kopia: husritare-miljo.js rad 169–217 ----
-  function textur(c, meter, farg = true) {
-    const t = spara(new THREE.CanvasTexture(c));
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(1 / meter, 1 / meter);
-    if (farg) t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = ANISO;
-    return t;
-  }
-  // atlas (2 × 2 rutor) som DataTexture: genomskinliga texlar får rutans medelfärg, så att
-  // mipnivåerna inte får mörka kanter. flipY = false: v = 0 är dukens överkant.
-  function atlas(c, kol = 2, rad = 2, fore = null) {
-    const n = c.width, m = c.height, d = c.getContext('2d').getImageData(0, 0, n, m).data, hx = n / kol, hy = m / rad;
-    for (let k = 0; k < kol * rad; k++) {
-      const x0 = (k % kol) * hx, y0 = Math.floor(k / kol) * hy; let R = 0, G = 0, B = 0, A = 0;
-      for (let y = y0; y < y0 + hy; y += 2) for (let x = x0; x < x0 + hx; x += 2) { const i = (y * n + x) * 4; if (d[i + 3] > 160) { R += d[i]; G += d[i + 1]; B += d[i + 2]; A++; } }
-      if (!A) continue; R /= A; G /= A; B /= A;
-      for (let y = y0; y < y0 + hy; y++) for (let x = x0; x < x0 + hx; x++) { const i = (y * n + x) * 4; const al = d[i + 3]; if (al < 210) { const k = al < 40 ? 0 : (al - 40) / 170; d[i] = R + (d[i] - R) * k; d[i + 1] = G + (d[i + 1] - G) * k; d[i + 2] = B + (d[i + 2] - B) * k; } }
-    }
-    if (fore) { fore.image.data.set(new Uint8Array(d.buffer)); fore.needsUpdate = true; return fore; }   // ny bild i samma textur
-    const t = spara(new THREE.DataTexture(new Uint8Array(d.buffer), n, m, THREE.RGBAFormat));
-    t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.generateMipmaps = true; t.anisotropy = ANISO; t.needsUpdate = true;
-    return t;
-  }
-  function ruta(g, k, fn) {
-    g.save(); g.translate((k % 2) * 512, (k >> 1) * 512);
-    g.beginPath(); g.rect(6, 6, 500, 500); g.clip();
-    fn(); g.restore();
-  }
-  // ett blad: bas i (x, y), riktning ang, ena halvan ljusare/mörkare (bladet vrids mot ljuset)
-  function blad(g, x, y, ang, len, bred, farg, halva, spets = 0.5, nerv = 0.3) {
-    g.save(); g.translate(x, y); g.rotate(ang);
-    const k1 = len * (0.5 + spets * 0.25);
-    g.beginPath(); g.moveTo(0, 0);
-    g.bezierCurveTo(len * 0.22, -bred, k1, -bred * 0.75, len, 0);
-    g.bezierCurveTo(k1, bred * 0.75, len * 0.22, bred, 0, 0);
-    g.fillStyle = farg; g.fill();
-    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * 0.22, -bred, k1, -bred * 0.75, len, 0); g.closePath();
-    g.fillStyle = halva; g.fill();
-    if (nerv > 0) { g.strokeStyle = `rgba(225,235,180,${nerv})`; g.lineWidth = Math.max(0.6, bred * 0.1); g.beginPath(); g.moveTo(len * 0.04, 0); g.lineTo(len * 0.9, 0); g.stroke(); }
-    g.restore();
-  }
-  const TX = {};
-  // kvistfotona till lövatlasen (laddas en gång; klar = båda avkodade)
-  const KVISTBILD = { klar: false, bilder: null, p: null };
-  const kvistBilder = () => KVISTBILD.p || (KVISTBILD.p = Promise.all([TEXDIR + 'grankvist.webp', TEXDIR + 'tallkvist.webp'].map(u => {
-    const b = new Image(); b.crossOrigin = 'anonymous'; b.src = u; return b.decode().then(() => b);
-  })).then(B => { KVISTBILD.bilder = B; KVISTBILD.klar = true; return true; }, e => { console.warn('kvistbilder', e); return false; }));
-  const tx = namn => TX[namn] || (TX[namn] = GEN[namn]());
-  const FJ = {}, bakaAtlas = () => null;   // (lövatlasens ombakning när kvistfotona kommer sent: här väntar bygget på fotona i stället)
-  const GEN = {
-  // ---- kopia: husritare-miljo.js rad 377–516 ----
-    bark() {
-      const n = 512, [c, g] = duk(n), r = slump(41), W3 = n / 3;
-      const vy = (y, h, fn) => { fn(y); if (y + h > n) fn(y - n); if (y < h) fn(y + n); };
-      // björk
-      g.fillStyle = '#ebe8e1'; g.fillRect(0, 0, W3, n);
-      for (let i = 0; i < 700; i++) { const x = r() * W3, y = r() * n, h = 10 + r() * 50; g.fillStyle = r() > 0.5 ? 'rgba(120,112,104,.09)' : 'rgba(255,255,255,.35)'; vy(y, h, yy => g.fillRect(x, yy, 1 + r() * 2.5, h)); }
-      for (let i = 0; i < 300; i++) { const x = r() * (W3 - 20), y = r() * n, w = 5 + r() * 24, h = 1.2 + r() * 2.4; g.fillStyle = `rgba(${26 + r() * 20 | 0},${22 + r() * 16 | 0},${20 + r() * 14 | 0},${0.55 + r() * 0.35})`; vy(y, h, yy => g.fillRect(x, yy, w, h)); }
-      for (let i = 0; i < 16; i++) {
-        const x = r() * W3, y = r() * n, rx = 8 + r() * 18, ry = 3 + r() * 6;
-        vy(y, ry * 2, yy => { g.fillStyle = 'rgba(34,28,26,.6)'; g.beginPath(); g.ellipse(x, yy, rx, ry, (r() - 0.5) * 0.3, 0, 6.283); g.fill(); });
-      }
-      for (let i = 0; i < 500; i++) { g.fillStyle = 'rgba(40,34,30,.5)'; g.fillRect(r() * W3, r() * n, 1.2, 1.2); }
-      // tall
-      // (dov gråbrun med svagt rostorange plattor: de rena rostfärgerna här gav knallröda tallstammar i ridån)
-      g.fillStyle = '#38302a'; g.fillRect(W3, 0, W3, n);
-      for (let i = 0; i < 340; i++) {
-        const x = W3 + r() * W3, y = r() * n, w = 16 + r() * 34, h = 12 + r() * 30, v = r();
-        vy(y, h, yy => {
-          g.fillStyle = `rgb(${112 + v * 40 | 0},${88 + v * 30 | 0},${70 + v * 22 | 0})`; g.beginPath(); g.ellipse(x, yy, w / 2, h / 2, (r() - 0.5) * 0.25, 0, 6.283); g.fill();
-          g.fillStyle = 'rgba(255,220,180,.14)'; g.beginPath(); g.ellipse(x - w * 0.1, yy - h * 0.15, w * 0.32, h * 0.22, 0, 0, 6.283); g.fill();
-        });
-      }
-      // gran / lövträd
-      g.fillStyle = '#5b4d40'; g.fillRect(2 * W3, 0, n - 2 * W3, n);
-      for (let i = 0; i < 2600; i++) {
-        const x = 2 * W3 + r() * W3, y = r() * n, v = r();
-        vy(y, 8, yy => { g.fillStyle = `rgba(${70 + v * 70 | 0},${60 + v * 56 | 0},${50 + v * 46 | 0},.55)`; g.beginPath(); g.ellipse(x, yy, 2 + r() * 5, 1.5 + r() * 4, 0, 0, 6.283); g.fill(); });
-      }
-      for (let i = 0; i < 60; i++) { const x = 2 * W3 + r() * W3, y = r() * n, h = 20 + r() * 70; g.fillStyle = 'rgba(30,24,20,.45)'; vy(y, h, yy => g.fillRect(x, yy, 1.5 + r() * 1.5, h)); }
-      return textur(c, 1);
-    },
-    // lövatlas: 0 björkskott (hängande), 1 lövkluster, 2 granskott (bas uppe, spets nere), 3 tallruska
-    *lovAtlasG() {
-      const [c, g] = duk(1024, 1024, true), r = slump(501);
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      const halva = () => r() > 0.5 ? `rgba(255,255,215,${0.1 + r() * 0.1})` : `rgba(10,22,0,${0.1 + r() * 0.12})`;
-      ruta(g, 0, () => {
-        const blads = [];
-        const kvist = (x0, y0, len, sway, tj, bladen) => {
-          const P = [];
-          for (let i = 0; i <= 20; i++) { const t = i / 20; P.push([x0 + sway * t * t + Math.sin(t * 3 + x0) * 5, y0 + len * t]); }
-          g.strokeStyle = '#4d3b2e';
-          for (let i = 0; i < 20; i++) { g.lineWidth = tj * (1 - i / 26); g.beginPath(); g.moveTo(P[i][0], P[i][1]); g.lineTo(P[i + 1][0], P[i + 1][1]); g.stroke(); }
-          if (!bladen) return;
-          let sida = 1;
-          for (let d = 8 + r() * 6; d < len; d += 9 + r() * 6) {
-            const t = d / len, i = Math.min(19, t * 20 | 0), p = P[i];
-            sida = -sida;
-            const l = 15 + r() * 10;
-            blads.push([p[0], p[1], Math.PI / 2 + sida * (0.45 + r() * 0.6), l, l * 0.42]);
-            if (r() < 0.06) kvist(p[0], p[1], 50 + r() * 70, sida * (30 + r() * 30), 1.2, true);
-          }
-        };
-        for (let k = 0; k < 11; k++) kvist(30 + k * 41 + r() * 22, 6 + r() * 46, 330 + r() * 160, (r() - 0.5) * 110, 2.2, true);
-        blads.sort(() => r() - 0.5).forEach(b => blad(g, b[0], b[1], b[2], b[3], b[4], hsl(70 + r() * 22, 38 + r() * 20, 26 + r() * 18), halva(), 0.85, 0.25));
-      });
-      yield; ruta(g, 1, () => {
-        // lövklunga: kvistar som grenar sig från basen och löv i små grupper längs dem (glipor mellan grupperna och
-        // en flikig kant, ingen rund skiva); inre löv mörka och blågröna, yttre ljusa och gulgröna i solen
-        const r1 = slump(1501), K = [];
-        const kvist = (x0, y0, a, l, tj, niva) => {
-          const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l, xm = (x0 + x1) / 2 + Math.cos(a + 1.57) * l * 0.08, ym = (y0 + y1) / 2 + Math.sin(a + 1.57) * l * 0.08;
-          g.strokeStyle = '#4a3b2c'; g.lineWidth = tj; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(xm, ym, x1, y1); g.stroke();
-          for (let t = 0.3; t <= 1.001; t += 0.14) { const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; if (Math.hypot(x - 256, y - 270) < 215) K.push([x, y, a, niva, t]); }   // inom rutan (ingen rak kant)
-          if (niva < 2) for (let k = 0; k < 2 + (r1() * 2 | 0); k++) { const t = 0.35 + r1() * 0.5; kvist(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, a + (r1() < 0.5 ? -1 : 1) * (0.45 + r1() * 0.4), l * (0.4 + r1() * 0.15), tj * 0.6, niva + 1); }
-        };
-        for (let k = 0; k < 5; k++) kvist(256 + (r1() - 0.5) * 20, 470, -Math.PI / 2 + (k - 2) * 0.36 + (r1() - 0.5) * 0.2, 165 + r1() * 40, 5, 0);
-        const L = [];
-        K.forEach(([x, y, a, niva, t]) => {
-          const n = niva === 2 ? 5 : 3;
-          for (let i = 0; i < n; i++) {
-            const la = a + (r1() - 0.5) * 2.4, l = 19 + r1() * 15, d = Math.min(1, Math.hypot(x - 256, y - 280) / 230);
-            L.push([x + (r1() - 0.5) * 18, y + (r1() - 0.5) * 18, la, l, l * (0.46 + r1() * 0.12), d * 0.7 + t * 0.3 + (r1() - 0.5) * 0.3]);
-          }
-        });
-        L.sort((p, q) => p[5] - q[5]);
-        L.forEach(b => { const ut = Math.max(0, Math.min(1, b[5])); blad(g, b[0], b[1], b[2], b[3], b[4], hsl(100 - ut * 12 + r1() * 8, 26 + ut * 14 + r1() * 12, 18 + ut * 20 + r1() * 7), halva(), 0.55, 0.3); });
-      });
-      yield; if (!KVISTBILD.klar) ruta(g, 2, () => {
-        const axel = t => [256 + Math.sin(t * 2.4) * 14, 10 + t * 492];
-        const bredd = t => 205 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.92)), 0.6) * (1 - 0.45 * t);
-        const hink = [[], [], [], [], [], []];
-        const farg = ['#122720', '#183026', '#1f3a2e', '#274536', '#2d4c3a', '#34563f'];   // dämpade spetsar (inga ljusa kanter som läses som blad)
-        const barr = (x, y, a, l, ny) => hink[ny ? 4 + (r() * 2 | 0) : (r() * 4 | 0)].push([x, y, x + Math.cos(a) * l, y + Math.sin(a) * l]);
-        for (let t = 0.02; t < 0.97; t += 0.035) for (const s of [-1, 1]) {
-          const [x0, y0] = axel(t + (s > 0 ? 0.017 : 0)), vinkel = Math.PI / 2 - s * 0.95, len = bredd(t) / Math.sin(0.95) * (0.8 + r() * 0.3);
-          const dx = Math.cos(vinkel), dy = Math.sin(vinkel);
-          g.strokeStyle = '#3a2c20'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + dx * len, y0 + dy * len); g.stroke();
-          for (let d = 0; d < len; d += 2.6) {
-            const x = x0 + dx * d, y = y0 + dy * d, ny = d > len * 0.72, l = 6 + r() * 5;
-            barr(x, y, vinkel + 0.95 + r() * 0.3, l, ny); barr(x, y, vinkel - 0.95 - r() * 0.3, l, ny);
-          }
-        }
-        for (let t = 0; t < 1; t += 0.006) { const [x, y] = axel(t); barr(x, y, Math.PI / 2 + 0.8, 8, false); barr(x, y, Math.PI / 2 - 0.8, 8, false); }
-        g.lineWidth = 1.7;
-        hink.forEach((h, i) => { g.strokeStyle = farg[i]; g.beginPath(); h.forEach(s => { g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); }); g.stroke(); });
-      });
-      yield; if (!KVISTBILD.klar) ruta(g, 3, () => {
-        g.strokeStyle = '#5a3e2a'; g.lineWidth = 5; g.beginPath(); g.moveTo(256, 500); g.quadraticCurveTo(240, 330, 262, 150); g.stroke();
-        const farg = ['#33463a', '#3e5343', '#4a5f4b', '#586d55', '#687c61'];
-        const tofsar = [];
-        for (let i = 0; i < 12; i++) { const a = r() * 6.283, d = 175 * Math.sqrt(r()); tofsar.push([256 + Math.cos(a) * d, 250 + Math.sin(a) * d * 0.9, r()]); }
-        tofsar.sort((a, b) => a[2] - b[2]).forEach(([x, y, v]) => {
-          g.strokeStyle = '#5a3e2a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(256, 330); g.lineTo(x, y); g.stroke();
-          const bas = Math.atan2(y - 300, x - 256), hink = [[], [], [], [], []];
-          for (let k = 0; k < 80; k++) {
-            const a = bas + (r() - 0.5) * 3.2, l = 34 + r() * 36, b = (r() - 0.5) * 12;
-            hink[Math.min(4, (v * 2 + r() * 3) | 0)].push([x, y, x + Math.cos(a) * l * 0.5 - Math.sin(a) * b, y + Math.sin(a) * l * 0.5 + Math.cos(a) * b, x + Math.cos(a) * l, y + Math.sin(a) * l]);
-          }
-          g.lineWidth = 1.6;
-          hink.forEach((h, i) => { g.strokeStyle = farg[i]; g.beginPath(); h.forEach(s => { g.moveTo(s[0], s[1]); g.quadraticCurveTo(s[2], s[3], s[4], s[5]); }); g.stroke(); });
-        });
-      });
-      // fotograferade kvistar (Poly Haven fir_tree_01 / pine_tree_01 twig, CC0; images/tex/grankvist.webp och tallkvist.webp):
-      // granskottet och tallruskan ersätts av riktiga kvistar när bilderna finns. Finns de inte än byggs atlasen med de
-      // ritade kvistarna, och när bilderna kommit ritas rutorna om, texturen byts och miljöernas impostorer bakas om.
-      const fotoKvist = g => {
-        const [gran, tall] = KVISTBILD.bilder;
-        const rita = (k, bild, sx, sy, vand, f) => {
-          // tonas på en egen duk (multiplicera, sedan alfan tillbaka ur fotot): fotots olivgröna toner mot atlasens
-          const [o, og] = duk(512);
-          og.drawImage(bild, sx, sy, 512, 512, 0, 0, 512, 512);
-          og.globalCompositeOperation = 'multiply'; og.fillStyle = `rgb(${f.map(v => Math.round(v * 255)).join(',')})`; og.fillRect(0, 0, 512, 512);
-          og.globalCompositeOperation = 'destination-in'; og.drawImage(bild, sx, sy, 512, 512, 0, 0, 512, 512);
-          const ox = (k % 2) * 512, oy = (k >> 1) * 512;
-          g.save(); g.clearRect(ox, oy, 512, 512); g.beginPath(); g.rect(ox + 6, oy + 6, 500, 500); g.clip();
-          g.translate(ox, oy + (vand ? 512 : 0)); g.scale(1, vand ? -1 : 1); g.drawImage(o, 0, 0); g.restore();
-        };
-        rita(2, gran, 0, 512, true, [0.42, 0.72, 0.9]);   // granskott (mörkt blågrönt): rutan nere till vänster (gren med sidoskott), basen uppe
-        rita(3, tall, 512, 0, false, [0.82, 1.0, 1.0]);   // tallruska: kransen (rutan uppe till höger), basen nere
-      };
-      if (KVISTBILD.klar) { yield; fotoKvist(g); yield; return yield* atlasG(c); }
-      const t = atlas(c);
-      kvistBilder().then(ok => {
-        if (!ok || TX.lovAtlas !== t) return;
-        const [c2, g2] = duk(1024, 1024, true); g2.drawImage(c, 0, 0); fotoKvist(g2); atlas(c2, 2, 2, t);   // ny duk (en läsning per duk)
-        for (const k in FJ) { const A = FJ[k] && FJ[k].atlas; if (A && A.arter) bakaAtlas(A.arter, A); }
-      });
-      return t;
-    },
+  // ======== atlasen (4 × 4 rutor, tex/vaxt-atlas.webp) ========
+  const T_LOV = 0, T_LOV2 = 1, T_HANG = 2, T_GRAN = 3, T_TALL = 4, T_BUSKE = 5, T_BLOM = 6, T_GRAS = 7, T_PRYD = 8, T_SALVIA = 9, T_KRAGE = 10, T_PLYM = 11, T_BARK = 12, T_NAVER = 13, T_STEN = 14, T_VAGG = 15;
+  // ruta + (u åt höger, w uppåt från basen) → uv (bilden laddas utan vändning: v växer nedåt)
+  const uvA = (t, u, w) => [((t & 3) + 0.008 + u * 0.984) / 4, ((t >> 2) + 1 - (0.008 + w * 0.984)) / 4];
+  let ATLAS = null;
+  const laddaAtlas = async () => {
+    const r = await fetch(TEXDIR + 'vaxt-atlas.webp?v=2'); if (!r.ok) throw new Error('vaxt-atlas ' + r.status);
+    const bm = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: 'none' });
+    const t = new THREE.Texture(bm); t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   };
-  // ---- kopia: husritare-miljo.js rad 1325–1453 ----
-  const del = () => ({ P: [], N: [], U: [], F: [], W: [], S: [], I: [] });
-  function hp(D, x, y, z, nx, ny, nz, u, v, f, w = 0, s = 0) {
-    D.P.push(x, y, z); D.N.push(nx, ny, nz); D.U.push(u, v); D.F.push(f[0], f[1], f[2]); D.W.push(w); D.S.push(s);
-    return D.P.length / 3 - 1;
-  }
-  // barkremsor i atlasen (u)
-  const UB = [0.012, 0.32], UT = [0.346, 0.654], UG = [0.68, 0.988];
-  // rör längs en polylinje [[x, y, z, radie], ...] med parallellförflyttade ringar
-  function ror(D, pts, sid, uv, vLang, farg, s = 0) {
-    const bas = D.P.length / 3, i0 = D.I.length; let len = 0, b1 = null;
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)];
-      const t = norm([q[0] - o[0], q[1] - o[1], q[2] - o[2]]);
-      if (!b1) b1 = perp(t); else { const d = dot(b1, t); b1 = norm([b1[0] - t[0] * d, b1[1] - t[1] * d, b1[2] - t[2] * d]); }
-      const b2 = cross(t, b1);
-      if (i) len += Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
-      const f = farg(p[1], i / (pts.length - 1));
-      for (let j = 0; j <= sid; j++) {
-        const a = j / sid * 6.283, ca = Math.cos(a), sa = Math.sin(a);
-        const nx = b1[0] * ca + b2[0] * sa, ny = b1[1] * ca + b2[1] * sa, nz = b1[2] * ca + b2[2] * sa;
-        hp(D, p[0] + nx * p[3], p[1] + ny * p[3], p[2] + nz * p[3], nx, ny, nz, uv[0] + (uv[1] - uv[0]) * j / sid, len / vLang, f, 0, s);
-      }
+
+  // ======== modellerna ========
+  // P läge, N normal, U uv, F färg (ljus/skugga), V: x = böjning i vinden, y = löv (fladder och genomlysning), z = blomma (≥ 1) + kortets slumptal 0–0,45 (ordningen de försvinner i)
+  const del = () => ({ P: [], N: [], U: [], F: [], V: [], I: [] });
+  const hp = (D, p, n, uv, f, v) => { D.P.push(p[0], p[1], p[2]); D.N.push(n[0], n[1], n[2]); D.U.push(uv[0], uv[1]); D.F.push(f[0], f[1], f[2]); D.V.push(v[0], v[1], v[2]); return D.P.length / 3 - 1; };
+  // ett kort: c = mitten (eller mitten av foten), upp och sid = enhetsvektorer; nf(p) normal, ff(p, w) ljus
+  function kort(D, c, upp, sid, b, h, ruta, nf, ff, v, mitt = true, flip = false) {
+    const bas = D.P.length / 3, rk = 0.01 + h2(bas, 17) * 0.44;
+    for (const [u, w] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+      const a = (u - 0.5) * b, k = (mitt ? w - 0.5 : w) * h, p = [c[0] + sid[0] * a + upp[0] * k, c[1] + sid[1] * a + upp[1] * k, c[2] + sid[2] * a + upp[2] * k];
+      hp(D, p, nf(p), uvA(ruta, flip ? 1 - u : u, w), ff(p, w), [...(typeof v === 'function' ? v(p, w) : v)].map((q, i) => (i === 2 ? q + rk : q)));
     }
-    for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < sid; j++) {
-      const a = bas + i * (sid + 1) + j, b = a + 1, c = a + sid + 1, d = c + 1;
-      D.I.push(a, b, c, b, d, c);
-    }
-    (D.R || (D.R = [])).push([i0, D.I.length, sid]);
+    D.I.push(bas, bas + 1, bas + 2, bas, bas + 2, bas + 3);
   }
-  // kort (remsa): rader [{ p, h (halv bredd-vektor), v, f, w, s }], k = atlasruta, n = normal eller n(p)
-  function kort(D, rader, k, n) {
-    const col = k % 2, row = k >> 1, m = 0.007, U = u => col * 0.5 + m + u * (0.5 - 2 * m), V = v => row * 0.5 + m + v * (0.5 - 2 * m);
+  // rör (stam, grenar): pts = [x, y, z, r]; barkrutan speglas varvet runt och längs stammen
+  function ror(D, pts, sid, ruta, ff, boj) {
     const bas = D.P.length / 3;
-    for (const R of rader) {
-      const nn = typeof n === 'function' ? n(R.p) : n;
-      for (const u of [0, 1]) {
-        const sg = u ? 1 : -1;
-        hp(D, R.p[0] + sg * R.h[0], R.p[1] + sg * R.h[1], R.p[2] + sg * R.h[2], nn[0], nn[1], nn[2], U(u), V(R.v), R.f, R.w || 0, R.s || 0);
+    pts.forEach((p, i) => {
+      const q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)], d = norm([q[0] - o[0], q[1] - o[1], q[2] - o[2]]);
+      const a1 = norm(cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), a2 = cross(d, a1), w = i & 1 ? Math.min(1, Math.hypot(q[0] - o[0], q[1] - o[1], q[2] - o[2]) / 3) : 0;
+      for (let k = 0; k <= sid; k++) {
+        const a = k / sid * 6.2832, c = Math.cos(a), s = Math.sin(a), n = [a1[0] * c + a2[0] * s, a1[1] * c + a2[1] * s, a1[2] * c + a2[2] * s], u0 = k / sid * 2, u = u0 > 1 ? 2 - u0 : u0;
+        hp(D, [p[0] + n[0] * p[3], p[1] + n[1] * p[3], p[2] + n[2] * p[3]], n, uvA(ruta, u, w), ff(p), [boj(p[1]), 0, 0]);
       }
-    }
-    const P = D.P, N = D.N;
-    for (let i = 0; i < rader.length - 1; i++) {
-      const a = bas + i * 2, b = a + 1, c = a + 2, d = a + 3;
-      const e1 = [P[c * 3] - P[a * 3], P[c * 3 + 1] - P[a * 3 + 1], P[c * 3 + 2] - P[a * 3 + 2]];
-      const e2 = [P[b * 3] - P[a * 3], P[b * 3 + 1] - P[a * 3 + 1], P[b * 3 + 2] - P[a * 3 + 2]];
-      if (dot(cross(e1, e2), [N[a * 3], N[a * 3 + 1], N[a * 3 + 2]]) >= 0) D.I.push(a, c, b, b, c, d); else D.I.push(a, b, c, b, d, c);
-    }
-  }
-  // lövkluster: ett kort vinkelrätt mot n0 (vridet slumpvis), ibland ett korsat kort till
-  function kluster(D, r, p, st, n0, kors, cell, fc, nf, sno = 0, w = 0.03) {
-    const a = perp(n0), b = cross(n0, a), v = r() * 6.283, ca = Math.cos(v), sa = Math.sin(v);
-    const ax = [a[0] * ca + b[0] * sa, a[1] * ca + b[1] * sa, a[2] * ca + b[2] * sa], bx = cross(n0, ax);
-    const fb = [fc[0] * 0.78, fc[1] * 0.8, fc[2] * 0.78];   // kortets bas mörkare (djup i kronan)
-    const plan = (u, q, s) => kort(D, [-0.5, 0.5].map(t => ({ p: [p[0] + q[0] * st * t, p[1] + q[1] * st * t, p[2] + q[2] * st * t], h: [u[0] * st / 2, u[1] * st / 2, u[2] * st / 2], v: t + 0.5, f: t < 0 ? fb : fc, w, s })), cell, nf);
-    plan(ax, bx, sno);
-    if (r() < kors) plan(n0, bx, sno * 0.35);
-  }
-
-  // Lövträd: 'lov' (lönn/ek), 'frukt' (äppelträd), 'mellan' (enklare), 'fjarr' (bara krona).
-  // Stam som delar sig i grovgrenar och kvistar, lövkluster vid kvistarna, några inne i kronan.
-  function lovVar(fro, typ) {
-    const r = slump(fro), B = del(), Lv = del();
-    const frukt = typ === 'frukt', fj = typ === 'fjarr', enkel = typ === 'mellan' || fj;
-    const H = frukt ? 5 : 10, gaffel = H * (frukt ? 0.3 : 0.36), rs = frukt ? 0.12 : 0.27;
-    const cc = [0, gaffel + (H - gaffel) * 0.5, 0], cR = frukt ? 2.3 : 3.6, cY = (H - gaffel) * 0.55;
-    const nKr = p => norm([(p[0] - cc[0]) / cR * 0.8, (p[1] - cc[1]) / cY * 0.8 + 0.3, (p[2] - cc[2]) / cR * 0.8]);
-    const ljus = p => 0.54 + 0.42 * Math.min(1.1, Math.hypot((p[0] - cc[0]) / cR, (p[1] - cc[1]) / cY, (p[2] - cc[2]) / cR)) + 0.1 * mjuk(cc[1], H, p[1]);
-    // fler och mindre lövkluster (stora kort lästes som klumpar i kronan)
-    const st0 = frukt ? 1.0 : enkel ? (fj ? 3.4 : 2.4) : 0.95;
-    const klunga = (p, mork = 1) => {
-      const n0 = norm([(p[0] - cc[0]) / cR + (r() - 0.5) * 0.9, (p[1] - cc[1]) / cY * 0.7 + 0.35 + (r() - 0.5) * 0.6, (p[2] - cc[2]) / cR + (r() - 0.5) * 0.9]);
-      const f = ljus(p) * (0.88 + r() * 0.24) * mork;
-      kluster(Lv, r, p, st0 * (0.8 + r() * 0.4), n0, enkel ? 1 : 0.5, 1, [f, f, f], nKr, 0, 0.03);
-    };
-    const spetsar = [];
-    if (!fj) {
-      const kx = (r() - 0.5) * 0.3, kz = (r() - 0.5) * 0.3;
-      // rotbas: stammen vidgas mjukt mot marken (stod som en rak påle) och är mörkare, lite grönare nertill
-      const rotbas = t => 1 + 0.85 * Math.pow(1 - Math.min(1, t / 0.22), 2.2);
-      ror(B, [0, 0.06, 0.2, 0.45, 0.72, 1].map(t => [kx * Math.sin(t * 3), gaffel * 1.12 * t - (t ? 0 : 0.1), kz * Math.sin(t * 3), rs * (1 - 0.35 * t) * rotbas(t)]), frukt ? 6 : 7, UG, 1.3,
-        y => { const k = mjuk(0, gaffel * 0.3, y); return [0.62 + 0.38 * k, 0.68 + 0.32 * k, 0.58 + 0.42 * k]; });
-      const nL = (frukt ? 4 : 5) + (r() * 2 | 0);
-      for (let k = 0; k < nL; k++) {
-        const az = k / nL * 6.283 + r() * 0.8, el = (frukt ? 28 + r() * 18 : 42 + r() * 20) * Math.PI / 180, Lb = (frukt ? 2.1 : 3.7) * (0.75 + 0.4 * r());
-        const s0 = [kx, gaffel * (0.85 + 0.3 * r()), kz], dir = [Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)], sank = (frukt ? 0.3 : 0.15) * Lb;
-        const lp = t => [s0[0] + dir[0] * Lb * t, s0[1] + dir[1] * Lb * t - sank * t * t, s0[2] + dir[2] * Lb * t];
-        ror(B, [0, 0.33, 0.66, 1].map(t => [...lp(t), rs * 0.55 * (1 - 0.8 * t)]), enkel ? 4 : 5, UG, 1.3, () => ETT);
-        spetsar.push(lp(1), lp(0.65));
-        const nS = enkel ? 2 : 4;
-        for (let j = 0; j < nS; j++) {
-          const p0 = lp(0.35 + j * 0.6 / nS + r() * 0.08), a2 = az + (r() - 0.5) * 2, e2 = el * 0.6 + (r() - 0.3) * 0.7, L2 = Lb * (0.4 + 0.25 * r());
-          const d2 = [Math.cos(a2) * Math.cos(e2), Math.sin(e2), Math.sin(a2) * Math.cos(e2)];
-          const sp = t => [p0[0] + d2[0] * L2 * t, p0[1] + d2[1] * L2 * t - L2 * 0.12 * t * t, p0[2] + d2[2] * L2 * t];
-          ror(B, [0, 0.5, 1].map(t => [...sp(t), rs * 0.2 * (1 - 0.8 * t)]), 3, UG, 1.3, () => ETT);
-          spetsar.push(sp(1), sp(0.55));
-        }
-      }
-      spetsar.forEach(p => {
-        klunga(p);
-        const extra = enkel ? 0 : (frukt ? 3 : 6) + (r() * 3 | 0), sp = frukt ? 0.9 : 1.9;
-        for (let e = 0; e < extra; e++) klunga([p[0] + (r() - 0.5) * sp, p[1] + (r() - 0.35) * sp * 0.75, p[2] + (r() - 0.5) * sp]);
-      });
-      // inre kluster: mörkare (skugga inne i kronan)
-      for (let i = 0; i < (enkel ? 4 : frukt ? 22 : 34); i++) { const a = r() * 6.283, d = r() * 0.65; klunga([cc[0] + Math.cos(a) * cR * d, cc[1] + (r() - 0.5) * cY, cc[2] + Math.sin(a) * cR * d], 0.74); }
-    } else {
-      ror(B, [[0, -0.1, 0, rs], [0, gaffel * 1.6, 0, rs * 0.5]], 4, UG, 1.3, () => ETT);
-      for (let i = 0; i < 12; i++) {
-        const a = r() * 6.283, e = (r() * 1.4 - 0.35), d = 0.7 + 0.3 * r();
-        klunga([cc[0] + Math.cos(a) * Math.cos(e) * cR * d, cc[1] + Math.sin(e) * cY * d, cc[2] + Math.sin(a) * Math.cos(e) * cR * d]);
-      }
-    }
-    return { bark: B, lov: Lv, H, spetsar, cc, cR, cY };   // spetsar: grenarnas toppar (lövklungorna i villaområdet)
-  }
-
-  // Buske: några korta stjälkar och ett tätt skal av lövkort. Höjd ~1,1 m.
-  function buskVar(fro) {
-    const r = slump(fro), B = del(), Lv = del(), H = 1.1;
-    for (let i = 0; i < 4; i++) { const a = r() * 6.283; ror(B, [[0, -0.05, 0, 0.03], [Math.cos(a) * 0.25, 0.4, Math.sin(a) * 0.25, 0.02], [Math.cos(a) * 0.45, 0.75, Math.sin(a) * 0.45, 0.01]], 3, UG, 1, () => ETT); }
-    const nf = p => norm([p[0], p[1] - 0.2, p[2]]);
-    // oregelbunden siluett: två–tre utskjutande partier och en sida som är lägre (ingen slät halvkula)
-    const f1 = r() * 6.283, f2 = r() * 6.283;
-    for (let i = 0; i < 32; i++) {
-      const a = r() * 6.283, e = r() * 1.3, inne = i > 26;
-      const d = (0.75 + 0.25 * r()) * (0.8 + 0.26 * Math.sin(a * 2 + f1) + 0.12 * Math.sin(a * 3 + f2)), dh = 0.86 + 0.2 * Math.sin(a + f2);
-      const p = [Math.cos(a) * Math.cos(e) * 0.8 * (inne ? 0.4 : d), 0.15 + Math.sin(e) * 0.85 * (inne ? 0.5 : d * dh), Math.sin(a) * Math.cos(e) * 0.8 * (inne ? 0.4 : d)];
-      const f = (0.5 + 0.47 * (p[1] / H)) * (inne ? 0.62 : 1) * (0.84 + r() * 0.3);
-      kluster(Lv, r, p, 0.62 + r() * 0.3, norm([p[0] + (r() - 0.5) * 0.6, p[1] + 0.3, p[2] + (r() - 0.5) * 0.6]), 0.3, 1, [f, f, f], nf, 0, 0.02);
-    }
-    return { bark: B, lov: Lv, H };
-  }
-  // ---- kopia: husritare-miljo.js rad 1517–1532 ----
-  const samling = () => ({ P: [], N: [], U: [], F: [], V: [], S: [], I: [] });
-  // ford: lampans tändfördröjning, läggs på glödande delar (aSno ≥ 1)
-  function lagg(Sm, D, x, y, z, s, ry, H, vk, tint = ETT, ford = 0) {
-    const c = Math.cos(ry), sn = Math.sin(ry), bas = Sm.P.length / 3, n = D.P.length / 3;
-    for (let i = 0; i < n; i++) {
-      const lx = D.P[i * 3], ly = D.P[i * 3 + 1], lz = D.P[i * 3 + 2], nx = D.N[i * 3], nz = D.N[i * 3 + 2];
-      Sm.P.push(x + (c * lx + sn * lz) * s, y + ly * s, z + (-sn * lx + c * lz) * s);
-      Sm.N.push(c * nx + sn * nz, D.N[i * 3 + 1], -sn * nx + c * nz);
-      Sm.U.push(D.U[i * 2], D.U[i * 2 + 1]);
-      Sm.F.push(D.F[i * 3] * tint[0], D.F[i * 3 + 1] * tint[1], D.F[i * 3 + 2] * tint[2]);
-      const hy = Math.max(0, ly / H);
-      Sm.V.push(x, z, vk * H * s * hy * hy, D.W[i] * s);
-      Sm.S.push(ford && D.S[i] > 0.5 ? D.S[i] + ford : D.S[i]);
-    }
-    for (const k of D.I) Sm.I.push(bas + k);
-  }
-  // ---- kopia: husritare-miljo.js rad 1542–1568 ----
-  function vegMesh(namn, delar, material, kast, tar) {
-    const L = (Array.isArray(delar) ? delar : [delar]).filter(d => d && d.I.length);
-    if (!L.length) return null;
-    let nv = 0, ni = 0;
-    L.forEach(d => { nv += d.P.length / 3; ni += d.I.length; });
-    const A = { P: new Float32Array(nv * 3), N: new Float32Array(nv * 3), U: new Float32Array(nv * 2), F: new Float32Array(nv * 3), V: new Float32Array(nv * 4), S: new Float32Array(nv) };
-    const I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), K = { P: 3, N: 3, U: 2, F: 3, V: 4, S: 1 };
-    let ov = 0, oi = 0;
-    for (const d of L) {
-      for (const k in K) A[k].set(d[k], ov * K[k]);
-      for (let j = 0; j < d.I.length; j++) I[oi + j] = d.I[j] + ov;
-      ov += d.P.length / 3; oi += d.I.length;
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(A.P, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(A.N, 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(A.U, 2));
-    g.setAttribute('color', new THREE.BufferAttribute(A.F, 3));
-    g.setAttribute('aVind', new THREE.BufferAttribute(A.V, 4));
-    g.setAttribute('aSno', new THREE.BufferAttribute(A.S, 1));
-    g.setIndex(new THREE.BufferAttribute(I, 1));
-    g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, material);
-    m.name = namn; m.castShadow = kast; m.receiveShadow = tar; m.matrixAutoUpdate = false; m.userData.egen = true;
-    if (material.userData.djup) m.customDepthMaterial = material.userData.djup;
-    return m;
-  }
-  // ---- kopia: husritare-miljo.js rad 2244–2385 ----
-  const ARTER = {};
-  const art = namn => ARTER[namn] || (ARTER[namn] = GENART[namn]());
-  const sprej = (D, p, dir, h, ls, f0, f1, s, w, cell, nf) => kort(D, [
-    { p, h, v: 0, f: f0, w: 0, s },
-    { p: [p[0] + dir[0] * ls, p[1] + dir[1] * ls, p[2] + dir[2] * ls], h, v: 1, f: f1, w, s },
-  ], cell, nf);
-  // Gran: tät, mörk blågrön kon av hängande grenvåningar; varje gren bär barrskott på båda sidor
-  function* granArtG(fro, sno) {
-    const r = slump(fro), B = del(), Lv = del(), H = 18, R0 = 0.235 * H;
-    const stam = t => [Math.sin(t * 5 + fro) * 0.06 * t, t * H, Math.cos(t * 4 + fro) * 0.05 * t];
-    ror(B, [-0.012, 0.15, 0.35, 0.55, 0.75, 0.9, 1].map(t => [...stam(t), 0.27 * Math.pow(1 - Math.max(0, t), 1.1) + 0.012]), 7, UG, 1.4, y => y < 1.5 ? [0.5, 0.47, 0.44] : [0.26, 0.24, 0.22]);   // inne i kronan: mörk stam (ljus bark lyste igenom glipor som prickar)
-    const nf = p => norm([p[0] / R0, 0.45 + 0.3 * (p[1] / H), p[2] / R0]);
-    for (let t = 0.07; t < 0.985; t += 0.022 + r() * 0.008) {
-      yield;
-      const [sx0, y0, sz0] = stam(t), Rt = R0 * Math.pow(1 - t, 0.92) * (0.82 + 0.36 * r()) + 0.25, nb = t > 0.88 ? 4 : 5 + (r() * 3 | 0);
-      for (let b = 0; b < nb; b++) {
-        const az = (b + r() * 0.7) / nb * 6.283 + t * 9.1, ca = Math.cos(az), sa = Math.sin(az), L = Rt * (0.8 + 0.3 * r());
-        const snoGren = sno && r() < 0.5;          // snön ligger i våningar: hela grenar, inte prickar överallt
-        const P = u => [sx0 + ca * L * u, y0 - L * (0.2 + 0.08 * t) * Math.sin(u * Math.PI * 0.85) + L * 0.02 * u, sz0 + sa * L * u];
-        ror(B, [0, 0.5, 1].map(u => [...P(u), (0.055 * (1 - t) + 0.012) * (1 - 0.75 * u)]), 3, UG, 1, () => [0.13, 0.115, 0.1]);   // grenar i skugga under barren: mörka, annars ljusa prickar genom gliporna
-        const steg = 0.24 / Math.max(0.6, L);
-        for (let u = 0.15; u <= 1.001; u += steg * (0.85 + 0.3 * r())) {
-          const p = P(Math.min(1, u)), q = P(Math.min(1, u + 0.05)), dx = q[0] - p[0], dz = q[2] - p[2], dl = Math.hypot(dx, dz) || 1, ut = [dx / dl, dz / dl];
-          // tre skott per nod: ett åt varje sida och ett som hänger rakt ner (gardiner under grenen)
-          for (const sd of (u > 0.95 ? [0] : [-1, 1, 2])) {
-            const vin = sd === 2 ? (r() - 0.5) * 0.6 : sd * (0.75 + r() * 0.35), cv = Math.cos(vin), sv = Math.sin(vin), ned = sd === 2 ? 0.25 : 1;
-            const dir = norm([(ut[0] * cv - ut[1] * sv) * ned, -0.32 - r() * 0.25 + (sd ? 0 : 0.2) - (sd === 2 ? 0.9 : 0), (ut[0] * sv + ut[1] * cv) * ned]);
-            const ls = (0.32 + 0.36 * (1 - u * 0.4)) * Math.min(1, 0.5 + L / 3) * (0.8 + 0.4 * r()) * (sd === 2 ? 0.8 : 1), bw = ls * 0.4;
-            const roll = (r() - 0.5) * 1.3, hz = norm(cross(dir, [0, 1, 0])), hv = cross(hz, dir), cr = Math.cos(roll), sr = Math.sin(roll);
-            const hn = [hz[0] * cr + hv[0] * sr, hz[1] * cr + hv[1] * sr, hz[2] * cr + hv[2] * sr], h = [hn[0] * bw, hn[1] * bw, hn[2] * bw];
-            const q2 = Math.hypot(p[0], p[2]) / (Rt + 0.3), ao = (0.36 + 0.64 * mjuk(0.05, 0.95, q2)) * (0.8 + 0.3 * t) * (0.9 + 0.2 * r());
-            // snö på hela skott som vänder ovansidan upp (sammanhängande fläckar), inte på hängande skott
-            const s = snoGren && sd !== 2 && u > 0.25 && Math.abs(cross(hn, dir)[1]) > 0.5 && r() < 0.8 ? 0.85 : 0;
-            sprej(Lv, p, dir, h, ls, [ao * 0.78, ao * 0.8, ao * 0.8], [ao * 1.05, ao * 1.05, ao * 1.05], s, 0.008, 2, nf);
-          }
-        }
-      }
-    }
-    for (let k = 0; k < 4; k++) {                 // spetsig topp: korta skott rakt upp
-      const a = k * 1.571 + r() * 0.4, h = [Math.cos(a) * 0.16, 0, Math.sin(a) * 0.16], p = [stam(1)[0], H + 0.35, stam(1)[2]];
-      sprej(Lv, p, [0, -1, 0], h, 1.1, [0.9, 0.9, 0.9], [0.8, 0.8, 0.8], sno ? 0.4 : 0, 0.01, 2, nf);
-    }
-    return { bark: B, lov: Lv, H };
-  }
-  // Tall: hög stam, gråbrun nertill och orangebrun upptill, platt oregelbunden krona av barrtofsar
-  function tallArt(fro, sno) {
-    const r = slump(fro), B = del(), Lv = del(), H = 20, R = 0.22 * H, cc = [0, 0.8 * H, 0];
-    // krokig stam (skärgårdstall): två svängar, och kronan i flera oregelbundna våningar från halva höjden
-    // (rotpunkten ligger vid t < 0: negativ bas i pow gav NaN och tallarna försvann)
-    const stam = t => { const b = Math.pow(Math.max(0, t), 1.5); return [Math.sin(fro) * 1.5 * b + Math.sin(t * 8.3 + fro * 2) * 0.28 * t, t * H, Math.cos(fro * 1.3) * 1.1 * b + Math.cos(t * 7.1 + fro) * 0.22 * t]; };   // tydlig böj och ett par knyckar
-    // barken: gråbrun skorpbark nertill, dov rostorange spegelbark upptill (förr ×1,3 i rött: knallröda stammar)
-    const farg = y => { const t = y / H; return lerp3([0.6, 0.6, 0.6], [0.62, 0.6, 0.62], mjuk(0.35, 0.65, t)); };   // (barktexturens tallremsa är redan rödbrun: ingen extra röd ton)
-    // avsmalning: bred rotfot, smalnar snabbt nertill och sedan jämnt upp mot toppen
-    ror(B, [-0.01, 0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 0.97].map(t => [...stam(t), 0.36 * Math.pow(1 - t, 1.25) * (1 + 0.5 * Math.pow(1 - Math.min(1, t / 0.08), 2)) + 0.025]), 7, UT, 1.6, farg);
-    const nf = p => norm([(p[0] - cc[0]) / R, (p[1] - cc[1]) / (0.2 * H) * 0.5 + 0.55, (p[2] - cc[2]) / R]);
-    // Kronan som i husritare-sjo.js (holmtallen): en sammanhängande, flack paraplymassa av överlappande barrklumpar
-    // runt kronans mitt, korta grova grenar som slutar inne i klumparna – inga runda moln på långa kala grenar
-    if (!sno) {
-      const kb = 0.42, top = stam(0.97), CCm = stam(0.75), KRx = 0.21 * H, KRy = 0.21 * H;
-      const nfK = p => norm([(p[0] - CCm[0]) / KRx, (p[1] - CCm[1]) / KRy * 0.8 + 0.35, (p[2] - CCm[2]) / KRx]);
-      for (let k = 0, nk = 26; k < nk; k++) {
-        const fi = k * 2.399 + r() * 0.7, uy = Math.max(-0.55, Math.min(0.9, -0.5 + 1.4 * (k + r()) / nk)), rh = Math.sqrt(1 - uy * uy), rad = 0.4 + r() * 0.6;
-        const c = [CCm[0] + Math.cos(fi) * rh * rad * KRx, CCm[1] + uy * rad * KRy, CCm[2] + Math.sin(fi) * rh * rad * KRx], st = KRx * (0.3 + r() * 0.12);
-        const t = Math.max(kb, Math.min(0.96, (c[1] - st * 0.6) / H)), bp = stam(t), e = lerp3(bp, c, 0.72);
-        ror(B, [[...bp, 0.12 * (1.1 - t)], [...e, 0.03]], 4, UT, 1, y => farg(y).map(v => v * 0.45));
-        // klumpen: 12 korsade kort i blandade riktningar; mörk inuti och undertill, ljus ytterst och i toppen
-        for (let q = 0; q < 12; q++) {
-          const a = r() * 6.283, cy = r() * 1.7 - 0.75, rr = 0.35 + 0.65 * Math.sqrt(r()), ch = Math.sqrt(Math.max(0, 1 - cy * cy));
-          const p = [c[0] + Math.cos(a) * ch * rr * st, c[1] + cy * rr * st * 0.6, c[2] + Math.sin(a) * ch * rr * st];
-          const ut = Math.hypot((p[0] - CCm[0]) / KRx, (p[1] - CCm[1]) / KRy, (p[2] - CCm[2]) / KRx), ao = (0.32 + 0.68 * mjuk(0.2, 1, ut)) * (0.6 + 0.4 * mjuk(-0.8, 0.8, (p[1] - c[1]) / st)) * (0.9 + 0.2 * r());
-          const n0 = norm([Math.cos(a) * 0.6 + (r() - 0.5) * 0.8, 0.5 + cy * 0.4 + r() * 0.4, Math.sin(a) * 0.6 + (r() - 0.5) * 0.8]);
-          kluster(Lv, r, p, st * (0.5 + 0.3 * r()), n0, 0.7, 3, [ao * 0.9, ao, ao * 0.95], nfK, 0, 0.012);
-        }
-      }
-      return { bark: B, lov: Lv, H };
-    }
-    const klump = (p, st) => {
-      const q = Math.hypot(p[0], p[2]) / R, ao = (0.45 + 0.55 * mjuk(0.1, 1, q)) * (0.8 + 0.25 * mjuk(0.6 * H, H, p[1])) * (0.9 + 0.2 * r());
-      // tofsarna i volym: varje klump får både liggande och stående korsade kort (k ≥ 4: stående, normal nästan vågrät),
-      // så att kronan aldrig visar tunna skivor från sidan (syntes i impostorbilderna som utklippta platta kort)
-      for (let k = 0; k < 6; k++) {
-        const pk = [p[0] + (r() - 0.5) * st * 0.75, p[1] + (r() - 0.5) * st * 0.3, p[2] + (r() - 0.5) * st * 0.75];
-        const nk0 = k < 4 ? norm([(r() - 0.5) * 1.8, 0.7, (r() - 0.5) * 1.8]) : norm([Math.cos(k * 1.9 + r()), 0.15, Math.sin(k * 1.9 + r())]);
-        kluster(Lv, r, pk, st * (0.75 + 0.4 * r()), nk0, 1, 3, [ao, ao, ao], nf, sno && r() < 0.6 ? 0.85 : 0, 0.012);
-      }
-    };
-    const nG = 15 + (r() * 5 | 0);
-    for (let g = 0; g < nG; g++) {
-      const t = 0.48 + 0.48 * (g + r() * 0.8) / nG, s0 = stam(t), az = g * 2.4 + r() * 1.2, el = 0.12 + r() * 0.45, L = (1.4 + 3.8 * (1 - (t - 0.48) / 0.48)) * (0.65 + 0.6 * r());
-      const d = [Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)];
-      const P = u => [s0[0] + d[0] * L * u, s0[1] + d[1] * L * u - 0.15 * L * u * u, s0[2] + d[2] * L * u];
-      ror(B, [0, 0.5, 1].map(u => [...P(u), 0.09 * (1 - 0.7 * u) * (1.2 - t) + 0.01]), 4, UT, 1, y => farg(y).map(v => v * 0.5));
-      klump(P(1), 2.0);
-      const nk = 2 + (r() * 3 | 0);
-      for (let k = 0; k < nk; k++) {
-        const p = P(0.45 + r() * 0.5), a2 = az + (r() - 0.5) * 2.2, L2 = 0.6 + r() * 1.4;
-        const p2 = [p[0] + Math.cos(a2) * L2, p[1] + 0.2 + r() * 0.6, p[2] + Math.sin(a2) * L2];
-        ror(B, [[...p, 0.04], [...p2, 0.015]], 3, UT, 1, y => farg(y).map(v => v * 0.4));
-        klump(p2, 1.4);
-      }
-    }
-    klump(stam(0.98), 1.5);
-    return { bark: B, lov: Lv, H };
-  }
-  // Björk: vit näver med lenticeller (barktexturen) och mörk sprickig bas, 2–3 ledare, grenar som
-  // bågnar nedåt med hängande fina kvistar; luftig gulgrön krona. kal = vinter: samma kvistar som ett
-  // lila-brunt kvistdis.
-  function bjorkArt(fro, kal) {
-    const r = slump(fro), B = del(), Lv = del(), H = 15, lut = (r() - 0.5) * 0.6, yF = H * (0.33 + r() * 0.07);
-    const cc = [lut, 0.66 * H, 0], R = 0.27 * H, Ry = 0.32 * H;
-    const stamF = y => { const k = mjuk(0.5, 2.6, y); return [0.32 + 0.68 * k, 0.29 + 0.68 * k, 0.28 + 0.66 * k]; };
-    const nf = p => norm([(p[0] - cc[0]) / R, (p[1] - cc[1]) / Ry * 0.7 + 0.3, (p[2] - cc[2]) / R]);
-    ror(B, [-0.02, 0.25, 0.5, 0.75, 1].map(t => [lut * t * t, t * yF, 0, 0.2 - 0.09 * t]), 7, UB, 1.2, stamF);
-    const ledare = [], nL = 2 + (r() < 0.45 ? 1 : 0);
-    for (let k = 0; k < nL; k++) {
-      const e = [lut * 1.3 + (k - (nL - 1) / 2) * 1.2 + (r() - 0.5) * 0.6, H * (0.9 + r() * 0.1), (r() - 0.5) * 1.2];
-      const pts = [0, 0.25, 0.5, 0.75, 1].map(t => [lut + (e[0] - lut) * t + Math.sin(t * 3 + k) * 0.25, yF + (e[1] - yF) * t, e[2] * t, (0.1 - k * 0.015) * (1 - 0.75 * t) + 0.012]);
-      ror(B, pts, 5, UB, 1.2, stamF); ledare.push(pts);
-    }
-    const tint = kal ? [0.5, 0.37, 0.39] : [0.92, 0.97, 0.82];
-    const kvist = (p, ut, u) => {
-      // smala, hängande skott (breda kort lästes som ljusgröna block nära kameran)
-      const hl = (0.8 + r() * 1.3) * (0.6 + 0.5 * u), bw = 0.23 + r() * 0.14, q = Math.hypot((p[0] - cc[0]) / R, (p[1] - cc[1]) / Ry, (p[2] - cc[2]) / R);
-      const ao = (0.4 + 0.6 * mjuk(0.15, 1, q)) * (0.85 + 0.3 * r()), sv = [(r() - 0.5) * 0.3 + ut[0] * 0.2, -hl, (r() - 0.5) * 0.3 + ut[2] * 0.2];
-      const dl = Math.hypot(...sv), dir = [sv[0] / dl, sv[1] / dl, sv[2] / dl];
-      for (const vr of [0, 1.571]) {
-        const a = Math.atan2(ut[2], ut[0]) + 1.571 + vr + (r() - 0.5) * 0.5, h = [Math.cos(a) * bw, 0, Math.sin(a) * bw];
-        const f0 = [tint[0] * ao * 0.8, tint[1] * ao * 0.8, tint[2] * ao * 0.8], f1 = [tint[0] * ao, tint[1] * ao, tint[2] * ao];
-        sprej(Lv, p, dir, h, dl, f0, f1, kal ? 0.12 : 0, 0.03, 0, nf);
-      }
-    };
-    const grenar = [];
-    ledare.forEach(pts => { for (let i = 1; i < pts.length; i++) for (let k = 0; k < 6; k++) if (r() < 0.8) { const t = r(), a = pts[i - 1], b = pts[i]; grenar.push(lerp3(a, b, t)); } });
-    for (let y = yF * 0.62; y < yF; y += 0.45) grenar.push([lut * (y / yF) ** 2, y, 0]);
-    grenar.forEach(p0 => {
-      const az = r() * 6.283, el = 0.7 + r() * 0.45, f = (p0[1] - yF) / (H - yF), L = (1.9 + r() * 2.5) * (1 - 0.45 * Math.max(0, f));
-      const dh = [Math.cos(az), 0, Math.sin(az)];
-      const P = u => [p0[0] + dh[0] * L * u * Math.cos(el) * 1.25, p0[1] + L * Math.sin(el) * u - L * 0.75 * u * u, p0[2] + dh[2] * L * u * Math.cos(el) * 1.25];
-      ror(B, [0, 0.5, 1].map(u => [...P(u), 0.045 * (1 - 0.8 * u) + 0.006]), 3, UB, 1, () => [0.5, 0.45, 0.43]);
-      for (let u = 0.25; u <= 1.001; u += 0.09 + r() * 0.05) kvist(P(Math.min(1, u)), dh, u);
     });
-    return { bark: B, lov: Lv, H };
+    for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < sid; k++) { const a = bas + i * (sid + 1) + k, b = a + sid + 1; D.I.push(a, b, a + 1, b, b + 1, a + 1); }
   }
-  // ---- kopia: husritare-miljo.js rad 2400–2437 ----
-  function bakMat(map, alfa, U) {
-    return new THREE.ShaderMaterial({
-      uniforms: { map: { value: map }, uMode: U.uMode, uSno: U.uSno },
-      // förmultiplicerad alfa: kanter och mipnivåer blandas aldrig med bakgrundens färg eller normal
-      // (det gav salt-och-peppar och ljusa kanter); vid samplingen delas med α
-      side: THREE.DoubleSide, transparent: alfa, blending: alfa ? THREE.CustomBlending : THREE.NoBlending,
-      blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: `attribute vec3 color;
-        attribute float aSno;
-        varying vec2 vUv; varying vec3 vN; varying vec3 vC; varying float vS; varying vec3 vP;
-        void main() {
-          vUv = uv; vC = color; vS = aSno; vN = normalize( normalMatrix * normal );
-          vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vP = mv.xyz;
-          gl_Position = projectionMatrix * mv;
-        }`,
-      fragmentShader: `uniform sampler2D map; uniform float uMode; uniform float uSno;
-        varying vec2 vUv; varying vec3 vN; varying vec3 vC; varying float vS; varying vec3 vP;
-        void main() {
-          ${alfa ? `vec2 dd = fwidth( vUv ) * 1024.0;
-          vec4 t = textureLod( map, vUv, clamp( log2( max( max( dd.x, dd.y ), 1e-4 ) ), 0.0, 3.0 ) );
-          t.a *= 1.0 + max( log2( max( max( dd.x, dd.y ), 1e-4 ) ), 0.0 ) * 0.55;
-          if ( t.a < 0.22 ) discard;
-          float al = smoothstep( 0.22, 0.7, t.a );` : 'vec4 t = texture2D( map, vUv ); float al = 1.0;'}
-          if ( uMode > 0.5 ) { gl_FragColor = vec4( ( normalize( vN ) * 0.5 + 0.5 ) * al, al ); return; }
-          vec3 c = t.rgb * vC;
-          if ( uSno > 0.0 && vS > 0.0 ) {
-            vec3 fn = normalize( cross( dFdx( vP ), dFdy( vP ) ) );
-            vec3 up = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
-            // snö bara på tydliga ovansidor, i fläckar (grov brusruta per kort), undersidorna förblir mörka
-            float nz = fract( sin( dot( floor( vUv * 16.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-            // hela kortets synliga ovansida blir vit (en fläck per skott); undersidan förblir grön
-            float sn = uSno * step( 0.5, vS ) * smoothstep( -0.05, 0.3, dot( fn, up ) );
-            c = mix( c, vec3( 0.86, 0.9, 0.95 ) * ( 0.9 + 0.1 * nz ), sn );
-          }
-          gl_FragColor = vec4( c * al, al );
-        }`,
-    });
-  }
-  // atlasen: 8 vinklar × en rad per art (FW × FH per bild)
-  const FW = 192, FH = 384, IMP_B = 8 * FW; let IMP_H = FH;
-  // ---- kopia: husritare-miljo.js rad 2442–2519 ----
-  function* bakaAtlasG(arter, mal = null) {
-    const t0 = performance.now();
-    // Varje bild bakas i dubbel upplösning till en liten ruta (med djupbuffert) och krymps sedan in i
-    // atlasen med linjärt filter = 2 × 2 kantutjämning. Förr bakades rakt i atlasen utan utjämning:
-    // barrkortens trappstegskanter förstorades till pixliga, randiga granar nära kameran.
-    const SS = 2;
-    const ny = srgb => {
-      const rt = new THREE.WebGLRenderTarget(FW * SS, FH * SS, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
-      if (srgb) rt.texture.colorSpace = THREE.SRGBColorSpace;
-      return rt;
-    };
-    // atlasen: utan djup, med mipnivåer (de räknas en gång när allt är inkopierat)
-    const slutmal = srgb => {
-      const ut = new THREE.WebGLRenderTarget(IMP_B, IMP_H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
-      if (srgb) ut.texture.colorSpace = THREE.SRGBColorSpace;
-      ut.texture.anisotropy = ANISO;
-      return ut;
-    };
-    const rtF = ny(true), rtN = ny(false), utF = mal ? mal.rtF : slutmal(true), utN = mal ? mal.rtN : slutmal(false), U = { uMode: { value: 0 }, uSno: { value: 0 } };
-    const kopMat = new THREE.ShaderMaterial({
-      uniforms: { t: { value: null } }, depthTest: false, depthWrite: false,
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
-      fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main() { gl_FragColor = texture2D( t, vUv ); }',
-    });
-    const kopNat = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), kopMat); kopNat.frustumCulled = false;
-    const kopScen = new THREE.Scene(); kopScen.add(kopNat);
-    const scen = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 200);
-    const mB = bakMat(tx('bark'), false, U), mL = bakMat(tx('lovAtlas'), true, U), box = [], noll = new THREE.Color(0, 0, 0);
-    let mBF = null, mLF = null;
-    const fore = { rt: renderer.getRenderTarget(), c: renderer.getClearColor(new THREE.Color()), a: renderer.getClearAlpha(), auto: renderer.autoClear };
-    renderer.autoClear = false;
-    // atlasmålen skapas och töms (med mipnivåer påslagna, så att de finns), sedan kopieras rutorna in en i taget
-    [utF, utN].forEach(ut => { renderer.setRenderTarget(ut); renderer.setClearColor(noll, 0); renderer.clear(true, false, false); ut.texture.generateMipmaps = false; ut.scissorTest = true; });
-    const lamna = () => { renderer.setRenderTarget(fore.rt); renderer.setClearColor(fore.c, fore.a); renderer.autoClear = fore.auto; };
-    for (let rad = 0; rad < arter.length; rad++) {
-      const namn = arter[rad];
-      lamna(); yield; renderer.autoClear = false;
-      const A = fotoVar(art(namn), namn), sb = samling(), sl = samling(), fo = !!A.foto;
-      lagg(sb, A.bark, 0, 0, 0, 1, 0, A.H, 0); lagg(sl, A.lov, 0, 0, 0, 1, 0, A.H, 0);
-      let wx = 0, top = 0;
-      [sb, sl].forEach(S => { for (let i = 0; i < S.P.length; i += 3) { wx = Math.max(wx, Math.hypot(S.P[i], S.P[i + 2])); top = Math.max(top, S.P[i + 1]); } });
-      const Wb = Math.max(2 * wx * 1.12, top * 1.12 / 2), Hb = 2 * Wb, y0 = -0.05 * top;
-      box.push(new THREE.Vector4(Wb / top, Hb / top, y0 / top, 0));
-      const nat = [vegMesh('b', sb, fo ? (mBF || (mBF = bakMat(FLOV.bark, false, U))) : mB, false, false), vegMesh('l', sl, fo ? (mLF || (mLF = bakMat(FLOV.lov, true, U))) : mL, false, false)].filter(Boolean);
-      nat.forEach(m => scen.add(m));
-      if (rad === 0 && renderer.compileAsync) { lamna(); yield renderer.compileAsync(scen, cam).catch(() => 0); renderer.autoClear = false; }
-      cam.left = -Wb / 2; cam.right = Wb / 2; cam.bottom = y0; cam.top = y0 + Hb; cam.updateProjectionMatrix();
-      U.uSno.value = namn === 'bjorkKal' ? 0.6 : /Sno$/.test(namn) ? 1 : 0;
-      for (let k = 0; k < 8; k++) {
-        if (k) { lamna(); yield; renderer.autoClear = false; }
-        const a = k / 8 * Math.PI * 2;
-        cam.position.set(Math.sin(a) * 80, 0, Math.cos(a) * 80); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
-        for (const [rt, ut, mode] of [[rtF, utF, 0], [rtN, utN, 1]]) {
-          U.uMode.value = mode;
-          renderer.setRenderTarget(rt); renderer.setClearColor(noll, 0); renderer.clear(true, true, false);
-          renderer.render(scen, cam);
-          ut.viewport.set(k * FW, rad * FH, FW, FH); ut.scissor.set(k * FW, rad * FH, FW, FH);
-          kopMat.uniforms.t.value = rt.texture;
-          renderer.setRenderTarget(ut); renderer.render(kopScen, cam);
-        }
-      }
-      nat.forEach(m => { scen.remove(m); m.geometry.dispose(); });
+  // mörk, sluten kärna (klot av lövväggsrutan): inget ljus rakt igenom kronan, och korten slipper ligga så tätt
+  function klot(D, c, r, f, boj, sx = 8, sy = 4, ruta = T_VAGG) {
+    const bas = D.P.length / 3;
+    for (let j = 0; j <= sy; j++) for (let i = 0; i <= sx; i++) {
+      const a = i / sx * 6.2832, e = (j / sy - 0.5) * Math.PI, n = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], u = i / sx * 2, g = f * (0.75 + 0.35 * (n[1] * 0.5 + 0.5));
+      hp(D, [c[0] + n[0] * r[0], c[1] + n[1] * r[1], c[2] + n[2] * r[0]], n, uvA(ruta, u > 1 ? 2 - u : u, j / sy), [g, g, g], [boj(c[1]), 0.35, 0]);
     }
-    lamna(); yield; renderer.autoClear = false;
-    // mipnivåerna räknas en gång: en tom ritning mot målet räcker (three räknar dem efter varje ritning
-    // när generateMipmaps är på – under inkopieringen var det avstängt, annars 128 omräkningar)
-    kopNat.visible = false;
-    [utF, utN].forEach(ut => {
-      ut.scissorTest = false; ut.viewport.set(0, 0, IMP_B, IMP_H); ut.scissor.set(0, 0, IMP_B, IMP_H); ut.texture.generateMipmaps = true;
-      renderer.setRenderTarget(ut); renderer.render(kopScen, cam);
-    });
-    renderer.setRenderTarget(fore.rt); renderer.setClearColor(fore.c, fore.a); renderer.autoClear = fore.auto;
-    rtF.dispose(); rtN.dispose(); kopNat.geometry.dispose(); kopMat.dispose();
-    mB.dispose(); mL.dispose(); if (mBF) mBF.dispose(); if (mLF) mLF.dispose();
-    const ms = Math.round(performance.now() - t0);
-    if (mal) { mal.box.splice(0, mal.box.length, ...box); mal.ms = ms; return mal; }
-    return { rtF: utF, rtN: utN, box, ms, arter };
+    for (let j = 0; j < sy; j++) for (let i = 0; i < sx; i++) { const a = bas + j * (sx + 1) + i, b = a + sx + 1; if (j) D.I.push(a, b, a + 1); if (j < sy - 1) D.I.push(a + 1, b, b + 1); }
+  }
+  const riktning = r => { const z = r() * 2 - 1, a = r() * 6.2832, q = Math.sqrt(1 - z * z); return [q * Math.cos(a), z, q * Math.sin(a)]; };
+  // två enhetsvektorer i kortets plan: normal ≈ ut (lutad slumpvis), upp så nära 'mot' som möjligt, vriden lite
+  function plan(r, ut, lut, mot, vrid) {
+    const s = riktning(r), n = norm([ut[0] + s[0] * lut, ut[1] + s[1] * lut, ut[2] + s[2] * lut]);
+    let sid = cross(mot, n); if (Math.hypot(...sid) < 0.05) sid = cross([1, 0, 0.2], n); sid = norm(sid);
+    const up = cross(n, sid), a = (r() - 0.5) * vrid, c = Math.cos(a), q = Math.sin(a);
+    return [[up[0] * c + sid[0] * q, up[1] * c + sid[1] * q, up[2] * c + sid[2] * q], [sid[0] * c - up[0] * q, sid[1] * c - up[1] * q, sid[2] * c - up[2] * q]];
   }
 
-  // ======== slut på kopiorna ========
-
-  const korG = g => { let st; while (!(st = g.next()).done); return st.value; };
-  // atlas() som generator: en ruta per steg (samma kantblödning som Bygg onlines atlas)
-  function* atlasG(c, kol = 2, rad = 2) {
-    const n = c.width, m = c.height, d = c.getContext('2d').getImageData(0, 0, n, m).data, hx = n / kol, hy = m / rad;
-    yield;
-    for (let k = 0; k < kol * rad; k++) {
-      const x0 = (k % kol) * hx, y0 = Math.floor(k / kol) * hy; let R = 0, G = 0, B = 0, A = 0;
-      for (let y = y0; y < y0 + hy; y += 2) for (let x = x0; x < x0 + hx; x += 2) { const i = (y * n + x) * 4; if (d[i + 3] > 160) { R += d[i]; G += d[i + 1]; B += d[i + 2]; A++; } }
-      if (!A) continue; R /= A; G /= A; B /= A;
-      for (let y = y0; y < y0 + hy; y++) for (let x = x0; x < x0 + hx; x++) { const i = (y * n + x) * 4; const al = d[i + 3]; if (al < 210) { const q = al < 40 ? 0 : (al - 40) / 170; d[i] = R + (d[i] - R) * q; d[i + 1] = G + (d[i + 1] - G) * q; d[i + 2] = B + (d[i + 2] - B) * q; } }
-      yield;
+  // lövträd och tall: o = mått (se ART); g = andel kort (1 full, ~0,3 gles)
+  function lovtrad(o, fro, g) {
+    const r = slump(fro), D = del(), boj = y => Math.pow(klamp(y / o.H, 0, 1.1), 1.6) * 0.1 * (o.vek || 1);
+    // loberna: jämnt på kronans ellipsoid (gyllene vinkeln) med slump, plus en i mitten och en i toppen
+    const L = [{ c: [0, o.yc, 0], r: [o.R * 0.62, o.Ry * 0.62] }, { c: [(r() - 0.5) * o.R * 0.25, o.yc + o.Ry * 0.6, (r() - 0.5) * o.R * 0.25], r: [o.R * o.lr * 0.95, o.Ry * o.lr * 0.95] }];
+    for (let i = 0; i < o.lober; i++) {
+      const y = 0.78 - 1.5 * (i + 0.5) / o.lober, a = i * 2.39996 + (r() - 0.5) * 0.7, q = Math.sqrt(Math.max(0, 1 - y * y)), k = 0.6 + r() * 0.2, s = 0.8 + r() * 0.4, smal = o.form ? o.form(y) : 1;
+      L.push({ c: [Math.cos(a) * q * o.R * k * smal, o.yc + y * o.Ry * k * 1.05, Math.sin(a) * q * o.R * k * smal], r: [o.R * o.lr * s, o.Ry * o.lr * s * 0.92] });
     }
-    const t = new THREE.DataTexture(new Uint8Array(d.buffer), n, m, THREE.RGBAFormat);
-    t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.generateMipmaps = true; t.anisotropy = ANISO; t.needsUpdate = true;
-    return t;
-  }
-
-  // lövatlasen färdigbakad (tex/vaxt-lovatlas-rgb.png + -a.png, ritade med Bygg onlines kod och kvistfotona):
-  // färg och alfa i var sin fil, så att kantblödningen i de genomskinliga texlarna finns kvar (ingen förmultiplicering)
-  function* bakadAtlasG() {
-    if (FORCE_RITA) return null;
-    const v = '?v=1';
-    // helst en RGBA-fil som ImageBitmap: avkodningen sker utanför huvudtråden och färgen under alfa 0 finns kvar
-    if (typeof createImageBitmap === 'function') {
-      const bm = yield fetch(TEXDIR + 'vaxt-lovatlas.png' + v).then(r => (r.ok ? r.blob() : Promise.reject(r.status)))
-        .then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: 'none' })).catch(() => null);
-      if (bm) {
-        const t = new THREE.Texture(bm);
-        t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = THREE.SRGBColorSpace;
-        t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = ANISO; t.needsUpdate = true;
-        return t;
+    const ljus = p => {   // självskuggning: inne i kronan och på undersidan mörkt, ytterst och upptill ljust
+      const q = Math.hypot(p[0] / o.R, (p[1] - o.yc) / o.Ry, p[2] / o.R), h = (p[1] - o.yc) / o.Ry;
+      return (0.34 + 0.66 * mjuk(0.35, 1.0, q)) * (0.6 + 0.44 * mjuk(-0.95, 0.55, h));
+    };
+    const krn = p => norm([p[0] / o.R, (p[1] - o.yc) / o.Ry + 0.12, p[2] / o.R]);
+    // stam och grenar
+    const lut = (r() - 0.5) * 0.25, top = Math.min(o.yc + o.Ry * 0.35, o.H * 0.8), st = t => [Math.sin(t * 2.6 + fro) * lut * t, t * top, Math.cos(t * 2.1 + fro) * lut * t], gl = g < 0.6;
+    const barkF = p => { const f = (p[1] > o.yc - o.Ry * 0.75 ? 0.62 : 1) * (o.barkton || 1) * (0.6 + 0.4 * mjuk(0, 0.6, p[1])); return [f, f, f]; };
+    const n0 = o.stammar || 1;
+    for (let k = 0; k < n0; k++) {
+      const a = k / n0 * 6.28 + r(), u = n0 > 1 ? 0.5 : 0, rr = o.stamr * (n0 > 1 ? 0.62 : 1);
+      ror(D, (gl ? [-0.03, 0.35, 1] : [-0.03, 0.03, 0.12, 0.35, 0.65, 1]).map(t => { const p = st(Math.max(t, 0)), v = u * (t * t * 1.4 + 0.12); return [p[0] + Math.cos(a) * v, t * top, p[2] + Math.sin(a) * v, rr * (1 + 0.75 * Math.pow(1 - klamp(t * 9, 0, 1), 2)) * (1 - 0.72 * klamp(t, 0, 1))]; }), gl ? 6 : 8, o.bark, barkF, boj);
+    }
+    if (!gl && n0 === 1) for (let i = 0; i < Math.min(6, o.lober); i++) {
+      const l = L[2 + i * 2 % o.lober], p0 = st(klamp((l.c[1] - o.Ry * 0.75) / top, 0.35, 0.85)), p1 = l.c;
+      ror(D, [[...p0, o.stamr * 0.36], [p0[0] * 0.45 + p1[0] * 0.55, p0[1] * 0.4 + p1[1] * 0.6, p0[2] * 0.45 + p1[2] * 0.55, o.stamr * 0.22], [...p1, o.stamr * 0.07]], 4, o.bark, barkF, boj);
+    }
+    if (o.karna) for (const l of L) klot(D, l.c, [l.r[0] * o.karna, l.r[1] * o.karna], o.karnf * (0.55 + 0.45 * ljus([l.c[0] * 1.35, l.c[1], l.c[2] * 1.35])), boj, gl ? 6 : 8, gl ? 3 : 4);
+    // lövkorten: på lobernas yta, inte djupt inne i en annan lob
+    const antal = Math.round(o.kort * g), sk = Math.pow(g, -0.4), ytor = L.map(l => l.r[0] * (l.r[0] + l.r[1])), sum = ytor.reduce((a, b) => a + b, 0);
+    for (let i = 0, j = 0; i < antal && j < antal * 6; j++) {
+      let q = r() * sum, k = 0; while (q > ytor[k] && k < L.length - 1) q -= ytor[k++];
+      const l = L[k], d = riktning(r); if (d[1] < -0.75 && r() < 0.6) continue;
+      const e = 0.8 + r() * 0.26, p = [l.c[0] + d[0] * l.r[0] * e, l.c[1] + d[1] * l.r[1] * e, l.c[2] + d[2] * l.r[0] * e];
+      if (L.some(m => m !== l && Math.hypot((p[0] - m.c[0]) / m.r[0], (p[1] - m.c[1]) / m.r[1], (p[2] - m.c[2]) / m.r[0]) < 0.72)) continue;
+      i++;
+      const hang = o.hang && r() < o.hang * (1 - 0.6 * mjuk(0, 0.8, (p[1] - o.yc) / o.Ry)), f0 = 0.84 + r() * 0.32, gul = (r() - 0.5) * 0.22;
+      const nf = v => { const a = norm([(v[0] - l.c[0]) / l.r[0], (v[1] - l.c[1]) / l.r[1], (v[2] - l.c[2]) / l.r[0]]), b = krn(v); return norm([a[0] * 0.75 + b[0] * 0.55, a[1] * 0.75 + b[1] * 0.55 + 0.1, a[2] * 0.75 + b[2] * 0.55]); };
+      const ff = v => { const f = ljus(v) * f0; return [f * (1 + gul), f, f * (1 - gul)]; }, vv = v => [boj(v[1]), 1, 0];
+      if (hang) {
+        const s = o.b * sk * (0.8 + r() * 0.4), ut = norm([d[0] + (r() - 0.5), 0.05, d[2] + (r() - 0.5)]), sid = norm(cross([0, 1, 0], ut));
+        kort(D, [p[0], p[1] - s * 0.35, p[2]], norm([-ut[0] * 0.16, 1, -ut[2] * 0.16]), sid, s * 0.8, s * 1.3, T_HANG, nf, ff, vv, true, r() < 0.5);
+      } else {
+        const s = o.b * sk * (0.78 + r() * 0.44), [up, sid] = plan(r, d, 1.0, norm([d[0] * 0.5, 1, d[2] * 0.5]), 2.4);
+        kort(D, p, up, sid, s, s, o.rutor[(r() * o.rutor.length) | 0], nf, ff, vv, true, r() < 0.5);
       }
     }
-    let bilder = yield Promise.all([laddaBild(TEXDIR + 'vaxt-lovatlas-rgb.png' + v), laddaBild(TEXDIR + 'vaxt-lovatlas-a.png' + v)]).catch(() => null);
-    if (!bilder) return null;
-    const [rgb, alf] = bilder, n = rgb.width, m = rgb.height;
-    const [c1, g1] = duk(n, m, true), [c2, g2] = duk(n, m, true);
-    g1.drawImage(rgb, 0, 0); yield; g2.drawImage(alf, 0, 0); yield;
-    const ut = new Uint8Array(n * m * 4);
-    for (let y0 = 0; y0 < m; y0 += 64) {
-      const a = g1.getImageData(0, y0, n, 64).data, b = g2.getImageData(0, y0, n, 64).data, o = y0 * n * 4;
-      for (let i = 0; i < a.length; i += 4) { ut[o + i] = a[i]; ut[o + i + 1] = a[i + 1]; ut[o + i + 2] = a[i + 2]; ut[o + i + 3] = b[i]; }
-      yield;
+    return { D, H: o.yc + o.Ry * 1.06, R: o.R };
+  }
+  // gran: grenvåningar med nedåtböjda skott runt en mörk kon
+  function granTrad(o, fro, g) {
+    const r = slump(fro), D = del(), H = o.H, gl = g < 0.6, boj = y => Math.pow(klamp(y / H, 0, 1), 1.8) * 0.07;
+    ror(D, [[0, -0.3, 0, o.stamr * 1.25], [0, 1.2, 0, o.stamr], [0, H * 0.94, 0, 0.03]], gl ? 6 : 8, T_BARK, () => [0.72, 0.68, 0.62], boj);
+    const bas = D.P.length / 3, sx = gl ? 6 : 10;
+    [[0.1, 0.2], [0.07, 0.72], [0.55, 0.4], [0.95, 0.03]].forEach(([h, q], j) => { for (let i = 0; i <= sx; i++) { const a = i / sx * 6.2832, f = 0.2 + 0.16 * h, u = i / sx * 2; hp(D, [Math.cos(a) * q * o.R * 0.5, h * H, Math.sin(a) * q * o.R * 0.5], norm([Math.cos(a), 0.35, Math.sin(a)]), uvA(T_VAGG, u > 1 ? 2 - u : u, j / 3), [f * 0.72, f * 0.86, f * 0.95], [boj(h * H), 0.3, 0]); } });
+    for (let j = 0; j < 3; j++) for (let i = 0; i < sx; i++) { const a = bas + j * (sx + 1) + i, b = a + sx + 1; D.I.push(a, b, a + 1, a + 1, b, b + 1); }
+    const nf = p => norm([p[0] / o.R, 0.42, p[2] / o.R]), nv = Math.round(o.vaningar * (gl ? 0.6 : 1));
+    for (let k = 0; k < nv; k++) {
+      const t = (k + 0.2) / nv, y = H * (0.085 + 0.87 * t), R = o.R * Math.pow(1 - t, 0.82) * (0.9 + r() * 0.2) + 0.28, n = Math.max(gl ? 4 : 5, Math.round((gl ? 6 : 9) * Math.pow(1 - t, 0.4)));
+      for (let i = 0; i < n; i++) {
+        const a = (i + (r() - 0.5) * 0.55) / n * 6.2832 + k * 2.4, ca = Math.cos(a), sa = Math.sin(a), l = R * (0.84 + r() * 0.3), ned = 0.3 + 0.22 * (1 - t) + (r() - 0.5) * 0.16 - 0.25 * mjuk(0.75, 1, t), upp = norm([ca, -ned, sa]), f0 = 0.84 + r() * 0.3, br = l * (gl ? 1.15 : 0.92) * (0.75 + 0.35 * t);
+        const ff = p => { const q = Math.hypot(p[0], p[2]) / (R + 0.1), f = (0.3 + 0.75 * mjuk(0.15, 1, q)) * (0.74 + 0.34 * t) * f0; return [f * (0.94 + 0.12 * q), f, f * (1.04 - 0.1 * q)]; }, vv = p => [boj(p[1]), 0.55 * klamp(Math.hypot(p[0], p[2]) / o.R, 0, 1), 0];
+        const sid0 = norm(cross(upp, [0, 1, 0])), n1 = cross(sid0, upp);
+        for (const roll of (gl ? [i % 2 ? 0.5 : -0.5] : [0.42, -0.5])) { const c = Math.cos(roll), s = Math.sin(roll); kort(D, [ca * l * 0.06, y + l * 0.05, sa * l * 0.06], upp, [sid0[0] * c + n1[0] * s, sid0[1] * c + n1[1] * s, sid0[2] * c + n1[2] * s], br, l, T_GRAN, nf, ff, vv, false, r() < 0.5); }
+        if (!gl && r() < 0.75) { const q = 0.5 + r() * 0.3, h = l * 0.5; kort(D, [ca * l * q, y - ned * l * q * 0.75, sa * l * q], norm([ca * 0.2, -1, sa * 0.2]), [-sa, 0, ca], h, h, T_GRAN, nf, p => ff(p).map(v => v * 0.72), vv, false); }
+      }
     }
-    const t = new THREE.DataTexture(ut, n, m, THREE.RGBAFormat);
-    t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.generateMipmaps = true; t.anisotropy = ANISO; t.needsUpdate = true;
-    return t;
+    for (let k = 0; k < 2; k++) { const a = k * 1.57; kort(D, [0, H * 0.9, 0], [0, 1, 0], [Math.cos(a), 0, Math.sin(a)], 0.6, H * 0.1, T_GRAN, nf, () => [0.95, 1, 0.95], [0.07, 0.4, 0], false); }
+    return { D, H, R: o.R };
   }
-  // ---- fotolöv och fotobark för ek och lönn (tex/vaxt-lovfoto.webp, tex/vaxt-barkfoto.webp; ambientCG, CC0) ----
-  // Lövatlasen: vänster halva ekkvist, höger halva lönnkvist (samma upplägg som Bygg onlines lövklunga i ruta 1, så
-  // att bara kortens uv flyttas: u −0,5 för eken, v × 2). Barkatlasen: vänster ek, höger lönn (uv ur barkremsan UG).
-  // Saknas filerna står träden kvar med de ritade löven och barken.
-  const FLOV = { ok: false, lov: null, bark: null };   // (inte FOTO: det är kartmappen)
-  const FOTOART = { ek: 0, lonn: 1 };
-  const fotoTex = (fil, upprepa) => fetch(TEXDIR + fil + '?v=1').then(r => (r.ok ? r.blob() : Promise.reject(r.status)))
-    .then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: 'none' }))
-    .then(bm => {
-      const t = new THREE.Texture(bm);
-      t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
-      t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
-      if (upprepa) t.wrapT = THREE.RepeatWrapping;
-      t.needsUpdate = true; return t;
-    }).catch(e => { console.warn('radhus-vaxt: ' + fil, e); return null; });
-  function* fotoG() {
-    if (typeof createImageBitmap !== 'function') return;
-    const [l, b] = yield Promise.all([fotoTex('vaxt-lovfoto.webp', false), fotoTex('vaxt-barkfoto.webp', true)]);
-    if (l && b) Object.assign(FLOV, { ok: true, lov: l, bark: b });
+  // buske: några lober tätt mot marken; blomkorten (V.z = 1) döljs per instans när busken inte blommar
+  function buskModell(o, fro, g) {
+    const r = slump(fro), D = del(), L = [], gl = g < 0.6, boj = y => klamp(y / o.H, 0, 1) * 0.05;
+    for (let i = 0; i < o.lober; i++) { const a = i / o.lober * 6.28 + r() * 0.6, q = i ? o.R * (0.42 + r() * 0.1) : 0, h = i ? o.H * (0.34 + r() * 0.12) : o.H * 0.52; L.push({ c: [Math.cos(a) * q, h, Math.sin(a) * q], r: [o.R * (i ? 0.52 : 0.6), h * (i ? 0.98 : 0.92)] }); }
+    const ljus = p => (0.4 + 0.62 * mjuk(0.05, 0.9, p[1] / o.H)) * (0.6 + 0.4 * mjuk(0.3, 0.95, Math.hypot(p[0] / o.R, p[2] / o.R, p[1] / o.H * 0.9)));
+    for (const l of L) klot(D, l.c, [l.r[0] * 0.8, l.r[1] * 0.82], 0.5 * ljus([l.c[0] * 1.4, l.c[1] * 1.3, l.c[2] * 1.4]) + 0.12, boj, gl ? 6 : 8, gl ? 3 : 4);
+    const satt = (n, b, ruta, e0, blom) => {
+      for (let i = 0, j = 0; i < n && j < n * 6; j++) {
+        const l = L[(r() * L.length) | 0], d = riktning(r); if (d[1] < -0.65 || (blom && d[1] < -0.05)) continue;
+        const p = [l.c[0] + d[0] * l.r[0] * e0, l.c[1] + d[1] * l.r[1] * e0, l.c[2] + d[2] * l.r[0] * e0];
+        if (p[1] < b * 0.12 || L.some(m => m !== l && Math.hypot((p[0] - m.c[0]) / m.r[0], (p[1] - m.c[1]) / m.r[1], (p[2] - m.c[2]) / m.r[0]) < (blom ? 0.92 : 0.75))) continue;
+        i++;
+        const f0 = blom ? 0.95 + r() * 0.15 : 0.86 + r() * 0.28, [up, sid] = plan(r, d, blom ? 0.25 : 0.7, norm([d[0] * 0.4, 1, d[2] * 0.4]), 2), s = b * (0.8 + r() * 0.4);
+        kort(D, p, up, sid, s, s, ruta, v => norm([v[0] / o.R + d[0] * 0.5, v[1] / o.H + d[1] * 0.5, v[2] / o.R + d[2] * 0.5]), v => { const f = blom ? (0.72 + 0.3 * ljus(v)) * f0 : ljus(v) * f0; return [f, f, f]; }, v => [boj(v[1]), blom ? 0.5 : 0.9, blom ? 1 : 0], true, r() < 0.5);
+      }
+    };
+    satt(Math.round(o.kort * g), o.b * Math.pow(g, -0.45), T_BUSKE, 0.97, false);
+    satt(Math.round(o.blom * g), o.bb * Math.pow(g, -0.4), T_BLOM, 1.1, true);
+    return { D, H: o.H, R: o.R };
   }
-  const FOTOVAR = new Map();
-  const fotoVar = (A, namn) => {
-    if (!FLOV.ok || !(namn in FOTOART)) return A;
-    let v = FOTOVAR.get(A); if (v) return v;
-    const k = FOTOART[namn], L = A.lov, Bk = A.bark;
-    const lu = L.U.slice(), bu = Bk.U.slice();
-    for (let i = 0; i < lu.length; i += 2) { lu[i] = lu[i] - 0.5 + k * 0.5; lu[i + 1] = lu[i + 1] * 2; }
-    for (let i = 0; i < bu.length; i += 2) bu[i] = k * 0.5 + 0.006 + (bu[i] - UG[0]) / (UG[1] - UG[0]) * 0.488;
-    v = { bark: { ...Bk, U: bu }, lov: { ...L, U: lu }, H: A.H, foto: true };
-    FOTOVAR.set(A, v); return v;
+  // häckmodul 2 m: en låda med lövväggsrutan (alltid) och lösa löv längs kanterna (bara nära)
+  function hackLada() {
+    const D = del(), L = 2.04, b = 0.7, v = y => [0.004 * y, 0.5, 0];
+    const yta = (p0, du, dw, n, u0, u1, w0, w1, f0, f1) => { const bas = D.P.length / 3; for (const [u, w] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const f = f0 + (f1 - f0) * w; hp(D, [p0[0] + du[0] * u + dw[0] * w, p0[1] + du[1] * u + dw[1] * w, p0[2] + du[2] * u + dw[2] * w], norm(n(u, w)), uvA(T_VAGG, u0 + (u1 - u0) * u, w0 + (w1 - w0) * w), [f, f, f], v(w)); } D.I.push(bas, bas + 1, bas + 2, bas, bas + 2, bas + 3); };
+    for (const s of [1, -1]) {
+      yta([-s * L / 2, -0.1, s * b / 2], [s * L, 0, 0], [0, 1.04, 0], (u, w) => [0, 0.1 + w * 0.5, s], 0, 1, 0, 0.55, 0.45, 0.9);
+      yta([-s * L / 2, 0.94, s * b / 2], [s * L, 0, 0], [0, 0.06, -s * b * 0.12], () => [0, 0.8, s * 0.6], 0, 1, 0.55, 0.62, 0.92, 1);
+      yta([s * L / 2, -0.1, s * b / 2], [0, 0, -s * b], [0, 1.1, 0], () => [s, 0.2, 0], 0, 0.4, 0, 0.55, 0.45, 0.95);
+    }
+    yta([-L / 2, 1, b * 0.38], [L, 0, 0], [0, 0, -b * 0.76], () => [0, 1, 0], 0, 1, 0.6, 1, 1, 1);
+    return { D, H: 1.1, R: 1.05 };
+  }
+  function hackBlad() {
+    const r = slump(77), D = del();
+    for (let i = 0; i < 40; i++) {
+      const topp = r() < 0.5, s = r() < 0.5 ? 1 : -1, p = topp ? [(r() - 0.5) * 2, 1.0, (r() - 0.5) * 0.7] : [(r() - 0.5) * 2, 0.12 + r() * 0.85, s * 0.35], ut = topp ? [0, 1, s * 0.5] : [0, 0.2, s], [up, sid] = plan(r, ut, 0.8, [0, 1, 0.1], 3), f = (0.55 + 0.5 * p[1]) * (0.9 + r() * 0.2);
+      kort(D, p, up, sid, 0.42, 0.42, T_BUSKE, () => norm(ut), () => [f, f, f], [0.004, 0.6, 0]);
+    }
+    return { D, H: 1.1, R: 1.05 };
+  }
+  // tuva/perenn: fem kort i kryss som lutar lite utåt; rutan väljs per instans (uv = ruta 0 + förskjutning i skuggaren)
+  function tuvModell() {
+    const r = slump(99), D = del();
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.2566 + r() * 0.4, ut = [Math.cos(a), 0, Math.sin(a)], q = i ? 0.2 : 0, s = 0.82 + r() * 0.3;
+      kort(D, [ut[0] * q, -0.03, ut[2] * q], norm([ut[0] * 0.2, 1, ut[2] * 0.2]), [-ut[2], 0, ut[0]], s, s, 0, () => norm([ut[0] * 0.35, 1, ut[2] * 0.35]), (p, w) => { const f = w > 0.5 ? 1.05 : 0.5; return [f, f, f]; }, (p, w) => [w * w * 0.09, w * 0.8, 0], false, i % 2 === 1);
+    }
+    return { D, H: 1, R: 0.7 };
+  }
+  // sten: ett klot som huggits av slumpade plan, mjuka normaler
+  function stenModell() {
+    const r = slump(131), D = del(), hugg = []; for (let i = 0; i < 11; i++) hugg.push([riktning(r), 0.66 + r() * 0.24]);
+    klot(D, [0, 0.28, 0], [1, 1], 1, () => 0, 10, 5, T_STEN);
+    for (let i = 0; i < D.P.length; i += 3) {
+      const n = [D.N[i], D.N[i + 1], D.N[i + 2]]; let k = 1; for (const [h, d] of hugg) { const q = n[0] * h[0] + n[1] * h[1] + n[2] * h[2]; if (q > 0.05) k = Math.min(k, d / q); }
+      k = k * 0.93 + 0.05 + 0.03 * Math.sin(n[0] * 9 + n[2] * 7); D.P[i] = n[0] * k * 0.62; D.P[i + 1] = 0.2 + n[1] * k * 0.42; D.P[i + 2] = n[2] * k * 0.5;
+      const f = 0.62 + 0.42 * mjuk(-0.2, 0.5, D.P[i + 1]); D.F[i] = D.F[i + 1] = D.F[i + 2] = f; D.V[i] = D.V[i + 1] = D.V[i + 2] = 0;
+    }
+    return { D, H: 0.62, R: 0.62 };
+  }
+
+  const ART = {
+    lind: { f: g => lovtrad({ H: 10, yc: 5.75, R: 3.75, Ry: 4.0, lober: 13, lr: 0.44, kort: 430, b: 1.5, rutor: [T_LOV, T_LOV2], karna: 0.8, karnf: 0.62, stamr: 0.24, bark: T_BARK }, 121, g), ton: [0.86, 0.93, 0.9] },
+    lonn: { f: g => lovtrad({ H: 11.4, yc: 6.5, R: 3.35, Ry: 4.6, lober: 13, lr: 0.45, kort: 430, b: 1.5, rutor: [T_LOV2, T_LOV, T_BUSKE], karna: 0.8, karnf: 0.6, stamr: 0.23, bark: T_BARK, form: y => 1.08 - 0.28 * y }, 167, g), ton: [0.71, 0.86, 0.82] },
+    bjork: { f: g => lovtrad({ H: 12.5, yc: 7.4, R: 2.65, Ry: 5.0, lober: 15, lr: 0.43, kort: 420, b: 1.25, rutor: [T_LOV2, T_BUSKE], karna: 0.62, karnf: 0.66, stamr: 0.16, bark: T_NAVER, hang: 0.34, vek: 1.5, form: y => 1.05 - 0.3 * y }, 911, g), ton: [0.92, 0.97, 0.88] },
+    gran: { f: g => granTrad({ H: 14, R: 3.3, vaningar: 20, stamr: 0.2 }, 711, g), ton: [0.92, 1.12, 1.06] },
+    tall: { f: g => lovtrad({ H: 13.4, yc: 9.8, R: 2.9, Ry: 3.5, lober: 9, lr: 0.5, kort: 330, b: 1.5, rutor: [T_TALL], karna: 0.74, karnf: 0.42, stamr: 0.2, bark: T_BARK, barkton: 1.15, vek: 0.6 }, 733, g), ton: [1.2, 1.2, 1.1] },
+    litet: { f: g => lovtrad({ H: 4.6, yc: 2.85, R: 1.95, Ry: 1.75, lober: 9, lr: 0.5, kort: 250, b: 0.95, rutor: [T_BUSKE, T_LOV2], karna: 0.78, karnf: 0.62, stamr: 0.09, stammar: 3, bark: T_BARK }, 193, g), ton: [0.82, 0.92, 0.84] },
+    buske: { f: g => buskModell({ H: 1.5, R: 1.15, lober: 5, kort: 80, b: 0.62, blom: 44, bb: 0.44 }, 71, g), ton: [0.76, 0.89, 0.82] },
   };
-  const FORCE_RITA = (() => { try { return /[?&]ritaatlas/.test(location.search); } catch (e) { return false; } })();
+  const ARTER = Object.keys(ART), NIMP = ARTER.length + 1;   // sista raden: buske utan blommor
+  const GLES = { lind: 0.3, lonn: 0.3, bjork: 0.34, gran: 0.3, tall: 0.34, litet: 0.32, buske: 0.4 };
 
-  // ---- arterna (svenska kustträd) ----
-  const GENART = {
-    bjork: () => bjorkArt(911, false), bjork2: () => bjorkArt(947, false),
-    tall: () => tallArt(733, false), gran: () => korG(granUArtG(711)),
-    ek: () => lovVar(121, 'lov'), lonn: () => lovVar(167, 'lov'),
-    frukt: () => lovVar(193, 'frukt'),   // trädgårdsträd (äppel/plommon) på villatomterna
+  // ======== skuggarna ========
+  const V_U = `uniform float uTid; uniform vec2 uVind; uniform vec4 uLod; uniform float uZoom;
+    attribute vec4 iP; attribute vec4 iR; attribute vec3 iC; attribute vec3 iB; attribute vec3 aV;
+    varying vec3 vTon; varying float vTona; varying float vLov;
+    vec3 vaxtVrid( vec3 p ) { return vec3( iR.y * p.x + iR.x * p.z, p.y, -iR.x * p.x + iR.y * p.z ); }\n`;
+  const V_N = 'vec3 objectNormal = vaxtVrid( vec3( normal.x, normal.y / iR.z, normal.z ) );';
+  const V_TONA = {
+    full: 'clamp( 2.0 - 2.0 * ( dk - uLod.x ) / uLod.y, 0.0, 1.0 )',
+    gles: 'min( clamp( 2.0 * ( dk - uLod.x ) / uLod.y, 0.0, 1.0 ), clamp( 2.0 - 2.0 * ( dk - uLod.z ) / uLod.w, 0.0, 1.0 ) )',
+    tuv: 'clamp( ( 150.0 - dk ) / 30.0, 0.0, 1.0 )', sten: 'clamp( ( 210.0 - dk ) / 40.0, 0.0, 1.0 )', hack: '1.0', djup: '1.0',
   };
-  const ARTLISTA = ['bjork', 'bjork2', 'tall', 'gran', 'ek', 'lonn', 'frukt'];
-  // korten långt bort (bortom ~115 m): tall och gran som täta koner (en hög tall med kronan bara i toppen
-  // läses som en palm på långt håll); bakas bara till impostoratlasen
-  GENART.tallF = () => korG(konG(art('tall'), { bas: 0.3, rk: 0.3, k: 1.55, fro: 31 }));
-  GENART.granF = () => korG(konG(art('gran'), { bas: 0.05, rk: 0.29, k: 1.4, fro: 37 }));
-  const IMPLISTA = [...ARTLISTA, 'tallF', 'granF'];
-  const IMPART = a => (a === 'tall' || a === 'gran' ? a + 'F' : a);
-  const KRONA = { bjork: 0.27, bjork2: 0.27, tall: 0.22, gran: 0.235, ek: 0.36, lonn: 0.36, frukt: 0.46 };   // kronans radie / höjd
-  const HOJD = { bjork: [9.5, 16], bjork2: [9.5, 16], tall: [11, 16.5], gran: [10, 17], ek: [8.5, 14], lonn: [8.5, 13], frukt: [3.8, 6] };
-  // (dämpade, naturliga gröna: ek och lönn var för mättade, granen nästan svart)
-  const LOVTINT = { bjork: [1, 1, 0.97], bjork2: [0.97, 1, 0.94], tall: [1.04, 1.04, 1], gran: [1.28, 1.3, 1.16], ek: [0.96, 1.0, 0.88], lonn: [1.02, 1.05, 0.92], frukt: [0.94, 1.0, 0.84] };
-  const BARKTINT = { ek: [0.52, 0.5, 0.48], lonn: [0.6, 0.59, 0.57], frukt: [0.56, 0.53, 0.5] };   // gråbrun, inte rödbrun
-  const BARKTINT_F = { ek: [0.9, 0.9, 0.9], lonn: [0.68, 0.68, 0.68] };   // (fotobarken: färgen sitter i fotot)
-  const LOVTINT_F = { ek: [1.04, 1.04, 1.0], lonn: [1.0, 1.03, 0.96] };   // (fotolöven: per art, i stället för LOVTINT)
-  const VK = { bjork: 0.009, bjork2: 0.009, tall: 0.005, gran: 0.004, ek: 0.006, lonn: 0.007, frukt: 0.01, buske: 0.03, hack: 0.012 };
-
-  // glesad variant (50–120 m): en andel f av lövkorten, förstorade så att kronan täcker lika mycket; bara grova rör i barken
-  const GLES = {};
-  // (låga andelar gav få, kraftigt förstorade kort: taggiga granar och palmlika björkar och tallar)
-  const GLESF = { tall: 0.65, gran: 0.55, bjork: 0.65, bjork2: 0.65, ek: 0.4, lonn: 0.4, frukt: 0.5 };
-  const gles = namn => GLES[namn] || (GLES[namn] = glesa(art(namn), GLESF[namn] || 0.3, 4242 + namn.length * 7));
-  function glesa(A, f, fro) {
-    const r = slump(fro), L = A.lov, Lu = del(), nk = L.P.length / 12;
-    if (L.I.length !== nk * 6) return A;
-    const k = Math.min(1.75, 1 / Math.sqrt(f));
-    for (let c = 0; c < nk; c++) {
-      if (r() > f) continue;
-      const v0 = c * 4; let cx = 0, cy = 0, cz = 0;
-      for (let q = 0; q < 4; q++) { cx += L.P[(v0 + q) * 3] / 4; cy += L.P[(v0 + q) * 3 + 1] / 4; cz += L.P[(v0 + q) * 3 + 2] / 4; }
-      const bas = Lu.P.length / 3;
-      for (let q = 0; q < 4; q++) {
-        const i = v0 + q;
-        hp(Lu, cx + (L.P[i * 3] - cx) * k, cy + (L.P[i * 3 + 1] - cy) * k, cz + (L.P[i * 3 + 2] - cz) * k, L.N[i * 3], L.N[i * 3 + 1], L.N[i * 3 + 2], L.U[i * 2], L.U[i * 2 + 1], [L.F[i * 3], L.F[i * 3 + 1], L.F[i * 3 + 2]], L.W[i], L.S[i]);
-      }
-      for (let j = 0; j < 6; j++) Lu.I.push(L.I[c * 6 + j] - v0 + bas);
-    }
-    const Bk = A.bark, Bu = del(), map = new Map();
-    for (const [i0, i1, sid] of (Bk.R || [])) {
-      if (sid < 5) continue;
-      for (let j = i0; j < i1; j++) {
-        const v = Bk.I[j]; let n = map.get(v);
-        if (n === undefined) { n = hp(Bu, Bk.P[v * 3], Bk.P[v * 3 + 1], Bk.P[v * 3 + 2], Bk.N[v * 3], Bk.N[v * 3 + 1], Bk.N[v * 3 + 2], Bk.U[v * 2], Bk.U[v * 2 + 1], [Bk.F[v * 3], Bk.F[v * 3 + 1], Bk.F[v * 3 + 2]], Bk.W[v], Bk.S[v]); map.set(v, n); }
-        Bu.I.push(n);
-      }
-    }
-    return { bark: Bu.I.length ? Bu : A.bark, lov: Lu, H: A.H };
-  }
-
-  // kon: lövkorten flyttas in i en kon (kronbas bas·H, radie rk·H vid basen), förstoras k gånger och läggs två gånger
-  // (andra gången vriden ~50°), så att siluetten blir sluten och tät
-  function* konG(A, o) {
-    const r = slump(o.fro), L = A.lov, U = del(), nk = L.P.length / 12, H = A.H;
-    if (L.I.length !== nk * 6) return A;
-    const C = new Float32Array(nk * 3); let y0 = 1e9, y1 = -1e9, dmax = 1e-3;
-    for (let c = 0; c < nk; c++) {
-      let cx = 0, cy = 0, cz = 0;
-      for (let q = 0; q < 4; q++) { const i = (c * 4 + q) * 3; cx += L.P[i] / 4; cy += L.P[i + 1] / 4; cz += L.P[i + 2] / 4; }
-      C[c * 3] = cx; C[c * 3 + 1] = cy; C[c * 3 + 2] = cz;
-      y0 = Math.min(y0, cy); y1 = Math.max(y1, cy); dmax = Math.max(dmax, Math.hypot(cx, cz));
-    }
-    let tt = performance.now();
-    for (const vr of [0, 0.9]) {
-      for (let c = 0; c < nk; c++) {
-        if (!(c & 255) && performance.now() - tt > 5) { yield; tt = performance.now(); }
-        const cx = C[c * 3], cy = C[c * 3 + 1], cz = C[c * 3 + 2];
-        const t = Math.min(1, Math.max(0, (cy - y0) / Math.max(y1 - y0, 1e-3) + (vr ? (r() - 0.5) * 0.06 : 0)));
-        const ny = H * (o.bas + t * (0.97 - o.bas)), kr = H * (o.rk * Math.pow(1 - t, 0.9) + 0.035);
-        const dd = Math.hypot(cx, cz), rho = Math.pow(Math.min(1, dd / dmax * 1.2), 0.6);
-        const a = Math.atan2(cz, cx) + vr + (vr ? (r() - 0.5) * 0.4 : 0), ca = Math.cos(vr), sa = Math.sin(vr);
-        const nx0 = Math.cos(a) * rho * kr, nz0 = Math.sin(a) * rho * kr, bas = U.P.length / 3;
-        for (let q = 0; q < 4; q++) {
-          const i = c * 4 + q, ox = (L.P[i * 3] - cx) * o.k, oy = (L.P[i * 3 + 1] - cy) * o.k, oz = (L.P[i * 3 + 2] - cz) * o.k;
-          const nx = L.N[i * 3], nz = L.N[i * 3 + 2];
-          hp(U, nx0 + ox * ca - oz * sa, ny + oy, nz0 + ox * sa + oz * ca, nx * ca - nz * sa, L.N[i * 3 + 1], nx * sa + nz * ca, L.U[i * 2], L.U[i * 2 + 1], [L.F[i * 3], L.F[i * 3 + 1], L.F[i * 3 + 2]], L.W[i], L.S[i]);
-        }
-        for (let j = 0; j < 6; j++) U.I.push(L.I[c * 6 + j] - c * 4 + bas);
-      }
-    }
-    return { bark: A.bark, lov: U, H };
-  }
-
-  // ---- granen i 3D (2026-12): grenvåningar (kransar) av hängande grenar med barrklumpar, ingen platt kon ----
-  // Varje gren: ett mörkt rör som går ut, sjunker och lyfter spetsen lite (vanlig gran); längs den sitter klumpar
-  // av tre kvistkort: två som ett tak åt sidorna (nedåtlutade) och en gardin som hänger rakt ner under grenen.
-  // Självskuggning i hörnfärgen: mörkt vid stammen och under grenarna, ljusare ytterst och upptill (barrens
-  // ytterskikt tar ljuset). Normalerna pekar ut från konen, så att ljuset läses som en rund kropp.
-  // Bara fyrhörningskort (2 rader): konG och bakningen kan använda modellen som de andra arterna.
-  function* granUArtG(fro) {
-    const r = slump(fro), B = del(), Lv = del(), H = 18, R0 = 0.235 * H;
-    const stam = t => [Math.sin(t * 5 + fro) * 0.05 * t, t * H, Math.cos(t * 4 + fro) * 0.04 * t];
-    ror(B, [-0.012, 0.15, 0.35, 0.55, 0.75, 0.9, 1].map(t => [...stam(t), 0.26 * Math.pow(1 - Math.max(0, t), 1.1) + 0.012]), 7, UG, 1.4, y => y < 1.2 ? [0.46, 0.43, 0.4] : [0.2, 0.185, 0.17]);
-    const nf = p => norm([p[0] / R0, 0.38 + 0.32 * (p[1] / H), p[2] / R0]);
-    // färg: q = andel ut mot våningens kant (0 stammen … 1 ytterst), t = höjdandel, ned = undersida
-    const ton = (q, t, ned) => { const a = (0.3 + 0.7 * mjuk(0.05, 1.0, q)) * (0.8 + 0.32 * t) * (1 - 0.3 * ned) * (0.92 + 0.16 * r()); return [a * 0.94, a, a * 1.0]; };
-    let vaning = 0;
-    for (let t = 0.05; t < 0.975; t += 0.036 + r() * 0.01, vaning++) {
-      yield;
-      const [sx0, y0, sz0] = stam(t), Rt = R0 * Math.pow(1 - t, 0.95) * (0.86 + 0.28 * r()) + 0.3;
-      const nb = t > 0.86 ? 4 : t > 0.6 ? 6 : 7 + (r() < 0.5 ? 1 : 0), vrid = vaning * 2.39996;
-      for (let b = 0; b < nb; b++) {
-        const az = (b + (r() - 0.5) * 0.5) / nb * 6.283 + vrid, ca = Math.cos(az), sa = Math.sin(az), L = Rt * (0.82 + 0.3 * r());
-        const sank = L * (0.2 + 0.12 * (1 - t)), lyft = L * 0.1;
-        const P = u => [sx0 + ca * L * u, y0 + 0.08 * L * u - sank * Math.sin(u * Math.PI * 0.8) + lyft * u * u, sz0 + sa * L * u];
-        ror(B, [0, 0.4, 0.8].map(u => [...P(u), (0.045 * (1 - t) + 0.01) * (1 - 0.8 * u)]), 3, UG, 1, () => [0.11, 0.1, 0.09]);   // (slutar innan spetsen: inga kala pinnar utanför barren)
-        const skala = Math.min(1, 0.45 + L / 3.2);   // korta grenar upptill: mindre klumpar
-        for (let u = 0.16; u <= 1.001; u += (0.17 + 0.05 * r()) / Math.max(0.7, L / 2.2)) {
-          const uu = Math.min(1, u), p = P(uu), q = P(Math.min(1, uu + 0.05)), dx = q[0] - p[0], dz = q[2] - p[2], dl = Math.hypot(dx, dz) || 1, ut = [dx / dl, dz / dl];
-          const qq = Math.hypot(p[0] - sx0, p[2] - sz0) / (Rt + 0.2);
-          // taket: två skott åt sidorna, nedåtlutade (inre klumpar mindre och mörkare)
-          for (const sd of [-1, 1]) {
-            const vin = sd * (0.7 + r() * 0.45), cv = Math.cos(vin), sv = Math.sin(vin);
-            const dir = norm([ut[0] * cv - ut[1] * sv, -0.38 - r() * 0.3, ut[0] * sv + ut[1] * cv]);
-            const ls = (0.62 + 0.55 * qq) * skala * (0.85 + 0.3 * r()), bw = ls * 0.46;
-            const roll = (r() - 0.5) * 0.9, hz = norm(cross(dir, [0, 1, 0])), hv = cross(hz, dir), cr = Math.cos(roll), sr = Math.sin(roll);
-            const h = [(hz[0] * cr + hv[0] * sr) * bw, (hz[1] * cr + hv[1] * sr) * bw, (hz[2] * cr + hv[2] * sr) * bw];
-            sprej(Lv, p, dir, h, ls, ton(qq * 0.8, t, 0.3), ton(Math.min(1.1, qq + 0.25), t, 0), 0, 0.008, 2, nf);
-          }
-          // ovansidan: ett skott som ligger på grenen, utåt och lite nedåt (täcker grenen och stammen uppifrån och från sidan)
-          if (r() < 0.7) {
-            const dir = norm([ut[0], -0.2 - r() * 0.2, ut[1]]), ls = (0.5 + 0.5 * qq) * skala * (0.85 + 0.3 * r()), bw = ls * 0.5;
-            sprej(Lv, [p[0], p[1] + 0.04, p[2]], dir, [-ut[1] * bw, 0, ut[0] * bw], ls, ton(qq * 0.9, t, 0), ton(Math.min(1.1, qq + 0.3), t, 0), 0, 0.008, 2, nf);
-          }
-          // gardinen: hänger ner under grenen, bredden längs grenen (sidvy: lager av hängande skott)
-          if (uu > 0.3 && r() < 0.85) {
-            const hang = (0.45 + 0.55 * qq) * skala * (0.8 + 0.4 * r()), ut3 = [ut[0], 0, ut[1]], bw = hang * 0.48;
-            const dir = norm([ut[0] * 0.18 + (r() - 0.5) * 0.2, -1, ut[1] * 0.18 + (r() - 0.5) * 0.2]);
-            sprej(Lv, [p[0], p[1] + 0.05, p[2]], dir, [ut3[0] * bw, 0, ut3[2] * bw], hang, ton(qq * 0.85, t, 0.2), ton(qq * 0.9, t, 0.9), 0, 0.01, 2, nf);
-          }
-        }
-        // spetsen: ett skott rakt ut, lite uppåt (ljusast)
-        const pe = P(1), de = norm([ca, 0.12, sa]), we = 0.24 * skala;
-        sprej(Lv, pe, de, [-sa * we, 0, ca * we], 0.6 * skala, ton(1, t, 0), ton(1.1, t, 0), 0, 0.01, 2, nf);
-      }
-    }
-    for (let k = 0; k < 4; k++) {   // spetsig topp: korta skott rakt upp
-      const a = k * 1.571 + r() * 0.4, h = [Math.cos(a) * 0.15, 0, Math.sin(a) * 0.15], p = [stam(1)[0], H + 0.35, stam(1)[2]];
-      sprej(Lv, p, [0, -1, 0], h, 1.1, [0.86, 0.9, 0.9], [0.76, 0.8, 0.8], 0, 0.01, 2, nf);
-    }
-    return { bark: B, lov: Lv, H };
-  }
-
-  // häck: en klippt låda av lövkluster (lokalt längs x, foten i y = 0)
-  function hackDel(L, h, b, fro) {
-    const r = slump(fro), D = del(), n = Math.round(L * (2 * h + b) * 9);
-    const nf = p => norm([0, 0.35 + p[1] / h * 0.4, p[2] / (b / 2)]);
-    for (let i = 0; i < n; i++) {
-      const s = r(), x = (r() - 0.5) * (L - 0.2);
-      let p, n0;
-      if (s < 0.22) { p = [x, h - 0.06 - r() * 0.08, (r() - 0.5) * (b - 0.15)]; n0 = [(r() - 0.5) * 0.5, 1, (r() - 0.5) * 0.5]; }
-      else if (s < 0.97) { const sd = r() < 0.5 ? -1 : 1; p = [x, 0.08 + r() * (h - 0.15), sd * (b / 2 - 0.05 - r() * 0.08)]; n0 = [(r() - 0.5) * 0.5, (r() - 0.3) * 0.6, sd]; }
-      else { const sd = r() < 0.5 ? -1 : 1; p = [sd * (L / 2 - 0.08), 0.08 + r() * (h - 0.15), (r() - 0.5) * (b - 0.1)]; n0 = [sd, (r() - 0.3) * 0.6, (r() - 0.5) * 0.5]; }
-      const f = (0.5 + 0.5 * mjuk(0, h, p[1])) * (0.86 + r() * 0.26);
-      kluster(D, r, p, 0.42 + r() * 0.2, norm(n0), 0.35, 1, [f, f, f], nf, 0, 0.012);
-    }
-    return { bark: del(), lov: D, H: h };
-  }
-  const BUSKE = {};
-  const buske = i => BUSKE[i] || (BUSKE[i] = buskVar(71 + i * 5));
-  const BUSKTON = [[0.72, 0.84, 0.66], [0.52, 0.66, 0.5], [0.62, 0.76, 0.66], [0.8, 0.9, 0.62], [0.66, 0.74, 0.56]];
-
-  // ---- material: vind i hörnskuggaren (aVind: fot x, z, stamböjning, fladder) ----
-  const VIND_V = 'uniform float uTid;\nuniform vec2 uVind;\nattribute vec4 aVind;\n';
-  const VIND = `#include <begin_vertex>
-    {
-      float fas = aVind.x * 0.07 + aVind.y * 0.05;
-      float by = sin( uTid * 0.23 + fas * 0.8 ) * sin( uTid * 0.137 + fas * 0.5 + 1.3 );
-      float g = 0.55 + 0.45 * by;
-      float sv = aVind.z * ( g * 1.1 + 0.25 * sin( uTid * 1.35 + fas * 3.0 ) + 0.12 * sin( uTid * 2.9 + fas * 5.0 ) );
-      transformed.xz += uVind * sv;
-      transformed.y -= abs( sv ) * 0.1;
-      if ( aVind.w > 0.0 ) {
-        float fl = aVind.w * ( 0.45 + 0.8 * g );
-        vec3 q = position * 1.7;
-        transformed += fl * vec3( sin( uTid * 6.1 + q.x + q.y * 1.3 ), 0.5 * sin( uTid * 7.3 + q.z * 1.1 + q.y ), cos( uTid * 5.3 + q.y * 1.2 + q.z ) );
-      }
-    }`;
-  const FRAG_U = 'uniform float uNatt;\nuniform vec3 uSSS;\nuniform vec3 uSol;\nuniform vec3 miljoLjus;\n';
-  const MIP_MAP = `
-    #ifdef USE_MAP
-      { vec2 dd0 = fwidth( vMapUv ) * vec2( textureSize( map, 0 ) );
-        float lw = log2( max( max( dd0.x, dd0.y ), 1e-4 ) ), lod0 = clamp( lw, 0.0, 3.0 );
-        vec4 tl = textureLod( map, vMapUv, lod0 );
-        tl.a = mix( tl.a, textureLod( map, vMapUv, clamp( lw, 0.0, 6.0 ) ).a, smoothstep( 2.5, 4.0, lw ) );
-        tl.a *= 1.0 + max( lw, 0.0 ) * 0.55;
-        diffuseColor *= tl; }
+  // vinden: hela trädet gungar långsamt i byarna, grenarna i egen takt och löven darrar lite; varje träd har egen fas
+  const V_P = typ => `
+    vec3 vq = position * iP.w; vq.y *= iR.z;
+    ${typ === 'tuv' ? '' : 'if ( aV.z > 0.5 && iB.x < 0.0 ) vq = vec3( 0.0 );'}
+    vec3 transformed = iP.xyz + vaxtVrid( vq );
+    ${typ === 'djup' || typ === 'sten' ? '' : `{
+      float fas = iP.x * 0.11 + iP.z * 0.083, by = 0.55 + 0.45 * sin( uTid * 0.31 + fas ) * sin( uTid * 0.173 + fas * 0.6 + 1.3 );
+      float gr = position.x * 0.9 + position.z * 1.1 + fas * 7.0;
+      transformed.xz += uVind * iP.w * aV.x * 1.4 * ( by * 1.2 + 0.3 * sin( uTid * 1.05 + fas * 3.0 ) + 0.22 * sin( uTid * 1.7 + gr ) );
+      float fl = min( aV.y, 1.0 ) * aV.x * iP.w * ( 0.12 + 0.3 * by );
+      transformed += fl * vec3( sin( uTid * 2.7 + gr * 2.3 + position.y * 2.1 ), 0.6 * sin( uTid * 3.1 + gr * 1.7 ), cos( uTid * 2.3 + gr * 1.9 + position.y * 1.7 ) );
+    }`}
+    vTon = ${typ === 'tuv' ? 'iC' : 'mix( iC, max( iB, vec3( 0.0 ) ), step( 0.5, aV.z ) )'}; vLov = aV.y;
+    float dk = distance( cameraPosition, iP.xyz ) * iR.w * uZoom;
+    vTona = ${V_TONA[typ]};
+    ${typ === 'full' ? '{ float hk = 9.5 / iR.w; vTona *= smoothstep( 0.3 * hk, 0.52 * hk, distance( cameraPosition, iP.xyz + vec3( 0.0, 0.55 * hk, 0.0 ) ) ); }   // kameran inne i kronan: löven viker undan' : ''}
+    ${typ === 'full' || typ === 'gles' ? 'if ( vTona <= fract( aV.z ) * 2.2 ) vTona = 0.0; else vTona = 1.0;   // nivåskiftet: hela lövkort försvinner i tur och ordning, stam och kärna sist' : ''}
+    if ( vTona <= 0.0 ) transformed = iP.xyz;\n`;
+  const F_U = 'uniform float uNatt; uniform vec3 uSolR;\nvarying vec3 vTon; varying float vTona; varying float vLov;\n';
+  // tuvor och stenar tonas bort långt bort i små klungor (rutor i atlasen)
+  const F_KARTA = `
+    if ( vTona < 0.999 && fract( sin( dot( floor( vMapUv * 72.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) >= vTona ) discard;
+    vec4 tx = texture2D( map, vMapUv );
+    { vec2 dd = fwidth( vMapUv ) * 2048.0; tx.a *= 1.0 + 0.22 * max( log2( max( max( dd.x, dd.y ), 1e-3 ) ), 0.0 ); }
+    // kort som ses från kanten tonas bort (annars syns de som utdragna streck)
+    if ( vLov > 0.85 ) { vec3 pl = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ); tx.a *= smoothstep( 0.1, 0.38, abs( dot( pl, normalize( vViewPosition ) ) ) ); }
+    diffuseColor *= tx;`;
+  const F_FARG = `
+    diffuseColor.rgb *= vColor * vTon;
+    diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb, vec3( 0.2, 0.24, 0.32 ) ), uNatt * 0.7 );`;
+  // mjukt ljus i lövverket: en skugga som viker runt kronan (ingen hård gräns) och sol som lyser genom löven
+  const F_LJUS = lov => `#include <lights_fragment_end>
+    #if NUM_DIR_LIGHTS > 0
+    { vec3 sL = directionalLights[ 0 ].direction; float nl = dot( normal, sL ), vik = clamp( ( nl + 0.6 ) / 1.6, 0.0, 1.0 );
+      float igen = pow( max( dot( -normalize( vViewPosition ), sL ), 0.0 ), 3.0 );
+      reflectedLight.directDiffuse += directionalLights[ 0 ].color * RECIPROCAL_PI * diffuseColor.rgb * ${lov} * ( 0.5 * max( vik * vik - max( nl, 0.0 ), 0.0 ) + vec3( 1.05, 1.12, 0.6 ) * ( 0.04 + 0.36 * igen ) );
+      reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3( 0.17, 0.185, 0.15 ) * ( 1.0 + 1.3 * ( 1.0 - smoothstep( 0.12, 0.5, uSolR.y ) ) ) * ( 1.0 - uNatt * 0.5 ); }
     #endif`;
-  const LJUS_SLUT = (sss) => `#include <lights_fragment_end>
-    reflectedLight.indirectDiffuse += diffuseColor.rgb * miljoLjus;
-    ${sss ? `{ vec3 sv = normalize( ( viewMatrix * vec4( uSol, 0.0 ) ).xyz );
-      reflectedLight.indirectDiffuse += diffuseColor.rgb * uSSS * ( 0.25 + 1.4 * pow( max( dot( normalize( -vViewPosition ), sv ), 0.0 ), 4.0 ) ) * ( 1.0 - uNatt ); }` : ''}`;
-  const NATT_F = '#include <color_fragment>\n    diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb, vec3( 0.2, 0.24, 0.32 ) ), uNatt * 0.7 );';
-  // lövens färg: en femtedel mot gråskalan (kvistfotona och vertexfärgerna blev för mättade i ACES-tonen)
-  const LOV_DAMP = '\n    diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.8 );';
-  function vindMat(m, nyckel, { sss = false, mip = false, damp = false } = {}) {
-    m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, { uTid: VU.uTid, uVind: VU.uVind, uNatt: VU.uNatt, uSSS: VU.uSSS, uSol: VU.uSol, miljoLjus: LJUS });
-      s.vertexShader = VIND_V + s.vertexShader.replace('#include <begin_vertex>', VIND);
-      if (m.isMeshDepthMaterial) return;
-      let f = FRAG_U + s.fragmentShader;
-      if (mip) f = f.replace('#include <map_fragment>', MIP_MAP);
-      s.fragmentShader = f.replace('#include <color_fragment>', NATT_F + (damp ? LOV_DAMP : '')).replace('#include <lights_fragment_end>', LJUS_SLUT(sss));
-    };
-    m.customProgramCacheKey = () => 'radhus-vaxt-' + nyckel;
-    return m;
-  }
+  const F_NORMAL = 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;';
   const MATS = {};
-  const matLov = () => MATS.lov || (MATS.lov = (() => {
-    const m = vindMat(new THREE.MeshLambertMaterial({ map: tx('lovAtlas'), vertexColors: true, alphaTest: 0.42, alphaToCoverage: MSAA, side: THREE.DoubleSide }), 'lov', { sss: true, mip: true, damp: true });
-    m.userData.djup = vindMat(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tx('lovAtlas'), alphaTest: 0.5, side: THREE.DoubleSide }), 'lov-djup');
-    return m;
-  })());
-  const matLovF = () => MATS.lovF || (MATS.lovF = (() => {
-    const m = vindMat(new THREE.MeshLambertMaterial({ map: FLOV.lov, vertexColors: true, alphaTest: 0.42, alphaToCoverage: MSAA, side: THREE.DoubleSide }), 'lov', { sss: true, mip: true, damp: true });
-    m.userData.djup = vindMat(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: FLOV.lov, alphaTest: 0.5, side: THREE.DoubleSide }), 'lov-djup');
-    return m;
-  })());
-  const matBarkF = () => MATS.barkF || (MATS.barkF = (() => {
-    const m = vindMat(new THREE.MeshLambertMaterial({ map: FLOV.bark, vertexColors: true }), 'bark', { damp: true });
-    m.userData.djup = matBark().userData.djup;
-    return m;
-  })());
-  const matBark = () => MATS.bark || (MATS.bark = (() => {
-    const m = vindMat(new THREE.MeshLambertMaterial({ map: tx('bark'), vertexColors: true }), 'bark', { damp: true });
-    m.userData.djup = vindMat(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'bark-djup');
-    return m;
-  })());
-
-  // ---- impostorerna (Bygg onlines kortskuggare, utan glänta och husfade; plus kartans kronfärg på avstånd) ----
-  function impMaterial(A, N) {
-    const U = { uImpN: { value: A.rtN.texture }, uBox: { value: A.box } };
-    const IMP_V = `uniform float uTid;
-      uniform vec2 uVind;
-      uniform vec4 uBox[${N}];
-      attribute float aKol;
-      attribute vec4 aMap;
-      varying vec2 vImpUv; varying vec3 vR; varying vec3 vF; varying float vK0; varying float vK1; varying float vKf; varying float vRad; varying vec3 vImpP; varying vec4 vMap;
-    `;
-    const BEGIN = djup => `
-      vec3 ip = vec3( instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2] );
-      float isx = length( instanceMatrix[0].xyz ), isy = length( instanceMatrix[1].xyz );
-      float iry = atan( -instanceMatrix[0].z, instanceMatrix[0].x );
-      vec4 bx = uBox[ int( aKol + 0.5 ) ];
-      vec2 tc = cameraPosition.xz - ip.xz; float tl = length( tc );
-      vec2 fh = tl > 1e-3 ? tc / tl : vec2( 0.0, 1.0 );
-      vF = vec3( fh.x, 0.0, fh.y ); vR = vec3( fh.y, 0.0, -fh.x );
-      float fr = fract( ( atan( fh.x, fh.y ) - iry ) / 6.2831853 ) * 8.0;
-      vK0 = floor( fr ); vKf = fr - vK0; vK1 = mod( vK0 + 1.0, 8.0 ); vRad = aKol;
-      float bredd = isx * bx.x, hn = clamp( position.y * bx.y, 0.0, 1.2 );
-      vec3 transformed = ip + vR * position.x * bredd + vec3( 0.0, isy * ( bx.z + position.y * bx.y ), 0.0 );
-      ${djup ? 'transformed -= vF * bredd * 0.55;' : ''}
-      float by = 0.6 + 0.4 * sin( uTid * 0.23 + ip.x * 0.05 ) * sin( uTid * 0.137 + ip.z * 0.05 + 1.3 );
-      transformed.xz += uVind * hn * hn * isy * ( 0.012 * by + 0.003 * sin( uTid * 1.1 + ip.x * 0.3 + ip.z * 0.2 ) );
-      vImpUv = vec2( position.x + 0.5, position.y ); vImpP = transformed; vMap = aMap;`;
-    const PROJ = 'vec4 mvPosition = viewMatrix * vec4( transformed, 1.0 );\n      gl_Position = projectionMatrix * mvPosition;';
-    const MAP = `
-      vec2 ics = vec2( 0.125, ${(1 / N).toFixed(6)} );
-      vec2 iu0 = ( vec2( vK0, vRad ) + clamp( vImpUv, 0.004, 0.996 ) ) * ics, iu1 = ( vec2( vK1, vRad ) + clamp( vImpUv, 0.004, 0.996 ) ) * ics;
-      float ibias = vMap.w * 2.2;
-      float kf = smoothstep( 0.1, 0.9, vKf );
-      vec4 tI = mix( texture2D( map, iu0, ibias ), texture2D( map, iu1, ibias ), kf );
-      if ( tI.a < 0.1 ) discard;
-      // förmultiplicerad: delas med α. Där α är låg (glesa kanttexlar: enstaka ljusa grenar, stammar, barrspetsar)
-      // blandas färgen mot en grövre mipnivå (kronans medelfärg, färgen utblödd i kanten), och ingen kanttexel får
-      // bli ljusare än kronan omkring den: ingen ljus rand runt siluetten
-      vec4 tG = mix( texture2D( map, iu0, ibias + 2.5 ), texture2D( map, iu1, ibias + 2.5 ), kf );
-      vec3 kc = tG.rgb / max( tG.a, 0.04 );
-      tI.rgb = mix( kc, tI.rgb / max( tI.a, 0.08 ), smoothstep( 0.2, 0.75, tI.a ) );
-      tI.rgb = min( tI.rgb, kc * 1.3 + 0.01 ) * mix( 0.85, 1.0, smoothstep( 0.15, 0.6, tI.a ) );
-      { vec2 dd = fwidth( iu0 ) * ${IMP_B.toFixed(1)}; tI.a *= 1.0 + max( log2( max( max( dd.x, dd.y ), 1e-4 ) ), 0.0 ) * 0.2; }
-      diffuseColor *= tI;`;
-    const VARY = 'varying vec2 vImpUv; varying vec3 vR; varying vec3 vF; varying float vK0; varying float vK1; varying float vKf; varying float vRad; varying vec3 vImpP; varying vec4 vMap;\n';
-    const m = new THREE.MeshLambertMaterial({ map: A.rtF.texture, alphaTest: 0.45, alphaToCoverage: MSAA, side: THREE.DoubleSide });
+  function material(typ) {
+    if (MATS[typ]) return MATS[typ];
+    const m = new THREE.MeshLambertMaterial({ map: ATLAS, vertexColors: true, alphaTest: 0.4, alphaToCoverage: MSAA, side: THREE.DoubleSide });
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, U, { uTid: VU.uTid, uVind: VU.uVind, uNatt: VU.uNatt, miljoLjus: LJUS, uSSS: VU.uSSS, uSol: VU.uSol });
-      s.vertexShader = IMP_V + s.vertexShader
-        .replace('#include <begin_vertex>', BEGIN(false))
-        .replace('#include <project_vertex>', PROJ)
-        .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4( transformed, 1.0 );');
-      s.fragmentShader = 'uniform sampler2D uImpN;\n' + FRAG_U + VARY + s.fragmentShader
-        .replace('#include <map_fragment>', MAP)
-        // kanten: tröskeln 0,5 skärpt till ungefär en bildpunkt (fwidth), så att mipnivåernas suddiga α inte blir en
-        // bred halvgenomskinlig (ljus mot himlen) rand; med MSAA som täckning (alpha to coverage), utan som ett fast
-        // dithermönster (inga trappsteg i siluetten)
+      for (const k of ['uTid', 'uVind', 'uLod', 'uZoom', 'uNatt', 'uSolR']) s.uniforms[k] = U[k];
+      s.vertexShader = V_U + s.vertexShader.replace('#include <beginnormal_vertex>', V_N).replace('#include <begin_vertex>', V_P(typ))
+        .replace('#include <uv_vertex>', typ === 'tuv' ? '#include <uv_vertex>\n vMapUv += vec2( mod( iB.x, 4.0 ), floor( iB.x / 4.0 + 0.01 ) ) * 0.25;' : '#include <uv_vertex>');
+      s.fragmentShader = F_U + s.fragmentShader.replace('#include <map_fragment>', F_KARTA).replace('#include <color_fragment>', F_FARG).replace('#include <normal_fragment_begin>', F_NORMAL).replace('#include <lights_fragment_end>', F_LJUS('min( vLov, 1.0 )'));
+    };
+    m.customProgramCacheKey = () => 'vaxt2-' + typ;
+    return (MATS[typ] = m);
+  }
+  let DJUP_M = null;
+  const djupMat = () => DJUP_M || (DJUP_M = (() => {
+    const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: ATLAS, alphaTest: 0.42, side: THREE.DoubleSide });
+    m.onBeforeCompile = s => { for (const k of ['uTid', 'uVind', 'uLod', 'uZoom']) s.uniforms[k] = U[k]; s.vertexShader = V_U + s.vertexShader.replace('#include <begin_vertex>', V_P('djup')); };
+    m.customProgramCacheKey = () => 'vaxt2-djup'; return m;
+  })());
+
+  // ---- geometri + instansattribut ----
+  // (rutan når inte raden: visaren gömmer då växterna och deras skuggor när ett hus står ensamt)
+  const STOR = g => { g.boundingSphere = new THREE.Sphere(new THREE.Vector3(25, 0, 0), 2500); g.boundingBox = new THREE.Box3(new THREE.Vector3(-900, -2, -900), new THREE.Vector3(900, 20, -40)); return g; };
+  function basGeo(D) {
+    const g = new THREE.BufferGeometry(), n = D.P.length / 3;
+    for (const [k, a, s] of [['position', D.P, 3], ['normal', D.N, 3], ['uv', D.U, 2], ['color', D.F, 3], ['aV', D.V, 3]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), s));
+    g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(D.I) : new Uint16Array(D.I), 1)); return g;
+  }
+  const NATRI = g => g.index.count / 3, IATTR = ['iP', 'iR', 'iC', 'iB'];
+  function instGeo(bas, n, dyn) {
+    const g = new THREE.InstancedBufferGeometry(); for (const k in bas.attributes) g.setAttribute(k, bas.attributes[k]); g.setIndex(bas.index);
+    for (const k of IATTR) { const s = k < 'iP' ? 3 : 4, a = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); if (dyn) a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); }
+    g.instanceCount = 0; return STOR(g);
+  }
+  // skriver ett föremål på plats k i ett nät
+  function skriv(g, k, t) {
+    const A = g.attributes, p = A.iP.array, r = A.iR.array, c = A.iC.array, b = A.iB.array, k4 = k * 4, k3 = k * 3;
+    p[k4] = t.x; p[k4 + 1] = t.y; p[k4 + 2] = t.z; p[k4 + 3] = t.s * t.g; r[k4] = t.sn; r[k4 + 1] = t.cs; r[k4 + 2] = t.sy; r[k4 + 3] = t.k;
+    c[k3] = t.ton[0]; c[k3 + 1] = t.ton[1]; c[k3 + 2] = t.ton[2]; b[k3] = t.blom[0]; b[k3 + 1] = t.blom[1]; b[k3 + 2] = t.blom[2];
+  }
+  const skicka = (g, n) => { for (const k of IATTR) { const a = g.attributes[k]; a.clearUpdateRanges(); a.addUpdateRange(0, Math.max(1, n) * a.itemSize); a.needsUpdate = true; } g.instanceCount = n; };
+  function natet(namn, g, m) { const o = new THREE.Mesh(g, m); o.name = namn; o.frustumCulled = false; o.matrixAutoUpdate = false; o.raycast = () => {}; o.castShadow = false; o.receiveShadow = false; return o; }
+
+  // ======== korten långt bort: bakas ur de fulla modellerna ========
+  const CELL = 168, NAZ = 4, KOL = NAZ * 3, EL = [0.1, 0.66, 1.22], IW = CELL * KOL, IH = CELL * NIMP;
+  let RT = null; const BOX = new Float32Array(NIMP * 4);
+  function* bakaG() {
+    RT = new THREE.WebGLRenderTarget(IW, IH, { type: THREE.UnsignedByteType, depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+    RT.texture.anisotropy = 2;
+    const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, KOL, NIMP, 0, 0.1, 10); cam.position.z = 5; cam.updateMatrixWorld();
+    const M = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: ATLAS }, uBl: { value: 1 } }, vertexColors: true,
+      vertexShader: 'attribute vec3 aV; uniform float uBl; varying vec2 vU; varying vec3 vC; void main(){ vU = uv; vC = color; vec3 p = position; if ( aV.z > .5 && uBl < .5 ) p = vec3( 0. ); gl_Position = projectionMatrix * modelViewMatrix * vec4( p, 1. ); }',
+      fragmentShader: 'uniform sampler2D map; varying vec2 vU; varying vec3 vC; void main(){ vec4 t = texture2D( map, vU ); if ( t.a < .45 ) discard; gl_FragColor = vec4( sqrt( clamp( t.rgb * vC, 0., 1. ) ), 1. ); }' });
+    const iMal = f => { const rt = renderer.getRenderTarget(), cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(), ac = renderer.autoClear, cp = renderer.clippingPlanes; renderer.clippingPlanes = []; renderer.setRenderTarget(RT); renderer.setClearColor(0x000000, 0); renderer.autoClear = false; const ut = f(); renderer.setRenderTarget(rt); renderer.setClearColor(cc, ca); renderer.autoClear = ac; renderer.clippingPlanes = cp; return ut; };
+    sc.add(new THREE.Mesh(BASG.lind.full, M));
+    yield iMal(() => renderer.compileAsync(sc, cam).catch(() => 0)); sc.clear();
+    const V3 = THREE.Vector3;
+    for (let a = 0; a < NIMP; a++) {
+      const namn = ARTER[Math.min(a, ARTER.length - 1)], bas = BASG[namn].full, MOD = MODELL[namn], P = bas.attributes.position;
+      // sfären kring modellen ovan mark, med mitten på stammen
+      let y1 = 0, rr = 0; for (let i = 0; i < P.count; i++) y1 = Math.max(y1, P.getY(i)); const yc = y1 / 2; for (let i = 0; i < P.count; i++) if (P.getY(i) >= 0) rr = Math.max(rr, Math.hypot(P.getX(i), P.getY(i) - yc, P.getZ(i))); rr *= 1.08;
+      BOX.set([yc, rr, MOD.R / rr, yc / rr], a * 4);
+      const m = M.clone(); m.uniforms.map.value = ATLAS; m.uniforms.uBl.value = a === NIMP - 1 ? 0 : 1;
+      for (let e = 0; e < 3; e++) for (let z = 0; z < NAZ; z++) {
+        const az = z / NAZ * 6.2831853, se = Math.sin(EL[e]), ce = Math.cos(EL[e]), F = new V3(Math.sin(az) * ce, se, Math.cos(az) * ce), R = new V3(Math.cos(az), 0, -Math.sin(az)), Up = new V3().crossVectors(F, R), k = 0.5 / rr, kx = e * NAZ + z + 0.5, ky = NIMP - a - 0.5;
+        const o = new THREE.Mesh(bas, m); o.frustumCulled = false; o.matrixAutoUpdate = false;
+        o.matrix.set(R.x * k, R.y * k, R.z * k, kx - R.y * yc * k, Up.x * k, Up.y * k, Up.z * k, ky - Up.y * yc * k, F.x * k, F.y * k, F.z * k, -F.y * yc * k, 0, 0, 0, 1); sc.add(o);
+      }
+      iMal(() => { if (!a) renderer.clear(); RT.texture.generateMipmaps = a === NIMP - 1; renderer.render(sc, cam); });
+      sc.clear(); m.dispose(); yield;
+    }
+    M.dispose();
+  }
+  function impMaterial() {
+    const m = new THREE.MeshLambertMaterial({ map: RT.texture, alphaTest: 0.45, alphaToCoverage: MSAA, side: THREE.DoubleSide });
+    m.onBeforeCompile = s => {
+      for (const k of ['uTid', 'uVind', 'uLod', 'uZoom', 'uNatt', 'uSolR']) s.uniforms[k] = U[k]; s.uniforms.uBox = { value: BOX };
+      s.vertexShader = `uniform float uTid; uniform vec2 uVind; uniform vec4 uLod; uniform float uZoom; uniform vec4 uBox[ ${NIMP} ];
+        attribute vec4 iP; attribute vec4 iR; attribute vec3 iC; attribute vec3 iB; attribute float iA;
+        varying vec3 vTon; varying vec3 vBlT; varying float vTona; varying vec2 vI; varying vec3 vK; varying vec2 vKf; varying vec3 vR; varying vec3 vUp; varying vec3 vF; varying vec2 vForm;\n` + s.vertexShader
+        .replace('#include <begin_vertex>', `
+        vec4 bx = uBox[ int( iA + 0.5 ) ]; float sk = iP.w;
+        vec3 mitt = iP.xyz + vec3( 0.0, bx.x * sk * iR.z, 0.0 ), tk = cameraPosition - mitt; float lk = max( length( tk ), 0.01 );
+        vec3 F = tk / lk; float el = asin( clamp( F.y, 0.0, 0.999 ) );
+        vec3 R = normalize( vec3( F.z, 0.0, -F.x ) ), Up = cross( F, R );
+        float hoj = mix( iR.z, 1.0, clamp( el, 0.0, 1.0 ) );
+        vec2 lf = vec2( iR.y * F.x - iR.x * F.z, iR.x * F.x + iR.y * F.z );
+        float fr = fract( atan( lf.x, lf.y ) / 6.2831853 ) * ${NAZ}.0, ev = clamp( ( el - ${EL[0]} ) / ${(EL[1] - EL[0]).toFixed(3)}, 0.0, 2.0 );
+        float a0 = floor( fr ), e0 = min( floor( ev ), 1.0 );
+        vK = vec3( a0 + e0 * ${NAZ}.0, mod( a0 + 1.0, ${NAZ}.0 ) + e0 * ${NAZ}.0, ${NIMP - 1}.0 - iA ); vKf = vec2( fr - a0, ev - e0 );
+        float dk = distance( cameraPosition, iP.xyz ) * iR.w * uZoom; vTona = clamp( 2.0 * ( dk - uLod.z ) / uLod.w, 0.0, 1.0 );
+        float hs = vTona > 0.0 ? bx.y * sk : 0.0;
+        vec3 transformed = mitt + R * position.x * 2.0 * hs + Up * position.y * 2.0 * hs * hoj;
+        { float fas = iP.x * 0.11 + iP.z * 0.083, hn = position.y + 0.5; transformed.xz += uVind * hn * hn * hs * 0.02 * ( 0.6 + 0.4 * sin( uTid * 0.31 + fas ) + 0.25 * sin( uTid * 1.05 + fas * 3.0 ) ); }
+        vI = position.xy + 0.5; vR = R; vUp = Up; vF = F; vTon = iC; vBlT = iB; vForm = bx.zw;`);
+      const lasa = (k, e) => `texture2D( map, ( vec2( ${k} + ${e}, vK.z ) + iq ) * ics )`;
+      s.fragmentShader = 'uniform float uNatt; uniform vec3 uSolR; varying vec3 vTon; varying vec3 vBlT; varying float vTona; varying vec2 vI; varying vec3 vK; varying vec2 vKf; varying vec3 vR; varying vec3 vUp; varying vec3 vF; varying vec2 vForm;\n' + s.fragmentShader
+        .replace('#include <map_fragment>', `
+        if ( vTona < 0.999 && fract( sin( dot( floor( vI * 90.0 ) + vTon.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) >= vTona ) discard;
+        vec2 ics = vec2( ${(1 / KOL).toFixed(8)}, ${(1 / NIMP).toFixed(8)} ), iq; { vec2 dd = fwidth( vI ); float mg = clamp( 1.6 * max( dd.x, dd.y ), 0.012, 0.16 ); iq = clamp( vI, mg, 1.0 - mg ); } float ka = smoothstep( 0.2, 0.8, vKf.x ), ke = smoothstep( 0.15, 0.85, vKf.y );
+        vec4 tI = mix( mix( ${lasa('vK.x', '0.0')}, ${lasa('vK.y', '0.0')}, ka ), mix( ${lasa('vK.x', NAZ + '.0')}, ${lasa('vK.y', NAZ + '.0')}, ka ), ke );
+        if ( tI.a < 0.1 ) discard;
+        tI.rgb /= max( tI.a, 0.05 ); tI.rgb *= tI.rgb * mix( 0.82, 1.0, smoothstep( 0.2, 0.8, tI.a ) );
+        { vec2 dd = fwidth( vI ) * ${CELL}.0; tI.a *= 1.0 + 0.25 * max( log2( max( max( dd.x, dd.y ), 1e-3 ) ), 0.0 ); }
+        { float mn = min( tI.r, min( tI.g, tI.b ) ), mx = max( tI.r, max( tI.g, tI.b ) ), vit = vBlT.x >= 0.0 ? smoothstep( 0.55, 0.8, mn / max( mx, 1e-3 ) ) : 0.0; tI.rgb *= mix( vTon, max( vBlT, vec3( 0.0 ) ), vit ); }
+        diffuseColor = vec4( tI.rgb, tI.a );`)
+        // kanten skärps till ungefär en bildpunkt, så att mipnivåernas suddiga alfa inte blir en bred halvgenomskinlig rand
         .replace('#include <alphatest_fragment>', `{
-      float ka = clamp( ( diffuseColor.a - 0.5 ) / max( fwidth( diffuseColor.a ) * 1.2, 0.05 ) + 0.5, 0.0, 1.0 );
-      #ifdef ALPHA_TO_COVERAGE
-        diffuseColor.a = ka; if ( ka < 0.02 ) discard;
-      #else
-        float dz = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
-        if ( ka < dz * 0.9 + 0.05 ) discard; diffuseColor.a = 1.0;
-      #endif
-    }
-    diffuseColor.a = mix( diffuseColor.a, 1.0, smoothstep( 0.2, 0.6, uNatt ) );`)
-        .replace('#include <color_fragment>', `#include <color_fragment>
-    diffuseColor.rgb *= mix( 0.86, 1.12, smoothstep( 0.3, 0.95, vImpUv.y ) );
-    diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.8 );   // som lövens LOV_DAMP
-    diffuseColor.rgb = mix( diffuseColor.rgb, vMap.rgb * mix( 0.8, 1.15, vImpUv.y ), vMap.w );   // långt bort: kartans kronfärg
-    { float lu = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) );   // luftperspektiv: långt bort mattare och ljusare (inga svarta kort i diset)
-      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( lu ) * 0.98 + vec3( 0.01, 0.015, 0.025 ), clamp( vMap.w * 0.3 + smoothstep( 150.0, 450.0, length( vImpP - cameraPosition ) ) * 0.15, 0.0, 0.35 ) ); }
-    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.6, 0.68, 0.92 ), uNatt * 0.75 );
-    diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb, vec3( 0.2, 0.24, 0.32 ) ), uNatt * 0.7 );`)
-        .replace('#include <normal_fragment_begin>', `
-    float faceDirection = 1.0;
-    vec4 inp = mix( texture2D( uImpN, iu0, ibias ), texture2D( uImpN, iu1, ibias ), smoothstep( 0.1, 0.9, vKf ) );
-    vec3 inb = mix( vec3( 0.0, 0.45, 0.3 ), inp.xyz / max( inp.w, 0.02 ) * 2.0 - 1.0, smoothstep( 0.05, 0.25, inp.w ) );
-    inb = mix( inb, vec3( 0.0, 0.75, 0.66 ), vMap.w * 0.6 );   // mjukare ljus långt bort
-    vec3 inW = normalize( inb.x * vR + inb.y * vec3( 0.0, 1.0, 0.0 ) + inb.z * vF );
-    inW = normalize( mix( inW, vec3( 0.0, 1.0, 0.0 ), uNatt * 0.6 ) );
-    vec3 normal = normalize( ( viewMatrix * vec4( inW, 0.0 ) ).xyz );
-    vec3 nonPerturbedNormal = normal;`)
-        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-    reflectedLight.indirectDiffuse += diffuseColor.rgb * miljoLjus;
-    reflectedLight.indirectDiffuse += diffuseColor.rgb * uSSS * ( 0.25 + 1.4 * pow( max( dot( normalize( vImpP - cameraPosition ), uSol ), 0.0 ), 4.0 ) ) * ( 1.0 - vMap.w ) * ( 1.0 - uNatt );`);
+          float ta = clamp( ( diffuseColor.a - 0.5 ) / max( fwidth( diffuseColor.a ) * 1.2, 0.05 ) + 0.5, 0.0, 1.0 );
+          #ifdef ALPHA_TO_COVERAGE
+            diffuseColor.a = ta; if ( ta < 0.02 ) discard;
+          #else
+            if ( ta < 0.5 ) discard; diffuseColor.a = 1.0;
+          #endif
+        }`)
+        .replace('#include <color_fragment>', 'diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb, vec3( 0.2, 0.24, 0.32 ) ), uNatt * 0.7 );')
+        .replace('#include <normal_fragment_begin>', `float faceDirection = 1.0;
+        vec2 nk = ( vI - 0.5 ) * 2.0 / max( vForm, vec2( 0.2 ) ); float nl0 = min( dot( nk, nk ), 1.0 );
+        vec3 nW = normalize( vR * nk.x * 0.85 + vUp * ( nk.y * 0.75 + 0.1 ) + vF * ( sqrt( 1.0 - nl0 ) * 0.9 + 0.12 ) + vec3( 0.0, 0.18, 0.0 ) );
+        vec3 normal = normalize( ( viewMatrix * vec4( nW, 0.0 ) ).xyz ); vec3 nonPerturbedNormal = normal;`)
+        .replace('#include <lights_fragment_end>', F_LJUS('1.0'));
     };
-    m.customProgramCacheKey = () => 'radhus-vaxt-imp' + N;
-    const dj = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: A.rtF.texture, alphaTest: 0.5, side: THREE.DoubleSide });
-    dj.onBeforeCompile = s => {
-      Object.assign(s.uniforms, U, { uTid: VU.uTid, uVind: VU.uVind });
-      s.vertexShader = IMP_V + s.vertexShader.replace('#include <begin_vertex>', BEGIN(true)).replace('#include <project_vertex>', PROJ);
-      s.fragmentShader = VARY + s.fragmentShader.replace('#include <map_fragment>', MAP.replace(/ibias/g, '0.0').replace('float 0.0 = vMap.w * 2.2;', ''));
+    m.customProgramCacheKey = () => 'vaxt2-kort';
+    return m;
+  }
+  // markskuggan: en mjuk ellips bort från solen under träden utanför solens skuggruta (där skuggkartan inte når)
+  function markMaterial() {
+    const m = new THREE.MeshBasicMaterial({ color: 0x0b1408, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, side: THREE.BackSide });   // (syns bara uppifrån, inte i vattenspegeln)
+    m.onBeforeCompile = s => {
+      for (const k of ['uSkR', 'uSkU', 'uSkH', 'uSolR', 'uMark']) s.uniforms[k] = U[k]; s.uniforms.uBox = { value: BOX };
+      s.vertexShader = `uniform vec3 uSolR; uniform vec4 uBox[ ${NIMP} ]; attribute vec4 iP; attribute vec4 iR; attribute float iA; varying vec2 vQ; varying vec3 vSkW;\n` + s.vertexShader.replace('#include <begin_vertex>', `
+        vec4 bx = uBox[ int( iA + 0.5 ) ]; float rk = bx.z * bx.y * iP.w * 1.12, hk = bx.x * iP.w * iR.z; vec2 sh = uSolR.xz; float ls = max( length( sh ), 1e-3 ), tl = min( ls / max( uSolR.y, 0.12 ), 1.9 ); sh /= -ls;
+        vec2 tv = vec2( -sh.y, sh.x ), q2 = position.xy; float ax = rk + hk * tl * 0.5;
+        vec2 gl = iP.xz + sh * ( hk * tl * 0.5 + q2.x * 2.0 * ax ) + tv * q2.y * 2.0 * rk;
+        vec3 transformed = vec3( gl.x, iP.y + 0.16, gl.y ); vQ = q2 * 2.0; vSkW = transformed;`);
+      s.fragmentShader = 'uniform vec4 uSkR; uniform vec4 uSkU; uniform float uSkH; uniform float uMark; varying vec2 vQ; varying vec3 vSkW;\n' + s.fragmentShader.replace('#include <color_fragment>', `
+        { float q = dot( vQ, vQ ); vec2 l = abs( vec2( dot( uSkR.xyz, vSkW ) - uSkR.w, dot( uSkU.xyz, vSkW ) - uSkU.w ) ); diffuseColor.a = uMark * ( 1.0 - smoothstep( 0.25, 1.0, q ) ) * smoothstep( uSkH * 0.88, uSkH, max( l.x, l.y ) ); if ( diffuseColor.a < 0.004 ) discard; }`);
     };
-    dj.customProgramCacheKey = () => 'radhus-vaxt-imp-djup' + N;
-    return { m, dj };
-  }
-
-  // ---- Fab-björkarna (3d/fab-bjorkar.glb, "Five Birch Trees Pack" av LOLIPOP, CC BY 4.0, förenklad i Bygg online) ----
-  // Materialet är en kopia av idealhus/husritare-fab.js (bark/lov): vinden räknas i världen ur instansens fot.
-  let FAB_P = null;
-  const fabBjorkar = () => FAB_P || (FAB_P = new GLTFLoader().loadAsync(DIR3 + 'fab-bjorkar.glb').then(g => {
-    const ut = {};
-    g.scene.traverse(o => {
-      if (!o.isMesh) return;
-      const geo = o.geometry; geo.computeBoundingBox();
-      const map = o.material && o.material.map;
-      if (map) { map.anisotropy = ANISO; map.colorSpace = THREE.SRGBColorSpace; }
-      ut[o.name] = { geo, map, H: geo.boundingBox.max.y, alfa: !!(o.material && o.material.alphaTest > 0) };
-    });
-    return ut;
-  }).catch(e => { console.warn('radhus-vaxt: fab-bjorkar', e); return null; }));
-  const FABMAT = {};
-  function fabMat(typ, del) {
-    const nyckel = typ + '|' + del.map.uuid;
-    if (FABMAT[nyckel]) return FABMAT[nyckel];
-    const H = Math.max(del.H, 0.01).toFixed(3);
-    const VFAB = `#include <begin_vertex>
-      {
-        vec4 bas = instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
-        mat3 im = mat3( instanceMatrix ); float s2 = max( dot( im[ 0 ], im[ 0 ] ), 1e-4 );
-        float h = clamp( position.y / ${H}, 0.0, 1.0 );
-        float fas = bas.x * 0.07 + bas.z * 0.05;
-        float by = sin( uTid * 0.23 + fas * 0.8 ) * sin( uTid * 0.137 + fas * 0.5 + 1.3 ), g = 0.55 + 0.45 * by;
-        float sv = h * h * 0.18 * ( g * 1.1 + 0.25 * sin( uTid * 1.35 + fas * 3.0 ) + 0.12 * sin( uTid * 2.9 + fas * 5.0 ) );
-        vec3 w = vec3( uVind.x, 0.0, uVind.y ) * sv;
-        ${typ === 'lov' ? 'vec3 q = position * 1.7; w += h * 0.05 * ( 0.45 + 0.8 * g ) * length( uVind ) * vec3( sin( uTid * 6.1 + q.x + q.y * 1.3 ), 0.5 * sin( uTid * 7.3 + q.z * 1.1 + q.y ), cos( uTid * 5.3 + q.y * 1.2 + q.z ) );' : ''}
-        transformed += transpose( im ) * w / s2;
-      }`;
-    const patch = (s, djup) => {
-      Object.assign(s.uniforms, { uTid: VU.uTid, uVind: VU.uVind, miljoLjus: LJUS, uSSS: VU.uSSS, uNatt: VU.uNatt, uSol: VU.uSol });
-      s.vertexShader = 'uniform float uTid;\nuniform vec2 uVind;\n' + s.vertexShader.replace('#include <begin_vertex>', VFAB);
-      if (djup) return;
-      s.fragmentShader = FRAG_U + s.fragmentShader
-        .replace('#include <color_fragment>', '#include <color_fragment>\n' + (typ === 'lov' ? ' diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, 0.6 ) * vec3( 0.72, 0.78, 0.58 );\n' : '') + ' diffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb, vec3( 0.2, 0.24, 0.32 ) ), uNatt * 0.7 );')
-        .replace('#include <lights_fragment_end>', LJUS_SLUT(typ === 'lov'));
-    };
-    const m = new THREE.MeshLambertMaterial({ map: del.map, side: THREE.DoubleSide, alphaTest: del.alfa ? 0.42 : 0, alphaToCoverage: !!(del.alfa && MSAA) });
-    m.onBeforeCompile = s => patch(s, false);
-    m.customProgramCacheKey = () => 'radhus-vaxt-fab-' + typ;
-    const dj = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: del.alfa ? del.map : null, alphaTest: del.alfa ? 0.5 : 0, side: THREE.DoubleSide });
-    dj.onBeforeCompile = s => patch(s, true);
-    dj.customProgramCacheKey = () => 'radhus-vaxt-fab-djup-' + typ;
-    m.userData.djup = dj;
-    return (FABMAT[nyckel] = m);
-  }
-
-  // ---- Poly Haven-växter: instansade nät (ett ritanrop per modell), vind ur instansens fot och höjdandelen aH ----
-  const PH = {};
-  const phLoader = (() => { let L = null; return () => L || (L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)); })();
-  // fil → { nodnamn: { geo, map } } (kvantiserade attribut till float, nodens matris inbakad)
-  function phFil(fil) {
-    return PH[fil] || (PH[fil] = phLoader().loadAsync(DIR3 + 'ph/' + fil).then(g => {
-      g.scene.updateMatrixWorld(true);
-      const ut = {};
-      g.scene.traverse(o => {
-        if (!o.isMesh) return;
-        const src = o.geometry, n = src.attributes.position.count, geo = new THREE.BufferGeometry();
-        for (const namn of ['position', 'normal', 'uv']) {
-          const a = src.attributes[namn]; if (!a) continue;
-          const s = a.itemSize, arr = new Float32Array(n * s);
-          for (let i = 0; i < n; i++) { arr[i * s] = a.getX(i); arr[i * s + 1] = a.getY(i); if (s > 2) arr[i * s + 2] = a.getZ(i); }
-          geo.setAttribute(namn, new THREE.BufferAttribute(arr, s));
-        }
-        geo.setIndex(src.index ? Array.from(src.index.array) : null);
-        geo.applyMatrix4(o.matrixWorld);
-        if (!geo.attributes.normal) geo.computeVertexNormals();
-        const map = o.material && o.material.map;
-        if (map) { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = ANISO; }
-        ut[o.name] = { geo, map, alfa: !!(o.material && (o.material.alphaTest > 0 || o.material.transparent)) };
-      });
-      return ut;
-    }).catch(e => { console.warn('radhus-vaxt: ' + fil, e); return null; }));
-  }
-  // foten på y = 0, mitten i x/z = 0, höjden 1; uppåt dragna normaler (mjukt ljus över tuvan); aH = höjdandel
-  function phNormera(geo, upp) {
-    const g = geo.clone(); g.computeBoundingBox();
-    const bb = g.boundingBox, k = 1 / Math.max(bb.max.y - bb.min.y, bb.max.x - bb.min.x, bb.max.z - bb.min.z, 1e-3);
-    g.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); g.scale(k, k, k);
-    const p = g.attributes.position, nr = g.attributes.normal, n = p.count, hh = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      hh[i] = Math.max(0, p.getY(i));
-      const nx = nr.getX(i) * (1 - upp), ny = nr.getY(i) * (1 - upp) + upp * 1.6, nz = nr.getZ(i) * (1 - upp), l = Math.hypot(nx, ny, nz) || 1;
-      nr.setXYZ(i, nx / l, ny / l, nz / l);
-    }
-    g.setAttribute('aH', new THREE.BufferAttribute(hh, 1));
-    g.computeBoundingSphere();
-    return g;
-  }
-  function phMat(map, nyckel, sving) {
-    const m = new THREE.MeshLambertMaterial({ map, alphaTest: 0.42, alphaToCoverage: MSAA, side: THREE.DoubleSide });
-    const patch = (s, djup) => {
-      Object.assign(s.uniforms, { uTid: VU.uTid, uVind: VU.uVind, uNatt: VU.uNatt, uSSS: VU.uSSS, uSol: VU.uSol, miljoLjus: LJUS });
-      s.vertexShader = 'uniform float uTid;\nuniform vec2 uVind;\nattribute float aH;\nvarying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        {
-          vH = aH;
-          float h = aH * aH;
-          vec4 bas = instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
-          float fas = bas.x * 0.31 + bas.z * 0.23;
-          float by = 0.55 + 0.45 * sin( uTid * 0.23 + fas * 0.8 ) * sin( uTid * 0.137 + fas * 0.5 + 1.3 );
-          transformed.xz += ( uVind * ( ${sving.toFixed(3)} * by + 0.3 * ${sving.toFixed(3)} * sin( uTid * 1.6 + fas * 3.0 + position.x * 9.0 ) ) + 0.2 * ${sving.toFixed(3)} * vec2( sin( uTid * 2.3 + position.z * 11.0 + fas ), cos( uTid * 1.9 + position.x * 13.0 ) ) ) * h;
-        }`);
-      if (djup) return;
-      s.fragmentShader = FRAG_U + 'varying float vH;\n' + s.fragmentShader
-        .replace('#include <map_fragment>', `#include <map_fragment>
-          { vec2 dd = max( abs( dFdx( vMapUv ) ), abs( dFdy( vMapUv ) ) ) * 1024.0; diffuseColor.a *= 1.0 + 0.35 * log2( max( max( dd.x, dd.y ), 1.0 ) ); }`)
-        .replace('#include <color_fragment>', NATT_F + '\n    diffuseColor.rgb *= 0.66 + 0.34 * smoothstep( 0.0, 0.55, vH );')
-        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n    reflectedLight.indirectDiffuse += diffuseColor.rgb * ( miljoLjus + uSSS * 0.6 * vH * ( 1.0 - uNatt ) );');
-    };
-    m.onBeforeCompile = s => patch(s, false);
-    m.customProgramCacheKey = () => 'radhus-vaxt-ph-' + nyckel;
-    const dj = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5, side: THREE.DoubleSide });
-    dj.onBeforeCompile = s => patch(s, true);
-    dj.customProgramCacheKey = () => 'radhus-vaxt-ph-djup-' + nyckel;
-    m.userData.djup = dj;
+    m.customProgramCacheKey = () => 'vaxt2-mark';
     return m;
   }
 
-  // ======== mått, nivåer och kartan ========
+  // ======== mått och kartan ========
   const W = ANTAL * BREDD, D = DJUP, ZK1 = UTE.kaj.z1, ZG0 = UTE.gata.z0;
   const nv = (radhus && radhus.nivaer) || {};
   const DACK = nv.dack ?? PLAN[0].golv, KAJ = nv.kaj ?? DACK - UTE.terrass.hojd;
   const MARK_Y = markY ?? KAJ - 0.05;
   const MITT = [W / 2, D / 2], avst = (x, z) => Math.hypot(x - MITT[0], z - MITT[1]);
-  const iUte = (x, z, m = 0) => x > -26 - m && x < W + 26 + m && z > ZG0 - 24 - m && z < ZK1 + 2 + m;   // radhus-utes egen mark
-  const framfor = (x, z) => x > -32 && x < W + 32 && z > D - 0.5 && z < ZK1 + 90;                       // radens vattensida, kajen och vattnet framför
-  // drönarvyn (hus3d.js: kameran i (mitt + 70, 55, D + 120) mot (mitt, 2, D)): inget träd i blicken mot raden
-  const HERO = [W / 2 + 70, 55, D + 120], MAL = [[0, 1, D], [W / 2, 4, D], [W, 1, D], [W / 2, 9.5, D / 2], [0, 9, 0], [W, 9, 0]];
-  const iBlicken = (x, z, y0, H, R) => MAL.some(m => {
-    for (let t = 0.04; t < 0.99; t += 0.01) {
-      const px = HERO[0] + (m[0] - HERO[0]) * t, py = HERO[1] + (m[1] - HERO[1]) * t, pz = HERO[2] + (m[2] - HERO[2]) * t;
-      if (py < y0 + H + 1 && Math.hypot(px - x, pz - z) < R + 1.5) return true;
-    }
-    return false;
-  });
+  const iUte = (x, z, m = 0) => x > -30 - m && x < W + 30 + m && z > ZG0 - 5 - m && z < ZK1 + 2 + m;   // radens gräsmattor: planteras för hand
+  const framfor = (x, z) => x > -24 && x < W + 24 && z > D - 0.5 && z < ZK1 + 90;                      // radens vattensida, kajen och vattnet framför
+  // höjden i marknätet (null = inte planterbart)
+  const MK = MARKNAT && (() => { const s = atob(MARKNAT.b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return { ...MARKNAT, a }; })();
+  const iMark = (x, z) => !!MK && x >= MK.X0 && z >= MK.Z0 && x <= MK.X0 + MK.NX - 1 && z <= MK.Z0 + MK.NZ - 1;
+  const markH = (x, z) => {
+    if (!iMark(x, z)) return MARK_Y;
+    const u = x - MK.X0, v = z - MK.Z0, i = Math.min(MK.NX - 2, Math.floor(u)), j = Math.min(MK.NZ - 2, Math.floor(v)), fx = u - i, fz = v - j;
+    const a = MK.a[j * MK.NX + i], b = MK.a[j * MK.NX + i + 1], c = MK.a[(j + 1) * MK.NX + i], d = MK.a[(j + 1) * MK.NX + i + 1]; if (!a || !b || !c || !d) return null;
+    return ((a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz) / 100 - 2;
+  };
+  // höjden för ett träd: marknätet, eller närmaste kända ruta intill
+  const fotH = (x, z) => { const h = markH(x, z); if (h !== null) return h; let m = 1e9; for (const [a, b] of [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5], [2.5, 2.5], [-2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]]) { const q = markH(x + a, z + b); if (q !== null) m = Math.min(m, q); } return m < 1e8 ? m : MARK_Y; };
+  // fria blickar: drönarvyn, översikten och raden från vattnet – inget träd mellan kameran och husen
+  const OGON = [[W / 2 + 70, 55, D + 120], [-0.6, 25.5, 50.4], [W / 2, 4, 78]], MAL = [[0, 1, D], [W / 2, 4, D], [W, 1, D], [W / 2, 9.5, D / 2], [0.5, 9, 4], [W - 0.5, 9, 4], [0, 1, D + 6], [W, 1, D + 6]];
+  const iBlicken = (x, z, y0, H, R) => OGON.some(o => MAL.some(m => { const dx = m[0] - o[0], dz = m[2] - o[2], t = ((x - o[0]) * dx + (z - o[2]) * dz) / (dx * dx + dz * dz); return t > 0.03 && t < 0.99 && Math.hypot(o[0] + dx * t - x, o[2] + dz * t - z) < R + 0.4 && o[1] + (m[1] - o[1]) * t < y0 + H + 0.5; }));
 
   function kartPlats(modell) {
     const RH = modell.radhus, m = modell.meterPerEnhet || modell.meterPerBp || (RH && RH.meterPerBp) || 1;
@@ -1301,62 +505,59 @@ export function byggVaxt(THREE, { renderer = null, scen = null, kamera = null, r
     return { m, lok, karta, vrid };
   }
   const laddaBild = src => new Promise((ok, fel) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => 0) : Promise.resolve()).then(() => ok(i)); i.onerror = fel; i.src = src; });
-  const DATA = { modell: null, vatten: null };
+  const DATA = { modell: null };
   const DATA_P = (async () => {
     const ver = '?v=' + Math.floor(Date.now() / 3.6e6);
-    const modell = karta && karta.modell ? karta.modell : karta && karta.trad ? karta : await fetch(FOTO + 'karta-modell.json' + ver).then(r => r.json());
-    const vb = karta && karta.vattenBild ? karta.vattenBild : await laddaBild(FOTO + 'karta-vatten.png' + ver);
-    DATA.modell = modell; DATA.vattenBild = vb;
-    DATA.vagar = await fetch(FOTO + 'karta-vagar.json' + ver).then(r => (r.ok ? r.json() : null)).catch(() => null);   // kartans vägnät (som radhus-miljo)
-    // kartbilden (gator och plattor) – bara för buskarna nära husen; utan den står de som förr
-    // (avkodas som ImageBitmap utanför huvudtråden; en <img> avkodades om synkront vid drawImage, >1 s)
-    DATA.basBild = karta && karta.basBild ? karta.basBild : typeof createImageBitmap === 'function'
-      ? await fetch(FOTO + 'karta-bas.jpg' + ver).then(r => (r.ok ? r.blob() : Promise.reject(r.status))).then(b => createImageBitmap(b)).catch(() => null) : null;
+    const [modell, vb, vagar] = await Promise.all([
+      karta && karta.modell ? karta.modell : karta && karta.trad ? karta : fetch(FOTO + 'karta-modell.json' + ver).then(r => r.json()),
+      karta && karta.vattenBild ? karta.vattenBild : laddaBild(FOTO + 'karta-vatten.png' + ver),
+      fetch(FOTO + 'karta-vagar.json' + ver).then(r => (r.ok ? r.json() : null)).catch(() => null)]);   // kartans vägnät (som radhus-miljo)
+    Object.assign(DATA, { modell, vattenBild: vb, vagar });
   })().catch(e => { console.warn('radhus-vaxt: kartans data saknas', e); });
 
-  // ======== planen: vilka träd och växter som står var ========
-  const PLANEN = { trad: [], buskar: [], hackar: [], ph: { s02: [], s03: [], s04: [], gras: [], gras2: [], sval: [], vinter: [] } };
+  // ======== planen: vad som står var (allt ur fasta frön) ========
+  const PLANEN = { trad: [], hack: [], tuv: [], sten: [] };
+  const VIT = [1.0, 1.0, 0.98], ROSA = [1.0, 0.5, 0.64], LILA = [0.7, 0.52, 0.95], AV = [-1, 0, 0], LJUSROSA = [1.0, 0.72, 0.78], KREM = [1.0, 0.94, 0.74];
+  const lagg = (art, x, z, H, o = {}) => {
+    const M = MODELL[art], h = k => h2(Math.round(x * 31), Math.round(z * 31), k), s = H / M.H, varm = (h(1) - 0.5) * 0.2, l = 0.88 + h(2) * 0.24, tn = ART[art].ton, ry = h(3) * 6.2832;
+    const t = { art, a: ARTER.indexOf(art), x, z, y: fotH(x, z) - (art === 'buske' ? 0.1 * H : 0.08), s, H, R: M.R * s, sy: 0.93 + h(4) * 0.16, sn: Math.sin(ry), cs: Math.cos(ry), k: art === 'buske' ? 2.6 : klamp(9.5 / H, 0.75, 1.9), ton: [tn[0] * l * (1 + varm), tn[1] * l, tn[2] * l * (1 - varm * 0.9)], blom: o.blom || AV, g: 1, d: avst(x, z), i: PLANEN.trad.length, kalla: o.kalla || 'karta' };
+    PLANEN.trad.push(t); return t;
+  };
+  const tuva = (typ, x, z, h, o = {}) => {
+    const y = o.y ?? markH(x, z); if (y === null) return;
+    const q = k => h2(Math.round(x * 41), Math.round(z * 41), k), ry = q(1) * 6.2832, l = 0.9 + q(2) * 0.2;
+    PLANEN.tuv.push({ x, z, y: y - 0.02, s: h * (0.85 + q(3) * 0.3), sy: 0.92 + q(4) * 0.2, sn: Math.sin(ry), cs: Math.cos(ry), k: 1, ton: [l * (0.97 + q(5) * 0.08), l, l * 0.96], blom: [typ, 0, 0], g: 1 });
+  };
+  const sten = (x, z, s) => {
+    const y = markH(x, z); if (y === null || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => markH(x + a * s * 1.1, z + b * s * 1.1) === null)) return;   // (fri från kajen och vägkanten)
+    const q = k => h2(Math.round(x * 53), Math.round(z * 53), k), ry = q(1) * 6.2832, l = 0.95 + q(2) * 0.4;
+    PLANEN.sten.push({ x, z, y: y - 0.16 * s, s: s * 1.5, sy: 0.7 + q(3) * 0.5, sn: Math.sin(ry), cs: Math.cos(ry), k: 1, ton: [l * 0.9, l * (0.95 + q(4) * 0.04), l * (1.0 + q(5) * 0.08)], blom: [0, 0, 0], g: 1 });
+  };
+
+  // lyktorna och bilarna som radhus-miljo ställt ut (userData.kb, klart när kb.lador finns); dröjer de tas de som mättes när
+  // mark.json gjordes, så att planteringen blir densamma
+  const MILJO = { lyktor: (MARKNAT && MARKNAT.lyktor) || [], bilar: (MARKNAT && MARKNAT.bilar) || [], kalla: 'mark.json' };
+  const miljoKB = () => { const s = SCEN(); let kb = null; if (s) for (const o of s.children) if (o.userData && o.userData.kb) kb = o.userData.kb; return kb; };
+  const vantaMiljo = async () => {
+    const tal = v => Number.isFinite(v[0]) && Number.isFinite(v[v.length - 1]);
+    for (let i = 0; i < 80; i++) { const kb = miljoKB(); if (!kb && i > 12) break; if (kb && kb.lador) { if (Array.isArray(kb.lyktor) && kb.lyktor.length) { MILJO.lyktor = kb.lyktor.filter(tal).map(l => [l[0], l[1]]); MILJO.kalla = 'kb'; } if (Array.isArray(kb.bilar)) MILJO.bilar = kb.bilar.filter(b => Number.isFinite(b[0]) && Number.isFinite(b[2])).map(b => [b[0], b[2]]); break; } await new Promise(ok => setTimeout(ok, 150)); }
+  };
+
   function* planera() {
+    yield vantaMiljo().catch(() => 0);
     if (!DATA.modell) yield DATA_P;
-    const modell = DATA.modell; if (!modell) return;
+    STAT.etikett = 'karta'; const modell = DATA.modell; if (!modell) return;
     const PL = kartPlats(modell);
     if (!PL) { console.warn('radhus-vaxt: kartan saknar radens plats'); return; }
     // vattenmasken (255 = vatten) och en grov strandsträcka (ringprov)
     let vatten = () => false;
     if (DATA.vattenBild) {
-      const vb = DATA.vattenBild, [c, x] = duk(vb.width, vb.height, true); x.drawImage(vb, 0, 0);
-      yield;
-      const w = c.width, h = c.height, d = new Uint8ClampedArray(w * h * 4);
-      for (let y0 = 0; y0 < h; y0 += 160) { const hh = Math.min(160, h - y0); d.set(x.getImageData(0, y0, w, hh).data, y0 * w * 4); yield; }
-      vatten = (lx, lz) => { const [px, py] = PL.karta(lx, lz), i = Math.round(px / modell.b * (w - 1)), j = Math.round(py / modell.h * (h - 1)); if (i < 0 || j < 0 || i >= w || j >= h) return true; return d[(j * w + i) * 4] > 127; };
+      const vb = DATA.vattenBild, w = vb.width, h = vb.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(vb, 0, 0);
+      yield; STAT.etikett = 'plan-1';
+      const d = new Uint8Array(w * h); STAT.etikett = 'vatten';
+      for (let y0 = 0; y0 < h; y0 += 80) { const hh = Math.min(80, h - y0), q = x.getImageData(0, y0, w, hh).data; for (let i = 0; i < w * hh; i++) d[y0 * w + i] = q[i * 4]; yield; }
+      vatten = (lx, lz) => { const [px, py] = PL.karta(lx, lz), i = Math.round(px / modell.b * (w - 1)), j = Math.round(py / modell.h * (h - 1)); if (i < 0 || j < 0 || i >= w || j >= h) return true; return d[j * w + i] > 127; };
     }
-    // gator och plattor ur kartbilden, med samma klassning som radhus-miljo (kartKlass): grått stråk
-    // (mättnad < 26, ljushet 60–212) utanför hus- och kvartersfotavtrycken = gata/trottoar. Bara en ruta runt raden läses.
-    let gata = () => false;
-    if (DATA.basBild) {
-      const R = 190 / PL.m, [cx, cy] = PL.karta(W / 2, D / 2), x0 = Math.max(0, Math.floor(cx - R)), y0 = Math.max(0, Math.floor(cy - R));
-      const n = Math.ceil(2 * R), bb = DATA.basBild, sk = bb.width / modell.b;
-      const [, g1] = duk(n, n, true), [, g2] = duk(n, n, true);
-      const utsnitt = typeof createImageBitmap === 'function' ? yield createImageBitmap(bb, x0 * sk, y0 * sk, n * sk, n * sk, { resizeWidth: n, resizeHeight: n, resizeQuality: 'medium' }).catch(() => null) : null;
-      if (utsnitt) g1.drawImage(utsnitt, 0, 0); else g1.drawImage(bb, x0 * sk, y0 * sk, n * sk, n * sk, 0, 0, n, n);
-      yield;
-      g2.fillStyle = '#fff'; g2.strokeStyle = '#fff'; g2.lineWidth = 4; g2.lineJoin = 'round'; g2.translate(-x0, -y0);
-      for (const [hx, hy, l, b, v] of modell.hus || []) { g2.save(); g2.translate(hx, hy); g2.rotate(v * Math.PI / 180); g2.fillRect(-l / 2 - 1.5, -b / 2 - 1.5, l + 3, b + 3); g2.restore(); }
-      for (const bl of modell.block || []) { if ((bl.typ || 'kvarter') === 'mark') continue; g2.beginPath(); for (let k = 0; k < bl.p.length; k += 2) g2[k ? 'lineTo' : 'moveTo'](bl.p[k], bl.p[k + 1]); g2.closePath(); g2.fill(); g2.stroke(); }
-      const px = g1.getImageData(0, 0, n, n).data; yield;
-      const fot = g2.getImageData(0, 0, n, n).data; yield;
-      const gra = (lx, lz) => {
-        const [kx, ky] = PL.karta(lx, lz), i = Math.floor(kx - x0), j = Math.floor(ky - y0);
-        if (i < 0 || j < 0 || i >= n || j >= n) return false;
-        const q = (j * n + i) * 4; if (fot[q + 3] > 80) return false;
-        const r = px[q], g = px[q + 1], b = px[q + 2], l = 0.3 * r + 0.59 * g + 0.11 * b, sat = Math.max(r, g, b) - Math.min(r, g, b);
-        return sat < 26 && l >= 60 && l <= 212;
-      };
-      // mitten och fyra punkter 1,3 m ut: buskens krona ska inte nå ut över gatan
-      gata = (x, z) => gra(x, z) || gra(x + 1.3, z) || gra(x - 1.3, z) || gra(x, z + 1.3) || gra(x, z - 1.3);
-    }
-    // vägnätet (foto/karta-vagar.json, samma gator som radhus-miljo ritar): körbana + 2,5 m trottoar, ytorna med kantremsa,
-    // ritat som mask i kartans enheter; ersätter bildens grå stråk när det finns
     // vägnätet (foto/karta-vagar.json, samma gator som radhus-miljo ritar) som exakt avstånd i meter till asfaltens kant
     // (kantstenen): varje gata för sig, mjukt förenade med 5 m radie i korsningarna (som radhus-miljo), vändplanerna
     // (7 m radie), radens egen körbana; ytorna (parkering/kaj) med jämnt-udda och kantavstånd. Trädstammar hålls
@@ -1366,7 +567,7 @@ export function byggVaxt(THREE, { renderer = null, scen = null, kamera = null, r
     if (DATA.vagar) {
       const V = DATA.vagar, VG = [];
       const lok = (a, b) => PL.lok(a, b);
-      for (const v of V.vagar) { const q = []; for (let k = 0; k < v.p.length; k += 2) q.push(lok(v.p[k], v.p[k + 1])); VG.push({ hw: v.b / 2, q }); }
+      for (const v of V.vagar) { const q = []; for (let k = 0; k < v.p.length; k += 2) q.push(lok(v.p[k], v.p[k + 1])); VG.push({ hw: v.b / 2 - (v.gang ? 1.6 : 0), q }); /* gang: promenaden har ingen trottoar, träden får stå 2 m från kanten */ }
       for (let k = 0; k + 1 < (V.vand || []).length; k += 2) { const c = lok(V.vand[k], V.vand[k + 1]); VG.push({ hw: 7, q: [c, [c[0] + 0.01, c[1]]] }); }
       VG.push({ hw: 4.7 / 2, q: [[-2, -8.3], [W + 2, -8.3]] });   // radens körbana (radhus-ute)
       const nat = new Map(), nyck = (i, j) => i * 100003 + j;
@@ -1429,352 +630,240 @@ export function byggVaxt(THREE, { renderer = null, scen = null, kamera = null, r
       for (const dd of [1, 2, 3, 4]) for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, px = x + Math.cos(a) * dd, pz = z + Math.sin(a) * dd; if (stamOk(px, pz)) return [px, pz]; }
       return null;
     };
-    STAT.vag = { stammar: 0, flyttade: 0, strukna: 0, vaxter: 0 };
-    gata = (x, z) => vagAvst(x, z) < PLANTA || ytaAvst(x, z) < 0.5 || iGard(x, z, 0.5);
+    STAT.vag = { stammar: 0, flyttade: 0, strukna: 0, tak: 0 };
     const strand = (x, z) => { for (const rr of [3, 6, 10, 16, 25]) for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; if (vatten(x + Math.cos(a) * rr, z + Math.sin(a) * rr)) return rr; } return 40; };
-    yield;
+    yield; STAT.etikett = 'plan-2';
+    // husen och kvarteren: avståndet till närmaste vägg (rutnät om 20 m)
+    const BORT = [], HUS = (modell.hus || []).filter(h => !(h[9] && h[9].bort && BORT.push(PL.lok(h[0], h[1])))).map(hu => { const [cx, cy, l0, b0, v0] = hu, [x, z] = PL.lok(cx, cy), rot = -(v0 || 0) * Math.PI / 180 - PL.vrid; return { x, z, c: Math.cos(rot), s: Math.sin(rot), l: l0 * PL.m / 2, b: b0 * PL.m / 2, yta: l0 * b0 * PL.m * PL.m }; });
+    const KVART = (modell.block || []).filter(b => (b.typ || 'kvarter') !== 'mark').map(b => { const P = []; for (let k = 0; k + 1 < b.p.length; k += 2) P.push(PL.lok(b.p[k], b.p[k + 1])); const X = P.map(p => p[0]), Z = P.map(p => p[1]); return { P, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; });
+    const HN = new Map(); HUS.forEach(H => { const m = Math.hypot(H.l, H.b) + 14; for (let i = Math.floor((H.x - m) / 20); i <= Math.floor((H.x + m) / 20); i++) for (let j = Math.floor((H.z - m) / 20); j <= Math.floor((H.z + m) / 20); j++) { const k = i * 100003 + j; if (!HN.has(k)) HN.set(k, []); HN.get(k).push(H); } });
+    const husRak = (H, px, pz) => { const dx = px - H.x, dz = pz - H.z, u = H.c * dx - H.s * dz, v = H.s * dx + H.c * dz; return Math.hypot(Math.max(Math.abs(u) - H.l, 0), Math.max(Math.abs(v) - H.b, 0)); };
+    const husAvst = (px, pz) => {
+      let m = 14; for (const H of HN.get(Math.floor(px / 20) * 100003 + Math.floor(pz / 20)) || []) m = Math.min(m, husRak(H, px, pz));
+      for (const b of KVART) if (px > b.x0 - 14 && px < b.x1 + 14 && pz > b.z0 - 14 && pz < b.z1 + 14) { if (inPoly(b.P, px, pz)) return 0; m = Math.min(m, polyAvst(b.P, px, pz)); }
+      const ux = Math.max(-px, px - W, 0), uz = Math.max(-0.2 - pz, pz - D - 3, 0); return Math.min(m, Math.hypot(ux, uz));   // och raden själv
+    };
+    Object.assign(PLANEN, { husAvst, vatten, vagAvst, ytaAvst, iGard });
+    // bilar och småsaker på tomterna som annars hamnar i en buske eller häck (radhus-miljos platser: x, z, radie)
+    const SAK = [[41.6, -35.5, 1.8], [-51.3,-76.7,1.3],[-21.4,-81.0,1.3],[101.8,-82.0,1.3],[185.1,202.3,1.3],[105,-25.9,1.8],[105.0,-24.2,1.8],[105.1,-22.6,1.8],[75.7,-48.3,1.8],[74.5,-50.6,1.8],[54.5,-49.6,1.8],[54.6,-48.0,1.8],[27.6,-45.8,1.8],[-12.6,-35.8,1.8],[-13.0,-34.2,1.8],[-9.1,-66.3,1.8],[-27.5,-30,1.8], [36.8, -52.4, 1.4], [-6.7, -59.1, 1.8], [-83.5,-33.0,1.3],[-24.4,-26.4,2.8],[69.2,-84.0,1.3],[86.5,-76.5,1.3],[111.5,-50.8,1.3],[123.6,-25.2,1.3],[130.2,-49.7,1.3],[140.3,-22.4,1.3],[191.9,-162.3,1.3],[248.7,227.9,1.3]], friSak = (x, z) => SAK.every(s => Math.hypot(s[0] - x, s[1] - z) > s[2] + 0.5) && MILJO.bilar.every(b => Math.hypot(b[0] - x, b[1] - z) > 3.4);
+    const lyktAvst = (x, z) => { let m = 99; for (const l of MILJO.lyktor) m = Math.min(m, Math.hypot(l[0] - x, l[1] - z)); return m; };
+    const friVag = (x, z, m = PLANTA) => friSak(x, z) && vagAvst(x, z) >= m && ytaAvst(x, z) >= 0.8 && !iGard(x, z, 0.5);
+    yield; STAT.etikett = 'plan-3';
     // kartans urval som karta3d.js (innanför plattans runda kant)
     const RADIE = 0.085, S = 1.78 / modell.b, rad = RADIE / S;
     const inom = (px, py, marg) => { const hx = modell.b / 2 - rad, hy = modell.h / 2 - rad, qx = Math.abs(px - modell.b / 2) - hx, qy = Math.abs(py - modell.h / 2) - hy; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad < -marg; };
-    // kronfärgernas medel nära raden: kartans färg relativt medlet blir lövens ton (samma ljusa/mörka träd som kartan)
-    const REF = new THREE.Color(0, 0, 0); let nRef = 0;
-    const T = modell.trad;
-    let tt = performance.now();
-    for (let i = 0; i < T.length; i++) {
-      const [x, z] = PL.lok(T[i][0], T[i][1]); if (avst(x, z) < 300) { REF.add(tradFarg(THREE, T[i], i)); nRef++; }
-      if (performance.now() - tt > 5) { yield; tt = performance.now(); }
-    }
-    if (nRef) REF.multiplyScalar(1 / nRef); else REF.setRGB(0.05, 0.08, 0.03);
-    // bara ljusheten följer kartan (kanalvis gav knallgröna träd); tonen varierar lite per träd (gulare / blåare)
-    const luma = c => 0.3 * c.r + 0.59 * c.g + 0.11 * c.b, lRef = Math.max(1e-4, luma(REF));
-    const tonAv = (farg, a, r, r2 = 0.5) => { const l = Math.min(1.2, Math.max(0.8, 1 + (luma(farg) / lRef - 1) * 0.5)) * (0.94 + r * 0.12), gul = (r2 - 0.5) * 0.08; return [l * LOVTINT[a][0] * (1 + gul), l * LOVTINT[a][1], l * LOVTINT[a][2] * (1 - gul * 1.5)]; };
-    const valjArt = (x, z, kust, i, d) => {
-      const v = brus(x, z, 38, 5) * 0.65 + h2(i, 77) * 0.35;
-      const W8 = d > 300 ? [['bjork', 0.1], ['bjork2', 0.08], ['tall', 0.06], ['gran', 0.2], ['ek', 0.28], ['lonn', 0.28]]
-        : kust ? [['bjork', 0.28], ['bjork2', 0.22], ['tall', 0.12], ['gran', 0.12], ['ek', 0.13], ['lonn', 0.13]]
-        : [['bjork', 0.2], ['bjork2', 0.14], ['tall', 0.08], ['gran', 0.18], ['ek', 0.2], ['lonn', 0.2]];
-      let q = v; for (const [a, w] of W8) { q -= w; if (q <= 0) return a; } return W8[W8.length - 1][0];
+    const T = modell.trad, N = T.length, TX = new Float32Array(N), TZ = new Float32Array(N), TN = new Map();
+    for (let i = 0; i < N; i++) { const [x, z] = PL.lok(T[i][0], T[i][1]); TX[i] = x; TZ[i] = z; const k = Math.floor(x / 14) * 100003 + Math.floor(z / 14); TN.set(k, (TN.get(k) || 0) + 1); }
+    yield; STAT.etikett = 'plan-4';
+    // platser som redan är tagna
+    const TAG = new Map(), tag = t => { const k = Math.floor(t.x / 8) * 100003 + Math.floor(t.z / 8); if (!TAG.has(k)) TAG.set(k, []); TAG.get(k).push(t); return t; };
+    const ledig = (x, z, m) => { const i = Math.floor(x / 8), j = Math.floor(z / 8); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of TAG.get((i + a) * 100003 + j + b) || []) if (Math.hypot(t.x - x, t.z - z) < m) return false; return true; };
+    // ett träd som får plats: kronan når inte in över taken; annars mindre, eller ett litet träd, eller inget
+    const plats = (art, x, z, H, o) => {
+      const M = MODELL[art], R0 = H * M.RV / M.H;   // (RV: kronans verkliga radie, med de yttersta löven)
+      if (lyktAvst(x, z) < R0 + 0.65) {   // en lykta i kronan: flytta trädet upp till 4 m, annars blir det mindre
+        let ny = null; for (const dd of [1.5, 2.5, 4]) for (let k = 0; k < 12 && !ny; k++) { const a = k / 12 * 6.283, px = x + Math.cos(a) * dd, pz = z + Math.sin(a) * dd; if (stamOk(px, pz) && lyktAvst(px, pz) >= R0 + 0.65 && husAvst(px, pz) >= Math.min(husAvst(x, z), R0 + 1) && !vatten(px, pz) && strand(px, pz) > 3 && !iUte(px, pz) && !framfor(px, pz) && ledig(px, pz, 3)) ny = [px, pz]; }
+        if (ny) { [x, z] = ny; STAT.vag.lykta = (STAT.vag.lykta || 0) + 1; }
+      }
+      const max = Math.min(husAvst(x, z) - 0.7, lyktAvst(x, z) - 0.65) / M.RV * M.R; let R = H * M.R / M.H;
+      let max2 = 0; if (R > max) { STAT.vag.tak++; H *= max / R; R = max; if (H < M.H * 0.62) { const L = MODELL.litet; max2 = max / M.R * M.RV / L.RV * L.R; if (max2 < 1.25) return null; art = 'litet'; H = klamp(max2 * L.H / L.R, 2.9, 5.2); R = H * MODELL.litet.R / MODELL.litet.H; } }
+      if (iBlicken(x, z, MARK_Y, H, R)) return null;
+      return tag(lagg(art, x, z, H, o));
     };
-    // udden: det lilla huset ytterst på udden (som radhus-miljos paviljong/kafé: ≤ 60 m², flest håll med vatten
-    // 22 m bort, minst 3 av 8). Granarna runt den ritas i 3D även bortom 120 m (kameran åker dit; impostorkort lästes
-    // som platta kartongträd på nära håll)
-    let UDDE = null;
-    {
-      let bn = 0, bd = 1e9;
-      for (const hu of modell.hus || []) {
-        const [x, z] = PL.lok(hu[0], hu[1]), d = avst(x, z);
-        if (d > 340 || hu[2] * hu[3] * PL.m * PL.m > 60 || iUte(x, z, 4) || framfor(x, z) || vatten(x, z)) continue;
-        let n = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (vatten(x + Math.cos(a) * 22, z + Math.sin(a) * 22)) n++; }
-        if (n >= 3 && (n > bn || (n === bn && d < bd))) { UDDE = [x, z]; bn = n; bd = d; }
-      }
-      STAT.udde = UDDE && UDDE.map(v => +v.toFixed(1));
-    }
-    const UDDE_R = 90;
-    const L = PLANEN.trad;
-    let k0 = 0;
-    for (let i = 0; i < T.length; i++) {
-      if (performance.now() - tt > 5) { yield; tt = performance.now(); }
-      const tr = T[i], [px, py, r0] = tr;
-      if (!inom(px, py, r0 * 0.8 + 2)) continue;
-      let [x, z] = PL.lok(px, py);
-      if (iUte(x, z, 1) || framfor(x, z)) continue;
-      if (!stamOk(x, z)) { STAT.vag.stammar++; const ny = flyttStam(x, z); if (!ny) { STAT.vag.strukna++; continue; } STAT.vag.flyttade++; [x, z] = ny; }
-      const d = avst(x, z);
-      let p = 1;
-      let sd = 40;
-      if (d < 330) {
-        sd = strand(x, z);
-        if (vatten(x, z) || sd <= 3) continue;
-        // glesning nära raden: ~45–55 % i klungor (mjukt brus), luckor ut mot vattnet
-        const klunga = 0.3 + 1.4 * mjuk(0.25, 0.75, brus(x, z, 28, 11));
-        p = (d < 150 ? 0.5 : 0.5 + 0.35 * mjuk(150, 320, d)) * klunga;
-        if (sd <= 6) p *= 0.15; else if (sd <= 10) p *= 0.45; else if (sd <= 16) p *= 0.75;
-      }
-      if (h2(i, 31) > p) continue;
-      const farg = tradFarg(THREE, tr, i), a = valjArt(x, z, sd < 25, i, d), rr = r0 * PL.m * 1.18;
-      const [h0, h1] = HOJD[a], H = Math.min(h1, Math.max(h0, rr / KRONA[a] * (0.8 + h2(i, 41) * 0.3)));
-      const R = H * KRONA[a];
-      if (d < 330 && iBlicken(x, z, MARK_Y, H, R)) continue;
-      L.push({ x, z, y: MARK_Y - 0.08, art: a, H, R, ry: h2(i, 51) * 6.283, d, farg, ton: tonAv(farg, a, h2(i, 61), h2(i, 63)), i, udde: !!UDDE && Math.hypot(x - UDDE[0], z - UDDE[1]) < UDDE_R });
-      if (performance.now() - tt > 5) { yield; tt = performance.now(); }
-    }
-    // radens egna träd på radhus-utes mark (gavlarna och bortom gatan), färre och riktiga
-    const EGNA = [
-      [-9.5, -3, 'bjork', 13.5], [-13.5, 4.5, 'bjork2', 12], [-18, -6, 'lonn', 11.5], [-21, 6.5, 'ek', 10],
-      [W + 9.5, -2, 'bjork2', 13], [W + 14, 5, 'lonn', 11], [W + 18.5, -5, 'bjork', 14.5], [W + 21, 7.5, 'bjork', 14],
-      [5, -21, 'lonn', 11.5], [26, -21.5, 'lonn', 12], [46, -20.8, 'ek', 11], [-12, -22, 'bjork', 13], [63, -22, 'ek', 11.5],   // bortom radens gata (radhus-miljo, z −10 … −19)
-    ];
-    const gron = new THREE.Color().setHSL(0.26, 0.4, 0.28);
-    EGNA.forEach(e => { if (stamOk(e[0], e[1])) return; STAT.vag.stammar++; const ny = flyttStam(e[0], e[1]); if (ny) { STAT.vag.flyttade++; e[0] = ny[0]; e[1] = ny[1]; } else { STAT.vag.strukna++; e[4] = 1; } });
-    EGNA.filter(([x, z, a, H, bort]) => !bort && !iBlicken(x, z, 0, H, H * KRONA[a])).forEach(([x, z, a, H], k) => L.push({ x, z, y: z < -12 ? -0.28 : -0.06, art: a, H, R: H * KRONA[a], ry: h2(k, 91) * 6.283, d: 0, farg: gron, ton: LOVTINT[a].map(v => v * (0.96 + h2(k, 93) * 0.08)), i: 900000 + k, egen: true }));
-    // villatomterna: 1–2 trädgårdsträd per villa (60–220 m² fotavtryck) inom 250 m, på tomtens baksida (längst från
-    // gatan, så att de inte står på infarten), 3,5 m från alla husväggar, fria från gator och andra träd
-    {
-      const HUS = (modell.hus || []).map(hu => { const [cx, cy, l0, b0, v0] = hu, [x, z] = PL.lok(cx, cy), rot = -(v0 || 0) * Math.PI / 180 - PL.vrid; return { x, z, c: Math.cos(rot), s: Math.sin(rot), l: l0 * PL.m / 2, b: b0 * PL.m / 2, yta: l0 * b0 * PL.m * PL.m }; });
-      const husAvst = (px, pz) => { let m = 1e3; for (const H of HUS) { if (Math.abs(H.x - px) > 60 || Math.abs(H.z - pz) > 60) continue; const dx = px - H.x, dz = pz - H.z, u = H.c * dx - H.s * dz, v = H.s * dx + H.c * dz; m = Math.min(m, Math.hypot(Math.max(Math.abs(u) - H.l, 0), Math.max(Math.abs(v) - H.b, 0))); } return m; };
-      let nv = 0, nt = 0;
-      HUS.forEach((H, i) => {
-        const d = avst(H.x, H.z);
-        if (H.yta < 60 || H.yta > 220 || d > 250 || iUte(H.x, H.z, 4) || framfor(H.x, H.z)) return;
-        nv++;
-        const P2 = (u, v) => [H.x + H.c * u + H.s * v, H.z - H.s * u + H.c * v];
-        const kand = [];
-        for (const [u, v] of [[0.5, 1], [-0.5, 1], [0.5, -1], [-0.5, -1], [1, 0.3], [1, -0.3], [-1, 0.3], [-1, -0.3]]) {
-          const [px, pz] = Math.abs(u) === 1 ? P2(u * (H.l + 4.2), v * H.b) : P2(u * H.l, v * (H.b + 4.2));
-          if (!stamOk(px, pz) || vatten(px, pz) || iUte(px, pz, 2) || framfor(px, pz) || husAvst(px, pz) < 3.5) continue;
-          if (L.some(t => Math.hypot(t.x - px, t.z - pz) < Math.max(4, t.R * 0.8))) continue;
-          kand.push([px, pz, vagAvst(px, pz)]);
-        }
-        kand.sort((a, b2) => b2[2] - a[2]);
-        const n = 1 + (h2(i, 301) < 0.45 ? 1 : 0);
-        for (const [px, pz] of kand) {
-          if (L.filter(t => t.frukt === i).some(t => Math.hypot(t.x - px, t.z - pz) < 4.5)) continue;
-          if (L.filter(t => t.frukt === i).length >= n) break;
-          const H2 = HOJD.frukt[0] + h2(i, 303 + nt) * (HOJD.frukt[1] - HOJD.frukt[0]), ton = LOVTINT.frukt.map(q => q * (0.92 + h2(i, 305 + nt) * 0.16));
-          L.push({ x: px, z: pz, y: MARK_Y - 0.08, art: 'frukt', H: H2, R: H2 * KRONA.frukt, ry: h2(i, 307 + nt) * 6.283, d: avst(px, pz), farg: new THREE.Color().setHSL(0.27, 0.35, 0.3), ton, i: 800000 + i * 4 + nt, frukt: i });
-          nt++;
-        }
-        if (!(i % 20)) tt = performance.now();
-      });
-      STAT.trad.villor = nv; STAT.trad.tradgard = nt;
-    }
-    yield;
-    STAT.trad.kartan = T.length; STAT.trad.valda = L.length;
-    yield;
 
-    // ---- buskar, häckar, gräs och blommor (glest, lugnt) ----
-    const B = PLANEN.buskar, HK = PLANEN.hackar, PP = PLANEN.ph, r = slump(2024);
-    const LN = L.filter(t => t.d < 260 || t.egen);
-    let paGata = 0;
-    const fri = (x, z, mm = 0) => !framfor(x, z) && !vatten(x, z) && (!gata(x, z) || (paGata++, false)) && LN.every(t => Math.hypot(t.x - x, t.z - z) > 0.9 + mm);
-    const tuva = (x, z, y, typ = 'gras') => { if (!fri(x, z)) return; PP[typ].push({ x, y, z, s: typ === 'gras' ? 0.45 + r() * 0.3 : 0.55 + r() * 0.35, ry: r() * 6.283 }); };
-    const blommor = (x, z, y, typ, n) => { for (let k = 0; k < n; k++) { const a = r() * 6.283, dd = r() * 0.9; const px = x + Math.cos(a) * dd, pz = z + Math.sin(a) * dd; if (fri(px, pz)) PP[typ].push({ x: px, y, z: pz, s: typ === 'sval' ? 0.22 + r() * 0.1 : 0.18 + r() * 0.08, ry: r() * 6.283 }); } };
-    // gavlarnas tomtgräns: en klippt häck och några buskar framför den, lite gräs vid foten, en blomgrupp i hörnet
-    for (const [x, s] of [[-24.5, -1], [W + 24.5, 1]]) {
-      HK.push({ x0: x, z0: -9, x1: x, z1: 8.5, h: 1.15, b: 0.8, y: 0 });
-      [-7, -1, 5.5].forEach(z => PP.s03.push({ x: x - s * (1.6 + r() * 0.6), y: 0, z, s: 0.95 + r() * 0.35, ry: r() * 6.283 }));
-      PP.s03.push({ x: x - s * 2.2, y: 0, z: 1.8, s: 1.25, ry: r() * 6 });
-      for (let z = -8; z < 8; z += 2.2 + r() * 1.5) tuva(x - s * (0.8 + r() * 0.3), z, 0);
-      blommor(x - s * 1.3, 7.6, 0.01, 'sval', 5); blommor(x - s * 1.4, -8.2, 0.01, 'vinter', 2);
+    // ---- 1. raden: gavlarnas gräsmattor, promenadens kant och kajhörnen (handplacerat) ----
+    const r = slump(2026), strykna = [];
+    // [trädslag, m från gaveln, z, höjd]
+    const GAVEL = { o: [['lind', 7.2, -1.3, 6.2], ['lonn', 16.2, 0.4, 8.6], ['litet', 21.4, -2.4, 4.8], ['bjork', 24.5, 4.4, 9.6], ['lind', 29, -2, 8.6]], v: [['lonn', 7.6, -1.4, 6.6], ['lonn', 17, 0.6, 8.8], ['litet', 12.6, 0.8, 4.4], ['lind', 25.5, 5.4, 8.8], ['bjork', 22.6, -1.8, 9.8]] };
+    for (const sida of ['o', 'v']) for (const [art, dx, z, H] of GAVEL[sida]) { const x = sida === 'o' ? W + dx : -dx; if (markH(x, z) === null || !friVag(x, z, TROTT + 0.7) || husAvst(x, z) < H * MODELL[art].R / MODELL[art].H * 0.9 || lyktAvst(x, z) < H * MODELL[art].RV / MODELL[art].H + 0.6) { strykna.push(art + ' ' + x.toFixed(1) + ',' + z); continue; } tag(lagg(art, x, z, H, { kalla: 'raden' })); }
+    // grupper av buskar med perenner framför: [sida, m från gaveln, z, riktning framåt, buskar [höjd, färg], perenner]
+    const B = (h, f) => [h, f];
+    const GRUPPER = [
+      ['o', 5.6, 13.0, [0.3, -1], [B(1.15, VIT), B(1.5, ROSA), B(1.0, VIT)], [T_SALVIA, T_GRAS, T_SALVIA]], ['o', 14.6, 12.0, [-0.2, -1], [B(1.3, LILA), B(1.7, AV), B(1.1, LILA), B(1.35, VIT)], [T_PLYM, T_KRAGE, T_PRYD, T_SALVIA]],
+      ['o', 13.6, 4.2, [-1, 0.5], [B(1.5, VIT), B(1.9, AV), B(1.6, LJUSROSA), B(1.2, VIT), B(1.7, AV)], [T_KRAGE, T_SALVIA, T_PLYM, T_KRAGE]], ['o', 4.6, -2.2, [0.6, 1], [B(1.2, ROSA), B(1.5, AV), B(1.0, VIT)], [T_SALVIA, T_KRAGE]],
+      ['o', 23.6, 11.4, [-1, -0.4], [B(1.5, AV), B(1.2, VIT), B(1.6, ROSA), B(1.1, AV)], [T_SALVIA, T_GRAS, T_KRAGE]], ['o', 26.5, 2.5, [-1, 0.3], [B(1.9, AV), B(1.6, VIT), B(2.0, AV), B(1.5, LILA)], [T_GRAS, T_KRAGE, T_PLYM]],
+      ['v', 5.4, 13.0, [-0.3, -1], [B(1.1, ROSA), B(1.5, VIT), B(1.2, AV)], [T_SALVIA, T_PLYM, T_GRAS]], ['v', 14.2, 11.8, [0.2, -1], [B(1.4, VIT), B(1.7, AV), B(1.2, LILA), B(1.0, VIT)], [T_KRAGE, T_GRAS, T_SALVIA, T_PLYM]],
+      ['v', 14.2, 3.6, [1, 0.6], [B(1.6, LILA), B(1.9, AV), B(1.5, VIT), B(1.8, AV), B(1.2, ROSA)], [T_SALVIA, T_KRAGE, T_PRYD, T_SALVIA]], ['v', 4.4, -2.0, [-0.6, 1], [B(1.3, VIT), B(1.6, AV), B(1.1, LJUSROSA)], [T_PLYM, T_SALVIA]],
+      ['v', 22.6, 11.0, [1, -0.4], [B(1.6, AV), B(1.3, ROSA), B(1.5, VIT), B(1.1, AV)], [T_PRYD, T_KRAGE, T_GRAS]], ['v', 26.0, 1.5, [1, 0.3], [B(1.8, VIT), B(2.0, AV), B(1.6, LILA), B(1.9, AV)], [T_PLYM, T_GRAS, T_KRAGE]],
+    ];
+    const HOJT = { [T_GRAS]: 0.62, [T_PRYD]: 1.25, [T_SALVIA]: 0.72, [T_KRAGE]: 0.62, [T_PLYM]: 0.85 };
+    const fram = (x, z) => { const h = markH(x, z); return h !== null && h > -0.82 && friVag(x, z) && husAvst(x, z) > 1.6; };
+    for (const [sida, dx, gz, [fx, fz], BU, PE] of GRUPPER) {
+      const gx = sida === 'o' ? W + dx : -dx, fl = Math.hypot(fx, fz), ux = fx / fl, uz = fz / fl, tx = -uz, tz = ux;
+      BU.forEach(([h, f], i) => { const u = (i - (BU.length - 1) / 2) * 1.35 + (r() - 0.5) * 0.4, v = -(i % 2) * 0.95 - r() * 0.3, x = gx + tx * u + ux * v, z = gz + tz * u + uz * v; if (fram(x, z) && ledig(x, z, 0.85)) tag(lagg('buske', x, z, h, { blom: f, kalla: 'raden' })); });
+      const n = BU.length * 4 + 4;
+      for (let i = 0; i < n; i++) { const u = ((i + r()) / n - 0.5) * (BU.length * 1.5 + 1.2), v = 0.75 + r() * 0.85 - Math.abs(u) * 0.12, x = gx + tx * u + ux * v, z = gz + tz * u + uz * v, typ = PE[Math.min(PE.length - 1, Math.floor((i + r() * 0.8) / n * PE.length))]; if (fram(x, z) && ledig(x, z, 0.45)) tuva(typ, x, z, HOJT[typ] * (0.85 + r() * 0.3)); }
     }
-    // vid radens egna träd: en buske här och där och en tuva vid foten
-    L.filter(t => t.egen).forEach((t, k) => {
-      if (k % 2 === 0) tuva(t.x + 0.7, t.z - 0.4, 0);
-    });
-    PP.s02.push({ x: -16, y: 0, z: -1, s: 1.5, ry: 1.2 });
-    PP.s04.push({ x: W + 16, y: 0, z: 0, s: 1.3, ry: 2.4 });
-    PP.s03.push({ x: -11, y: 0, z: -9, s: 1.2, ry: 0.4 }, { x: W + 12, y: 0, z: -8.5, s: 1.1, ry: 2.4 });
-    PP.s03.push({ x: 15, y: -0.02, z: -13.5, s: 1.1, ry: 2 }, { x: 37, y: -0.02, z: -13.2, s: 1.0, ry: 5 });
-    blommor(16.2, -13.2, 0, 'sval', 4); blommor(36, -12.6, 0, 'vinter', 2);
-    yield;
-    // kartans husträdgårdar nära raden: några buskar vid hörnen och då och då en häck längs långsidan
-    let nh = 0;
-    yield;
-    (modell.hus || []).forEach((hu, i) => {
-      const [cx, cy, l0, b0, v0] = hu, [x, z] = PL.lok(cx, cy), d = avst(x, z);
-      if (d > 160 || iUte(x, z, 4) || framfor(x, z) || h2(i, 7) > 0.5) return;
-      const rot = -(v0 || 0) * Math.PI / 180 - PL.vrid, c = Math.cos(rot), s = Math.sin(rot), l = l0 * PL.m / 2, b = b0 * PL.m / 2;
-      const P2 = (u, v) => [x + c * u + s * v, z - s * u + c * v];
-      const hrn = [[l + 1.6, b + 1.4], [-l - 1.6, b + 1.2], [l + 1.4, -b - 1.6], [-l - 1.2, -b - 1.5]];
-      for (let k = 0; k < 2; k++) { const [px, pz] = P2(...hrn[(i + k * 2) % 4]); if (fri(px, pz, 0.6)) B.push({ x: px, z: pz, y: MARK_Y, s: 1.0 + r() * 0.6, typ: (i + k) % 5 }); }
-      if (h2(i, 9) < 0.35) {
-        const sd = h2(i, 13) < 0.5 ? 1 : -1, [ax, az] = P2(-l * 0.8, sd * (b + 3.2)), [bx, bz] = P2(l * 0.8, sd * (b + 3.2));
-        if (fri(ax, az) && fri(bx, bz) && fri((ax + bx) / 2, (az + bz) / 2)) HK.push({ x0: ax, z0: az, x1: bx, z1: bz, h: 1.0 + h2(i, 17) * 0.4, b: 0.75, y: MARK_Y });
+    // rabatten längs promenaden: drivor av gräs och perenner i mjuka bågar, med öppningar mot vattnet
+    for (const sg of [1, -1]) for (let s = 3.6; s < 21; s += 0.4) {
+      const o = brus(s + (sg > 0 ? 0 : 50), 3, 3.4, 9); if (o < 0.42) continue;
+      const x = sg > 0 ? W + s : -s, b = 0.5 + 1.0 * mjuk(0.42, 0.75, o), typ = [T_SALVIA, T_GRAS, T_PLYM, T_KRAGE, T_SALVIA, T_PRYD][Math.floor(brus(s, 7 + sg, 2.6, 13) * 5.99)];
+      for (let z = 14.55; z > 14.55 - b; z -= 0.5) { const px = x + (r() - 0.5) * 0.3, pz = z + (r() - 0.5) * 0.25; if (fram(px, pz) && ledig(px, pz, 0.6)) tuva(typ, px, pz, HOJT[typ] * (0.8 + r() * 0.3) * (typ === T_PRYD ? 0.8 : 1)); }
+    }
+    yield; STAT.etikett = 'plan-5';
+    // kajhörnen och stranden intill: stenar i vattenbrynet, strandgräs ovanför, blommor mot gräsmattan (ur markens höjd)
+    if (MK) for (let j = 1; j < MK.NZ - 1; j++) for (let i = 1; i < MK.NX - 1; i++) {
+      if (!(i % 40)) yield;
+      const gx = MK.X0 + i, gz = MK.Z0 + j; if (gz < 4 || (gx > -23 && gx < W + 19.5 && gz > 12)) continue;
+      const h = markH(gx, gz); if (h === null || h > -0.2 || h < -1.05 || strand(gx, gz) > 6 || husAvst(gx, gz) < 1.5) continue;
+      const lu = Math.max(...[[1, 0], [0, 1], [-1, 0]].map(([a, b]) => Math.abs((markH(gx + a, gz + b) ?? h) - h))), kl = brus(gx, gz, 4.2, 21), q = k => h2(gx, gz, 60 + k);
+      const nh = Math.abs(gx - (W + 21)) < 14 || Math.abs(gx + 28) < 14;   // kajhörnen: tätare
+      if (h < -0.5 && q(0) < (nh ? 0.85 : 0.25) * (0.5 + kl)) { const s = 0.22 + Math.pow(q(1), 2.4) * 0.68; sten(gx + q(2) * 0.8 - 0.4, gz + q(3) * 0.8 - 0.4, s); if (nh && q(7) < 0.7) sten(gx + q(8) - 0.5, gz + q(9) - 0.5, 0.14 + q(4) * 0.2); if (q(4) < 0.6) sten(gx + q(5) - 0.5 + s * 0.7, gz + q(6) - 0.5, s * 0.45); }
+      if (h > -0.86 && h < -0.24 && lu > 0.015 && kl > 0.3) for (let k = 0; k < (nh ? 4 : 2); k++) {
+        const x = gx + q(10 + k) - 0.5, z = gz + q(20 + k) - 0.5, hh = markH(x, z); if (hh === null || hh < -0.7 || !friVag(x, z) || husAvst(x, z) < 1 || vatten(x, z) && hh < -0.6 || q(30 + k) > 0.35 + kl) continue;
+        const bl = brus(x, z, 3, 33), typ = hh > -0.5 && bl > 0.66 ? T_PLYM : hh > -0.6 && bl < 0.3 ? T_KRAGE : bl > 0.58 && hh > -0.55 ? T_SALVIA : T_GRAS;
+        tuva(typ, x, z, typ === T_GRAS ? 0.5 + q(40 + k) * 0.5 : HOJT[typ] * 0.8);
       }
-      nh++;
-    });
-    // undervegetation vid kartträden nära raden (en buske vid var femte, en tuva vid var fjärde)
-    yield;
-    L.forEach((t, k) => {
-      if (t.egen || t.d > 140) return;
-      if (h2(t.i, 21) < 0.2) { const a = h2(t.i, 22) * 6.283, dd = t.R * (0.6 + h2(t.i, 23) * 0.5), px = t.x + Math.cos(a) * dd, pz = t.z + Math.sin(a) * dd; if (fri(px, pz, 0.5)) B.push({ x: px, z: pz, y: MARK_Y, s: 0.9 + h2(t.i, 24) * 0.7, typ: k % 5 }); }
-      if (t.d < 90 && h2(t.i, 25) < 0.25) tuva(t.x + 0.8, t.z + 0.5, MARK_Y);
-    });
-    {
-      const bra = (x, z) => !gata(x, z);
-      for (const k in PP) { const f = PP[k].filter(q => bra(q.x, q.z)); STAT.vag.vaxter += PP[k].length - f.length; PP[k] = f; }
-      const fb = B.filter(q => bra(q.x, q.z)); STAT.vag.vaxter += B.length - fb.length; B.length = 0; B.push(...fb);
-      const fh = HK.filter(q => { for (let t = 0; t <= 1.001; t += 0.1) if (!bra(q.x0 + (q.x1 - q.x0) * t, q.z0 + (q.z1 - q.z0) * t)) return false; return true; });
-      STAT.vag.vaxter += HK.length - fh.length; HK.length = 0; HK.push(...fh);
-      PLANEN.vagAvst = vagAvst; PLANEN.ytaAvst = ytaAvst;
     }
-    STAT.vaxter = { pagata: paGata, buskar: B.length, hackar: HK.length, hus: nh, ...Object.fromEntries(Object.entries(PP).map(([k, v]) => [k, v.length])) };
-    yield;
+    STAT.raden = { stenar: PLANEN.sten.length, tuvor: PLANEN.tuv.length, strykna };
+    yield; STAT.etikett = 'plan-6';
+
+    // ---- 2. trädrader längs gatorna: jämna avstånd på ena sidan ----
+    let tt = performance.now(), nGata = 0;
+    for (const [vi, v] of (DATA.vagar ? DATA.vagar.vagar : []).entries()) {
+      const P = []; for (let k = 0; k < v.p.length; k += 2) P.push(PL.lok(v.p[k], v.p[k + 1]));
+      const art = h2(vi, 5) < 0.55 ? 'lonn' : 'lind', H = 6.6 + h2(vi, 6) * 1.2, sida = h2(vi, 7) < 0.5 ? 1 : -1, off = v.b / 2 + (v.gang ? 2.4 : TROTT + 1.35); let gick = 6;
+      for (let k = 0; k + 1 < P.length; k++) {
+        const [ax, az] = P[k], [bx, bz] = P[k + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.05) continue;
+        for (; gick <= l; gick += 11.5) {
+          const t = gick / l, nx = -(bz - az) / l * sida, nz = (bx - ax) / l * sida, x = ax + (bx - ax) * t + nx * off, z = az + (bz - az) * t + nz * off;
+          if (avst(x, z) > 330 || iUte(x, z) || framfor(x, z) || !friVag(x, z, TROTT + 0.9) || vatten(x, z) || strand(x, z) <= 6 || !ledig(x, z, 7) || husAvst(x, z) < 2.6) continue;
+          if (plats(art, x, z, H, { kalla: 'gata' })) nGata++;
+        }
+        gick -= l;
+        if (performance.now() - tt > 5) { yield; tt = performance.now(); }
+      }
+    }
+
+    // ---- 3. kartans träd: skogen tät, trädgårdarna luftiga ----
+    for (let i = 0; i < N; i++) {
+      if (performance.now() - tt > 5) { yield; tt = performance.now(); }
+      const [px, py, r0] = T[i]; if (!inom(px, py, r0 * 0.8 + 2)) continue;
+      let x = TX[i], z = TZ[i]; if (iUte(x, z) || framfor(x, z)) continue;
+      if (!stamOk(x, z)) { STAT.vag.stammar++; const ny = flyttStam(x, z); if (!ny) { STAT.vag.strukna++; continue; } STAT.vag.flyttade++; [x, z] = ny; if (iUte(x, z) || framfor(x, z)) continue; }
+      if (vatten(x, z)) continue;
+      const d = avst(x, z), sd = strand(x, z); if (sd <= 3) continue;
+      const ki = Math.floor(x / 14), kj = Math.floor(z / 14); let tat = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) tat += TN.get((ki + a) * 100003 + kj + b) || 0;   // träd inom ~20 m
+      const ha = husAvst(x, z), skog = tat >= 20 && ha > 6, h = k => h2(i, k);
+      // trädgårdar och stränder: luftigare, i klungor
+      if (!skog) { let p = 0.62 + 0.5 * mjuk(0.3, 0.7, brus(x, z, 26, 11)); if (ha < 9) p *= 0.8; if (sd <= 6) p *= 0.35; else if (sd <= 10) p *= 0.6; if (h(31) > p) continue; }
+      if (!ledig(x, z, skog ? 1.9 : 3.4)) continue;
+      const v = brus(x, z, 42, 5) * 0.6 + h(77) * 0.4; let art, H;
+      if (skog) { art = v < 0.34 ? 'gran' : v < 0.46 ? 'tall' : v < 0.6 ? 'bjork' : v < 0.8 ? 'lind' : 'lonn'; H = { gran: 12 + h(41) * 5.5, tall: 12 + h(41) * 4, bjork: 10.5 + h(41) * 3.5, lind: 9.5 + h(41) * 3.5, lonn: 10 + h(41) * 3.5 }[art]; }
+      else if (ha < 10 || r0 * PL.m < 2.4) { art = h(43) < 0.42 ? 'litet' : v < 0.45 ? 'lonn' : v < 0.72 ? 'lind' : 'bjork'; H = art === 'litet' ? 3.6 + h(41) * 1.6 : 6 + h(41) * 2.6; }
+      else { art = v < 0.3 ? 'bjork' : v < 0.64 ? 'lind' : v < 0.93 ? 'lonn' : d > 110 ? 'tall' : 'lind'; H = 7.5 + h(41) * 4 + (art === 'tall' ? 3 : 0); }
+      plats(art, x, z, H);
+    }
+    STAT.trad = { kartan: N, gata: nGata, valda: PLANEN.trad.length };
+    yield; STAT.etikett = 'plan-7';
+
+    // där hus har tagits bort: en liten dunge, ett eller två lövträd med blommande buskar
+    for (const [n, [x, z]] of BORT.entries()) {
+      if (avst(x, z) > 420 || iUte(x, z) || framfor(x, z)) continue;
+      for (let k = 0; k < 6; k++) {
+        const a = h2(n, k, 91) * 6.283, d = k ? 2 + h2(n, k, 92) * 4 : 0, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!stamOk(px, pz) || !friSak(px, pz) || vatten(px, pz) || strand(px, pz) <= 3) continue;
+        if (k < 2) { if (ledig(px, pz, 4.5)) plats(k ? 'litet' : h2(n, 93) < 0.5 ? 'lind' : 'lonn', px, pz, k ? 4.4 : 7.5 + h2(n, 94) * 2, { kalla: 'frigjord' }); } else if (ledig(px, pz, 1.5) && husAvst(px, pz) > 1.6) tag(lagg('buske', px, pz, 1 + h2(n, k, 95) * 0.6, { blom: [VIT, ROSA, AV, LILA][k - 2], kalla: 'frigjord' }));
+      }
+    }
+    STAT.lyktor = [MILJO.kalla, MILJO.lyktor.length, MILJO.bilar.length]; STAT.frigjorda = BORT.length;
+
+    // ---- 4. trädgårdarna: häck i tomtgränsen, blommande buskar vid hörnen, rabatter vid husväggen ----
+    const HK = PLANEN.hack, FARGER = [VIT, ROSA, LILA, AV, VIT, KREM, AV, LJUSROSA]; let nh = 0;
+    for (const [i, H] of HUS.entries()) {
+      if (performance.now() - tt > 5) { yield; tt = performance.now(); }
+      const d = avst(H.x, H.z); if (H.yta < 40 || H.yta > 420 || d > 330 || iUte(H.x, H.z, 2) || framfor(H.x, H.z)) continue;
+      const P2 = (u, v) => [H.x + H.c * u + H.s * v, H.z - H.s * u + H.c * v], h = k => h2(i, k), ry = Math.atan2(H.s, H.c); nh++;   // (husets längdriktning: (c, −s))
+      // häcken: moduler om 2 m längs en långsida och ibland en kortsida, bara där det är fritt
+      const hojd = 0.95 + h(17) * 0.35, rad = (u0, v0, u1, v1, ry2) => {
+        const n = Math.floor(Math.hypot(u1 - u0, v1 - v0) / 2);
+        for (let k = 0; k < n; k++) {
+          const t = (k + 0.5) / n, [x, z] = P2(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t), ca = Math.cos(ry2), sa = -Math.sin(ry2); let ok = true;
+          for (const e of [-1.1, 0, 1.1]) { const px = x + ca * e, pz = z + sa * e; if (!friVag(px, pz, TROTT + 0.5) || husAvst(px, pz) < 1.3 || vatten(px, pz) || strand(px, pz) <= 3 || iUte(px, pz)) ok = false; }
+          if (!ok || !ledig(x, z, 1.0) || HK.some(q => Math.abs(q.x - x) < 1.5 && Math.abs(q.z - z) < 1.5)) continue;
+          const l = 0.9 + h2(i, k, 3) * 0.14; HK.push({ x, z, y: fotH(x, z) - 0.02, s: 1, sy: hojd, sn: Math.sin(ry2), cs: Math.cos(ry2), k: 1.4, ton: [0.8 * l, 0.95 * l, 0.78 * l], blom: [0, 0, 0], g: 1 });
+        }
+      };
+      if (d < 240 && h(9) < 0.72) { const sd = h(13) < 0.5 ? 1 : -1, v = sd * (H.b + 2.6); rad(-H.l - 1.5, v, H.l + 1.5, v, ry); if (h(14) < 0.5) { const u = (h(15) < 0.5 ? 1 : -1) * (H.l + 2.3); rad(u, v - sd * 1.2, u, v - sd * (H.b * 2 + 2), ry + Math.PI / 2); } }
+      // buskar i hörnen och vid väggen
+      const hrn = [[H.l + 1.3, H.b + 1.2], [-H.l - 1.3, H.b + 1.1], [H.l + 1.2, -H.b - 1.2], [-H.l - 1.1, -H.b - 1.3], [H.l * 0.45, H.b + 1.25], [-H.l * 0.4, -H.b - 1.25]];
+      hrn.forEach(([u, v], k) => { if (h(20 + k) > (d < 160 ? 0.62 : 0.4)) return; const [x, z] = P2(u, v); if (!friVag(x, z, TROTT + 0.8) || vatten(x, z) || strand(x, z) <= 3 || iUte(x, z) || husAvst(x, z) < 0.95 || !ledig(x, z, 1.3) || HK.some(q => Math.hypot(q.x - x, q.z - z) < 1.5)) return; tag(lagg('buske', x, z, 0.95 + h(30 + k) * 0.65, { blom: FARGER[Math.floor(h(40 + k) * 8)], kalla: 'tomt' })); });
+      // en rabatt längs väggen
+      if (d < 130 && h(50) < 0.75) { const sd = h(51) < 0.5 ? 1 : -1, u0 = (h(52) - 0.5) * H.l, typ = [T_SALVIA, T_KRAGE, T_PLYM, T_GRAS]; for (let k = 0; k < 7; k++) { const [x, z] = P2(u0 + (k - 3) * 0.55, sd * (H.b + 0.75 + h2(i, k, 8) * 0.35)); if (friVag(x, z) && !vatten(x, z) && !iUte(x, z) && husAvst(x, z) > 0.55 && ledig(x, z, 0.8)) tuva(typ[(Math.floor(h(53) * 4) + (k > 3 ? 1 : 0)) % 4], x, z, 0.5 + h2(i, k, 9) * 0.3, { y: fotH(x, z) }); } }
+    }
+    yield; STAT.etikett = 'plan-8';
+    // en buske här och där under träden i dungarna nära raden
+    for (const t of PLANEN.trad.slice()) {
+      if (performance.now() - tt > 5) { yield; tt = performance.now(); }
+      if (t.art === 'buske' || t.kalla !== 'karta' || t.d > 190 || h2(t.i, 21) > 0.2) continue;
+      const a = h2(t.i, 22) * 6.283, dd = t.R * (0.7 + h2(t.i, 23) * 0.5), x = t.x + Math.cos(a) * dd, z = t.z + Math.sin(a) * dd;
+      if (friVag(x, z, TROTT + 0.8) && !vatten(x, z) && strand(x, z) > 3 && !iUte(x, z) && !framfor(x, z) && husAvst(x, z) > 1.3 && ledig(x, z, 1.2)) tag(lagg('buske', x, z, 0.9 + h2(t.i, 24) * 0.8, { blom: h2(t.i, 25) < 0.4 ? VIT : AV, kalla: 'dunge' }));
+    }
+    STAT.vaxter = { buskar: PLANEN.trad.filter(t => t.art === 'buske').length, hack: HK.length, tuvor: PLANEN.tuv.length, stenar: PLANEN.sten.length, hus: nh };
+    yield; STAT.etikett = 'plan-9';
+    PLANEN.trad.sort((a, b) => a.d - b.d);   // närmast raden först (korten ritas då ungefär framifrån och bakåt)
+    yield; STAT.etikett = 'plan-10';
   }
 
   // ======== bygget ========
   const SCEN = () => { if (scen) return scen; let s = grupp; while (s.parent) s = s.parent; return s.isScene ? s : null; };
-  const KLARA = [];   // nät som väntar på kompilering
-  function* tradG() {
-    yield kvistBilder();
-    STAT.etikett = 'bark'; tx('bark'); yield;
-    STAT.etikett = 'foto'; yield* fotoG();
-    STAT.etikett = 'lovatlas'; if (!TX.lovAtlas) TX.lovAtlas = (yield* bakadAtlasG()) || (yield* GEN.lovAtlasG()); yield;
+  const MODELL = {}, BASG = {}, NAT = { full: [], gles: [], sk: [], hb: null }, KLARA = [];
+  let VAXER = null, VAXV = -1, VLIST = [], IMPG = null, FAST = [], klarByggt = false;
+  function* modellG() {
+    STAT.etikett = 'atlas'; ATLAS = yield laddaAtlas();
+    STAT.tri = {};
+    for (const a of ARTER) {
+      STAT.etikett = 'modell-' + a; const A = ART[a].f(1); yield; const B = ART[a].f(GLES[a]); yield;
+      { const V = []; for (let i = 0; i < A.D.P.length; i += 3) V.push(Math.hypot(A.D.P[i], A.D.P[i + 2])); V.sort((p, q) => p - q); MODELL[a] = { H: A.H, R: A.R, RV: V[Math.floor(V.length * 0.995)] }; } BASG[a] = { full: basGeo(A.D), gles: basGeo(B.D) }; STAT.tri[a] = [NATRI(BASG[a].full), NATRI(BASG[a].gles)]; yield;
+    }
+    if (renderer && renderer.initTexture) { STAT.etikett = 'atlas-upp'; renderer.initTexture(ATLAS); yield; }
+    STAT.etikett = 'bakning'; yield* bakaG();
+  }
+  const fast = (namn, modell, L, typ) => {   // nät med fasta platser (häck, tuvor, sten)
+    if (!L.length) return null;
+    const g = instGeo(basGeo(modell.D), L.length, false); L.forEach((t, k) => { skriv(g, k, t); t.nat = g; t.nk = k; }); g.instanceCount = L.length;
+    const o = natet(namn, g, material(typ)); FAST.push(g); KLARA.push(o); STAT.tri[namn] = NATRI(g) * L.length; return o;
+  };
+  function* natG() {
     const L = PLANEN.trad; if (!L.length) return;
-    // arterna i 3D (ett i taget: ~10–40 ms styck)
-    STAT.art = {};
-    STAT.etikett = 'art-gran'; ARTER.gran = yield* granUArtG(711);
-    for (const a of ARTLISTA) {
-      STAT.etikett = 'art-' + a; const ta = performance.now(); const A0 = art(a); const tb = performance.now(); yield;
-      STAT.etikett = 'gles-' + a; gles(a);
-      STAT.art[a] = { ms: Math.round(tb - ta), full: (A0.bark.I.length + A0.lov.I.length) / 3, gles: (gles(a).bark.I.length + gles(a).lov.I.length) / 3 };
-      yield;
+    STAT.etikett = 'nat';
+    for (const [i, a] of ARTER.entries()) {
+      const n = Math.max(1, L.reduce((s, t) => s + (t.a === i ? 1 : 0), 0)), n1 = Math.min(n, 60), n2 = Math.min(n, 420);
+      const f = instGeo(BASG[a].full, n1, true), g = instGeo(BASG[a].gles, n2, true), s = instGeo(BASG[a].gles, n2, true);
+      const o1 = natet('vaxt-' + a + '-nara', f, material('full')), o2 = natet('vaxt-' + a + '-glest', g, material('gles')), o3 = natet('vaxt-' + a + '-skugga', s, material('gles'));
+      o1.visible = o2.visible = false; NAT.full.push({ o: o1, g: f, max: n1, n: 0, tri: NATRI(f) }); NAT.gles.push({ o: o2, g, max: n2, n: 0, tri: NATRI(g) });
+      // skuggnätet ritas bara i skuggkartan: i duken och spegeln är antalet noll
+      const S = { o: o3, g: s, max: n2, n: 0 }; NAT.sk.push(S); o3.castShadow = true; o3.customDepthMaterial = djupMat();
+      o3.onBeforeRender = () => { s.instanceCount = 0; }; o3.onAfterRender = () => { s.instanceCount = S.n; }; o3.onBeforeShadow = () => { s.instanceCount = S.n; }; o3.onAfterShadow = () => {};
+      KLARA.push(o1, o2, o3); yield;
     }
-    STAT.etikett = 'bakning';
-    // impostoratlasen (en vinkel per steg)
-    STAT.etikett = 'kon-tall'; ARTER.tallF = yield* konG(art('tall'), { bas: 0.3, rk: 0.3, k: 1.55, fro: 31 }); yield;
-    STAT.etikett = 'kon-gran'; ARTER.granF = yield* konG(art('gran'), { bas: 0.05, rk: 0.29, k: 1.4, fro: 37 }); yield;
-    STAT.etikett = 'bakning';
-    IMP_H = IMPLISTA.length * FH;
-    const A = yield* bakaAtlasG(IMPLISTA);
-    STAT.atlasMs = A.ms;
-    // nivåerna
-    STAT.etikett = 'lagg';
-    const R_FULL = 40, R_GLES = 115;
-    const fabB = [], sb = samling(), slV = samling(), slO = samling(), sl = x => (x < W / 2 ? slV : slO), imp = [], sbF = samling(), slF = samling();
-    let n = 0, t0 = performance.now(); const antal = { full: 0, gles: 0, imp: 0 };
-    for (const t of L) {
-      const niva = t.egen || t.d <= R_FULL ? 'full' : t.d <= R_GLES || (t.udde && t.art === 'gran' && t.d < 260) ? 'gles' : 'imp';
-      if (t.udde && t.art === 'gran') antal.udde = (antal.udde || 0) + 1;
-      antal[niva]++;
-      if (niva === 'imp') { imp.push(t); continue; }
-      if (niva === 'full' && (t.art === 'bjork' || t.art === 'bjork2')) { fabB.push(t); continue; }   // nära björkar: Fab-björkarna
-      const Ar = fotoVar(niva === 'full' || (t.udde && t.art === 'gran') ? art(t.art) : gles(t.art), t.art), s = t.H / Ar.H, vk = VK[t.art];
-      if (Ar.foto) {   // ek och lönn med fotolöv och fotobark (egna nät)
-        const tf = LOVTINT_F[t.art], ton = t.ton.map((q, c) => q / LOVTINT[t.art][c] * tf[c]);
-        lagg(sbF, Ar.bark, t.x, t.y, t.z, s, t.ry, Ar.H, vk, BARKTINT_F[t.art]);
-        lagg(slF, Ar.lov, t.x, t.y, t.z, s, t.ry, Ar.H, vk, ton);
-      } else {
-        lagg(sb, Ar.bark, t.x, t.y, t.z, s, t.ry, Ar.H, vk, BARKTINT[t.art] || ETT);
-        lagg(sl(t.x), Ar.lov, t.x, t.y, t.z, s, t.ry, Ar.H, vk, t.ton);
-      }
-      if (performance.now() - t0 > 5) { yield; t0 = performance.now(); }
-      n++;
-    }
-    STAT.trad.nivaer = antal;
-    // buskar och häckar i samma nät som löven (samma material)
-    for (const b of PLANEN.buskar) {
-      const v = buske(b.typ % 3), ton = BUSKTON[b.typ % BUSKTON.length], hs = 0.95 + h2(Math.round(b.x * 7), Math.round(b.z * 7)) * 0.1;
-      lagg(sl(b.x), v.lov, b.x, b.y - 0.04, b.z, b.s, h2(Math.round(b.x * 3), Math.round(b.z * 3)) * 6.283, v.H, VK.buske, ton.map(q => q * hs));
-      if (performance.now() - t0 > 5) { yield; t0 = performance.now(); }
-    }
-    for (let k = 0; k < PLANEN.hackar.length; k++) {
-      const hk = PLANEN.hackar[k];
-      const Lh = Math.hypot(hk.x1 - hk.x0, hk.z1 - hk.z0), dl = hackDel(Lh, hk.h, hk.b, 555 + k * 13);
-      lagg(sl(hk.x0), dl.lov, (hk.x0 + hk.x1) / 2, hk.y - 0.03, (hk.z0 + hk.z1) / 2, 1, -Math.atan2(hk.z1 - hk.z0, hk.x1 - hk.x0), hk.h, VK.hack, [0.66, 0.8, 0.58]);
-      yield;
-    }
-    yield;
-    STAT.etikett = 'natet';
-    const bark = vegMesh('vaxt-bark', sb, matBark(), true, true); yield;
-    const lov = vegMesh('vaxt-lov-v', slV, matLov(), true, true); yield;
-    const lov2 = vegMesh('vaxt-lov-o', slO, matLov(), true, true); yield;
-    const barkF = FLOV.ok ? vegMesh('vaxt-bark-foto', sbF, matBarkF(), true, true) : null; yield;
-    const lovF = FLOV.ok ? vegMesh('vaxt-lov-foto', slF, matLovF(), true, true) : null; yield;
-    STAT.trad.trianglar3D = [bark, lov, lov2, barkF, lovF].reduce((s, o) => s + (o ? o.geometry.index.count / 3 : 0), 0);
-    // impostorerna: ett kort per träd; bortom ~260 m tonas de mot kartans kronfärg (mjukare)
-    let im = null;
-    if (imp.length) {
-      const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0);
-      g.setAttribute('aKol', new THREE.InstancedBufferAttribute(new Float32Array(imp.map(t => IMPLISTA.indexOf(IMPART(t.art)))), 1));
-      const am = new Float32Array(imp.length * 4);
-      imp.forEach((t, k) => { am[k * 4] = t.farg.r * 1.1; am[k * 4 + 1] = t.farg.g * 1.1; am[k * 4 + 2] = t.farg.b * 1.1; am[k * 4 + 3] = mjuk(240, 520, t.d) * 0.8; });
-      g.setAttribute('aMap', new THREE.InstancedBufferAttribute(am, 4));
-      const M = impMaterial(A, IMPLISTA.length);
-      im = new THREE.InstancedMesh(g, M.m, imp.length); im.name = 'vaxt-impostorer';
-      const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sv = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), Cc = new THREE.Color();
-      imp.forEach((t, k) => {
-        const barr = t.art === 'tall' || t.art === 'gran';
-        const bred = t.H * (0.92 + h2(t.i, 71) * 0.16) * (1 + (barr ? 0.18 : 0.4) * mjuk(220, 420, t.d));   // långt bort bredare kronor (täthet som kartans)
-        im.setMatrixAt(k, M4.compose(V.set(t.x, t.y, t.z), Q.setFromAxisAngle(UP, t.ry), Sv.set(bred, t.H, bred)));
-        im.setColorAt(k, Cc.setRGB(t.ton[0], t.ton[1], t.ton[2]));
-      });
-      im.customDepthMaterial = M.dj; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = false; im.matrixAutoUpdate = false;
-      yield;
-    }
-    // Fab-björkarna (instansade: bark och löv för två sorter)
-    STAT.etikett = 'fab';
-    const fab = fabB.length ? yield fabBjorkar() : null;
-    if (fab) {
-      const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sv = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), Cc = new THREE.Color();
-      for (const [sort, art2, H0] of [['bjork1', 'bjork', 10.78], ['bjork2', 'bjork2', 11.66]]) {
-        const L2 = fabB.filter(t => t.art === art2); if (!L2.length) continue;
-        for (const delN of ['bark', 'lov']) {
-          const d = fab[sort + '-' + delN]; if (!d) continue;
-          // löven två gånger (andra gången vriden ~110° och lite mindre): modellens lägsta LOD var för gles och tunn
-          const lov = delN === 'lov', n2 = lov ? 2 : 1;
-          const m = new THREE.InstancedMesh(d.geo, fabMat(delN, d), L2.length * n2); m.name = 'vaxt-fab-' + sort + '-' + delN;
-          L2.forEach((t, k) => {
-            const s2 = t.H / H0;
-            for (let j = 0; j < n2; j++) {
-              const sj = s2 * (j ? 0.9 : 1), ton = j ? t.ton.map(q => q * 0.96) : t.ton;
-              m.setMatrixAt(k * n2 + j, M4.compose(V.set(t.x, t.y + (j ? t.H * 0.04 : 0), t.z), Q.setFromAxisAngle(UP, t.ry + j * 1.9), Sv.set(sj, sj, sj)));
-              if (lov) m.setColorAt(k * n2 + j, Cc.setRGB(...ton));
-            }
-          });
-          m.customDepthMaterial = fabMat(delN, d).userData.djup; m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.computeBoundingSphere();
-          STAT.trad.trianglarFab = (STAT.trad.trianglarFab || 0) + d.geo.index.count / 3 * L2.length * n2;
-          KLARA.push(m);
-        }
-      }
-      STAT.trad.fabBjorkar = fabB.length;
-    } else if (fabB.length) {   // (filen saknas: de procedurella björkarna i stället)
-      const sb2 = samling(), sl2 = samling();
-      fabB.forEach(t => { const Ar = art(t.art), s2 = t.H / Ar.H; lagg(sb2, Ar.bark, t.x, t.y, t.z, s2, t.ry, Ar.H, VK[t.art]); lagg(sl2, Ar.lov, t.x, t.y, t.z, s2, t.ry, Ar.H, VK[t.art], t.ton); });
-      KLARA.push(...[vegMesh('vaxt-bark-b', sb2, matBark(), true, true), vegMesh('vaxt-lov-b', sl2, matLov(), true, true)].filter(Boolean));
-    }
-    [bark, lov, lov2, barkF, lovF, im].forEach(o => { if (o) { o.matrixAutoUpdate = false; o.updateMatrix(); KLARA.push(o); } });
+    // korten: alla träd och buskar i ett nät (skuggaren visar dem som är längre bort än de glesa modellerna)
+    const pl = new THREE.PlaneGeometry(1, 1), gi = instGeo(pl, L.length, false), iA = new Float32Array(L.length);
+    L.forEach((t, k) => { skriv(gi, k, t); t.nk = k; iA[k] = t.art === 'buske' && t.blom[0] < 0 ? NIMP - 1 : t.a; }); gi.setAttribute('iA', new THREE.InstancedBufferAttribute(iA, 1)); gi.instanceCount = L.length;
+    IMPG = gi; const im = natet('vaxt-kort', gi, impMaterial()); yield;
+    const gm = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'uv']) gm.setAttribute(k, pl.attributes[k]); gm.setIndex(pl.index); for (const k of ['iP', 'iR', 'iA']) gm.setAttribute(k, gi.attributes[k]); gm.instanceCount = L.length; STOR(gm);
+    const mo = natet('vaxt-gras-markskugga', gm, markMaterial()); mo.renderOrder = 1; KLARA.push(im, mo); yield;
+    fast('vaxt-hack', hackLada(), PLANEN.hack, 'hack'); yield;
+    { const n = Math.min(60, Math.max(1, PLANEN.hack.length)), g = instGeo(basGeo(hackBlad().D), n, true), o = natet('vaxt-hack-blad', g, material('full')); o.visible = false; NAT.hb = { o, g, max: n, n: 0, tri: NATRI(g) }; KLARA.push(o); yield; }
+    const tu = fast('vaxt-gras-tuvor', tuvModell(), PLANEN.tuv, 'tuv'); if (tu) tu.receiveShadow = true; yield;
+    const st = fast('vaxt-sten', stenModell(), PLANEN.sten, 'sten'); if (st) st.receiveShadow = true; yield;
+    // det osynliga nät som visaren skalar när växterna växer fram
+    VLIST = [...L, ...PLANEN.hack, ...PLANEN.tuv, ...PLANEN.sten].filter(t => avst(t.x, t.z) < 90);
+    const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)); STOR(vg);
+    const nV = VLIST.length; VAXER = new THREE.InstancedMesh(vg, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), nV); VAXER.name = 'vaxt-vaxer'; VAXER.boundingSphere = vg.boundingSphere.clone(); VAXER.boundingBox = vg.boundingBox.clone(); VAXER.frustumCulled = false; VAXER.matrixAutoUpdate = false; VAXER.raycast = () => {};
+    const M4 = new THREE.Matrix4(); VLIST.forEach((t, k) => VAXER.setMatrixAt(k, M4.makeTranslation(t.x, t.y, t.z))); VAXER.onBeforeRender = () => { VAXER.count = 0; }; VAXER.onAfterRender = () => { VAXER.count = nV; };
+    VAXV = VAXER.instanceMatrix.version; KLARA.push(VAXER);
+    klarByggt = true;
   }
-  function* vaxterG() {
-    const P = PLANEN.ph;
-    const VAL = [
-      ['s02', 'ph-shrub_02.glb', null, 0.25, true, 0.035], ['s03', 'ph-shrub_03.glb', null, 0.25, true, 0.035], ['s04', 'ph-shrub_04.glb', null, 0.25, true, 0.035],
-      ['gras', 'ph-grass_medium_01-lod.glb', 'tall_a', 0.75, false, 0.09], ['gras2', 'ph-grass_medium_01-lod.glb', 'mid_b', 0.75, false, 0.07],
-      ['sval', 'ph-celandine_01-lod.glb', 'e', 0.6, false, 0.05], ['vinter', 'ph-periwinkle_plant-lod.glb', '06', 0.6, false, 0.04],
-    ];
-    // hälften av grästuvorna blir den lägre, tätare tuvan
-    P.gras2 = P.gras.filter((_, k) => k % 2); P.gras = P.gras.filter((_, k) => !(k % 2));
-    const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), Sv = new THREE.Vector3(), Cc = new THREE.Color();
-    for (const [typ, fil, nod, upp, skugga, sving] of VAL) {
-      const lista = P[typ]; if (!lista.length) continue;
-      const F = yield phFil(fil);
-      const del0 = F && (nod ? F[nod] : Object.values(F)[0]); if (!del0) continue;
-      yield;
-      STAT.etikett = 'ph-' + typ;
-      const geo = phNormera(del0.geo, upp), mat = phMat(del0.map, typ, sving);
-      const HG = { s02: 1.6, s03: 1.3, s04: 1.5, gras: 0.6, gras2: 0.45, sval: 0.3, vinter: 0.28 }[typ];   // största måttet (m)
-      const im = new THREE.InstancedMesh(geo, mat, lista.length); im.name = 'vaxt-' + typ;
-      lista.forEach((p, k) => {
-        const h = HG * p.s * (0.9 + h2(k, 3) * 0.2);
-        im.setMatrixAt(k, M4.compose(V.set(p.x, p.y - 0.02, p.z), Q.setFromEuler(E.set((h2(k, 5) - 0.5) * 0.12, p.ry, (h2(k, 6) - 0.5) * 0.12)), Sv.set(h, h, h)));
-        const l = 0.9 + h2(k, 8) * 0.2; im.setColorAt(k, Cc.setRGB(l * (0.97 + h2(k, 9) * 0.06), l, l * (0.94 + h2(k, 10) * 0.08)));
-      });
-      im.customDepthMaterial = mat.userData.djup; im.castShadow = skugga; im.receiveShadow = true; im.matrixAutoUpdate = false; im.computeBoundingSphere();
-      STAT.vaxter['tri-' + typ] = geo.index.count / 3 * lista.length;
-      KLARA.push(im);
-      yield;
-    }
-  }
-  // nya nät: kompileras och texturerna laddas upp innan de syns (inga länkningar mitt i en bild)
+  // nya nät: kompileras innan de syns
   function* visa() {
     if (!KLARA.length) return;
-    const ny = new THREE.Group(); KLARA.forEach(o => ny.add(o));
-    const s = SCEN();
+    uppdatera(0);
+    const ny = new THREE.Group(), syn = KLARA.map(o => o.visible), lista = KLARA.slice(); lista.forEach(o => { ny.add(o); o.visible = true; });
     STAT.etikett = 'kompilera';
-    if (renderer && renderer.compileAsync) {
-      const kam = kamera || (() => { const k = new THREE.PerspectiveCamera(); k.position.set(W / 2, 40, D + 80); k.updateMatrixWorld(); return k; })();
-      yield renderer.compileAsync(ny, kam, s).catch(e => console.warn('radhus-vaxt: kompilering', e));
-    }
-    if (renderer && renderer.initTexture) {
-      const tex = new Set();
-      ny.traverse(o => { if (o.material) [o.material, o.customDepthMaterial].forEach(m => m && m.map && tex.add(m.map)); });
-      STAT.etikett = 'texturer';
-      for (const t of tex) { if (!t.isRenderTargetTexture) { renderer.initTexture(t); yield; } }
-      STAT.etikett = 'visa';
-    }
-    [...KLARA].forEach(o => grupp.add(o)); KLARA.length = 0;
+    if (renderer && renderer.compileAsync) yield renderer.compileAsync(ny, kamera || new THREE.PerspectiveCamera(), SCEN()).catch(e => console.warn('radhus-vaxt: kompilering', e));
+    lista.forEach((o, i) => { o.visible = syn[i]; grupp.add(o); }); KLARA.length = 0; KAMF.fill(NaN);
   }
-  const KO = [['planera', planera], ['trad', tradG], ['visa-trad', visa], ['vaxter', vaxterG], ['visa-vaxter', visa]];
+  const KO = [['modeller', modellG], ['planera', planera], ['nat', natG], ['visa', visa]];
   let framsteg = 0;
   const klar = new Promise(ok => {
     let k = 0, gen = null, namn = '';
@@ -1805,28 +894,65 @@ export function byggVaxt(THREE, { renderer = null, scen = null, kamera = null, r
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(() => vanta())); else vanta();
   });
 
-  // ---- per bildruta ----
-  let solLjus = null, solN = 0;
-  const SV = new THREE.Vector3();
+  // ======== per bildruta: vilka träd som ritas som modeller ========
+  let solLjus = null, solN = 0, skala = 1;
+  const KAMF = new Float64Array(19).fill(NaN), SOLF = new Float64Array(8).fill(NaN), PV = new THREE.Matrix4(), RV = new THREE.Vector3(), UV = new THREE.Vector3(), SV = new THREE.Vector3();
+  function vaxer() {   // visarens skala (växterna växer fram) → våra nät
+    if (!VAXER || VAXER.instanceMatrix.version === VAXV) return false;
+    VAXV = VAXER.instanceMatrix.version; const a = VAXER.instanceMatrix.array;
+    for (let i = 0; i < VLIST.length; i++) { const t = VLIST[i], g = a[i * 16]; if (g === t.g) continue; t.g = g; (t.nat || IMPG).attributes.iP.array[t.nk * 4 + 3] = t.s * g; }
+    IMPG.attributes.iP.needsUpdate = true; for (const g of FAST) g.attributes.iP.needsUpdate = true; return true;
+  }
+  function listor(kam) {
+    const L = PLANEN.trad, e = PV.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse).elements, w = kam.matrixWorld.elements, cx = w[12], cy = w[13], cz = w[14];
+    const zoom = 2.605 / Math.max(kam.projectionMatrix.elements[5], 0.2); U.uZoom.value = zoom;   // 42° = 1
+    // vänster och höger plan (lika för spegelkameran under vattnet); upp och ned klipps inte
+    let ax = e[3] + e[0], ay = e[7] + e[4], az = e[11] + e[8], aw = e[15] + e[12], bx = e[3] - e[0], by = e[7] - e[4], bz = e[11] - e[8], bw = e[15] - e[12];
+    const la = Math.hypot(ax, ay, az), lb = Math.hypot(bx, by, bz); ax /= la; ay /= la; az /= la; aw /= la; bx /= lb; by /= lb; bz /= lb; bw /= lb;
+    const l = U.uLod.value; l.set(34 * skala, 7 * skala, 108 * skala, 14 * skala);
+    const g1 = (l.x + l.y) ** 2, g2 = (l.z + l.w) ** 2, g0 = l.x * l.x, HB = NAT.hb, alla = [...NAT.full, ...NAT.gles, HB]; for (const n of alla) n.n = 0;
+    const synlig = (t, yy, m) => api.tvinga || (ax * t.x + ay * yy + az * t.z + aw > -m && bx * t.x + by * yy + bz * t.z + bw > -m);
+    for (let i = 0; i < L.length; i++) {
+      const t = L[i], dx = t.x - cx, dy = t.y - cy, dz = t.z - cz, q = t.k * zoom, d2 = (dx * dx + dy * dy + dz * dz) * q * q; if (d2 > g2) continue;
+      if (!synlig(t, t.y + t.H * 0.5, t.R + t.H * 0.5 + 1.5)) continue;
+      if (d2 < g1) { const n = NAT.full[t.a]; if (n.n < n.max) skriv(n.g, n.n++, t); }
+      if (d2 > g0) { const n = NAT.gles[t.a]; if (n.n < n.max) skriv(n.g, n.n++, t); }
+    }
+    for (const t of PLANEN.hack) { const dx = t.x - cx, dy = t.y - cy, dz = t.z - cz, q = t.k * zoom; if ((dx * dx + dy * dy + dz * dz) * q * q > g1 || HB.n >= HB.max || !synlig(t, t.y + 0.5, 3)) continue; skriv(HB.g, HB.n++, t); }
+    let tri = 0, anrop = 0; for (const n of alla) { n.o.visible = n.n > 0; if (n.n) { skicka(n.g, n.n); tri += n.n * n.tri; anrop++; } else n.g.instanceCount = 0; }
+    STAT.lod = { tri, anrop, skala };
+  }
+  function skuggor(S) {
+    const tp = S.target.position; SV.copy(S.position).sub(tp); if (SV.lengthSq() < 1e-6) return; SV.normalize();
+    RV.set(0, 1, 0).cross(SV); if (RV.lengthSq() < 1e-6) RV.set(1, 0, 0); RV.normalize(); UV.copy(SV).cross(RV).normalize();
+    const h = S.shadow.camera.right, r0 = RV.dot(tp), u0 = UV.dot(tp); U.uSolR.value.copy(SV); U.uSkR.value.set(RV.x, RV.y, RV.z, r0); U.uSkU.value.set(UV.x, UV.y, UV.z, u0); U.uSkH.value = h; U.uMark.value = 0.46 * klamp(S.intensity / 2.2, 0, 1) * (1 - U.uNatt.value * 0.6);
+    for (const n of NAT.sk) n.n = 0;
+    for (const t of PLANEN.trad) { const y = t.y + t.H * 0.5, m = h + t.R + t.H * 0.5; if (Math.abs(RV.x * t.x + RV.y * y + RV.z * t.z - r0) > m || Math.abs(UV.x * t.x + UV.y * y + UV.z * t.z - u0) > m) continue; const n = NAT.sk[t.a]; if (n.n < n.max) skriv(n.g, n.n++, t); }
+    for (const n of NAT.sk) skicka(n.g, n.n);
+  }
   function uppdatera(t) {
-    VU.uTid.value = t;
-    if ((solN++ & 31) === 0) {
-      const s = SCEN();
-      if (s && (!solLjus || !solLjus.parent)) { solLjus = null; s.traverse(o => { if (!solLjus && o.isDirectionalLight) solLjus = o; }); }
-      if (solLjus) { SV.copy(solLjus.position).sub(solLjus.target.position); if (SV.lengthSq() > 1e-6) VU.uSol.value.copy(SV.normalize()); }
+    U.uTid.value = t; if (!klarByggt) return;
+    if ((solN++ & 31) === 0) { const s = SCEN(); if (s && (!solLjus || !solLjus.parent)) { solLjus = null; s.traverse(o => { if (!solLjus && o.isDirectionalLight && o.castShadow) solLjus = o; }); } }
+    const vx = vaxer();
+    if (kamera) {
+      kamera.updateMatrixWorld(); const a = kamera.matrixWorld.elements, b = kamera.projectionMatrix.elements; let ny = vx || api.tvinga || KAMF[18] !== skala || !(Math.abs(b[0] - KAMF[16]) < 1e-3) || !(Math.abs(b[8] - KAMF[17]) < 1e-3);
+      for (let i = 0; i < 16 && !ny; i++) if (!(Math.abs(a[i] - KAMF[i]) < (i < 12 ? 2e-3 : 0.08))) ny = true;
+      if (ny) { for (let i = 0; i < 16; i++) KAMF[i] = a[i]; KAMF[16] = b[0]; KAMF[17] = b[8]; KAMF[18] = skala; listor(kamera); }
+      // för många trianglar: gränserna dras in mjukt; gott om plats: ut igen
+      const tri = STAT.lod.tri || 0; if (tri > BUDGET && skala > 0.45) skala = Math.max(0.45, skala * (tri > BUDGET * 1.5 ? 0.95 : 0.985)); else if (tri < BUDGET * 0.8 && skala < 1) skala = Math.min(1, skala * 1.006);
+    }
+    if (solLjus) {
+      const p = solLjus.position, q = solLjus.target.position, F = [p.x, p.y, p.z, q.x, q.z, solLjus.shadow.camera.right, solLjus.intensity, U.uNatt.value]; let ny = vx;
+      for (let i = 0; i < 8 && !ny; i++) if (!(Math.abs(F[i] - SOLF[i]) < 1e-4)) ny = true;
+      if (ny) { SOLF.set(F); skuggor(solLjus); }
     }
   }
-  function natt(sken) {
-    const s = Math.min(1, Math.max(0, +sken || 0));
-    VU.uNatt.value = s; LJUS.value.copy(LJUS_DAG).lerp(LJUS_NATT, s);
-  }
+  function natt(sken) { U.uNatt.value = klamp(+sken || 0, 0, 1); }
   const api = {
-    grupp, uppdatera, natt, klar: null, kredit: KREDIT_VAXT,
+    grupp, uppdatera, natt, klar: null, kredit: KREDIT_VAXT, tvinga: false,
     get framsteg() { return framsteg; },
-    // för provsidan: mät gruppens egen del (ritanrop, trianglar)
-    stat: STAT, plan: PLANEN,
-    lovAtlas: () => TX.lovAtlas,
-    vagAvst: (x, z) => (PLANEN.vagAvst ? PLANEN.vagAvst(x, z) : null), ytaAvst: (x, z) => (PLANEN.ytaAvst ? PLANEN.ytaAvst(x, z) : null),   // (granskning: meter till asfaltens kant)   // (verktyget som bakar tex/vaxt-lovatlas-*.png)
+    stat: STAT, plan: PLANEN, atlas: () => ATLAS, kortbild: () => RT, modeller: () => BASG,   // (granskning)
+    vagAvst: (x, z) => (PLANEN.vagAvst ? PLANEN.vagAvst(x, z) : null), ytaAvst: (x, z) => (PLANEN.ytaAvst ? PLANEN.ytaAvst(x, z) : null),
   };
   api.klar = klar;
   return api;
