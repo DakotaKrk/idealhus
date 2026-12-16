@@ -2582,15 +2582,14 @@ def sn_villa(sajt):
     samm = ''.join(f'<div class="sn-samm__grupp"><h3>{g}</h3><dl>{"".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in rader)}</dl></div>' for g, rader in
                    [('Ytor', VILLA_RUM[:4]), ('Planer', VILLA_RUM[6:]), ('Stomme och skal', VILLA_MAT[:5]), ('Inne', VILLA_MAT[5:])])
     return f'''<div class="sn">
-<section class="sn-hjalte"><img src="{_VK[0]}" srcset="{_VK[1]}" sizes="100vw" alt="Vit villa i två plan med pool en sommarkväll" fetchpriority="high">
- <nav class="sn-smula" aria-label="Brödsmulor"><a href="prototyp-ny/som-{sajt}.html">Hem</a> › <a href="prototyp-ny/{sajt}/hus.html">Våra hus</a> › Villor</nav>
- <div class="sn-hjalte__namn"><small>Villa</small><h1>Vi bygger villor</h1></div></section>
-<section class="u-inre sn-intro"><div><h2>Villan på Grimvägen 12B, Järfälla</h2><p>{esc(VILLA_TEXT)}</p><p class="sn-intro__pris">Byggd 2026 · 191 m² · 7 rum</p></div><div><p class="sn-etikett">Villan i korthet</p><ol class="sn-ingar">{ingar}</ol></div></section>
+<nav class="u-inre sn-smula sn-smula--mork" aria-label="Brödsmulor"><a href="prototyp-ny/som-{sajt}.html">Hem</a> › <a href="prototyp-ny/{sajt}/hus.html">Våra hus</a> › Villor</nav>
+<figure class="u-inre snv-bild"><img src="{_VK[0]}" srcset="{_VK[1]}" sizes="(max-width:1300px) 100vw, 1240px" width="1248" height="832" alt="Vit villa i två plan med pool en sommarkväll" fetchpriority="high"></figure>
+<section class="u-inre sn-intro"><div><h1 class="snv-h1">Vi bygger villor</h1><h2>Villan på Grimvägen 12B, Järfälla</h2><p>{esc(VILLA_TEXT)}</p><p class="sn-intro__pris">Byggd 2026 · 191 m² · 7 rum</p></div><div><p class="sn-etikett">Villan i korthet</p><ol class="sn-ingar">{ingar}</ol></div></section>
 <section class="u-inre sn-funk" id="bilder"><div class="sn-funk__topp"><h2>Villan rum för rum</h2>{funk_rad}</div><div class="sn-funk__spar" tabindex="0" aria-label="Bilder från villan">{funk}</div>{_SN_FUNK_JS}</section>
 <section class="u-inre sn-plan" id="plan-rubrik"><div class="sn-plan__topp"><h2>Planlösning</h2><a href="{VILLA_ANNONS}" target="_blank" rel="noopener">Se annonsen</a></div><div class="sn-plan__bild sn-plan__bild--villa">{_vplan()}</div></section>
 <section class="u-inre sn-samm"><h2>Sammanfattning</h2><div>{samm}</div></section>
 </div>
-<style>.sn-plan__bild--villa{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;max-width:900px;margin:0 auto}}.sn-plan__bild--villa figure{{margin:0}}.sn-plan__bild--villa img{{width:100%;height:auto;mix-blend-mode:multiply}}@media(max-width:760px){{.sn-plan__bild--villa{{grid-template-columns:1fr}}}}</style>
+<style>.snv-bild{{margin-top:16px!important;margin-bottom:0!important}}.snv-bild img{{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100svh - 190px);margin:0 auto;border-radius:var(--u-br,16px)}}@media(max-width:760px){{.snv-bild img{{max-height:none;width:100%}}}}.sn-intro .snv-h1{{font-size:clamp(36px,4vw,56px)!important;line-height:1.05;margin:0 0 14px!important}}.sn-plan__bild--villa{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;max-width:900px;margin:0 auto}}.sn-plan__bild--villa figure{{margin:0}}.sn-plan__bild--villa img{{width:100%;height:auto;mix-blend-mode:multiply}}@media(max-width:760px){{.sn-plan__bild--villa{{grid-template-columns:1fr}}}}</style>
 {formular(sajt, "Bygga en villa som den här?", "Villa")}'''
 
 def alvsby_villa(sajt):
