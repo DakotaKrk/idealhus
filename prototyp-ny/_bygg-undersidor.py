@@ -2500,6 +2500,69 @@ html,body{{height:100%;margin:0;background:{yta};color:{text};font-family:{snitt
 </html>
 """
 
+# Villan på Grimvägen 12B i Järfälla, byggd av Legohus. Fakta och bilder från mäklarannonsen (lov finns).
+VILLA_ANNONS = 'https://www.maklarringen.se/maklare/jarfalla/villa/jarfalla/jarfalla/vattmyra/grimvagen-12b-lg-obj5pqqk922mnz9s559v6?status=0'
+VILLA_RUM = [('Boarea', '191 m²'), ('Rum', '7, varav 5–6 sovrum'), ('Tomt', '845 m²'), ('Våningar', '2'), ('Badrum', '2, helkaklade'), ('Byggår', '2026'),
+             ('Entréplan', 'Hall, kök och vardagsrum i öppen planlösning, sovrum, badrum, tvättstuga'), ('Övre plan', 'Fyra sovrum, två med klädkammare, badrum och allrum')]
+VILLA_MAT = [('Grund', 'Betongplatta'), ('Stomme och bjälklag', 'Trä'), ('Fasad', 'Trä'), ('Tak', 'Betongpannor'), ('Fönster', '3-glas från Elitfönster'),
+             ('Kök', 'Ballingslöv, vitvaror från Neff'), ('Badrum', 'Kakel från Höganäs, el-golvvärme'), ('Golv', 'Ekparkett, 1-stav, mattlackad'),
+             ('Innerdörrar', 'Swedoor'), ('Värme', 'Frånluftsvärmepump Qvantum QE6, golvvärme i nedre plan, radiatorer uppe'), ('Pool', 'Glasfiberpool med skjutbart glastak')]
+VILLA_BILDER = [('ai-kok', 'Kök och matplats'), ('kok-oppet', 'Köket från Ballingslöv'), ('kok-vardagsrum', 'Kök och vardagsrum i ett'),
+                ('vardagsrum-ljus', 'Vardagsrummet'), ('kok-skap', 'Skåpväggen i köket'),
+                ('ai-hall', 'Hallen'), ('ai-badrum', 'Badrum, entréplan'), ('ai-sovrum', 'Sovrum, entréplan'), ('tvatt', 'Tvättstugan'),
+                ('ovre-hall', 'Övre plan med trappan'), ('sovrum', 'Sovrum, övre plan'), ('sovrum-2', 'Sovrum, övre plan'), ('badrum-uppe', 'Badrum, övre plan')]
+VILLA_PLAN = [('plan-entre', 'Entréplan'), ('plan-ovre', 'Övre plan'), ('plan-entre-kokso', 'Entréplan, med köksö'), ('plan-ovre-alt', 'Övre plan, med klädkammare')]
+VILLA_STIL = '''<style>
+.hvv-galleri{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.hvv-galleri figure{margin:0;position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/2;background:#eee}
+.hvv-galleri figure:nth-child(9n+1){grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.hvv-galleri img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.23,1,.32,1)}
+.hvv-galleri figure:hover img{transform:scale(1.03)}
+.hvv-galleri figcaption{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);color:#222;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.hvv-plan .hv-plan__bilder{max-width:1100px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.hvv-fakta{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hvv-fakta li{background:var(--hv-gra,#f4f2ee);border-radius:10px;padding:10px 12px;font-size:13px;color:#555}
+.hvv-fakta strong{display:block;font-size:18px;color:#222}
+.hvv-panel .hv-knapp{width:100%;justify-content:center;margin-top:4px}
+.hvv-panel .hv-panel__prata{flex-wrap:wrap}.hvv-panel .hv-panel__prata span{flex:1 1 10em}.hvv-panel .hv-panel__prata .hv-knapp{width:auto;margin-top:0}
+.hvv-annons{display:block;text-align:center;font-size:13px;margin-top:12px;color:inherit}
+@media (max-width:980px){.hvv-galleri{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.hvv-galleri{grid-template-columns:1fr}.hvv-galleri figure:nth-child(9n+1){grid-column:auto;grid-row:auto;aspect-ratio:3/2}.hvv-plan .hv-plan__bilder{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.hvv-galleri img{transition:none}}
+</style>'''
+
+def hv_villa(sajt):
+    b = lambda n, w: f'images/villa/grimvagen-{n}-{w}.webp'
+    lista = lambda xs: ''.join(f'<li><span>{esc(a)}</span><span>{esc(c)}</span></li>' for a, c in xs)
+    tum = [('ai-kok', 'Köket'), ('kok-vardagsrum', 'Vardagsrummet'), ('ai-sovrum', 'Sovrum'), ('ai-badrum', 'Badrummet')]
+    tummar = '<button type="button" class="hv-tumme" aria-pressed="true" data-bild="images/inne/villa-kvall-1248.webp" data-srcset="images/inne/villa-kvall-900.webp 900w, images/inne/villa-kvall-1248.webp 1248w"><img src="images/inne/villa-kvall-900.webp" alt="" loading="lazy"><span class="u-dold">Villan</span></button>' + ''.join(f'<button type="button" class="hv-tumme" aria-pressed="false" data-bild="{b(n,1600)}" data-srcset="{b(n,900)} 900w, {b(n,1600)} 1600w"><img src="{b(n,900)}" alt="" loading="lazy"><span class="u-dold">{t}</span></button>' for i, (n, t) in enumerate(tum))
+    gal = ''.join(f'<figure><img src="{b(n,900)}" srcset="{b(n,900)} 900w, {b(n,1600)} 1600w" sizes="(max-width:620px) 100vw, {"50vw" if i % 9 == 0 else "25vw"}" alt="{esc(t)} i villan på Grimvägen" loading="lazy" width="900" height="600"><figcaption>{esc(t)}</figcaption></figure>' for i, (n, t) in enumerate(VILLA_BILDER))
+    plan = ''.join(f'<figure><img src="{b(n,1200)}" alt="Planritning, {esc(t).lower()}" loading="lazy"><figcaption>{esc(t)}</figcaption></figure>' for n, t in VILLA_PLAN)
+    return f'''{VILLA_STIL}<div class="hv">
+<div class="u-inre">{hv_smula(sajt, f'<a href="prototyp-ny/{sajt}/hus.html">Hus</a>', 'Villa i Järfälla')}</div>
+<div class="u-inre hv-modell">
+ <div class="hv-modell__vanster">
+  <div class="hv-huvudbild"><img src="images/inne/villa-kvall-1248.webp" srcset="images/inne/villa-kvall-900.webp 900w, images/inne/villa-kvall-1248.webp 1248w" sizes="(max-width:980px) 100vw, 56vw" alt="Vit villa i två plan med pool en sommarkväll" fetchpriority="high"><a class="hv-fler" href="prototyp-ny/{sajt}/villa-grimvagen.html#inuti">Visa alla bilder</a></div>
+  <div class="hv-tummar" role="group" aria-label="Byt bild">{tummar}</div>
+  <h1>Villa i Järfälla</h1>
+  <ul class="hv-fakta"><li>{hv_ikon("yta")}191 m²</li><li>{hv_ikon("rum")}7 rum</li><li>{hv_ikon("matt")}Tomt 845 m²</li></ul>
+  <p class="hv-text">En villa i två plan som vi har byggt på Grimvägen 12B i Vattmyra, Järfälla. Kök och vardagsrum i öppen planlösning på entréplanet, med dörr ut till altanen och poolen. På övre plan finns fyra sovrum, ett badrum och ett allrum. Huset är klart 2026.</p>
+  <div class="hv-dragspel"><details class="hv-drag" open><summary>{hv_ikon("dok")}Rum och ytor</summary><ul class="u-lista">{lista(VILLA_RUM)}</ul></details><details class="hv-drag"><summary>{hv_ikon("mat")}Material och teknik</summary><ul class="u-lista">{lista(VILLA_MAT)}</ul></details></div>
+ </div>
+ <aside class="hv-panel hvv-panel"><div class="hv-panel__ruta"><p class="hv-panel__typ">Villa · Byggd av oss</p><p class="hv-panel__rub">Grimvägen 12B, Järfälla</p>
+  <ul class="hvv-fakta"><li><strong>191 m²</strong>Boarea</li><li><strong>7 rum</strong>5–6 sovrum</li><li><strong>845 m²</strong>Tomt</li><li><strong>2026</strong>Byggår</li></ul>
+  <a class="hv-knapp" href="prototyp-ny/{sajt}/villa-grimvagen.html#skriv">Vill du ha en liknande villa?</a>
+  <a class="hvv-annons" href="{VILLA_ANNONS}" target="_blank" rel="noopener">Villan är till salu, se annonsen</a></div>
+  <div class="hv-panel__ruta hv-panel__prata"><img src="images/team/ahmed-ragragui-ren.webp" alt="" width="44" height="44" loading="lazy"><span><b>Prata med Ahmed</b>om att bygga villa</span><a class="hv-knapp hv-knapp--ram" href="mailto:info@legohusstockholm.se">Mejla oss</a></div></aside>
+</div>
+<section class="hv-inne" id="inuti"><div class="u-inre"><div class="hv-inne__huvud"><p class="hv-chip">Inuti</p><h2>Rum för rum</h2><p>Bilder från villan, från köket till poolen.</p></div>
+<div class="hvv-galleri">{gal}</div></div></section>
+<section class="hv-plan hvv-plan" id="plan-rubrik"><div class="u-inre"><div class="hv-plan__verktyg"><span>Planlösning</span></div>
+ <h2>Villa i Järfälla, 191 m²</h2><div class="hv-plan__bilder">{plan}</div><ul class="hv-plan__rum">{lista(VILLA_RUM[:6])}</ul></div></section>
+</div>
+{formular(sajt, "Bygga en villa som den här?", "Villa")}'''
+
+
 def bygg():
     rapport = []
     for sajt in SAJTER:
@@ -2543,6 +2606,7 @@ def bygg():
             if sajt == 'husverket' and namn in HV_RAM: inn = hv_ram(sajt, namn, h1, ing, inn)
             skriv(os.path.join(ut, namn + '.html'), sida(sajt, fore, efter, stil, h1, ing or h1, inn))
         if sajt == 'husverket':
+            skriv(os.path.join(ut, 'villa-grimvagen.html'), sida(sajt, fore, efter, stil, 'Villa i Järfälla', 'Villan på Grimvägen 12B i Järfälla, 191 m², byggd av Legohus. Bilder, planlösning och material.', hv_villa(sajt)))
             skriv(os.path.join(ut, 'fragor-svar.html'), sida(sajt, fore, efter, stil, 'Frågor och svar', 'Svar på de vanligaste frågorna om våra hus.', hv_fragor(sajt, start)))
         if sajt == 'sommarnojen':
             skriv(os.path.join(ut, 'planlosningar.html'), sida(sajt, fore, efter, stil, 'Planlösningar', 'Alla husens planlösningar, från 30 till 90 m².', sn_planer(sajt)))
