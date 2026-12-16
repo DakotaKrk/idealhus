@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '134'  # cache-version för undersida.css
+V = '136'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -49,6 +49,20 @@ def rita_ditt_hus(t):
     return ''.join(delar)
 HV_RUM = ['victoria-sovrum', 'victoria-badrum', 'isabelle-sovrum', 'isabelle-badrum', 'yasmine-sovrum']
 HV_KVALL = ['yasmine', 'linnea', 'isabelle', 'lilly', 'victoria']
+
+KLIMATSKAL = 'Levereras som prefab element eller som färdig modul, tät och klar på utsidan'
+def sahands_lista(t):
+    """Rättelser från Sahand 2026-12-16, samma i alla sex förslag."""
+    # Yasmines och Lillys bild visar altanen
+    t = re.sub(r'(alt=")(Yasmine|Lilly), baksidan(, illustration"[^>]*>\s*<figcaption>)Baksidan<', r'\1\2, altanen\3Altanen<', t)
+    t = t.replace('Altanen på baksidan', 'Altanen vid glasdörrarna')
+    t = t.replace('Vedkaminen värmer allrummet', 'Allrummet i Isabelle').replace('alt="Allrummet med vedkamin, illustration"', 'alt="Allrummet i Isabelle, illustration"')
+    t = t.replace('Isolering, fönster, dörrar och yttertak, monterat på plats.', 'Isolering, fönster, dörrar och yttertak. ' + KLIMATSKAL + '.')
+    t = t.replace('Montering och stommontage', KLIMATSKAL)
+    t = t.replace('Priset sätts i offerten, efter din tomt.', 'Vi räknar fram priset i offerten, utifrån paketet du väljer och var du ska bygga.')
+    t = t.replace('den svarta dörren och glasdörren bredvid', 'den svarta dörren och fönstret bredvid').replace('De stora fönstren från bryggan', 'De stora fönstren sedda från bryggan')
+    # Begär offert går till offertsidan, aldrig till Kontakta oss
+    return re.sub(r'(<a\b[^>]*href="[^"]*?)kontakt\.html(?:[?#][^"]*)?("[^>]*>(?:\s*<(?!/a)[^>]+>)*\s*Begär (?:en )?offert)', r'\1offert.html\2', t)
 
 def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
@@ -107,10 +121,48 @@ def skriv(f, t):
         t = t.replace('Nockhöjd', 'Högsta höjd').replace('nockhöjd', 'högsta höjd')
     # Rumsbilderna byttes 2026-12-15 med samma filnamn: versionen tvingar webbläsaren att hämta de nya
     t = re.sub(VINTERBILDER, r'images/sommar/\1', t).replace('i en snöig skog, illustration', 'i skogen, illustration').replace('i vinterskog, illustration', 'i skogen, illustration')
-    t = re.sub(r'(images/inne/(?:yasmine|linnea|isabelle|lilly|victoria)-(?:kok|sovrum|badrum|bastu|baksida)-(?:900|1600)\.webp)(?:\?v=\d+)?', r'\1?v=4', t)
+    t = re.sub(r'(images/inne/(?:yasmine|linnea|isabelle|lilly|victoria)-(?:kok|sovrum|badrum|bastu|baksida)-(?:900|1600)\.webp)(?:\?v=\d+)?', r'\1?v=6', t)
     # Utebilderna i galleriet görs om i gyllene sommarljus med samma filnamn: samma knep
-    t = re.sub(r'(images/(?:villa|detalj)/(?:yasmine|linnea|isabelle|lilly|victoria)-[a-z]+-(?:800|1248)\.webp)(?:\?v=\d+)?', r'\1?v=2', t)
+    t = re.sub(r'(images/(?:villa|detalj)/(?:yasmine|linnea|isabelle|lilly|victoria)-[a-z]+-(?:800|1248)\.webp)(?:\?v=\d+)?', r'\1?v=3', t)
     t = gyllene(t)
+    t = re.sub(r'(images/inne/(?:linnea|victoria)-baksida-varm-\d+\.webp)(?:\?v=\d+)?', r'\1?v=3', t)
+    t = sahands_lista(t)
+    t = re.sub(r'(images/inne/moduler-slap-\d+\.webp)(?:\?v=\d+)?', r'\1?v=2', t)
+    if 'husverket' in f.replace(os.sep, '/'):  # Husverkets egna fabriks- och byggbilder (2026-12-16)
+        # galleriet med rubriken Riktiga bilder får behålla ett riktigt foto
+        t = t.replace('src="images/fabrik/vaggar-legohus-1600.webp" alt="Väggarna byggs på bord"', 'src="images/fabrik/vaggar-med-fonster-1200.webp" alt="Färdiga ytterväggar i hallen"')
+        t = re.sub(r'(images/fabrik/vaggar-legohus-[^>]*? alt=")([^"]*)"', r'\1En snickare lägger röd panel på ett väggelement i hallen, illustration"', t)
+        t = t.replace('<b>02</b> Väggarna byggs på bord', '<b>02</b> Färdiga ytterväggar')
+        t = t.replace('images/fabrik/vaggar-legohus-', 'images/fabrik/vaggen-pa-bordet-')
+        t = t.replace('src="images/fabrik/laget-legohus-1200.webp" alt="Laget vid byggborden"', 'src="images/fabrik/stommar-legohus-1600.webp" alt="Färdiga väggstommar i trä"').replace('<b>04</b> Laget vid byggborden', '<b>04</b> Färdiga väggstommar')
+        if os.path.basename(f) == 'fabriken.html':
+            t = t.replace('src="images/fabrik/laget-legohus-1200.webp" alt="Väggarna byggs på bord i fabriken"', 'src="images/fabrik/stommar-legohus-1600.webp" alt="Färdiga väggstommar i trä"')
+            t = t.replace('src="images/foto/montor-legohus-1000.webp" alt="Montör kontrollerar en vägg"', 'src="images/fabrik/laget-legohus-1200.webp" alt=""')
+            t = t.replace('Bilder från fabriken, där väggar, golv och tak byggs under tak. Bearbetade bilder med vår logga.', 'Foton och illustrationer: väggar, golv och tak byggs inomhus och lyfts på plats hos dig.')
+        t = re.sub(r'(images/fabrik/laget-legohus-[^>]*? alt=")([^"]*)"', r'\1Två snickare bär en balk genom hallen i kvällsljus, illustration"', t).replace('images/fabrik/laget-legohus-', 'images/fabrik/laget-i-hallen-')
+        if os.path.basename(f) == 'fabriken.html':
+            t = re.sub(r'<figure><img[^>]*stommar-legohus-1600\.webp[^>]*><figcaption>[^<]*</figcaption></figure>', '<figure><img width="900" height="600" src="images/inne/moduler-slap-900.webp?v=2" alt="Inplastade moduler på lastbilar, illustration" loading="lazy"><figcaption>Moduler på väg till tomten</figcaption></figure>', t)
+        if os.path.basename(f) == 'proffs.html':
+            t = t.replace('<p class="u-etikett">Riktiga bilder</p>', '<p class="u-etikett">Foton och illustrationer</p>')
+            t = re.sub(r'<figure><img[^>]*vaggar-med-fonster[^>]*><figcaption><b>02</b>[^<]*</figcaption></figure>', '<figure><img width="1600" height="1067" src="images/fabrik/vaggen-pa-bordet-1600.webp" alt="En snickare lägger röd panel på ett väggelement i hallen, illustration" loading="lazy"><figcaption><b>02</b> Väggarna byggs på bord</figcaption></figure>', t)
+            t = re.sub(r'<figure><img[^>]*stommar-legohus[^>]*><figcaption><b>04</b>[^<]*</figcaption></figure>', '<figure><img width="1200" height="800" src="images/fabrik/laget-i-hallen-1200.webp" alt="Två snickare bär en balk genom hallen i kvällsljus, illustration" loading="lazy"><figcaption><b>04</b> Laget i hallen</figcaption></figure>', t)
+        for gammal, ny, alt in (
+            (r'foto/(?:dronare-montage|dronare-bygget|platta-guide)', 'foto/forsta-vaggen', 'Två montörer reser de första väggarna på en gjuten platta, sett från ovan'),
+            (r'foto/lyft-stommar', 'foto/stomme-lyfts', 'En väggstomme i trä lyfts med kran mot kvällshimlen'),
+            (r'foto/stommar-stapel', 'foto/stommar-vid-fabriken', 'Väggstommar staplade och spända utanför fabriken'),
+            (r'fabrik/stommar-legohus', 'fabrik/stommar-i-stall', 'Färdiga väggstommar i ett ställ i hallen'),
+            (r'fabrik/(?:yttervaggar-legohus|vaggar-med-fonster)', 'fabrik/roda-vaggar', 'Färdiga röda ytterväggar med fönster i hallen'),
+            (r'fabrik/fonster-legohus', 'fabrik/inplastad-vagg', 'En snickare spänner fast en inplastad vägg inför leverans'),
+        ):
+            def byt(m, ny=ny, alt=alt):
+                b = re.sub(r'\ssrc="[^"]*"', f' src="images/{ny}-1600.webp"', m.group(0), count=1)
+                b = re.sub(r'srcset="[^"]*"', f'srcset="images/{ny}-800.webp 800w, images/{ny}-1600.webp 1600w"', b)
+                b = re.sub(r'\bwidth="\d+"', 'width="1600"', re.sub(r'\bheight="\d+"', 'height="1067"', b))
+                return re.sub(r'alt="[^"]*"', f'alt="{alt}, illustration"', b)
+            t = re.sub(r'<img[^>]*\ssrc="images/' + gammal + r'[-.][^>]*>', byt, t)
+        t = re.sub(r'images/fabrik/hero-fabrik-2000\.webp" alt="[^"]*"', 'images/fabrik/fabriken-kvall-2000.webp" alt="Den röda fabriken där husen byggs, i kvällsljus, illustration"', t)
+        t = re.sub(r'width="1058" height="992" src="images/foto/lyft-modul\.webp" alt="[^"]*"', 'width="1600" height="1067" src="images/foto/modullyft-1600.webp" alt="En inplastad husmodul lyfts på plats vid en sjö, illustration"', t)
+        t = re.sub(r'images/foto/steg-for-steg\.webp" alt="[^"]*"', 'images/foto/byggdagen-2000.webp" alt="Byggdag på ängen: sista gaveln till ett rött Legohus lyfts på plats med kran, illustration"', t)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def gyllene(t):
     """Alla förslag visar husen i samma gyllene sommarkväll (2026-12-15)."""
@@ -490,7 +542,7 @@ NARA_TEXT = {
     'trappa': 'Entrén med trätrappa, ett steg upp från marken.',
     'vinter': 'Varmt inne när snön ligger ute. Huset är byggt för att användas året runt.',
     'sommar': 'En ljum sommarkväll med utsikt från vardagsrummet.',
-    'brygga': 'De stora de stora fönstren från bryggan nere vid vattnet.',
+    'brygga': 'De stora fönstren från bryggan nere vid vattnet.',
     'panel': 'Svart stående träpanel och stora fönster utan spröjs.',
     'kvall': 'Altanen en sommarkväll, med ljuset inifrån genom glasdörrarna.',
     'fonster': 'En rad med höga fönster längs långsidan, mot ängen.',
@@ -2366,6 +2418,7 @@ html,body{{height:100%;margin:0;background:#f7f6f2;color:#3d2c21;font-family:"DM
 </head>
 <body>
 <div class="rita-tack" data-rita-tack role="status" aria-label="Öppnar Rita ditt hus">{"" if sajt == "husverket" else '<span aria-hidden="true"></span>'}</div>
+<h1 style="position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap">Rita ditt hus i 3D</h1>
 <iframe class="rita" data-rita title="Rita ditt hus i 3D" allow="fullscreen"></iframe>
 <noscript><p class="rita-utan">Rita ditt hus behöver JavaScript. <a href="prototyp-ny/som-{sajt}.html">Tillbaka till startsidan</a></p></noscript>
 <script src="prototyp-ny/platta.js?v=29"></script>
