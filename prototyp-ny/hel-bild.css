@@ -1,0 +1,30 @@
+/* Hela bilden syns: rutan följer bildens egen form, ingenting klipps bort (2026-12-16).
+   Undantag: startsidornas stora toppbild med text ovanpå, runda porträtt och 3D-scenen i offerten. */
+:is(.ak__bild,.par__bild,.fabkort__bild,.bestall__bild,.cta-kort>.bild,a.bild.bildlank,.rosa__bild,.puff>.foto,.hus>.foto,.kort>.ram,.utvald-bild,.alltid-bild,.kort__bild,.kat__bild,.varfor__bild,.intro__bild,.iv-bild,.fb-bild,.pf-varfor__bild,.sg-skede__bild,.pf-topp__bild,.u-topp__bild,.fh-kontakt__bild,.hvr-hjalte,.hvr-bild,.hvk-topp__bild,.hvk-ide__bild,.hv-intro__bild,.ms-kontakt-topp__bild,.sng-kort__bild,.sn-funk__bild,.snr-stod,.snk-art__bild,.sn-hjalte,.snr-hjalte,.ms-hjalte,.pf-gal>figure,.u-bildrad>figure,.fh-bilder>figure,.u-fabgal__rad>figure,.ms-galleri>figure,.snr-fig,.snf2-fig,.snk-bilder>figure,.snp-intro>figure){height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
+:is(.ak__bild,.par__bild,.fabkort__bild,.bestall__bild,.cta-kort>.bild,a.bild.bildlank,.rosa__bild,.puff>.foto,.hus>.foto,.kort>.ram,.utvald-bild,.alltid-bild,.kort__bild,.kat__bild,.varfor__bild,.intro__bild,.iv-bild,.fb-bild,.pf-varfor__bild,.sg-skede__bild,.pf-topp__bild,.u-topp__bild,.fh-kontakt__bild,.hvr-hjalte,.hvr-bild,.hvk-topp__bild,.hvk-ide__bild,.hv-intro__bild,.ms-kontakt-topp__bild,.sng-kort__bild,.sn-funk__bild,.snr-stod,.snk-art__bild,.sn-hjalte,.snr-hjalte,.ms-hjalte,.pf-gal>figure,.u-bildrad>figure,.fh-bilder>figure,.u-fabgal__rad>figure,.ms-galleri>figure,.snr-fig,.snf2-fig,.snk-bilder>figure,.snp-intro>figure,.tva>.kort,.teaser,.punkter,.pf-kort,.fb-steg,.ao-tre>article,.ao-ruta,.ao-vilka,.hv-cta__kort,.vision figure,.metod figure,.snk-par,.snk-ktopp,.ss-lista-topp,.ss-tummar>button,.hvk2-ruta,.off-tillit)>img{display:block;position:static!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important}
+:is(.ao-ruta,.ao-vilka,.snk-par,.snk-ktopp,.ss-lista-topp,.off-tillit)>img,:is(.alltid-bild,.snk-art__bild,.pf-varfor__bild,.pf-topp__bild,.rosa__bild){align-self:center}
+/* Breda toppbilder: hela bilden, men aldrig högre än fönstret. --r är bildens bredd delat med höjd (sätts av generatorn) */
+:is(.hvr-hjalte,.sn-hjalte,.snr-hjalte,.ms-hjalte,.fb-bild,.u-topp__bild){background:none!important}
+:is(.hvr-hjalte,.sn-hjalte,.snr-hjalte,.ms-hjalte):not(#x){width:min(100%,calc(92vh*var(--r,3)));margin-inline:auto}
+:is(.fb-bild,.u-topp__bild):not(#x)>img{width:min(100%,calc(92vh*var(--r,3)))!important;margin-inline:auto}
+.process{height:auto!important}
+.process>img{position:static!important;display:block;height:auto!important}
+.process>div{position:absolute!important;inset:0 0 auto}
+@media (max-width:700px){
+ .sn-hjalte:has(.sn-hjalte__namn)::after,.process::after{display:none!important}
+ .sn-hjalte__ruta{position:relative!important;inset:auto!important;margin:-18px 16px 0}
+ .sn-hjalte__namn{position:static!important;color:inherit!important;text-shadow:none!important;padding:20px 16px 0}
+ .sn-hjalte__namn h1{color:inherit!important}
+ .process>div{position:static!important;padding:28px 20px 8px!important}
+ .process h2{color:inherit!important}
+ .process div::before{background:currentColor!important}
+}
+/* Menyernas småbilder, guidelistan och övriga */
+:where(img[width][height]){height:auto}
+.teaser{aspect-ratio:auto!important}
+.mega img[width],.ss-tummar button img{height:auto!important;aspect-ratio:auto!important}
+#guidelista button img{aspect-ratio:3/2!important;height:auto!important;align-self:center}
+.fb-trygg__bild img{height:auto!important;aspect-ratio:auto!important}
+.process>.u-illu{top:12px!important;bottom:auto!important}
+/* textrutorna täcker inte bilden på mobil */
+@media (max-width:767px){.hero__stor+.hero__lada{margin-top:-14px!important}.par__bild>[class*="illu"],.par__bild>[class*="bildtext"]{bottom:28px!important}}

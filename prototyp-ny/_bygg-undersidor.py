@@ -41,6 +41,12 @@ def bildmatt(m):
         except Exception: _MATT[fil] = None
     if not _MATT[fil]: return tagg
     return tagg[:4] + ' width="%d" height="%d"' % _MATT[fil] + tagg[4:]
+def bildform(tagg):
+    """Den riktiga bildfilens mått, oavsett vad som står i taggen."""
+    sm = re.search(r'\bsrc="([^"?]+)', tagg); fil = sm and os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), sm.group(1))
+    if not fil: return None
+    if not _MATT.get(fil): bildmatt(re.match(r'.*', f'<img src="{sm.group(1)}">'))
+    return _MATT.get(fil)
 def rita_ditt_hus(t):
     """Husverket kallar Bygg online för Rita ditt hus i all synlig text (länkar och filnamn är kvar)."""
     delar = re.split(r'(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)', t, flags=re.S)
@@ -103,6 +109,16 @@ def nya_byggbilder(t):
     t = t.replace('Bilder från fabriken, där väggar, golv och tak byggs under tak. Bearbetade bilder med vår logga.', 'Foton och illustrationer: väggar, golv och tak byggs inomhus och lyfts på plats hos dig.')
     return t.replace('Bilder från fabriken, bearbetade med vår logga.', 'Foton och illustrationer från fabriken och bygget.')
 
+def sok_lankar(t, sajt):
+    """Sökrutornas träffar stannar i samma förslag; Bygg online går rakt in i ritverktyget."""
+    def byt(m):
+        n = m.group(3)
+        if n == 'rita-hus': n = 'bygg-online'
+        if not os.path.exists(os.path.join(P, sajt, n + '.html')): return m.group(0)
+        return f'{m.group(1)}{m.group(2)}prototyp-ny/{sajt}/{n}.html{m.group(2)}'
+    return re.sub(r"""([,\[]\s*)(["'])(?:prototyp-ny/)?([a-z0-9-]+)\.html\2""", byt, t)
+
+HEL_BILD = '<link rel="stylesheet" href="prototyp-ny/hel-bild.css?v=3">'  # rutorna följer bildens form
 def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
     # nya fabriksfoton med Legohus-loggan (originalen i _verktyg/gemini-nya/fabrik)
@@ -115,6 +131,7 @@ def skriv(f, t):
         t = t.replace('href="prototyp/bygg-online.html', f'href="prototyp-ny/{sj}/bygg-online.html')
         t = t.replace('href="rita-hus.html"', f'href="prototyp-ny/{sj}/bygg-online.html"')
         t = t.replace('href="./"', f'href="prototyp-ny/som-{sj}.html"')
+        t = sok_lankar(t, sj)
         for x in EXTRA_SIDOR:
             t = re.sub(r'href="(?:\.\./|\.\./\./)?' + x + r'\.html', f'href="prototyp-ny/{sj}/{x}.html', t)
     t = re.sub(r'<use href="prototyp-ny/som-[a-z]+\.html#', '<use href="#', t)  # ikoner pekar på symbolerna i samma sida
@@ -203,6 +220,13 @@ def skriv(f, t):
         t = re.sub(r'width="1058" height="992" src="images/foto/lyft-modul\.webp" alt="[^"]*"', 'width="1600" height="1067" src="images/foto/modullyft-1600.webp" alt="En inplastad husmodul lyfts på plats vid en sjö, illustration"', t)
         t = re.sub(r'images/foto/steg-for-steg\.webp" alt="[^"]*"', 'images/foto/byggdagen-2000.webp" alt="Byggdag på ängen: sista gaveln till ett rött Legohus lyfts på plats med kran, illustration"', t)
     else: t = nya_byggbilder(t)
+    # lastbilarna i liggande format i toppbilden och i fabrikens galleri
+    t = re.sub(r'(<div class="hvr-hjalte"><img[^>]*?)images/inne/moduler-slap-1800\.webp(?:\?v=\d+)?', r'\1images/inne/moduler-slap-bred-1790.webp', t)
+    t = re.sub(r'(<figure><img width="900" height="600" src=")images/inne/moduler-slap-900\.webp(?:\?v=\d+)?', r'\1images/inne/moduler-slap-bred-900.webp', t)
+    t = re.sub(r'<img\b[^>]*>', bildmatt, t)
+    t = t.replace('width="1790" height="2240" src="images/inne/moduler-slap-bred', 'width="1790" height="1193" src="images/inne/moduler-slap-bred')
+    t = re.sub(r'(<(?:div|section|figure) class="[^"]*(?:hvr-hjalte|sn-hjalte|snr-hjalte|ms-hjalte|fb-bild|u-topp__bild)\b[^"]*")(><img[^>]*>)', lambda m: (lambda w: m.group(1) + (f' style="--r:{w[0] / w[1]:.3f}"' if w else '') + m.group(2))(bildform(m.group(2))), t)
+    if HEL_BILD not in t: t = t.replace('</head>', HEL_BILD + '</head>', 1)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def gyllene(t):
     """Alla förslag visar husen i samma gyllene sommarkväll (2026-12-15)."""
@@ -2428,8 +2452,16 @@ OFF_FORLADD_SENT = _sena_moduler() + '<link rel="preload" as="fetch" crossorigin
 # modellerna som motorn alltid hämtar: börja tidigt men med låg prioritet, så att de inte tränger undan motorns egna filer
 OFF_FORLADD_SENT += ''.join(f'<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="{h}">' for h in ('images/3d/elbil.glb?v=4', 'images/3d/volvo.glb?v=8', 'images/3d/laddbox.glb'))
 
+RITA_FARG = {'alvsbyhus': ('#f7f6f2', '#1f3a2d', '#e3e0d3', '#2f6a4c', '"Overpass"'),
+             'fiskarheden': ('#f7f6f2', '#2e3832', '#dcd5c6', '#3f6650', '"Lato"'),
+             'husverket': ('#f7f6f2', '#3d2c21', '#e2d3bf', '#a4552f', '"DM Sans"'),
+             'myresjohus': ('#f7f6f2', '#403d3d', '#d3d3cb', '#00524d', '"Inter"'),
+             'sommarnojen': ('#f7f6f2', '#2b2420', '#ece2d7', '#7d2304', '"Hanken Grotesk"'),
+             'sorselestugan': ('#f7f6f2', '#2a2b2a', '#dfe3e1', '#008869', '"Montserrat"')}
 def rita_direkt(sajt, start):
     """Rita ditt hus utan mellansida: hela sidan är ritverktyget, klätt i sajtens färger av platta.js."""
+    yta, text, spar, farg, snitt = RITA_FARG[sajt]
+    namn = 'Rita ditt hus' if sajt == 'husverket' else 'Bygg ditt hus online'  # Husverket säger Rita, de andra Bygg online
     typsnitt = ''.join(re.findall(r'<link[^>]*fonts\.g[^>]*>', start))
     forladd = ''.join(_MP) + ''.join(f'<link rel="preload" as="style" href="{h}">' for h in _CSS)
     return f"""<!doctype html>
@@ -2439,17 +2471,17 @@ def rita_direkt(sajt, start):
 <base href="../../">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f7f6f2">
-<title>Rita ditt hus – Legohus</title>
+<meta name="theme-color" content="{yta}">
+<title>{namn} – Legohus</title>
 <meta name="description" content="Rita ditt hus i 3D och se priset direkt.">
 {typsnitt}{forladd}
 <style>
-html,body{{height:100%;margin:0;background:#f7f6f2;color:#3d2c21;font-family:"DM Sans",system-ui,sans-serif;overflow:hidden}}
-.rita{{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#f7f6f2}}
-.rita-tack{{position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:18px;background:#f7f6f2;transition:opacity .35s cubic-bezier(.23,1,.32,1),visibility 0s .35s}}
+html,body{{height:100%;margin:0;background:{yta};color:{text};font-family:{snitt},system-ui,sans-serif;overflow:hidden}}
+.rita{{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:{yta}}}
+.rita-tack{{position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:18px;background:{yta};transition:opacity .35s cubic-bezier(.23,1,.32,1),visibility 0s .35s}}
 .rita-tack.borta{{opacity:0;visibility:hidden;pointer-events:none}}
-.rita-tack span{{display:block;width:132px;height:3px;border-radius:3px;background:#e2d3bf;overflow:hidden}}
-.rita-tack span::after{{content:"";display:block;width:40%;height:100%;border-radius:3px;background:#a4552f;animation:rita-gar 1.1s cubic-bezier(.77,0,.175,1) infinite alternate}}
+.rita-tack span{{display:block;width:132px;height:3px;border-radius:3px;background:{spar};overflow:hidden}}
+.rita-tack span::after{{content:"";display:block;width:40%;height:100%;border-radius:3px;background:{farg};animation:rita-gar 1.1s cubic-bezier(.77,0,.175,1) infinite alternate}}
 @keyframes rita-gar{{from{{transform:translateX(-20%)}}to{{transform:translateX(170%)}}}}
 @media (prefers-reduced-motion:reduce){{.rita-tack{{transition:none}}.rita-tack span::after{{animation:none;width:100%}}}}
 .rita-utan{{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center}}
@@ -2457,10 +2489,10 @@ html,body{{height:100%;margin:0;background:#f7f6f2;color:#3d2c21;font-family:"DM
 </style>
 </head>
 <body>
-<div class="rita-tack" data-rita-tack role="status" aria-label="Öppnar Rita ditt hus">{"" if sajt == "husverket" else '<span aria-hidden="true"></span>'}</div>
-<h1 style="position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap">Rita ditt hus i 3D</h1>
-<iframe class="rita" data-rita title="Rita ditt hus i 3D" allow="fullscreen"></iframe>
-<noscript><p class="rita-utan">Rita ditt hus behöver JavaScript. <a href="prototyp-ny/som-{sajt}.html">Tillbaka till startsidan</a></p></noscript>
+<div class="rita-tack" data-rita-tack role="status" aria-label="Öppnar {namn}"></div>
+<h1 style="position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap">{namn} i 3D</h1>
+<iframe class="rita" data-rita title="{namn} i 3D" allow="fullscreen"></iframe>
+<noscript><p class="rita-utan">{namn} behöver JavaScript. <a href="prototyp-ny/som-{sajt}.html">Tillbaka till startsidan</a></p></noscript>
 <script src="prototyp-ny/platta.js?v=29"></script>
 </body>
 </html>
@@ -2502,10 +2534,8 @@ def bygg():
         if sajt == 'husverket': off = off.replace('</body>', OFF_BYT + OFF_START + '</body>', 1)
         if sajt == 'husverket' and OFF_MOTOR_V: off = re.sub(r'(rel="modulepreload" href="husritare\.js\?v=)\w+', r'\g<1>' + OFF_MOTOR_V, off, 1)
         skriv(os.path.join(ut, 'offert.html'), off)
-        if sajt == 'husverket':  # knappen Rita ditt hus går rakt in i ritverktyget, utan mellansida
-            with open(os.path.join(ut, 'bygg-online.html'), 'w', encoding='utf-8') as h: h.write(rita_direkt(sajt, start))
-        else:
-            skriv(os.path.join(ut, 'bygg-online.html'), sida(sajt, fore, efter, stil, 'Bygg online', 'Rita ditt hus i 3D och se priset direkt.', byggsida(sajt, stil)))
+        # knapparna Rita ditt hus och Bygg online går rakt in i ritverktyget, utan mellansida
+        with open(os.path.join(ut, 'bygg-online.html'), 'w', encoding='utf-8') as h: h.write(rita_direkt(sajt, start))
         for namn in artiklar:
             h1, ing, inn = artikelsida(sajt, namn, lank, start, info)
             if sajt == 'husverket' and namn in HV_RAM: inn = hv_ram(sajt, namn, h1, ing, inn)
