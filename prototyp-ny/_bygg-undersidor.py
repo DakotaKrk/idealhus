@@ -2589,7 +2589,7 @@ def sn_villa(sajt):
 <section class="u-inre sn-plan" id="plan-rubrik"><div class="sn-plan__topp"><h2>Planlösning</h2><a href="{VILLA_ANNONS}" target="_blank" rel="noopener">Se annonsen</a></div><div class="sn-plan__bild sn-plan__bild--villa">{_vplan()}</div></section>
 <section class="u-inre sn-samm"><h2>Sammanfattning</h2><div>{samm}</div></section>
 </div>
-<style>.snv-bild{{margin-top:16px!important;margin-bottom:0!important}}.snv-bild img{{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100svh - 190px);margin:0 auto;border-radius:var(--u-br,16px)}}@media(max-width:760px){{.snv-bild img{{max-height:none;width:100%}}}}.sn-intro .snv-h1{{font-size:clamp(36px,4vw,56px)!important;line-height:1.05;margin:0 0 14px!important}}.sn-plan__bild--villa{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;max-width:900px;margin:0 auto}}.sn-plan__bild--villa figure{{margin:0}}.sn-plan__bild--villa img{{width:100%;height:auto;mix-blend-mode:multiply}}@media(max-width:760px){{.sn-plan__bild--villa{{grid-template-columns:1fr}}}}</style>
+<style>.snv-bild{{margin-top:16px!important;margin-bottom:0!important}}.snv-bild img{{display:block;width:100%;height:auto;border-radius:var(--u-br,16px)}}.sn-intro .snv-h1{{font-size:clamp(36px,4vw,56px)!important;line-height:1.05;margin:0 0 14px!important}}.sn-plan__bild--villa{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;max-width:900px;margin:0 auto}}.sn-plan__bild--villa figure{{margin:0}}.sn-plan__bild--villa img{{width:100%;height:auto;mix-blend-mode:multiply}}@media(max-width:760px){{.sn-plan__bild--villa{{grid-template-columns:1fr}}}}</style>
 {formular(sajt, "Bygga en villa som den här?", "Villa")}'''
 
 def alvsby_villa(sajt):
