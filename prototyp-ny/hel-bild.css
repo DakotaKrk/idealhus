@@ -33,3 +33,5 @@
 /* inget sticker ut i sidled på mobilen: texten får krympa, breda tabeller rullar i sin egen ruta */
 @media (max-width:767px){*:has(>.u-prosa){grid-template-columns:minmax(0,1fr)}.u-prosa{min-width:0;max-width:100%;overflow-wrap:break-word}.u-prosa table{display:block;max-width:100%;overflow-x:auto}
 .hv-inne__galleri{margin-right:calc(50% - 50vw)!important}}
+/* Älvsbyhus beställningsruta: rutan ligger i samma rutnät som bilden, så sektionen alltid blir lika hög som den högsta av dem */
+@media (min-width:768px){.bestall{display:grid;align-items:center;padding:72px 0}.bestall>*{grid-area:1/1}.bestall>.bestall__ruta{position:relative;top:auto;right:auto;justify-self:end;margin-right:max(20px,calc(50% - 612px))}}

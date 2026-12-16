@@ -119,7 +119,7 @@ def sok_lankar(t, sajt):
     return re.sub(r"""([,\[]\s*)(["'])(?:prototyp-ny/)?([a-z0-9-]+)\.html\2""", byt, t)
 
 UTAN_MARKE = re.compile(r'\s*<(span)\b[^>]*>\s*Illustration\s*</\1>')  # inga Illustration-märken på bilderna (2026-12-16); alt-texten säger det fortfarande
-HEL_BILD = '<link rel="stylesheet" href="prototyp-ny/hel-bild.css?v=4">'  # rutorna följer bildens form
+HEL_BILD = '<link rel="stylesheet" href="prototyp-ny/hel-bild.css?v=5">'  # rutorna följer bildens form
 def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
     # nya fabriksfoton med Legohus-loggan (originalen i _verktyg/gemini-nya/fabrik)
