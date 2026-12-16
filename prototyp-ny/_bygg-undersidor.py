@@ -64,6 +64,45 @@ def sahands_lista(t):
     # Begär offert går till offertsidan, aldrig till Kontakta oss
     return re.sub(r'(<a\b[^>]*href="[^"]*?)kontakt\.html(?:[?#][^"]*)?("[^>]*>(?:\s*<(?!/a)[^>]+>)*\s*Begär (?:en )?offert)', r'\1offert.html\2', t)
 
+# Samma fabriks- och byggbilder i de fem andra förslagen som på Husverket (2026-12-16)
+# gammal fil -> (ny fil, {bredd: filbredd}, mått, alt)
+NYA_BYGG = {
+    'fabrik/vaggar-legohus': ('fabrik/vaggen-pa-bordet', (800, 1600), (1600, 1067), 'En snickare lägger röd panel på ett väggelement i hallen'),
+    'foto/prefab-guide': ('fabrik/vaggen-pa-bordet', (800, 1600), (1600, 1067), 'En snickare lägger röd panel på ett väggelement i hallen'),
+    'fabrik/fonster-legohus': ('fabrik/inplastad-vagg', (800, 1600), (1600, 1067), 'En snickare spänner fast en inplastad vägg inför leverans'),
+    'fabrik/laget-legohus': ('fabrik/laget-i-hallen', (800, 1200), (1200, 800), 'Två snickare på väg genom hallen i kvällsljus'),
+    'fabrik/stommar-legohus': ('fabrik/stommar-i-stall', (800, 1600), (1600, 1067), 'Färdiga väggstommar i ett ställ i hallen'),
+    'fabrik/yttervaggar-legohus': ('fabrik/roda-vaggar', (800, 1600), (1600, 1067), 'Färdiga röda ytterväggar med fönster i hallen'),
+    'fabrik/hero-fabrik': ('fabrik/fabriken-kvall', (900, 2000), (2000, 857), 'Den röda fabriken där husen byggs, i kvällsljus'),
+    'foto/dronare-montage': ('foto/forsta-vaggen', (800, 1600), (1600, 1067), 'Två montörer reser de första väggarna på en gjuten platta, sett från ovan'),
+    'foto/dronare-bygget': ('foto/forsta-vaggen', (800, 1600), (1600, 1067), 'Två montörer reser de första väggarna på en gjuten platta, sett från ovan'),
+    'foto/platta-guide': ('foto/forsta-vaggen', (800, 1600), (1600, 1067), 'Två montörer reser de första väggarna på en gjuten platta, sett från ovan'),
+    'foto/lyft-modul': ('foto/modullyft', (800, 1600), (1600, 1067), 'En inplastad husmodul lyfts på plats vid en sjö'),
+    'foto/lyft-stommar': ('foto/stomme-lyfts', (800, 1600), (1600, 1067), 'En väggstomme i trä lyfts med kran mot kvällshimlen'),
+    'foto/stommar-stapel': ('foto/stommar-vid-fabriken', (800, 1600), (1600, 1067), 'Väggstommar staplade och spända utanför fabriken'),
+    'foto/steg-for-steg': ('foto/byggdagen', (1000, 2000), (2000, 857), 'Byggdag på ängen: sista gaveln till ett rött Legohus lyfts på plats med kran'),
+}
+_NB = r'images/(' + '|'.join(NYA_BYGG) + r')(?:-(\d+))?\.webp'
+def nya_byggbilder(t):
+    def img(m):
+        b = m.group(0); s = re.search(r'\ssrc="' + _NB + '"', b)
+        if not s: return b
+        ny, (liten, stor), (w, h), alt = NYA_BYGG[s.group(1)]
+        vald = liten if s.group(2) and int(s.group(2)) <= 900 else stor
+        b = b.replace(s.group(0), f' src="images/{ny}-{vald}.webp"')
+        b = re.sub(r'srcset="[^"]*"', f'srcset="images/{ny}-{liten}.webp {liten}w, images/{ny}-{stor}.webp {stor}w"', b)
+        b = re.sub(r'\bwidth="\d+"', f'width="{w}"', re.sub(r'\bheight="\d+"', f'height="{h}"', b))
+        return re.sub(r'\balt="[^"]+"', f'alt="{alt}, illustration"', b)
+    t = re.sub(r'<img\b[^>]*>', img, t)
+    t = t.replace('images/fabrik/hero-fabrik-mobil-1000.webp', 'images/fabrik/fabriken-kvall-mobil-880.webp')
+    t = re.sub(_NB, lambda m: f'images/{NYA_BYGG[m.group(1)][0]}-{NYA_BYGG[m.group(1)][1][0]}.webp', t)  # menyernas data-bild
+    for a, n in (('Väggar byggs på borden', 'Väggarna byggs på bord'), ('Laget vid byggborden', 'Laget i hallen'), ('Fönstren monteras och plastas in', 'Inplastat inför leverans'),
+                 ('Ett element lyfts på plats', 'En modul lyfts på plats'), ('Ett färdigt element lyfts på plats', 'En färdig modul lyfts på plats'), ('Montering sett från ovan', 'De första väggarna reses')):
+        t = t.replace(f'<figcaption>{a}<', f'<figcaption>{n}<').replace(f'</b> {a}<', f'</b> {n}<')
+    t = t.replace('<p class="u-etikett">Riktiga bilder</p>', '<p class="u-etikett">Foton och illustrationer</p>')
+    t = t.replace('Bilder från fabriken, där väggar, golv och tak byggs under tak. Bearbetade bilder med vår logga.', 'Foton och illustrationer: väggar, golv och tak byggs inomhus och lyfts på plats hos dig.')
+    return t.replace('Bilder från fabriken, bearbetade med vår logga.', 'Foton och illustrationer från fabriken och bygget.')
+
 def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
     # nya fabriksfoton med Legohus-loggan (originalen i _verktyg/gemini-nya/fabrik)
@@ -163,6 +202,7 @@ def skriv(f, t):
         t = re.sub(r'images/fabrik/hero-fabrik-2000\.webp" alt="[^"]*"', 'images/fabrik/fabriken-kvall-2000.webp" alt="Den röda fabriken där husen byggs, i kvällsljus, illustration"', t)
         t = re.sub(r'width="1058" height="992" src="images/foto/lyft-modul\.webp" alt="[^"]*"', 'width="1600" height="1067" src="images/foto/modullyft-1600.webp" alt="En inplastad husmodul lyfts på plats vid en sjö, illustration"', t)
         t = re.sub(r'images/foto/steg-for-steg\.webp" alt="[^"]*"', 'images/foto/byggdagen-2000.webp" alt="Byggdag på ängen: sista gaveln till ett rött Legohus lyfts på plats med kran, illustration"', t)
+    else: t = nya_byggbilder(t)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def gyllene(t):
     """Alla förslag visar husen i samma gyllene sommarkväll (2026-12-15)."""
