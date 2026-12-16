@@ -788,6 +788,10 @@ document.querySelectorAll('main > *, body > section').forEach(function(el){if(el
 </script>
 <script>document.querySelectorAll('[data-fot-form]').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var K='bygg-offert-utkast',u={};try{u=JSON.parse(sessionStorage.getItem(K)||'{}')||{}}catch(x){}u.epost=f.epost.value.trim();try{sessionStorage.setItem(K,JSON.stringify(u))}catch(x){}var falt=document.getElementById('off-epost');if(falt){falt.value=u.epost;falt.scrollIntoView({block:'center'});falt.focus({preventScroll:true});return}location.href='prototyp-ny/husverket/offert.html'})});</script>
 <script src="prototyp-ny/platta.js?v=29" defer></script><script src="prototyp-ny/ahmed.js?v=5" defer></script>
+<script>/* Två startsidor: den man kom från (bild eller film) är den som Hem leder tillbaka till */
+(function(){var p=location.pathname,s;try{s=sessionStorage;if(/som-husverket-film/.test(p))s.setItem('hv-start','film');else if(/som-husverket\.html/.test(p))s.removeItem('hv-start')}catch(e){return}
+function byt(e){var a=e.target.closest&&e.target.closest('a[href*="som-husverket"]');if(a&&s.getItem('hv-start')==='film')a.setAttribute('href',a.getAttribute('href').replace(/som-husverket\.html/,'som-husverket-film.html'))}
+addEventListener('click',byt,true);addEventListener('auxclick',byt,true)})()</script>
 <script src="prototyp-ny/undersida.js?v=136" defer></script>
 </body>
 </html>

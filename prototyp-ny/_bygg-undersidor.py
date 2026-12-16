@@ -2571,6 +2571,45 @@ def ahmed_svar():
         json.dump(ut, h, ensure_ascii=False, separators=(',', ':'))
     return len(ut)
 
+# Husverkets startsida nr 2: samma sida, men heron är fabriksfilmen från Sommarnöjen över hela skärmen
+HV_FILM_STIL = """<style>/* Filmhero: fabriksfilmen fyller hela skärmen, texten nere till vänster så filmen får vara ifred */
+.hero.hero--film{height:100svh!important;min-height:560px;max-height:none!important;background:#1b1512;color:#fff}
+body:has(>.prov) .hero.hero--film{height:calc(100svh - 30px)!important}
+.hero--film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero.hero--film::after{display:block!important;background:linear-gradient(0deg,rgba(30,17,9,.74),rgba(30,17,9,.36) 34%,rgba(30,17,9,0) 60%),linear-gradient(180deg,rgba(30,17,9,.42),rgba(30,17,9,0) 22%)}
+.hero--film .inre{justify-content:flex-end;padding-bottom:clamp(40px,7vh,84px)}
+.hero--film h1,.hero--film p{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4),0 2px 18px rgba(0,0,0,.32)}
+.hero-paus{position:absolute;right:clamp(16px,2.6vw,40px);bottom:112px;z-index:2;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--brun);cursor:pointer;transition:background-color .2s ease,transform .16s ease}
+.hero-paus:hover{background:#fff}.hero-paus:active{transform:scale(.95)}.hero-paus:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hero-paus svg{width:16px;height:16px}.hero-paus .spela,.hero--film.paus .hero-paus .pausa{display:none}.hero--film.paus .hero-paus .spela{display:block}
+@media (max-width:560px){body:has(>.prov) .hero.hero--film{height:calc(100svh - 49px)!important}.hero.hero--film::after{background:linear-gradient(0deg,rgba(30,17,9,.82),rgba(30,17,9,.58) 30%,rgba(30,17,9,0) 56%),linear-gradient(180deg,rgba(30,17,9,.42),rgba(30,17,9,0) 22%)}
+.hero--film .inre{height:100%;justify-content:flex-end;align-items:flex-start;text-align:left;padding:0 84px 32px var(--pad)}
+.hero--film h1{font-size:34px;line-height:1.15}.hero.hero--film p{margin:10px 0 18px;line-height:1.45;max-width:calc(100vw - 112px)}.hero--film .knapp-pill{align-self:flex-start;background:#fff;color:var(--brun)}}
+@media (orientation:landscape) and (max-height:520px){.hero.hero--film,body:has(>.prov) .hero.hero--film{min-height:0}.hero--film .inre{padding-bottom:18px}.hero-paus{bottom:84px}}
+</style>"""
+HV_FILM = """<video id="hero-film" muted loop playsinline preload="auto" poster="images/video/hero-video-1080-poster.webp" aria-label="Drönarfilm över Legohus fabrik och in i hallen"></video>"""
+HV_FILM_KNAPP = """<button class="hero-paus" type="button" id="hero-paus" aria-label="Pausa filmen"><svg class="pausa" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3" height="12"/><rect x="10" y="2" width="3" height="12"/></svg><svg class="spela" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg></button>
+    <script>(function(){var v=document.getElementById('hero-film'),k=document.getElementById('hero-paus'),h=v.closest('.hero'),vill=!matchMedia('(prefers-reduced-motion:reduce)').matches,syns=true;
+v.src=matchMedia('(max-width:767px)').matches?'images/video/hero-video-720.mp4':'images/video/hero-video-1080.mp4';v.muted=true;
+function kor(){if(vill&&syns&&!document.hidden)v.play().catch(function(){visa()});else v.pause()}
+function visa(){var p=!vill||(syns&&!document.hidden&&v.paused);h.classList.toggle('paus',p);k.setAttribute('aria-label',p?'Spela filmen':'Pausa filmen')}
+v.addEventListener('play',visa);k.addEventListener('click',function(){vill=h.classList.contains('paus');kor();visa()});
+new IntersectionObserver(function(e){syns=e[0].isIntersecting;kor()}).observe(h);document.addEventListener('visibilitychange',kor);visa();kor()})()</script>"""
+def husverket_film():
+    rot = os.path.dirname(os.path.abspath(__file__))
+    t = open(os.path.join(rot, 'som-husverket.html'), encoding='utf-8').read()
+    def byt(a, b, t, flaggor=re.S):
+        ny, n = re.subn(a, lambda m: b, t, count=1, flags=flaggor)
+        assert n == 1, a
+        return ny
+    t = byt(r'<section class="hero">\s*<picture>.*?</picture>', '<section class="hero hero--film" aria-label="Film från fabriken">\n    ' + HV_FILM, t)
+    t = byt(r'(?<=Rita ditt hus</a>)\s*</div>\s*</section>', '\n    </div>\n    ' + HV_FILM_KNAPP + '\n  </section>', t)
+    t = re.sub(r'<link rel="preload" as="image"[^>]*>\s*', '', t)
+    t = t.replace('</head>', '<link rel="preload" as="image" href="images/video/hero-video-1080-poster.webp" fetchpriority="high">\n' + HV_FILM_STIL + '</head>', 1)
+    t = t.replace('prototyp-ny/som-husverket.html', 'prototyp-ny/som-husverket-film.html')
+    with open(os.path.join(rot, 'som-husverket-film.html'), 'w', encoding='utf-8') as h: h.write(t)
+
 if __name__ == '__main__':
     bygg()
+    husverket_film()
     print('ahmed:', ahmed_svar(), 'svar')
