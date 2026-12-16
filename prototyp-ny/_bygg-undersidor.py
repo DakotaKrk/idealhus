@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROT, 'prototyp-ny')
-V = '136'  # cache-version för undersida.css
+V = '137'  # cache-version för undersida.css
 
 SAJTER = ['alvsbyhus', 'fiskarheden', 'husverket', 'myresjohus', 'sommarnojen', 'sorselestugan']
 VERSAL = {'sorselestugan', 'fiskarheden'}
@@ -118,7 +118,8 @@ def sok_lankar(t, sajt):
         return f'{m.group(1)}{m.group(2)}prototyp-ny/{sajt}/{n}.html{m.group(2)}'
     return re.sub(r"""([,\[]\s*)(["'])(?:prototyp-ny/)?([a-z0-9-]+)\.html\2""", byt, t)
 
-HEL_BILD = '<link rel="stylesheet" href="prototyp-ny/hel-bild.css?v=3">'  # rutorna följer bildens form
+UTAN_MARKE = re.compile(r'\s*<(span)\b[^>]*>\s*Illustration\s*</\1>')  # inga Illustration-märken på bilderna (2026-12-16); alt-texten säger det fortfarande
+HEL_BILD = '<link rel="stylesheet" href="prototyp-ny/hel-bild.css?v=4">'  # rutorna följer bildens form
 def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
     # nya fabriksfoton med Legohus-loggan (originalen i _verktyg/gemini-nya/fabrik)
@@ -226,6 +227,7 @@ def skriv(f, t):
     t = re.sub(r'<img\b[^>]*>', bildmatt, t)
     t = t.replace('width="1790" height="2240" src="images/inne/moduler-slap-bred', 'width="1790" height="1193" src="images/inne/moduler-slap-bred')
     t = re.sub(r'(<(?:div|section|figure) class="[^"]*(?:hvr-hjalte|sn-hjalte|snr-hjalte|ms-hjalte|fb-bild|u-topp__bild)\b[^"]*")(><img[^>]*>)', lambda m: (lambda w: m.group(1) + (f' style="--r:{w[0] / w[1]:.3f}"' if w else '') + m.group(2))(bildform(m.group(2))), t)
+    t = UTAN_MARKE.sub('', t)
     if HEL_BILD not in t: t = t.replace('</head>', HEL_BILD + '</head>', 1)
     with open(f, 'w', encoding='utf-8') as h: h.write(t)
 def gyllene(t):

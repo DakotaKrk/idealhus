@@ -28,3 +28,8 @@
 .process>.u-illu{top:12px!important;bottom:auto!important}
 /* textrutorna täcker inte bilden på mobil */
 @media (max-width:767px){.hero__stor+.hero__lada{margin-top:-14px!important}.par__bild>[class*="illu"],.par__bild>[class*="bildtext"]{bottom:28px!important}}
+/* Älvsbyhus: toppbilden är rundad nertill på mobilen, som bildkorten under */
+@media (max-width:767px){.topp:has(.topp__v){border-radius:0 0 24px 24px;overflow:hidden;margin-bottom:16px}}
+/* inget sticker ut i sidled på mobilen: texten får krympa, breda tabeller rullar i sin egen ruta */
+@media (max-width:767px){*:has(>.u-prosa){grid-template-columns:minmax(0,1fr)}.u-prosa{min-width:0;max-width:100%;overflow-wrap:break-word}.u-prosa table{display:block;max-width:100%;overflow-x:auto}
+.hv-inne__galleri{margin-right:calc(50% - 50vw)!important}}
