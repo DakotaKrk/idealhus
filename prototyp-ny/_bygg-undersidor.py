@@ -124,6 +124,9 @@ def skriv(f, t):
     os.makedirs(os.path.dirname(f), exist_ok=True)
     # nya fabriksfoton med Legohus-loggan (originalen i _verktyg/gemini-nya/fabrik)
     t = unika_bilder(nya_bilder(t))
+    # fabriken i kvällsljus (Gemini-redigering av riktiga fotot, riktiga loggan inlagd lokalt)
+    t = t.replace('<img width="900" height="570" src="images/fabrik/fasad-bred-900.webp" alt="Legohus fabrik i sommarsol"', '<img width="900" height="600" src="images/fabrik/fasad-kvall-900.webp" srcset="images/fabrik/fasad-kvall-900.webp 900w, images/fabrik/fasad-kvall-1248.webp 1248w" sizes="(max-width:760px) 100vw, 50vw" alt="Legohus fabrik en sommarkväll"')
+    t = t.replace('src="images/fabrik/fasad-bred-900.webp" alt="Legohus fabrik i sommarsol"', 'src="images/fabrik/fasad-kvall-900.webp" alt="Legohus fabrik en sommarkväll"')
     t = t.replace('sadeltaket med takkupa', 'taket med kupa').replace('taket med takkupa', 'taket med kupa')  # taket heter Tak med kupa
     mt = re.search(r'prototyp-ny[\\/]([a-z]+)[\\/]', f)
     if mt and mt.group(1) in SAJTER:  # allt i prototypen stannar i prototypen
@@ -2539,26 +2542,73 @@ def hv_villa(sajt):
     gal = ''.join(f'<figure><img src="{b(n,900)}" srcset="{b(n,900)} 900w, {b(n,1600)} 1600w" sizes="(max-width:620px) 100vw, {"50vw" if i % 9 == 0 else "25vw"}" alt="{esc(t)} i villan på Grimvägen" loading="lazy" width="900" height="600"><figcaption>{esc(t)}</figcaption></figure>' for i, (n, t) in enumerate(VILLA_BILDER))
     plan = ''.join(f'<figure><img src="{b(n,1200)}" alt="Planritning, {esc(t).lower()}" loading="lazy"><figcaption>{esc(t)}</figcaption></figure>' for n, t in VILLA_PLAN)
     return f'''{VILLA_STIL}<div class="hv">
-<div class="u-inre">{hv_smula(sajt, f'<a href="prototyp-ny/{sajt}/hus.html">Hus</a>', 'Villa i Järfälla')}</div>
+<div class="u-inre">{hv_smula(sajt, f'<a href="prototyp-ny/{sajt}/hus.html">Hus</a>', 'Villor')}</div>
 <div class="u-inre hv-modell">
  <div class="hv-modell__vanster">
   <div class="hv-huvudbild"><img src="images/inne/villa-kvall-1248.webp" srcset="images/inne/villa-kvall-900.webp 900w, images/inne/villa-kvall-1248.webp 1248w" sizes="(max-width:980px) 100vw, 56vw" alt="Vit villa i två plan med pool en sommarkväll" fetchpriority="high"><a class="hv-fler" href="prototyp-ny/{sajt}/villa-grimvagen.html#inuti">Visa alla bilder</a></div>
   <div class="hv-tummar" role="group" aria-label="Byt bild">{tummar}</div>
-  <h1>Villa i Järfälla</h1>
+  <h1>Vi bygger villor</h1>
   <ul class="hv-fakta"><li>{hv_ikon("yta")}191 m²</li><li>{hv_ikon("rum")}7 rum</li><li>{hv_ikon("matt")}Tomt 845 m²</li></ul>
-  <p class="hv-text">En villa i två plan som vi har byggt på Grimvägen 12B i Vattmyra, Järfälla. Kök och vardagsrum i öppen planlösning på entréplanet, med dörr ut till altanen och poolen. På övre plan finns fyra sovrum, ett badrum och ett allrum. Huset är klart 2026.</p>
+  <p class="hv-text">Vi bygger villor också, inte bara attefallshus och fritidshus. Här är en villa i två plan som vi har byggt på Grimvägen 12B i Vattmyra, Järfälla: 191 m² med kök och vardagsrum i öppen planlösning, fyra sovrum på övre plan och pool på baksidan. Vill du ha en liknande villa bygger vi den efter din tomt och dina önskemål.</p>
   <div class="hv-dragspel"><details class="hv-drag" open><summary>{hv_ikon("dok")}Rum och ytor</summary><ul class="u-lista">{lista(VILLA_RUM)}</ul></details><details class="hv-drag"><summary>{hv_ikon("mat")}Material och teknik</summary><ul class="u-lista">{lista(VILLA_MAT)}</ul></details></div>
  </div>
- <aside class="hv-panel hvv-panel"><div class="hv-panel__ruta"><p class="hv-panel__typ">Villa · Byggd av oss</p><p class="hv-panel__rub">Grimvägen 12B, Järfälla</p>
+ <aside class="hv-panel hvv-panel"><div class="hv-panel__ruta"><p class="hv-panel__typ">Villa vi har byggt · 2026</p><p class="hv-panel__rub">Grimvägen 12B, Järfälla</p>
   <ul class="hvv-fakta"><li><strong>191 m²</strong>Boarea</li><li><strong>7 rum</strong>5–6 sovrum</li><li><strong>845 m²</strong>Tomt</li><li><strong>2026</strong>Byggår</li></ul>
   <a class="hv-knapp" href="prototyp-ny/{sajt}/villa-grimvagen.html#skriv">Vill du ha en liknande villa?</a>
   <a class="hvv-annons" href="{VILLA_ANNONS}" target="_blank" rel="noopener">Villan är till salu, se annonsen</a></div>
-  <div class="hv-panel__ruta hv-panel__prata"><img src="images/team/ahmed-ragragui-ren.webp" alt="" width="44" height="44" loading="lazy"><span><b>Prata med Ahmed</b>om att bygga villa</span><a class="hv-knapp hv-knapp--ram" href="mailto:info@legohusstockholm.se">Mejla oss</a></div></aside>
+  <div class="hv-panel__ruta hv-panel__prata"><img src="images/team/ahmed-ragragui-ren.webp" alt="" width="44" height="44" loading="lazy"><span><b>Prata med Ahmed</b>om att bygga en villa</span><a class="hv-knapp hv-knapp--ram" href="mailto:info@legohusstockholm.se">Mejla oss</a></div></aside>
 </div>
-<section class="hv-inne" id="inuti"><div class="u-inre"><div class="hv-inne__huvud"><p class="hv-chip">Inuti</p><h2>Rum för rum</h2><p>Bilder från villan, från köket till poolen.</p></div>
+<section class="hv-inne" id="inuti"><div class="u-inre"><div class="hv-inne__huvud"><p class="hv-chip">Inuti</p><h2>Villan på Grimvägen, rum för rum</h2><p>Bilder inifrån villan vi har byggt i Järfälla.</p></div>
 <div class="hvv-galleri">{gal}</div></div></section>
 <section class="hv-plan hvv-plan" id="plan-rubrik"><div class="u-inre"><div class="hv-plan__verktyg"><span>Planlösning</span></div>
- <h2>Villa i Järfälla, 191 m²</h2><div class="hv-plan__bilder">{plan}</div><ul class="hv-plan__rum">{lista(VILLA_RUM[:6])}</ul></div></section>
+ <h2>Planlösningen på Grimvägen, 191 m²</h2><div class="hv-plan__bilder">{plan}</div><ul class="hv-plan__rum">{lista(VILLA_RUM[:6])}</ul></div></section>
+</div>
+{formular(sajt, "Bygga en villa som den här?", "Villa")}'''
+
+
+VILLA_TEXT = ('Vi bygger villor också, inte bara attefallshus och fritidshus. Här är en villa i två plan som vi har byggt på Grimvägen 12B i Vattmyra, Järfälla: '
+              '191 m² med kök och vardagsrum i öppen planlösning, fyra sovrum på övre plan och pool på baksidan. Vill du ha en liknande villa bygger vi den efter din tomt och dina önskemål.')
+_vb = lambda n, w: f'images/villa/grimvagen-{n}-{w}.webp'
+_VK = ('images/inne/villa-kvall-1248.webp', 'images/inne/villa-kvall-900.webp 900w, images/inne/villa-kvall-1248.webp 1248w')
+_vl = lambda xs: ''.join(f'<li><span>{esc(a)}</span><span>{esc(c)}</span></li>' for a, c in xs)
+_vplan = lambda: ''.join(f'<figure><img src="{_vb(n,1200)}" alt="Planritning, {esc(t).lower()}" loading="lazy"><figcaption>{esc(t)}</figcaption></figure>' for n, t in VILLA_PLAN)
+_SN_FUNK_JS = eval(re.search(r'\n    funk_js = ("<script>.*?</script>")\n', open(__file__, encoding='utf-8').read()).group(1))
+
+def sn_villa(sajt):
+    pil = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+    funk_rad = f'<div class="sn-funk__rad" role="group" aria-label="Styr bilderna"><span class="sn-funk__linje"><i></i></span><span class="sn-funk__tal" aria-live="polite">01 / 01</span><button type="button" class="sn-funk__knapp" data-sf="-1" aria-label="Föregående">{pil}</button><button type="button" class="sn-funk__knapp" data-sf="1" aria-label="Nästa">{pil}</button></div>'
+    funk = ''.join(f'<figure class="sn-funk__kort"><span class="sn-funk__bild"><img src="{_vb(n,1600)}" srcset="{_vb(n,900)} 900w, {_vb(n,1600)} 1600w" sizes="(max-width:760px) 85vw, 45vw" alt="{esc(t)} i villan på Grimvägen" loading="lazy"></span><figcaption><strong>{esc(t)}</strong></figcaption></figure>' for n, t in VILLA_BILDER)
+    ingar = ''.join(f'<li><span>{i:02d}</span>{esc(a)}, {esc(b)}</li>' for i, (a, b) in enumerate(VILLA_RUM[:6], 1))
+    samm = ''.join(f'<div class="sn-samm__grupp"><h3>{g}</h3><dl>{"".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in rader)}</dl></div>' for g, rader in
+                   [('Ytor', VILLA_RUM[:4]), ('Planer', VILLA_RUM[6:]), ('Stomme och skal', VILLA_MAT[:5]), ('Inne', VILLA_MAT[5:])])
+    return f'''<div class="sn">
+<section class="sn-hjalte"><img src="{_VK[0]}" srcset="{_VK[1]}" sizes="100vw" alt="Vit villa i två plan med pool en sommarkväll" fetchpriority="high">
+ <nav class="sn-smula" aria-label="Brödsmulor"><a href="prototyp-ny/som-{sajt}.html">Hem</a> › <a href="prototyp-ny/{sajt}/hus.html">Våra hus</a> › Villor</nav>
+ <div class="sn-hjalte__namn"><small>Villa</small><h1>Vi bygger villor</h1></div></section>
+<section class="u-inre sn-intro"><div><h2>Villan på Grimvägen 12B, Järfälla</h2><p>{esc(VILLA_TEXT)}</p><p class="sn-intro__pris">Byggd 2026 · 191 m² · 7 rum</p></div><div><p class="sn-etikett">Villan i korthet</p><ol class="sn-ingar">{ingar}</ol></div></section>
+<section class="u-inre sn-funk" id="bilder"><div class="sn-funk__topp"><h2>Villan rum för rum</h2>{funk_rad}</div><div class="sn-funk__spar" tabindex="0" aria-label="Bilder från villan">{funk}</div>{_SN_FUNK_JS}</section>
+<section class="u-inre sn-plan" id="plan-rubrik"><div class="sn-plan__topp"><h2>Planlösning</h2><a href="{VILLA_ANNONS}" target="_blank" rel="noopener">Se annonsen</a></div><div class="sn-plan__bild sn-plan__bild--villa">{_vplan()}</div></section>
+<section class="u-inre sn-samm"><h2>Sammanfattning</h2><div>{samm}</div></section>
+</div>
+<style>.sn-plan__bild--villa{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;max-width:900px;margin:0 auto}}.sn-plan__bild--villa figure{{margin:0}}.sn-plan__bild--villa img{{width:100%;height:auto;mix-blend-mode:multiply}}@media(max-width:760px){{.sn-plan__bild--villa{{grid-template-columns:1fr}}}}</style>
+{formular(sajt, "Bygga en villa som den här?", "Villa")}'''
+
+def alvsby_villa(sajt):
+    bilder = [(_VK[0], _VK[1], 'Vit villa i två plan med pool en sommarkväll')] + [(_vb(n,1600), f'{_vb(n,900)} 900w, {_vb(n,1600)} 1600w', f'{t} i villan på Grimvägen') for n, t in VILLA_BILDER]
+    spel = ''.join(f'<figure><img src="{s}" srcset="{ss}" sizes="(max-width:900px) 88vw, 62vw" alt="{esc(a)}"{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}></figure>' for i, (s, ss, a) in enumerate(bilder))
+    fakta = ''.join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in VILLA_RUM[:6])
+    dragspel = (f'<details class="iv-drag" id="plan-rubrik" open><summary>Planlösning</summary><div><ul class="u-lista">{_vl(VILLA_RUM[6:])}</ul><div class="iv-planer">{_vplan()}</div></div></details>'
+                f'<details class="iv-drag"><summary>Material och teknik</summary><div><ul class="u-lista">{_vl(VILLA_MAT)}</ul></div></details>')
+    kort_ = (f'<aside class="iv-kort"><div class="iv-kort__topp"><span class="iv-chip">Villa</span><h1>Vi bygger villor</h1><p class="iv-pris">Byggd 2026 i Järfälla</p></div>'
+             f'<div class="iv-knappar"><a class="iv-knapp iv-knapp--fylld" href="prototyp-ny/{sajt}/kontakt.html">Kontakta oss</a><a class="iv-knapp iv-knapp--gra" href="{VILLA_ANNONS}" target="_blank" rel="noopener">Se annonsen</a></div>'
+             f'<dl class="iv-fakta"><p>Fakta</p>{fakta}</dl></aside>')
+    return f'''<div class="iv">
+<div class="u-inre"><nav class="u-smula" aria-label="Brödsmulor"><a href="prototyp-ny/som-{sajt}.html">Start</a> / <a href="prototyp-ny/{sajt}/hus.html">Våra hus</a> / Villor</nav></div>
+<div class="iv-spel" tabindex="0" aria-label="Bilder från villan">{spel}</div>
+<div class="u-inre iv-huvud">
+ <div class="iv-vanster">{kort_}</div>
+ <div class="iv-hoger"><h2>Villan på Grimvägen 12B, Järfälla – 191 m²</h2><p class="iv-ingress">{esc(VILLA_TEXT)}</p>{dragspel}</div>
+</div>
 </div>
 {formular(sajt, "Bygga en villa som den här?", "Villa")}'''
 
@@ -2605,8 +2655,10 @@ def bygg():
             h1, ing, inn = artikelsida(sajt, namn, lank, start, info)
             if sajt == 'husverket' and namn in HV_RAM: inn = hv_ram(sajt, namn, h1, ing, inn)
             skriv(os.path.join(ut, namn + '.html'), sida(sajt, fore, efter, stil, h1, ing or h1, inn))
+        if sajt in ('sommarnojen', 'alvsbyhus'):
+            skriv(os.path.join(ut, 'villa-grimvagen.html'), sida(sajt, fore, efter, stil, 'Villor', 'Legohus bygger villor. Se villan vi har byggt på Grimvägen 12B i Järfälla, 191 m², med bilder, planlösning och material.', sn_villa(sajt) if sajt == 'sommarnojen' else alvsby_villa(sajt)))
         if sajt == 'husverket':
-            skriv(os.path.join(ut, 'villa-grimvagen.html'), sida(sajt, fore, efter, stil, 'Villa i Järfälla', 'Villan på Grimvägen 12B i Järfälla, 191 m², byggd av Legohus. Bilder, planlösning och material.', hv_villa(sajt)))
+            skriv(os.path.join(ut, 'villa-grimvagen.html'), sida(sajt, fore, efter, stil, 'Villor', 'Legohus bygger villor. Se villan vi har byggt på Grimvägen 12B i Järfälla, 191 m², med bilder, planlösning och material.', hv_villa(sajt)))
             skriv(os.path.join(ut, 'fragor-svar.html'), sida(sajt, fore, efter, stil, 'Frågor och svar', 'Svar på de vanligaste frågorna om våra hus.', hv_fragor(sajt, start)))
         if sajt == 'sommarnojen':
             skriv(os.path.join(ut, 'planlosningar.html'), sida(sajt, fore, efter, stil, 'Planlösningar', 'Alla husens planlösningar, från 30 till 90 m².', sn_planer(sajt)))
