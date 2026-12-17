@@ -614,7 +614,7 @@ document.querySelectorAll('main > *, body > section').forEach(function(el){if(el
 @media (max-width:760px){[data-sajt="husverket"] .u-form__falt{padding:22px 18px;border-radius:16px;gap:16px}[data-sajt="husverket"] .u-form__falt .u-knapp{justify-self:stretch}}
 @media (prefers-reduced-motion:reduce){[data-sajt="husverket"] .u-form__falt *{transition:none!important}}
 </style>
-<link rel="stylesheet" href="prototyp-ny/hel-bild.css?v=8"><style>.prov,.prov-hem{display:none!important}</style><style>/* Hela husbilden syns på datorn: heron har bildens form (2400 × 1006) i stället för hela skärmhöjden, högst skärmhöjden */@media (min-width:561px){html body .hero,html body:has(>.prov) .hero{height:min(100svh,calc(100vw * 1006 / 2400))!important;min-height:0!important}.hero img{object-position:50% 50%!important}}</style>
+<link rel="stylesheet" href="prototyp-ny/hel-bild.css?v=8"><style>.prov,.prov-hem{display:none!important}</style><style>/* Den gula prototypraden är dold här: heron fyller hela skärmen utan de 30 px raden tog */@media (min-width:561px){html body .hero,html body:has(>.prov) .hero{height:100svh!important;min-height:560px!important}}@media (max-width:560px){html body:has(>.prov) .hero{height:100svh!important;min-height:560px!important}}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
